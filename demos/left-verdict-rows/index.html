@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>左论断右三行点亮 · left-verdict-rows</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    .lv-stage {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      background: linear-gradient(180deg, #F7F9FC 0%, #EEF2F7 65%, #E3EAF3 100%);
+      overflow: hidden;
+    }
+    .lv-left {
+      position: absolute;
+      left: 70px;
+      top: 138px;
+      width: 262px;
+      padding-left: 18px;
+    }
+    .lv-bar {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 4.5px;
+      height: 0%;
+      background: #D9481E;
+      border-radius: 4px;
+    }
+    .lv-kicker {
+      font-size: 12px;
+      font-weight: 900;
+      color: #D9481E;
+      letter-spacing: 1.5px;
+    }
+    .lv-verdict {
+      margin-top: 10px;
+      font-size: 25px;
+      font-weight: 900;
+      color: #18181B;
+      line-height: 1.35;
+    }
+    .lv-row {
+      position: absolute;
+      left: 360px;
+      width: 530px;
+      height: 88px;
+      border-radius: 14px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .lv-row-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: #18181B;
+      line-height: 1.25;
+    }
+    .lv-row-sub {
+      margin-top: 4px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #64748B;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = window.DemoShell.ease;
+      var ROWS = [
+        {
+          top: 92,
+          t0: 18 / 30,
+          title: '首单仅覆盖获客成本',
+          sub: '一次性流量采买毛利极薄，难以支撑长期增长',
+          svg:
+            '<svg width="48" height="48" viewBox="0 0 112 112" fill="none">' +
+            '<circle cx="48" cy="52" r="26" stroke="#18181B" stroke-width="4.5" fill="#FFFFFF"/>' +
+            '<path class="accent-stroke" d="M 39 42 L 48 53 L 57 42 M 40 55 H 56 M 40 62 H 56 M 48 53 V 68" stroke="#94A3B8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '<circle cx="72" cy="68" r="20" class="accent-stroke" stroke="#94A3B8" stroke-width="4" fill="#FFF7ED"/>' +
+            '<path class="accent-stroke" d="M 65 62 L 72 70 L 79 62 M 72 70 V 79" stroke="#94A3B8" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '</svg>'
+        },
+        {
+          top: 198,
+          t0: 48 / 30,
+          title: '二次留存几乎零获客费',
+          sub: '老客户自然回访，边际履约成本趋近于零',
+          svg:
+            '<svg width="48" height="48" viewBox="0 0 112 112" fill="none">' +
+            '<circle cx="44" cy="40" r="14" stroke="#18181B" stroke-width="4.5" fill="#FFFFFF"/>' +
+            '<path d="M 20 84 C 20 67 31 59 44 59 C 57 59 68 67 68 84" stroke="#18181B" stroke-width="4.5" stroke-linecap="round" fill="#FFFFFF"/>' +
+            '<circle cx="76" cy="45" r="10" class="accent-stroke" stroke="#94A3B8" stroke-width="4" fill="#FFF7ED"/>' +
+            '<path class="accent-stroke" d="M 68 84 H 92 C 92 71 84 64 74 64" stroke="#94A3B8" stroke-width="4" stroke-linecap="round"/>' +
+            '</svg>'
+        },
+        {
+          top: 304,
+          t0: 78 / 30,
+          title: '复利叠加推高 LTV 倍数',
+          sub: '稳定续费池让年度利润率呈现指数级抬升',
+          svg:
+            '<svg width="48" height="48" viewBox="0 0 112 112" fill="none">' +
+            '<path d="M 56 16 C 72 30 78 52 72 74 L 40 74 C 34 52 40 30 56 16 Z" stroke="#18181B" stroke-width="4.5" fill="#FFFFFF" stroke-linejoin="round"/>' +
+            '<circle cx="56" cy="46" r="8.5" class="accent-fill" fill="#94A3B8"/>' +
+            '<path class="accent-stroke" d="M 40 62 L 26 76 L 40 74 M 72 62 L 86 76 L 72 74 M 48 76 L 56 96 L 64 76" stroke="#94A3B8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '</svg>'
+        }
+      ];
+
+      var barEl, leftTextEl, rowEls = [];
+
+      window.DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { t: 0.1, name: 'swipe' },
+          { t: 0.6, name: 'pop' },
+          { t: 1.6, name: 'pop' },
+          { t: 2.6, name: 'ding' }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div class="lv-stage">' +
+            '<svg width="960" height="540" style="position:absolute;inset:0;pointer-events:none">' +
+            '<defs><pattern id="grid-lv" width="24" height="24" patternUnits="userSpaceOnUse">' +
+            '<path d="M 10 12 H 14 M 12 10 V 14" stroke="rgba(37,99,235,0.11)" stroke-width="1"/></pattern></defs>' +
+            '<rect width="960" height="540" fill="url(#grid-lv)"/></svg>' +
+            '<div class="lv-left">' +
+            '<div class="lv-bar"></div>' +
+            '<div class="lv-left-text">' +
+            '<div class="lv-kicker">核心要点拆解</div>' +
+            '<div class="lv-verdict">复购率决定商业模型的利润天花板</div>' +
+            '</div></div></div>';
+
+          var root = stage.querySelector('.lv-stage');
+          barEl = root.querySelector('.lv-bar');
+          leftTextEl = root.querySelector('.lv-left-text');
+
+          ROWS.forEach(function (r) {
+            var el = document.createElement('div');
+            el.className = 'lv-row';
+            el.style.top = r.top + 'px';
+            el.innerHTML =
+              '<div style="flex-shrink:0;display:flex;align-items:center">' + r.svg + '</div>' +
+              '<div style="min-width:0;flex:1">' +
+              '<div class="lv-row-title">' + r.title + '</div>' +
+              '<div class="lv-row-sub">' + r.sub + '</div>' +
+              '</div>';
+            root.appendChild(el);
+            rowEls.push({
+              el: el,
+              strokes: el.querySelectorAll('.accent-stroke'),
+              fills: el.querySelectorAll('.accent-fill'),
+              cfg: r
+            });
+          });
+        },
+        render: function (t) {
+          var barP = E.tw(t, 0, 14 / 30, E.outCubic);
+          var textP = E.tw(t, 2 / 30, 14 / 30, E.outCubic);
+          barEl.style.height = (barP * 100).toFixed(1) + '%';
+          leftTextEl.style.opacity = textP.toFixed(3);
+          leftTextEl.style.transform = 'translate3d(' + ((1 - textP) * -10).toFixed(2) + 'px,0,0)';
+
+          rowEls.forEach(function (r) {
+            var reached = t >= r.cfg.t0;
+            var pop = reached ? E.spring(t, r.cfg.t0, 180, 16) : 0;
+            var opacity = reached ? 0.24 + 0.76 * E.clamp01(pop * 1.2) : 0.24;
+            var tx = reached ? (1 - pop) * 14 : 14;
+
+            r.el.style.opacity = opacity.toFixed(3);
+            r.el.style.backgroundColor = reached ? '#FFFFFF' : 'rgba(255,255,255,0.68)';
+            r.el.style.border = '2px solid ' + (reached ? '#18181B' : 'rgba(148,163,184,0.36)');
+            r.el.style.boxShadow = reached ? '0 10px 24px rgba(15,23,42,0.09)' : 'none';
+            r.el.style.transform = 'translate3d(' + tx.toFixed(2) + 'px,0,0)';
+
+            var ac = reached ? '#D9481E' : '#94A3B8';
+            for (var i = 0; i < r.strokes.length; i++) r.strokes[i].setAttribute('stroke', ac);
+            for (var j = 0; j < r.fills.length; j++) r.fills[j].setAttribute('fill', ac);
+          });
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

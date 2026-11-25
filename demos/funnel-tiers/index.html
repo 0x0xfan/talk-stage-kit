@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>递进漏斗三层级 · funnel-tiers</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    .ft-stage {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      background: linear-gradient(180deg, #F7F9FC 0%, #EEF2F7 65%, #E3EAF3 100%);
+      overflow: hidden;
+    }
+    .ft-title {
+      position: absolute;
+      left: 72px;
+      right: 72px;
+      top: 42px;
+      text-align: center;
+      font-size: 25px;
+      font-weight: 900;
+      color: #18181B;
+      letter-spacing: -0.3px;
+    }
+    .ft-tier {
+      position: absolute;
+      height: 76px;
+      border-radius: 14px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      will-change: transform, opacity;
+    }
+    .ft-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .ft-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .ft-icon {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ft-main {
+      font-size: 18px;
+      font-weight: 900;
+      color: #18181B;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .ft-sub {
+      margin-top: 3px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #64748B;
+      white-space: nowrap;
+    }
+    .ft-badge {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .ft-conn {
+      position: absolute;
+      left: 360px;
+      width: 240px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .ft-conn-pill {
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: #FEF2F2;
+      border: 1.5px solid rgba(217, 72, 30, 0.35);
+      color: #D9481E;
+      font-size: 11.5px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = window.DemoShell.ease;
+      var TIERS = [
+        {
+          w: 620,
+          top: 106,
+          t0: 8 / 30,
+          bg: '#FFFFFF',
+          border: '#18181B',
+          pill: '#18181B',
+          title: '9.9元 轻量工具引流',
+          sub: '高频刚需小工具，零决策门槛获客',
+          badge: '高流量入口',
+          conn: '18% 升级转化',
+          svg:
+            '<svg width="44" height="44" viewBox="0 0 112 112" fill="none">' +
+            '<path d="M 22 52 L 54 20 H 88 V 54 L 56 86 C 52 90 45 90 41 86 L 22 67 C 18 63 18 56 22 52 Z" stroke="#18181B" stroke-width="5" fill="#FFFFFF" stroke-linejoin="round"/>' +
+            '<circle cx="72" cy="36" r="5.5" class="accent-fill" fill="#64748B"/>' +
+            '<path d="M 40 54 L 48 62 L 56 54 M 48 62 V 73" class="accent-stroke" stroke="#64748B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '</svg>'
+        },
+        {
+          w: 520,
+          top: 218,
+          t0: 42 / 30,
+          bg: '#EFF6FF',
+          border: '#2563EB',
+          pill: '#2563EB',
+          title: '团队协作版本升级',
+          sub: '多成员共享工作区，按月席位订阅',
+          badge: '月度复购',
+          conn: '3.4x 客单放大',
+          svg:
+            '<svg width="44" height="44" viewBox="0 0 112 112" fill="none">' +
+            '<circle cx="44" cy="40" r="14" stroke="#18181B" stroke-width="5" fill="#FFFFFF"/>' +
+            '<path d="M 20 84 C 20 67 31 59 44 59 C 57 59 68 67 68 84" stroke="#18181B" stroke-width="5" stroke-linecap="round" fill="#FFFFFF"/>' +
+            '<circle cx="76" cy="45" r="10" class="accent-stroke" stroke="#64748B" stroke-width="4.5" fill="#EFF6FF"/>' +
+            '<path d="M 68 84 H 92 C 92 71 84 64 74 64" class="accent-stroke" stroke="#64748B" stroke-width="4.5" stroke-linecap="round"/>' +
+            '</svg>'
+        },
+        {
+          w: 420,
+          top: 330,
+          t0: 78 / 30,
+          bg: '#FFF7ED',
+          border: '#D9481E',
+          pill: '#D9481E',
+          title: '年度企业定制方案',
+          sub: '私有部署与专属SLA，锁定年度大单',
+          badge: '高净利复利',
+          conn: '',
+          svg:
+            '<svg width="44" height="44" viewBox="0 0 112 112" fill="none">' +
+            '<path d="M 56 16 C 72 30 78 52 72 74 L 40 74 C 34 52 40 30 56 16 Z" stroke="#18181B" stroke-width="5" fill="#FFFFFF" stroke-linejoin="round"/>' +
+            '<circle cx="56" cy="46" r="8.5" class="accent-fill" fill="#64748B"/>' +
+            '<path d="M 40 62 L 26 76 L 40 74 M 72 62 L 86 76 L 72 74 M 48 76 L 56 96 L 64 76" class="accent-stroke" stroke="#64748B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '</svg>'
+        }
+      ];
+
+      var titleEl, tierEls = [], connEls = [];
+
+      window.DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { t: 0.27, name: 'pop' },
+          { t: 1.25, name: 'click' },
+          { t: 1.4, name: 'pop' },
+          { t: 2.45, name: 'click' },
+          { t: 2.6, name: 'stamp' }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div class="ft-stage">' +
+            '<svg width="960" height="540" style="position:absolute;inset:0;pointer-events:none">' +
+            '<defs><pattern id="grid-ft" width="24" height="24" patternUnits="userSpaceOnUse">' +
+            '<path d="M 10 12 H 14 M 12 10 V 14" stroke="rgba(37,99,235,0.11)" stroke-width="1"/></pattern></defs>' +
+            '<rect width="960" height="540" fill="url(#grid-ft)"/></svg>' +
+            '<div class="ft-title">AI SaaS 商业获客漏斗</div>' +
+            '</div>';
+
+          var root = stage.querySelector('.ft-stage');
+          titleEl = root.querySelector('.ft-title');
+
+          TIERS.forEach(function (item, idx) {
+            var el = document.createElement('div');
+            el.className = 'ft-tier';
+            el.style.left = ((960 - item.w) / 2) + 'px';
+            el.style.top = item.top + 'px';
+            el.style.width = item.w + 'px';
+            el.style.backgroundColor = item.bg;
+            el.innerHTML =
+              '<div class="ft-left">' +
+              '<div class="ft-num">0' + (idx + 1) + '</div>' +
+              '<div class="ft-icon">' + item.svg + '</div>' +
+              '<div><div class="ft-main">' + item.title + '</div><div class="ft-sub">' + item.sub + '</div></div>' +
+              '</div>' +
+              '<div class="ft-badge">' + item.badge + '</div>';
+            root.appendChild(el);
+            tierEls.push({
+              el: el,
+              num: el.querySelector('.ft-num'),
+              badge: el.querySelector('.ft-badge'),
+              fills: el.querySelectorAll('.accent-fill'),
+              strokes: el.querySelectorAll('.accent-stroke'),
+              cfg: item
+            });
+
+            if (idx < 2) {
+              var c = document.createElement('div');
+              c.className = 'ft-conn';
+              c.style.top = (item.top + 77) + 'px';
+              c.innerHTML =
+                '<svg width="16" height="24" viewBox="0 0 28 44" fill="none">' +
+                '<path d="M 14 4 V 38 M 5 29 L 14 39 L 23 29" stroke="#D9481E" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+                '</svg>' +
+                '<span class="ft-conn-pill">' + item.conn + '</span>';
+              root.appendChild(c);
+              connEls.push({ el: c, t0: (TIERS[idx + 1].t0) - 0.2 });
+            }
+          });
+        },
+        render: function (t) {
+          var tp = E.tw(t, 0, 0.4, E.outCubic);
+          titleEl.style.opacity = tp.toFixed(3);
+          titleEl.style.transform = 'translate3d(0,' + ((1 - tp) * 10).toFixed(2) + 'px,0)';
+
+          tierEls.forEach(function (item, idx) {
+            var cfg = item.cfg;
+            var reached = t >= cfg.t0;
+            var pop = reached ? E.spring(t, cfg.t0, 175, 16) : 0;
+            var opacity = reached ? 0.22 + 0.78 * E.clamp01(pop * 1.25) : 0.22;
+            var ty = reached ? (1 - pop) * 11 : 11;
+            var pulse = (idx === 2 && t >= cfg.t0 + 0.6)
+              ? 1 + 0.012 * Math.sin((t - (cfg.t0 + 0.6)) * Math.PI * 2.2)
+              : 1;
+
+            item.el.style.opacity = opacity.toFixed(3);
+            item.el.style.border = '2px solid ' + (reached ? cfg.border : 'rgba(148,163,184,0.42)');
+            item.el.style.boxShadow = reached ? '0 10px 24px rgba(15,23,42,0.09)' : 'none';
+            item.el.style.transform = 'translate3d(0,' + ty.toFixed(2) + 'px,0) scale(' + pulse.toFixed(4) + ')';
+
+            item.num.style.backgroundColor = reached ? cfg.pill : '#CBD5E1';
+            item.badge.style.backgroundColor = reached ? cfg.pill : '#E2E8F0';
+            item.badge.style.color = reached ? '#FFFFFF' : '#64748B';
+
+            var ac = reached ? cfg.pill : '#64748B';
+            for (var i = 0; i < item.fills.length; i++) item.fills[i].setAttribute('fill', ac);
+            for (var j = 0; j < item.strokes.length; j++) item.strokes[j].setAttribute('stroke', ac);
+          });
+
+          connEls.forEach(function (c) {
+            var cp = E.tw(t, c.t0, 0.4, E.outCubic);
+            c.el.style.opacity = (0.25 + 0.75 * cp).toFixed(3);
+            c.el.style.transform = 'translate3d(0,' + ((1 - cp) * -4).toFixed(2) + 'px,0)';
+          });
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

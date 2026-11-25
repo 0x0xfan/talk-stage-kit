@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>chapter-slate-minimal · 极简留白章节切屏</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    .csm-stage {
+      position: relative;
+      width: 960px;
+      height: 540px;
+      overflow: hidden;
+      background: radial-gradient(circle at 24% 30%, #F7F9FC 0%, #EEF2F7 58%, #E3EAF3 100%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", sans-serif;
+    }
+    .csm-head {
+      position: absolute;
+      left: 72px;
+      top: 64px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .csm-no {
+      font-size: 96px;
+      font-weight: 900;
+      color: #D9481E;
+      line-height: 0.88;
+      letter-spacing: -4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .csm-eyebrow {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      color: #475569;
+    }
+    .csm-body {
+      position: absolute;
+      left: 72px;
+      top: 214px;
+    }
+    .csm-title {
+      position: relative;
+      z-index: 2;
+      font-size: 56px;
+      font-weight: 900;
+      color: #18181B;
+      line-height: 1.12;
+      letter-spacing: -1px;
+      white-space: nowrap;
+    }
+    .csm-yellow {
+      position: absolute;
+      left: -4px;
+      bottom: 6px;
+      height: 14px;
+      width: 0;
+      background: rgba(250, 204, 21, 0.86);
+      mix-blend-mode: multiply;
+      transform: rotate(-0.5deg);
+      z-index: 1;
+    }
+    .csm-sub {
+      margin-top: 18px;
+      font-size: 20px;
+      font-weight: 700;
+      color: #475569;
+      letter-spacing: 0.4px;
+    }
+    .csm-footer {
+      position: absolute;
+      left: 72px;
+      right: 72px;
+      top: 416px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .csm-track {
+      position: relative;
+      width: 100%;
+      height: 2px;
+      background: rgba(24, 24, 27, 0.08);
+      overflow: hidden;
+    }
+    .csm-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: linear-gradient(90deg, #D9481E 0%, #D9481E 14%, rgba(24, 24, 27, 0.35) 14%, rgba(24, 24, 27, 0.22) 100%);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = window.DemoShell.ease;
+      var els = {};
+
+      window.DemoShell.register({
+        duration: 3.5,
+        fps: 30,
+        cues: [
+          { t: 0.05, name: 'whoosh', vol: 0.7 },
+          { t: 0.30, name: 'pop', vol: 0.9 },
+          { t: 0.55, name: 'swipe', vol: 0.85 }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div class="csm-stage">' +
+              '<svg width="960" height="540" style="position:absolute;inset:0;opacity:0.28;pointer-events:none;">' +
+                '<defs><pattern id="grid-csm" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(100,116,139,0.14)" stroke-width="1"/></pattern></defs>' +
+                '<rect width="100%" height="100%" fill="url(#grid-csm)"/>' +
+              '</svg>' +
+              '<div class="csm-head" id="csm-head">' +
+                '<div class="csm-no">02</div>' +
+                '<div style="width:2px;height:48px;background:rgba(24,24,27,0.16);"></div>' +
+                '<div class="csm-eyebrow">PART TWO · CORE ANALYSIS</div>' +
+              '</div>' +
+              '<div class="csm-body">' +
+                '<div style="position:relative;display:inline-block;">' +
+                  '<div style="overflow:hidden;padding:4px 0;"><div class="csm-title" id="csm-title">成本结构拆解</div></div>' +
+                  '<div class="csm-yellow" id="csm-yellow"></div>' +
+                '</div>' +
+                '<div class="csm-sub" id="csm-sub">看清显性报价背后的三项隐性损耗</div>' +
+              '</div>' +
+              '<div class="csm-footer">' +
+                '<div class="csm-track"><div class="csm-fill" id="csm-fill"></div></div>' +
+                '<div id="csm-meta" style="display:flex;justify-content:space-between;align-items:center;">' +
+                  '<span style="font-size:11px;font-weight:700;color:#94A3B8;letter-spacing:1.5px;">MINIMAL CHAPTER TRANSITION</span>' +
+                  '<span style="font-size:12px;font-weight:900;color:#475569;font-variant-numeric:tabular-nums;">02 / 04</span>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+
+          els.head = document.getElementById('csm-head');
+          els.title = document.getElementById('csm-title');
+          els.yellow = document.getElementById('csm-yellow');
+          els.sub = document.getElementById('csm-sub');
+          els.fill = document.getElementById('csm-fill');
+          els.meta = document.getElementById('csm-meta');
+        },
+        render: function (t) {
+          var numEnter = E.spring(t, 0, 165, 16);
+          els.head.style.opacity = E.clamp01(numEnter * 1.25);
+          els.head.style.transform = 'translate3d(0,' + ((1 - numEnter) * 14).toFixed(2) + 'px,0)';
+
+          var tr = E.tw(t, 0.26, 0.6, E.outCubic);
+          els.title.style.opacity = E.clamp01(tr * 1.4);
+          els.title.style.transform = 'translate3d(0,' + ((1 - tr) * 72).toFixed(2) + 'px,0)';
+
+          var yg = E.tw(t, 0.50, 0.66, E.outCubic);
+          els.yellow.style.width = 'calc(' + (yg * 100).toFixed(1) + '% + 8px)';
+
+          var sa = E.tw(t, 0.66, 0.54, E.outCubic);
+          els.sub.style.opacity = sa.toFixed(3);
+          els.sub.style.transform = 'translate3d(0,' + ((1 - sa) * 8).toFixed(2) + 'px,0)';
+          els.meta.style.opacity = sa.toFixed(3);
+
+          var dg = E.tw(t, 0.72, 0.80, E.outCubic);
+          els.fill.style.width = (dg * 100).toFixed(1) + '%';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

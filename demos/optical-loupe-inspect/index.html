@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>optical-loupe-inspect · 实体光学放大镜巡检</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    .oli-stage {
+      position: relative;
+      width: 960px;
+      height: 540px;
+      overflow: hidden;
+      background: radial-gradient(circle at 48% 45%, #27221E 0%, #151311 68%, #0B0A09 100%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", sans-serif;
+    }
+    .oli-doc {
+      position: absolute;
+      left: 110px;
+      top: 48px;
+      width: 740px;
+      height: 444px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 4px 14px rgba(0, 0, 0, 0.35);
+      z-index: 10;
+    }
+    .oli-hud {
+      position: absolute;
+      top: 16px;
+      right: 26px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(20, 18, 16, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      z-index: 35;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = window.DemoShell.ease;
+      var DIAM = 184;
+      var RADIUS = DIAM / 2;
+      var MAG = 2.3;
+      var DOC_LEFT = 110;
+      var DOC_TOP = 48;
+      var DOC_W = 740;
+      var DOC_H = 444;
+
+      var WPS = [
+        { t: 0.0,  x: 195, y: 140, tag: '条款 3.1 · 协议基线', tone: '#F59E0B' },
+        { t: 0.73, x: 245, y: 205, tag: '条款 3.2 · 违约复利', tone: '#EF4444' },
+        { t: 3.13, x: 538, y: 195, tag: '结算表 · 1.2% 阶梯费率', tone: '#10B981' }
+      ];
+
+      function contractHtml() {
+        var rows = [
+          ['0 ~ 10 万元', '3.0%', '基础档', false],
+          ['10 ~ 50 万元', '2.1%', '常规折扣', false],
+          ['年满 50 万元以上', '1.2%', '阶梯直降', true],
+          ['年满 200 万元', '0.8%', '年度封顶', false]
+        ].map(function (r, idx) {
+          return (
+            '<div style="display:grid;grid-template-columns:1.3fr 0.9fr 0.9fr;padding:7px 8px;font-size:9.5px;font-weight:' + (r[3] ? '900' : '700') + ';border-top:1px solid #E2E8F0;background:' + (r[3] ? 'rgba(209,250,229,0.7)' : idx % 2 === 1 ? '#FAFCFF' : '#FFFFFF') + ';color:' + (r[3] ? '#047857' : '#334155') + ';">' +
+              '<span>' + r[0] + '</span><span>' + r[1] + '</span><span>' + r[2] + '</span>' +
+            '</div>'
+          );
+        }).join('');
+
+        return (
+          '<div style="width:740px;height:444px;background:#FAF8F3;padding:24px 32px;color:#1E293B;position:relative;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #18181B;padding-bottom:8px;">' +
+              '<span style="font-size:15px;font-weight:900;letter-spacing:0.4px;">企业年度技术服务与结算细则（第 4 页）</span>' +
+              '<span style="font-size:10px;font-weight:700;color:#64748B;">合同编号：AG-2025-8841</span>' +
+            '</div>' +
+            '<div style="margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:22px;">' +
+              '<div style="font-size:9.5px;line-height:1.65;color:#334155;">' +
+                '<div style="font-size:11px;font-weight:900;color:#0F172A;margin-bottom:6px;">第三条 · 服务交付与违约责任</div>' +
+                '<p style="margin:0 0 8px;"><strong>3.1 基础交付基线：</strong>甲方应在每月第 5 个工作日前完成结算对账单确认，系统接口可用性承诺不低于 99.95%。</p>' +
+                '<p style="margin:0 0 8px;padding:5px 7px;background:rgba(254,226,226,0.55);border-left:2.5px solid #DC2626;"><strong>3.2 逾期计费细则：</strong>若未按约定期限结清服务款项，<span style="color:#B91C1C;font-weight:900;text-decoration:underline;">违约滞纳金按日千分之五复利计收</span>，且乙方有权暂停数据接口调用。</p>' +
+                '<p style="margin:0 0 8px;"><strong>3.3 变更通知窗口：</strong>任何费率调整需提前 30 个自然日以书面形式送达双方授权代表签章确认。</p>' +
+                '<p style="margin:0;"><strong>3.4 保密延续期：</strong>本协议终止后三年内，双方对交互日志与定价矩阵仍负有不可撤销保密义务。</p>' +
+              '</div>' +
+              '<div>' +
+                '<div style="font-size:11px;font-weight:900;color:#0F172A;margin-bottom:8px;">第四条 · 年度阶梯服务费率结算表</div>' +
+                '<div style="border:1px solid #CBD5E1;border-radius:4px;overflow:hidden;background:#FFFFFF;">' +
+                  '<div style="display:grid;grid-template-columns:1.3fr 0.9fr 0.9fr;background:#F1F5F9;padding:5px 8px;font-size:9.5px;font-weight:900;"><span>年累计结算区间</span><span>标准费率</span><span>备注条款</span></div>' +
+                  rows +
+                '</div>' +
+                '<div style="margin-top:14px;padding:8px 10px;border:1px dashed #CBD5E1;border-radius:4px;font-size:9px;color:#64748B;line-height:1.55;">' +
+                  '<div>核对摘要：阶梯费率自达成次月 1 日生效，历史已结算部分不追溯退差；复利计息以银行日历日为核算口径。</div>' +
+                  '<div style="margin-top:6px;font-weight:800;color:#0F172A;">授权复核章：[ 审计部已备案 · 2025-Q4 ]</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div style="position:absolute;left:32px;right:32px;bottom:18px;border-top:1px solid #E2E8F0;padding-top:6px;display:flex;justify-content:space-between;font-size:8.5px;color:#94A3B8;"><span>CONFIDENTIAL · STANDARD SERVICE SCHEDULE</span><span>PAGE 04 OF 12</span></div>' +
+          '</div>'
+        );
+      }
+
+      function evalTarget(t) {
+        var ts = [0, 0.16, 0.73, 2.46, 3.13, 6.0];
+        var xs = [195, 195, 245, 245, 538, 542];
+        var ys = [140, 140, 205, 205, 195, 193];
+        var i = 0;
+        while (i < ts.length - 2 && t > ts[i + 1]) i++;
+        var p = E.inOutCubic(E.clamp01((t - ts[i]) / Math.max(0.001, ts[i + 1] - ts[i])));
+        return { x: E.lerp(xs[i], xs[i + 1], p), y: E.lerp(ys[i], ys[i + 1], p) };
+      }
+
+      var els = {};
+
+      window.DemoShell.register({
+        duration: 6.0,
+        fps: 30,
+        cues: [
+          { t: 0.15, name: 'pop', vol: 0.8 },
+          { t: 0.75, name: 'click', vol: 0.9 },
+          { t: 2.5, name: 'whoosh', vol: 0.8 },
+          { t: 3.15, name: 'ding', vol: 0.95 }
+        ],
+        setup: function (stage) {
+          var sheet = contractHtml();
+          var rad = (38 * Math.PI) / 180;
+          var hLeft = RADIUS + Math.cos(rad) * (RADIUS - 3);
+          var hTop = RADIUS + Math.sin(rad) * (RADIUS - 3) - 8;
+
+          stage.innerHTML =
+            '<div class="oli-stage">' +
+              '<div style="position:absolute;inset:0;background:radial-gradient(circle at center, transparent 52%, rgba(0,0,0,0.6) 100%);pointer-events:none;z-index:25;"></div>' +
+              '<div class="oli-doc" id="oli-doc">' + sheet + '</div>' +
+              '<div class="oli-hud">' +
+                '<span id="oli-dot" style="width:7px;height:7px;border-radius:50%;background:#F59E0B;"></span>' +
+                '<span id="oli-tag" style="font-size:11px;font-weight:800;color:#E2E8F0;letter-spacing:0.4px;">OPTICAL 2.3× · 条款 3.1</span>' +
+              '</div>' +
+              '<div id="oli-loupe" style="position:absolute;width:' + DIAM + 'px;height:' + DIAM + 'px;pointer-events:none;z-index:30;">' +
+                '<div style="position:absolute;left:' + hLeft.toFixed(1) + 'px;top:' + hTop.toFixed(1) + 'px;width:' + Math.round(DIAM * 0.54) + 'px;height:16px;border-radius:8px;transform-origin:0 50%;transform:rotate(38deg);background:linear-gradient(180deg, #F3D999 0%, #C7923B 36%, #7A5216 78%, #A87628 100%);box-shadow:8px 14px 22px rgba(0,0,0,0.55);"></div>' +
+                '<div style="position:absolute;inset:0;border-radius:50%;box-shadow:12px 18px 36px rgba(0,0,0,0.52), 3px 6px 12px rgba(0,0,0,0.35);"></div>' +
+                '<div style="position:absolute;inset:-7px;border-radius:50%;background:conic-gradient(from 130deg, #EED28E 0deg, #9C6C21 65deg, #F7E2AA 145deg, #7D5315 225deg, #D9A443 305deg, #EED28E 360deg);padding:7px;box-shadow:inset 0 2px 3px rgba(255,255,255,0.65), inset 0 -2px 5px rgba(62,40,8,0.6);">' +
+                  '<div style="position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden;background:#FAF8F3;box-shadow:inset 0 0 18px rgba(20,40,52,0.25);">' +
+                    '<div id="oli-zoom" style="position:absolute;left:0;top:0;width:' + DOC_W + 'px;height:' + DOC_H + 'px;transform-origin:0 0;">' + sheet + '</div>' +
+                    '<svg width="' + DIAM + '" height="' + DIAM + '" viewBox="0 0 ' + DIAM + ' ' + DIAM + '" style="position:absolute;inset:0;">' +
+                      '<circle cx="' + RADIUS + '" cy="' + RADIUS + '" r="' + (RADIUS - 10) + '" fill="none" stroke="rgba(182,130,46,0.46)" stroke-width="1.2" stroke-dasharray="4 4"/>' +
+                      '<path d="M ' + (DIAM * 0.18) + ' ' + (DIAM * 0.36) + ' A ' + (RADIUS * 0.78) + ' ' + (RADIUS * 0.78) + ' 0 0 1 ' + (DIAM * 0.68) + ' ' + (DIAM * 0.14) + '" fill="none" stroke="rgba(255,255,255,0.56)" stroke-width="5.5" stroke-linecap="round"/>' +
+                    '</svg>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+
+          els.doc = document.getElementById('oli-doc');
+          els.loupe = document.getElementById('oli-loupe');
+          els.zoom = document.getElementById('oli-zoom');
+          els.dot = document.getElementById('oli-dot');
+          els.tag = document.getElementById('oli-tag');
+        },
+        render: function (t) {
+          var enter = E.spring(t, 0, 150, 16);
+          els.doc.style.opacity = E.clamp01(enter * 1.25);
+          els.doc.style.transform = 'scale(' + (0.97 + 0.03 * enter).toFixed(4) + ')';
+
+          var active = WPS[0];
+          for (var i = 0; i < WPS.length; i++) {
+            if (t >= WPS[i].t) active = WPS[i];
+          }
+          els.dot.style.background = active.tone;
+          els.tag.textContent = 'OPTICAL 2.3× · ' + active.tag;
+
+          var pos = evalTarget(t);
+          var cx = DOC_LEFT + pos.x;
+          var cy = DOC_TOP + pos.y;
+          els.loupe.style.opacity = E.clamp01(enter * 1.35);
+          els.loupe.style.left = (cx - RADIUS).toFixed(2) + 'px';
+          els.loupe.style.top = (cy - RADIUS).toFixed(2) + 'px';
+
+          var imgTx = RADIUS - pos.x * MAG;
+          var imgTy = RADIUS - pos.y * MAG;
+          els.zoom.style.transform = 'translate3d(' + imgTx.toFixed(2) + 'px,' + imgTy.toFixed(2) + 'px,0) scale(' + MAG + ')';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

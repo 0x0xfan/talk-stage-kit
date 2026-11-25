@@ -1,0 +1,32 @@
+{
+  "name": "talk-stage-kit",
+  "version": "1.0.0",
+  "description": "口播与商业拆解视频舞台组件库：28 张实战动效配方卡 · 模式 A 防撞脸机制 · 词级「开口即亮」锚点 · 双轨预览（离线 HTML + 自包含 Remotion TSX）",
+  "type": "module",
+  "private": false,
+  "scripts": {
+    "build:gallery": "node scripts/build-gallery.mjs",
+    "verify": "node scripts/verify-repo.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "keywords": [
+    "remotion",
+    "motion-design",
+    "explainer-video",
+    "agent-skill",
+    "video-automation",
+    "talking-head"
+  ],
+  "author": "圣矾 (Shengfan)",
+  "license": "MIT",
+  "peerDependencies": {
+    "react": ">=18.0.0",
+    "remotion": ">=4.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "react": "^19.2.0",
+    "remotion": "^4.0.487",
+    "typescript": "^5.8.0"
+  }
+}

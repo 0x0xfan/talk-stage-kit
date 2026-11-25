@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>十字四象限聚焦诊断 · crosshair-quadrant</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    .cq-stage {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      background: linear-gradient(180deg, #F7F9FC 0%, #EEF2F7 65%, #E3EAF3 100%);
+      overflow: hidden;
+    }
+    .cq-axis-v {
+      position: absolute;
+      left: 470px;
+      width: 1.5px;
+      background: rgba(24, 24, 27, 0.36);
+      z-index: 5;
+    }
+    .cq-axis-h {
+      position: absolute;
+      top: 250px;
+      height: 1.5px;
+      background: rgba(24, 24, 27, 0.36);
+      z-index: 5;
+    }
+    .cq-dot {
+      position: absolute;
+      left: 466px;
+      top: 246px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #D9481E;
+      z-index: 6;
+    }
+    .cq-cell {
+      position: absolute;
+      z-index: 10;
+    }
+    .cq-dim {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 18px;
+      opacity: 0.22;
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #18181B;
+      letter-spacing: 0.3px;
+      text-align: center;
+    }
+    .cq-spot {
+      position: absolute;
+      left: 20px;
+      top: 18px;
+      right: 18px;
+      bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      z-index: 15;
+    }
+    .cq-badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(217, 72, 30, 0.1);
+      color: #D9481E;
+      font-size: 10.5px;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+    .cq-problem {
+      font-size: 22px;
+      font-weight: 900;
+      color: #D9481E;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .cq-sol-wrap {
+      position: relative;
+      margin-top: 12px;
+      display: inline-block;
+    }
+    .cq-sol-text {
+      position: relative;
+      z-index: 2;
+      font-size: 17.5px;
+      font-weight: 900;
+      color: #18181B;
+      white-space: nowrap;
+    }
+    .cq-brush {
+      position: absolute;
+      left: 0;
+      bottom: -2px;
+      height: 6px;
+      width: 0%;
+      background: rgba(250, 204, 21, 0.88);
+      mix-blend-mode: multiply;
+      z-index: 1;
+    }
+    .cq-proof {
+      width: 118px;
+      height: 112px;
+      border-radius: 10px;
+      background: #FFFFFF;
+      border: 1.5px solid rgba(24, 24, 27, 0.16);
+      box-shadow: 0 12px 26px rgba(24, 24, 27, 0.18);
+      transform: rotate(2.2deg);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = window.DemoShell.ease;
+      var QUADS = [
+        { left: 54, top: 54, width: 416, height: 196, idx: '01', problem: '开头 3 秒流失', sol: '首帧亮出强反差钩子', badge: '黄金前3秒' },
+        { left: 470, top: 54, width: 436, height: 196, idx: '02', problem: '中段节奏拖沓', sol: '每 4 秒切镜推拉不冷场', badge: '呼吸节拍' },
+        { left: 54, top: 250, width: 416, height: 196, idx: '03', problem: '论据无实图', sol: '紧裁数据截图配红框标注', badge: '核心卡点 · 重点排查' },
+        { left: 470, top: 250, width: 436, height: 196, idx: '04', problem: '结尾无转化', sol: '收口留清单一键收藏', badge: '互动收口' }
+      ];
+
+      var axisV, axisH, dotEl, cells = [];
+
+      window.DemoShell.register({
+        duration: 4.8,
+        fps: 30,
+        cues: [
+          { t: 0.1, name: 'swipe' },
+          { t: 0.55, name: 'tick' },
+          { t: 1.35, name: 'tick' },
+          { t: 2.15, name: 'stamp' },
+          { t: 2.35, name: 'ding' }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div class="cq-stage">' +
+            '<svg width="960" height="540" style="position:absolute;inset:0;pointer-events:none">' +
+            '<defs><pattern id="grid-cq" width="24" height="24" patternUnits="userSpaceOnUse">' +
+            '<path d="M 10 12 H 14 M 12 10 V 14" stroke="rgba(37,99,235,0.11)" stroke-width="1"/></pattern></defs>' +
+            '<rect width="960" height="540" fill="url(#grid-cq)"/></svg>' +
+            '<div class="cq-axis-v"></div>' +
+            '<div class="cq-axis-h"></div>' +
+            '<div class="cq-dot"></div>' +
+            '</div>';
+
+          var root = stage.querySelector('.cq-stage');
+          axisV = root.querySelector('.cq-axis-v');
+          axisH = root.querySelector('.cq-axis-h');
+          dotEl = root.querySelector('.cq-dot');
+
+          QUADS.forEach(function (q) {
+            var cell = document.createElement('div');
+            cell.className = 'cq-cell';
+            cell.style.left = q.left + 'px';
+            cell.style.top = q.top + 'px';
+            cell.style.width = q.width + 'px';
+            cell.style.height = q.height + 'px';
+            cell.innerHTML =
+              '<div class="cq-dim">' + q.idx + ' ' + q.problem + ' · ' + q.sol + '</div>' +
+              '<div class="cq-spot" style="display:none">' +
+              '<div style="flex:1;min-width:0">' +
+              '<div class="cq-badge">' + q.badge + '</div>' +
+              '<div class="cq-problem">' + q.idx + ' ' + q.problem + '</div>' +
+              '<div class="cq-sol-wrap"><span class="cq-sol-text">' + q.sol + '</span><div class="cq-brush"></div></div>' +
+              '</div>' +
+              '<div class="cq-proof">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between">' +
+              '<span style="font-size:9.5px;font-weight:900;color:#64748B">实证截图</span>' +
+              '<span style="width:7px;height:7px;border-radius:50%;background:#15803D"></span>' +
+              '</div>' +
+              '<svg width="96" height="54" viewBox="0 0 96 54" fill="none">' +
+              '<rect x="2" y="36" width="16" height="14" rx="2" fill="#CBD5E1"/>' +
+              '<rect x="24" y="26" width="16" height="24" rx="2" fill="#94A3B8"/>' +
+              '<rect x="46" y="16" width="16" height="34" rx="2" fill="#2563EB"/>' +
+              '<rect x="68" y="6" width="16" height="44" rx="2" fill="#D9481E"/>' +
+              '<rect x="65" y="3" width="22" height="49" rx="3" stroke="#D9481E" stroke-width="2" stroke-dasharray="3 2"/>' +
+              '</svg>' +
+              '<div style="font-size:9.5px;font-weight:900;color:#D9481E;text-align:right">ROI +38.4%</div>' +
+              '</div>' +
+              '</div>';
+            root.appendChild(cell);
+            cells.push({
+              dim: cell.querySelector('.cq-dim'),
+              spot: cell.querySelector('.cq-spot'),
+              brush: cell.querySelector('.cq-brush')
+            });
+          });
+        },
+        render: function (t) {
+          var axisDraw = E.tw(t, 0, 14 / 30, E.outCubic);
+          axisV.style.top = (54 + (1 - axisDraw) * 196).toFixed(1) + 'px';
+          axisV.style.height = (392 * axisDraw).toFixed(1) + 'px';
+          axisH.style.left = (54 + (1 - axisDraw) * 416).toFixed(1) + 'px';
+          axisH.style.width = (852 * axisDraw).toFixed(1) + 'px';
+          dotEl.style.opacity = axisDraw.toFixed(3);
+
+          var stops = [
+            { idx: 0, at: 16 / 30 },
+            { idx: 1, at: 40 / 30 },
+            { idx: 2, at: 64 / 30 }
+          ];
+          var activeIdx = 0;
+          var activeStart = 0;
+          for (var s = 0; s < stops.length; s++) {
+            if (t >= stops[s].at) {
+              activeIdx = stops[s].idx;
+              activeStart = stops[s].at;
+            }
+          }
+
+          var spotSpring = E.spring(t, activeStart, 170, 16);
+          var brushGrow = E.tw(t, activeStart + 4 / 30, 14 / 30, E.outCubic);
+
+          cells.forEach(function (c, i) {
+            if (i === activeIdx) {
+              c.dim.style.display = 'none';
+              c.spot.style.display = 'flex';
+              c.spot.style.opacity = E.clamp01(spotSpring * 1.25).toFixed(3);
+              c.spot.style.transform = 'translate3d(0,' + ((1 - spotSpring) * 9).toFixed(2) + 'px,0)';
+              c.brush.style.width = (brushGrow * 100).toFixed(1) + '%';
+            } else {
+              c.dim.style.display = 'flex';
+              c.spot.style.display = 'none';
+            }
+          });
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

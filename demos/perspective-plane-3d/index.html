@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D 透视平面舞台 · perspective-plane-3d</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: #0c0e14;
+      font-family: "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .pp-glow {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 54% 48%, rgba(245, 158, 11, 0.13) 0%, rgba(37, 99, 235, 0.08) 42%, rgba(12, 14, 20, 0) 76%);
+      pointer-events: none;
+    }
+    .pp-header {
+      position: absolute;
+      top: 22px;
+      left: 48px;
+      right: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 20;
+    }
+    .pp-header-left { display: flex; align-items: center; gap: 12px; }
+    .pp-tag {
+      font-size: 12px; font-weight: 800; letter-spacing: 2px; color: #f59e0b;
+      padding: 4px 10px; border-radius: 4px;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.1);
+    }
+    .pp-title { font-size: 19px; font-weight: 800; color: #f5f2eb; }
+    .pp-hud {
+      font-size: 13px; font-weight: 700; color: #94a3b8;
+      font-variant-numeric: tabular-nums;
+    }
+    .pp-persp {
+      position: absolute;
+      inset: 0;
+      perspective: 1500px;
+      pointer-events: none;
+    }
+    .pp-plane {
+      position: absolute;
+      left: 130px;
+      top: 104px;
+      width: 700px;
+      height: 380px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #ffffff;
+      box-shadow: 0 34px 90px rgba(0,0,0,0.78), 0 12px 28px rgba(0,0,0,0.55), 0 0 0 1.5px rgba(255,255,255,0.16);
+      transform-style: preserve-3d;
+    }
+    .pp-canvas {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 900px;
+      height: 520px;
+      transform-origin: 0 0;
+      background: #f8fafc;
+      color: #0f172a;
+      padding: 26px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .pp-board-head {
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid #e2e8f0; padding-bottom: 14px;
+    }
+    .pp-board-title { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 800; }
+    .pp-bar-icon { width: 12px; height: 28px; border-radius: 4px; background: #2563eb; }
+    .pp-chips { display: flex; gap: 10px; }
+    .pp-chip { font-size: 14px; font-weight: 700; padding: 6px 14px; border-radius: 6px; }
+    .pp-kpis { display: flex; gap: 20px; }
+    .pp-kpi-left {
+      flex: 1; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;
+      padding: 18px 22px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .pp-kpi-target {
+      width: 388px; background: #fffbeb; border: 1.5px solid #fde68a; border-radius: 12px;
+      padding: 18px 22px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .pp-bars { display: flex; align-items: flex-end; gap: 5px; height: 74px; }
+    .pp-bar { width: 9px; border-radius: 3px; }
+    .pp-table {
+      flex: 1; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;
+      padding: 14px 20px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .pp-trow {
+      display: grid; grid-template-columns: 2fr 1.2fr 1fr 1fr 1fr;
+      align-items: center; font-size: 16px; font-weight: 700; color: #1e293b;
+      padding: 6px 0; border-bottom: 1px dashed #e2e8f0;
+    }
+    .pp-trow.head { font-size: 13px; color: #64748b; border-bottom: 1px solid #f1f5f9; padding-bottom: 8px; }
+    .pp-trow:last-child { border-bottom: none; }
+    .pp-spot-dim {
+      position: absolute;
+      left: 462px; top: 106px; width: 404px; height: 160px;
+      border-radius: 10px; pointer-events: none;
+    }
+    .pp-spot-ring {
+      position: absolute;
+      left: 462px; top: 106px; width: 404px; height: 160px;
+      border-radius: 10px; border: 2.5px solid #f59e0b; pointer-events: none;
+    }
+    .pp-sheen {
+      position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(125deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.02) 38%, rgba(0,0,0,0.08) 100%);
+    }
+    .pp-vignette {
+      position: absolute; inset: 0; pointer-events: none; z-index: 80;
+      background: radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 56%, rgba(8,8,12,0.44) 100%);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var dur = 4.5;
+      var planeW = 700, planeH = 380, sourceW = 900, sourceH = 520;
+      var headerEl, hudEl, planeEl, canvasEl, spotDimEl, spotRingEl, vigEl;
+
+      function bezierEase(p) {
+        var x = E.clamp01(p);
+        return x < 0.5 ? 2.4 * x * x * (1.25 - 0.5 * x) : 1 - Math.pow(1 - x, 2.4);
+      }
+
+      DemoShell.register({
+        duration: dur,
+        fps: 30,
+        cues: [
+          { t: 0.12, name: 'whoosh', vol: 0.85 },
+          { t: 1.5, name: 'ding', vol: 0.9 },
+          { t: 2.6, name: 'tick', vol: 0.5 }
+        ],
+        setup: function (stage) {
+          var bars = [38, 46, 42, 58, 64, 72, 86, 94];
+          var barsHtml = bars.map(function (v, i) {
+            return '<div class="pp-bar" style="height:' + Math.round(v * 0.72) + 'px;background:' + (i >= 6 ? '#D97706' : '#FCD34D') + '"></div>';
+          }).join('');
+
+          stage.innerHTML =
+            '<div class="pp-glow"></div>' +
+            '<div class="pp-header" id="pp-hdr">' +
+              '<div class="pp-header-left">' +
+                '<span class="pp-tag">DARKROOM OPTICS · 3D PLANE RIG</span>' +
+                '<span class="pp-title">3D 透视悬浮 + 聚光锁定关键指标</span>' +
+              '</div>' +
+              '<span class="pp-hud" id="pp-hud"></span>' +
+            '</div>' +
+            '<div class="pp-persp">' +
+              '<div class="pp-plane" id="pp-plane">' +
+                '<div class="pp-canvas" id="pp-canvas">' +
+                  '<div class="pp-board-head">' +
+                    '<div class="pp-board-title"><span class="pp-bar-icon"></span><span>运营增长诊断面板 · Q4</span></div>' +
+                    '<div class="pp-chips">' +
+                      '<span class="pp-chip" style="background:#EFF6FF;color:#1D4ED8">近 30 日样本</span>' +
+                      '<span class="pp-chip" style="background:#F1F5F9;color:#475569">已核验口径</span>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="pp-kpis">' +
+                    '<div class="pp-kpi-left">' +
+                      '<div style="font-size:15px;font-weight:700;color:#64748B">近 30 日累计触达</div>' +
+                      '<div style="display:flex;align-items:baseline;gap:12px;margin-top:6px">' +
+                        '<span style="font-size:40px;font-weight:900;font-variant-numeric:tabular-nums">128,400</span>' +
+                        '<span style="font-size:15px;font-weight:700;color:#15803D">环比 +18.2%</span>' +
+                      '</div>' +
+                      '<div style="font-size:13px;color:#64748B;margin-top:8px">覆盖 3 类核心流量入口 · 日均波动 &lt; 4%</div>' +
+                    '</div>' +
+                    '<div class="pp-kpi-target">' +
+                      '<div>' +
+                        '<div style="font-size:15px;font-weight:800;color:#B45309">核心指标 · 有效咨询转化率</div>' +
+                        '<div style="display:flex;align-items:baseline;gap:10px;margin-top:6px">' +
+                          '<span style="font-size:46px;font-weight:900;font-variant-numeric:tabular-nums">21.6%</span>' +
+                          '<span style="font-size:15px;font-weight:800;padding:3px 9px;border-radius:999px;background:#DCFCE7;color:#15803D">+6.2pp</span>' +
+                        '</div>' +
+                        '<div style="font-size:13px;color:#92400E;margin-top:6px">高意向搜索词贡献主要增量</div>' +
+                      '</div>' +
+                      '<div class="pp-bars">' + barsHtml + '</div>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="pp-table">' +
+                    '<div class="pp-trow head"><span>流量来源渠道</span><span>曝光样本</span><span>点击率</span><span>转化率</span><span>净增幅</span></div>' +
+                    '<div class="pp-trow"><span>内容自然推荐流</span><span>84,200</span><span>7.4%</span><span style="color:#B45309">21.6%</span><span style="color:#15803D">+6.2%</span></div>' +
+                    '<div class="pp-trow"><span>主动搜索精准词</span><span>31,600</span><span>9.1%</span><span style="color:#B45309">28.3%</span><span style="color:#15803D">+9.4%</span></div>' +
+                    '<div class="pp-trow"><span>主页深度回访</span><span>12,600</span><span>5.2%</span><span style="color:#B45309">14.9%</span><span style="color:#15803D">+2.1%</span></div>' +
+                  '</div>' +
+                  '<div class="pp-spot-dim" id="pp-spot-dim"></div>' +
+                  '<div class="pp-spot-ring" id="pp-spot-ring"></div>' +
+                '</div>' +
+                '<div class="pp-sheen"></div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="pp-vignette" id="pp-vig"></div>' +
+            '<svg width="100%" height="100%" style="position:absolute;inset:0;opacity:0.04;mix-blend-mode:overlay;pointer-events:none;z-index:85">' +
+              '<defs><filter id="pp3d-demo-grain" x="0%" y="0%" width="100%" height="100%">' +
+                '<feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="3" seed="19" stitchTiles="stitch"/>' +
+              '</filter></defs>' +
+              '<rect width="100%" height="100%" filter="url(#pp3d-demo-grain)"/>' +
+            '</svg>';
+
+          headerEl = document.getElementById('pp-hdr');
+          hudEl = document.getElementById('pp-hud');
+          planeEl = document.getElementById('pp-plane');
+          canvasEl = document.getElementById('pp-canvas');
+          spotDimEl = document.getElementById('pp-spot-dim');
+          spotRingEl = document.getElementById('pp-spot-ring');
+          vigEl = document.getElementById('pp-vig');
+        },
+        render: function (t, progress, frame) {
+          var enterP = E.tw(t, 0, 0.86, E.outCubic);
+          var panP = E.tw(t, 0.66, 2.54, bezierEase);
+          var spotP = E.tw(t, 1.5, 0.64, E.outCubic);
+
+          var rotateX = 13 - 8.5 * enterP - 1.5 * panP;
+          var rotateY = -14 * (1 - enterP) + (-8 + 13.5 * panP);
+          var rotateZ = -1.2 * (1 - enterP);
+          var planeScale = 0.88 + 0.12 * enterP;
+
+          var zoom = 0.86 + 0.42 * panP;
+          var focusSrcX = 450 + 188 * panP;
+          var focusSrcY = 260 - 66 * panP;
+
+          var halfVisW = planeW / (2 * zoom);
+          var halfVisH = planeH / (2 * zoom);
+          var safeFocusX = Math.min(Math.max(focusSrcX, halfVisW), Math.max(halfVisW, sourceW - halfVisW));
+          var safeFocusY = Math.min(Math.max(focusSrcY, halfVisH), Math.max(halfVisH, sourceH - halfVisH));
+          var imgTx = planeW / 2 - safeFocusX * zoom;
+          var imgTy = planeH / 2 - safeFocusY * zoom;
+
+          var pulse = 0.72 + 0.28 * Math.sin(frame * 0.16);
+          var breath = 0.88 + 0.12 * Math.sin(frame * 0.045);
+
+          headerEl.style.opacity = enterP.toFixed(3);
+          headerEl.style.transform = 'translate3d(0,' + ((1 - enterP) * 10).toFixed(2) + 'px,0)';
+          hudEl.textContent = 'RX ' + rotateX.toFixed(1) + '° · RY ' + rotateY.toFixed(1) + '° · ' + zoom.toFixed(2) + 'x';
+
+          planeEl.style.opacity = enterP.toFixed(3);
+          planeEl.style.transform =
+            'scale(' + planeScale.toFixed(4) + ') rotateX(' + rotateX.toFixed(2) + 'deg) rotateY(' + rotateY.toFixed(2) + 'deg) rotateZ(' + rotateZ.toFixed(2) + 'deg)';
+          canvasEl.style.transform =
+            'translate3d(' + imgTx.toFixed(2) + 'px,' + imgTy.toFixed(2) + 'px,0) scale(' + zoom.toFixed(4) + ')';
+
+          if (spotP > 0.01) {
+            spotDimEl.style.display = 'block';
+            spotRingEl.style.display = 'block';
+            spotDimEl.style.boxShadow = '0 0 0 2400px rgba(12, 10, 9, ' + (0.46 * spotP).toFixed(3) + ')';
+            spotRingEl.style.opacity = E.clamp01(0.82 * spotP * pulse + 0.18 * spotP).toFixed(3);
+            spotRingEl.style.boxShadow = '0 0 24px rgba(245, 158, 11, ' + (0.5 * spotP * pulse).toFixed(3) + '), inset 0 0 12px rgba(245, 158, 11, 0.16)';
+          } else {
+            spotDimEl.style.display = 'none';
+            spotRingEl.style.display = 'none';
+          }
+          vigEl.style.opacity = breath.toFixed(3);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

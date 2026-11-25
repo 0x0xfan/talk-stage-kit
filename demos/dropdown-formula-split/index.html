@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>dropdown-formula-split · 词表荧光提取公式</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    .dfs-stage {
+      position: relative;
+      width: 960px;
+      height: 540px;
+      overflow: hidden;
+      background: radial-gradient(circle at 30% 40%, #F7F9FC 0%, #EEF2F7 58%, #E3EAF3 100%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", sans-serif;
+    }
+    .dfs-paper {
+      position: absolute;
+      left: 62px;
+      top: 76px;
+      width: 266px;
+      background: #FFFFFF;
+      padding: 12px 14px;
+      border: 1px solid rgba(24, 24, 27, 0.16);
+      box-shadow: 0 16px 36px rgba(24, 24, 27, 0.16), 4px 5px 0 rgba(24, 24, 27, 0.05);
+      z-index: 10;
+    }
+    .dfs-hl {
+      position: absolute;
+      left: 2px;
+      top: 9px;
+      width: 0;
+      height: 26px;
+      background: #FACC15;
+      mix-blend-mode: multiply;
+      opacity: 0.86;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .dfs-right {
+      position: absolute;
+      left: 372px;
+      top: 136px;
+      width: 536px;
+      z-index: 10;
+    }
+    .dfs-formula {
+      margin-top: 42px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .dfs-term {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      opacity: 0;
+    }
+    .dfs-example {
+      margin-top: 46px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(24, 24, 27, 0.12);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+      opacity: 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = window.DemoShell.ease;
+      var ROWS = [
+        { text: '年度复盘 汇报PPT', heat: '98k' },
+        { text: '年度复盘 个人总结 模板', heat: '86k', hl: true, t: 0.50, tilt: -0.5 },
+        { text: '年度复盘 数据看板 Excel', heat: '74k', hl: true, t: 1.16, tilt: 0.4 },
+        { text: '年度复盘 会议纪要 Word', heat: '61k' },
+        { text: '年度复盘 述职演讲 自动生成', heat: '58k', hl: true, t: 1.83, tilt: -0.4 },
+        { text: '年度复盘 思维导图 清单', heat: '49k' }
+      ];
+      var TERMS = [
+        { word: '核心场景词', role: '锁定精准人群', hot: false, t: 1.4 },
+        { word: '高频修饰词', role: '戳中痛点效率', hot: true,  t: 2.4 },
+        { word: '交付格式词', role: '降低决策成本', hot: false, t: 3.4 }
+      ];
+      var els = {};
+
+      window.DemoShell.register({
+        duration: 6.0,
+        fps: 30,
+        cues: [
+          { t: 0.12, name: 'pop', vol: 0.85 },
+          { t: 0.50, name: 'swipe', vol: 0.85 },
+          { t: 1.16, name: 'swipe', vol: 0.85 },
+          { t: 1.83, name: 'swipe', vol: 0.85 },
+          { t: 2.42, name: 'pop', vol: 0.95 },
+          { t: 3.42, name: 'pop', vol: 0.95 },
+          { t: 4.22, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var rowsHtml = ROWS.map(function (r, idx) {
+            return (
+              '<div style="position:relative;height:44px;padding:0 8px;border-bottom:' + (idx < ROWS.length - 1 ? '1px solid #F1F5F9' : 'none') + ';display:flex;align-items:center;justify-content:space-between;gap:6px;">' +
+                '<div style="display:flex;align-items:center;gap:7px;position:relative;z-index:2;">' +
+                  '<svg width="11" height="11" viewBox="0 0 16 16" fill="none" style="flex-shrink:0;opacity:0.45;"><circle cx="7" cy="7" r="5" stroke="#475569" stroke-width="1.8"/><path d="M11 11L14 14" stroke="#475569" stroke-width="1.8" stroke-linecap="round"/></svg>' +
+                  '<span style="font-size:12.5px;font-weight:' + (r.hl ? '900' : '700') + ';color:#18181B;white-space:nowrap;">' + r.text + '</span>' +
+                '</div>' +
+                '<span style="font-size:10px;font-weight:700;color:#94A3B8;position:relative;z-index:2;">' + r.heat + '</span>' +
+                (r.hl ? '<div class="dfs-hl" id="dfs-hl-' + idx + '" style="transform:rotate(' + r.tilt + 'deg);"></div>' : '') +
+              '</div>'
+            );
+          }).join('');
+
+          var termsHtml = TERMS.map(function (term, idx) {
+            var bw = Math.max(94, term.word.length * 24);
+            var bColor = term.hot ? '#D9481E' : '#64748B';
+            var plusHtml = idx > 0 ? '<div id="dfs-plus-' + idx + '" style="font-size:24px;font-weight:800;color:#64748B;line-height:1.2;opacity:0;">+</div>' : '';
+            return (
+              plusHtml +
+              '<div class="dfs-term" id="dfs-term-' + idx + '">' +
+                '<div style="font-size:24px;font-weight:900;color:' + (term.hot ? '#D9481E' : '#18181B') + ';line-height:1.2;white-space:nowrap;">' + term.word + '</div>' +
+                '<svg width="' + bw + '" height="10" viewBox="0 0 ' + bw + ' 10" fill="none" style="margin-top:6px;">' +
+                  '<path id="dfs-brk-' + idx + '" d="M 3 1 L 3 6 L ' + (bw - 3) + ' 6 L ' + (bw - 3) + ' 1" pathLength="100" stroke="' + bColor + '" stroke-width="' + (term.hot ? 2 : 1.5) + '" stroke-linecap="round" stroke-dasharray="100" stroke-dashoffset="100"/>' +
+                '</svg>' +
+                '<div style="margin-top:4px;font-size:12.5px;font-weight:800;color:' + bColor + ';white-space:nowrap;">' + term.role + '</div>' +
+              '</div>'
+            );
+          }).join('');
+
+          stage.innerHTML =
+            '<div class="dfs-stage">' +
+              '<svg width="960" height="540" style="position:absolute;inset:0;opacity:0.36;pointer-events:none;">' +
+                '<defs><pattern id="grid-dfs" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(100,116,139,0.16)" stroke-width="1"/></pattern></defs>' +
+                '<rect width="100%" height="100%" fill="url(#grid-dfs)"/>' +
+              '</svg>' +
+              '<div class="dfs-paper" id="dfs-paper">' +
+                '<div style="height:32px;border-radius:6px;border:1.5px solid #18181B;padding:0 10px;display:flex;align-items:center;justify-content:space-between;background:#F8FAFC;">' +
+                  '<span style="font-size:13px;font-weight:900;color:#18181B;">年度复盘</span>' +
+                  '<svg width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5" stroke="#64748B" stroke-width="1.8"/><path d="M11 11L14.5 14.5" stroke="#64748B" stroke-width="1.8" stroke-linecap="round"/></svg>' +
+                '</div>' +
+                '<div style="margin-top:10px;display:flex;flex-direction:column;gap:4px;">' + rowsHtml + '</div>' +
+              '</div>' +
+              '<div class="dfs-right">' +
+                '<div style="font-size:28px;font-weight:900;color:#18181B;letter-spacing:-0.4px;line-height:1.3;">好标题不是靠猜，而是<span style="color:#D9481E;">下拉词重组</span>的固定公式</div>' +
+                '<div class="dfs-formula">' + termsHtml + '</div>' +
+                '<div class="dfs-example" id="dfs-example">' +
+                  '<span style="width:7px;height:7px;border-radius:50%;background:#D9481E;"></span>' +
+                  '<span style="font-size:13.5px;font-weight:800;color:#18181B;">示例组合：年度复盘 + 自动生成 + Excel 看板</span>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+
+          els.paper = document.getElementById('dfs-paper');
+          els.example = document.getElementById('dfs-example');
+          els.hls = ROWS.map(function (r, idx) {
+            return r.hl ? { el: document.getElementById('dfs-hl-' + idx), t: r.t } : null;
+          }).filter(Boolean);
+          els.terms = TERMS.map(function (term, idx) {
+            return {
+              el: document.getElementById('dfs-term-' + idx),
+              brk: document.getElementById('dfs-brk-' + idx),
+              plus: idx > 0 ? document.getElementById('dfs-plus-' + idx) : null,
+              t: term.t
+            };
+          });
+        },
+        render: function (t) {
+          var pop = E.spring(t, 0, 160, 16);
+          els.paper.style.opacity = E.clamp01(pop * 1.25);
+          els.paper.style.transform = 'translate3d(0,' + ((1 - pop) * 16).toFixed(2) + 'px,0) rotate(-1.2deg)';
+
+          for (var i = 0; i < els.hls.length; i++) {
+            var h = els.hls[i];
+            var p = E.tw(t, h.t, 0.46, E.outCubic);
+            h.el.style.width = (232 * p).toFixed(1) + 'px';
+            h.el.style.opacity = p > 0.01 ? 0.86 : 0;
+          }
+
+          for (var j = 0; j < els.terms.length; j++) {
+            var tm = els.terms[j];
+            var tp = t >= tm.t ? E.spring(t, tm.t, 175, 15) : 0;
+            tm.el.style.opacity = E.clamp01(tp * 1.25);
+            tm.el.style.transform = 'translate3d(0,' + ((1 - tp) * 12).toFixed(2) + 'px,0)';
+            tm.brk.style.strokeDashoffset = (100 * (1 - E.clamp01(tp * 1.15))).toFixed(2);
+            if (tm.plus) tm.plus.style.opacity = E.clamp01(tp * 1.3);
+          }
+
+          var exP = t >= 4.2 ? E.spring(t, 4.2, 170, 16) : 0;
+          els.example.style.opacity = E.clamp01(exP * 1.25);
+          els.example.style.transform = 'translate3d(0,' + ((1 - exP) * 10).toFixed(2) + 'px,0)';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

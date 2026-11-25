@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>minimal-equation · 暖纸无框对照算式</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage.me-stage {
+      background: linear-gradient(180deg, #FAF7F0 0%, #F1ECE1 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 24px;
+      color: #18181B;
+    }
+    .me-dots {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(24, 24, 27, 0.065) 1px, transparent 1px);
+      background-size: 24px 24px;
+      pointer-events: none;
+    }
+    .me-kicker {
+      position: relative;
+      font-size: 17px;
+      font-weight: 800;
+      color: #64748B;
+      letter-spacing: 1.2px;
+      margin-bottom: 26px;
+    }
+    .me-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      will-change: transform;
+    }
+    .me-part {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .me-num-wrap {
+      position: relative;
+      display: inline-block;
+    }
+    .me-num {
+      position: relative;
+      z-index: 2;
+      font-size: 56px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -1.8px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .me-brush {
+      position: absolute;
+      left: -4px;
+      bottom: -3px;
+      height: 8px;
+      width: 0;
+      background: rgba(250, 204, 21, 0.88);
+      mix-blend-mode: multiply;
+      border-radius: 2px;
+      z-index: 1;
+    }
+    .me-label {
+      margin-top: 14px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #18181B;
+      white-space: nowrap;
+    }
+    .me-op {
+      font-size: 32px;
+      font-weight: 900;
+      color: #64748B;
+      line-height: 1;
+      margin-bottom: 20px;
+    }
+    .me-note {
+      position: relative;
+      margin-top: 34px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #64748B;
+      letter-spacing: 0.4px;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage" class="me-stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var els = {};
+
+      DemoShell.register({
+        duration: 4.8,
+        fps: 30,
+        cues: [
+          { t: 0.12, name: 'pop', vol: 0.85 },
+          { t: 0.92, name: 'click', vol: 0.95 },
+          { t: 2.02, name: 'stamp', vol: 0.9 },
+          { t: 2.22, name: 'swipe', vol: 0.7 }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div class="me-dots"></div>' +
+            '<div class="me-kicker" id="meKicker">单杯现磨咖啡真实利润拆解</div>' +
+            '<div class="me-row" id="meRow">' +
+              '<div class="me-part" id="meLeft">' +
+                '<div class="me-num-wrap"><div class="me-num" style="color:#18181B">¥18.0</div></div>' +
+                '<div class="me-label">门店售价</div>' +
+              '</div>' +
+              '<div class="me-op" id="meOp1">−</div>' +
+              '<div class="me-part" id="meRight">' +
+                '<div class="me-num-wrap"><div class="me-num" style="color:#64748B">¥4.6</div></div>' +
+                '<div class="me-label">豆奶与杯套耗材</div>' +
+              '</div>' +
+              '<div class="me-op" id="meOp2">=</div>' +
+              '<div class="me-part" id="meRes">' +
+                '<div class="me-num-wrap">' +
+                  '<div class="me-num" style="color:#D9481E">¥13.4</div>' +
+                  '<div class="me-brush" id="meBrush"></div>' +
+                '</div>' +
+                '<div class="me-label">单杯毛利</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="me-note" id="meNote">* 演示示例口径：不含房租人工分摊</div>';
+
+          els.kicker = stage.querySelector('#meKicker');
+          els.row = stage.querySelector('#meRow');
+          els.left = stage.querySelector('#meLeft');
+          els.op1 = stage.querySelector('#meOp1');
+          els.right = stage.querySelector('#meRight');
+          els.op2 = stage.querySelector('#meOp2');
+          els.res = stage.querySelector('#meRes');
+          els.brush = stage.querySelector('#meBrush');
+          els.note = stage.querySelector('#meNote');
+        },
+        render: function (t) {
+          var leftPop = E.spring(t, 0.0, 170, 14);
+          var rightPop = t < 0.9 ? 0 : E.spring(t, 0.9, 170, 14);
+          var resPop = t < 2.0 ? 0 : E.spring(t, 2.0, 170, 14);
+          var brushP = E.tw(t, 2.13, 0.48, E.outCubic);
+
+          var rowShiftX = (1 - rightPop) * 95 + (1 - resPop) * 95;
+          els.row.style.transform = 'translate3d(' + rowShiftX.toFixed(1) + 'px, 0, 0)';
+
+          els.kicker.style.opacity = E.tw(t, 0, 0.4, E.outCubic).toFixed(3);
+          els.note.style.opacity = E.tw(t, 2.6, 0.46, E.outCubic).toFixed(3);
+
+          els.left.style.opacity = E.clamp01(leftPop * 1.25).toFixed(3);
+          els.left.style.transform = 'translate3d(0,' + ((1 - leftPop) * 12).toFixed(2) + 'px,0)';
+
+          els.op1.style.opacity = E.clamp01(rightPop * 1.25).toFixed(3);
+          els.op1.style.transform = 'translate3d(0,' + ((1 - rightPop) * 10).toFixed(2) + 'px,0)';
+
+          els.right.style.opacity = E.clamp01(rightPop * 1.25).toFixed(3);
+          els.right.style.transform = 'translate3d(0,' + ((1 - rightPop) * 12).toFixed(2) + 'px,0)';
+
+          els.op2.style.opacity = E.clamp01(resPop * 1.25).toFixed(3);
+          els.op2.style.transform = 'translate3d(0,' + ((1 - resPop) * 10).toFixed(2) + 'px,0)';
+
+          els.res.style.opacity = E.clamp01(resPop * 1.25).toFixed(3);
+          els.res.style.transform = 'translate3d(0,' + ((1 - resPop) * 12).toFixed(2) + 'px,0)';
+
+          els.brush.style.width = 'calc(' + (brushP * 100).toFixed(1) + '% + 8px)';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

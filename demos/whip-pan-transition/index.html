@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>无停顿甩镜推进 · whip-pan-transition</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: #0f172a;
+      font-family: "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .wp-act {
+      position: absolute; inset: 0; padding: 64px 72px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .wp-top { display: flex; align-items: center; justify-content: space-between; }
+    .wp-tag {
+      font-size: 13px; font-weight: 800; letter-spacing: 1.6px;
+      padding: 6px 14px; border-radius: 999px;
+    }
+    .wp-dir { font-size: 14px; font-weight: 800; opacity: 0.72; font-variant-numeric: tabular-nums; }
+    .wp-metric { font-size: 64px; font-weight: 900; line-height: 1.05; font-variant-numeric: tabular-nums; }
+    .wp-head { font-size: 36px; font-weight: 900; margin-top: 14px; line-height: 1.25; }
+    .wp-sub { font-size: 19px; font-weight: 600; opacity: 0.75; margin-top: 12px; }
+    .wp-track { display: flex; align-items: center; gap: 10px; }
+    .wp-seg { height: 8px; border-radius: 999px; }
+    .wp-streak {
+      position: absolute; inset: 0; pointer-events: none;
+      background: repeating-linear-gradient(90deg, rgba(255,255,255,0) 0px, rgba(255,255,255,0) 48px, rgba(255,255,255,0.12) 64px, rgba(255,255,255,0) 80px);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var acts = [
+        {
+          id: 'wp-1', dir: 'left', from: 0, dur: 46, disableEnter: true,
+          bg: '#EEF2F7', ink: '#18181B', accent: '#DC2626',
+          tag: 'ACT 01 · 传统切镜痛点', metric: '0.5s 死帧空白',
+          head: '硬切停顿半秒 · 完播立掉 18%',
+          sub: '旧画面静止归零再淡入，观众注意力瞬间断流'
+        },
+        {
+          id: 'wp-2', dir: 'left', from: 43, dur: 47, disableEnter: false,
+          bg: '#141720', ink: '#F8FAFC', accent: '#F59E0B',
+          tag: 'ACT 02 · 横向甩镜加速推入', metric: '135px → 0px',
+          head: '8 帧高速甩入 · 惯性顺势咬合',
+          sub: '前幕退场末尾 6 帧起势，后幕重叠 3 帧丝滑接棒'
+        },
+        {
+          id: 'wp-3', dir: 'zoom', from: 87, dur: 48, disableEnter: false,
+          bg: '#ECFDF5', ink: '#064E3B', accent: '#15803D',
+          tag: 'ACT 03 · 尾帧微缩出接下一幕', metric: '0 死帧停顿',
+          head: '纵深微推落定 · 节奏全程不断流',
+          sub: '适用于高密度拆解片与前 13 秒连续三连击'
+        }
+      ];
+      var actEls = [];
+      var streakEls = [];
+
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { t: 0.05, name: 'whoosh', vol: 0.7 },
+          { t: 1.43, name: 'swipe', vol: 1.0 },
+          { t: 2.9, name: 'swipe', vol: 1.0 },
+          { t: 3.15, name: 'pop', vol: 0.75 }
+        ],
+        setup: function (stage) {
+          stage.innerHTML = acts.map(function (a, idx) {
+            var bars = acts.map(function (_, bi) {
+              var active = bi === idx;
+              return '<div class="wp-seg" style="flex:' + (active ? 2 : 1) + ';background:' + (active ? a.accent : 'rgba(128,128,128,0.28)') + '"></div>';
+            }).join('');
+            return '<div class="wp-act" id="' + a.id + '" style="background:' + a.bg + ';color:' + a.ink + '">' +
+              '<div class="wp-top">' +
+                '<span class="wp-tag" style="color:' + a.accent + ';border:1.5px solid ' + a.accent + '">' + a.tag + '</span>' +
+                '<span class="wp-dir">DIRECTION: ' + a.dir.toUpperCase() + '</span>' +
+              '</div>' +
+              '<div>' +
+                '<div class="wp-metric" style="color:' + a.accent + '">' + a.metric + '</div>' +
+                '<div class="wp-head">' + a.head + '</div>' +
+                '<div class="wp-sub">' + a.sub + '</div>' +
+              '</div>' +
+              '<div class="wp-track">' + bars + '</div>' +
+              '<div class="wp-streak" id="' + a.id + '-streak" style="opacity:0"></div>' +
+            '</div>';
+          }).join('');
+
+          actEls = acts.map(function (a) { return document.getElementById(a.id); });
+          streakEls = acts.map(function (a) { return document.getElementById(a.id + '-streak'); });
+        },
+        render: function (t, progress, frame) {
+          for (var i = 0; i < acts.length; i++) {
+            var a = acts[i];
+            var el = actEls[i];
+            var st = streakEls[i];
+            var local = frame - a.from;
+            if (local < 0 || local > a.dur) {
+              el.style.display = 'none';
+              continue;
+            }
+            el.style.display = 'flex';
+            var enterP = a.disableEnter ? 1 : E.outCubic(E.clamp01(local / 8));
+            var isLast = i === acts.length - 1;
+            var exitStart = a.dur - 6;
+            var exitP = (!isLast && local >= exitStart) ? Math.pow(E.clamp01((local - exitStart) / 6), 3) : 0;
+
+            var tx = 0, ty = 0, sc = 1;
+            if (enterP < 1) {
+              var inv = 1 - enterP;
+              if (a.dir === 'left') tx = inv * 110;
+              else if (a.dir === 'right') tx = -inv * 110;
+              else if (a.dir === 'up') ty = inv * 80;
+              else sc = 1 - inv * 0.08;
+            }
+            if (exitP > 0) {
+              tx -= exitP * 26;
+              sc *= (1 + exitP * 0.018);
+            }
+            var op = a.disableEnter ? 1 : (0.35 + 0.65 * enterP);
+            el.style.opacity = op.toFixed(3);
+            el.style.transform = 'translate3d(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px,0) scale(' + sc.toFixed(4) + ')';
+            st.style.opacity = (!a.disableEnter && a.dir !== 'zoom' && enterP < 0.92) ? ((1 - enterP) * 0.65).toFixed(3) : '0';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

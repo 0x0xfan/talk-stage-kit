@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>三列敲章优势墙 · checklist-stamps</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    .cs-stage {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      background: linear-gradient(180deg, #F7F9FC 0%, #EEF2F7 65%, #E3EAF3 100%);
+      overflow: hidden;
+    }
+    .cs-title {
+      position: absolute;
+      left: 74px;
+      top: 50px;
+      font-size: 24px;
+      font-weight: 900;
+      color: #18181B;
+      letter-spacing: -0.3px;
+    }
+    .cs-card {
+      position: absolute;
+      top: 112px;
+      width: 244px;
+      height: 316px;
+      border-radius: 16px;
+      padding: 20px 18px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+    }
+    .cs-num {
+      align-self: flex-start;
+      font-size: 22px;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .cs-main {
+      font-size: 19px;
+      font-weight: 900;
+      color: #18181B;
+      line-height: 1.25;
+    }
+    .cs-sub {
+      margin-top: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #64748B;
+      line-height: 1.4;
+    }
+    .cs-stamp {
+      padding: 5px 16px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 900;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = window.DemoShell.ease;
+      var COLS = [
+        {
+          left: 74,
+          t0: 10 / 30,
+          title: '无需预存保证金',
+          sub: '零资金占压，按需开通即用',
+          stamp: '零预付',
+          svg:
+            '<svg width="62" height="62" viewBox="0 0 112 112" fill="none">' +
+            '<path d="M 56 16 L 88 28 V 54 C 88 74 73 90 56 97 C 39 90 24 74 24 54 V 28 Z" stroke="#18181B" stroke-width="4.5" fill="#FFFFFF" stroke-linejoin="round"/>' +
+            '<path class="accent-check" d="M 42 56 L 52 67 L 72 44" stroke="#18181B" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '</svg>'
+        },
+        {
+          left: 358,
+          t0: 38 / 30,
+          title: '无需自建服务器',
+          sub: '全托管弹性扩容，免运维',
+          stamp: '免部署',
+          svg:
+            '<svg width="62" height="62" viewBox="0 0 112 112" fill="none">' +
+            '<polygon points="56,18 92,36 56,54 20,36" stroke="#18181B" stroke-width="4.5" fill="#FFFFFF" stroke-linejoin="round"/>' +
+            '<path class="accent-blue" d="M 20 56 L 56 74 L 92 56" stroke="#18181B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '<path class="accent-red" d="M 20 76 L 56 94 L 92 76" stroke="#94A3B8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '</svg>'
+        },
+        {
+          left: 642,
+          t0: 66 / 30,
+          title: '按实际调用结算',
+          sub: '用多少算多少，拒绝闲置浪费',
+          stamp: '真透明',
+          svg:
+            '<svg width="62" height="62" viewBox="0 0 112 112" fill="none">' +
+            '<circle cx="48" cy="52" r="26" stroke="#18181B" stroke-width="4.5" fill="#FFFFFF"/>' +
+            '<path class="accent-red" d="M 39 42 L 48 53 L 57 42 M 40 55 H 56 M 40 62 H 56 M 48 53 V 68" stroke="#94A3B8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '<circle cx="72" cy="68" r="20" class="accent-red" stroke="#94A3B8" stroke-width="4" fill="#FFF7ED"/>' +
+            '<path class="accent-red" d="M 65 62 L 72 70 L 79 62 M 72 70 V 79" stroke="#94A3B8" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '</svg>'
+        }
+      ];
+
+      var titleEl, cardEls = [];
+
+      window.DemoShell.register({
+        duration: 4.2,
+        fps: 30,
+        cues: [
+          { t: 0.33, name: 'pop' },
+          { t: 0.53, name: 'stamp' },
+          { t: 1.27, name: 'pop' },
+          { t: 1.47, name: 'stamp' },
+          { t: 2.2, name: 'pop' },
+          { t: 2.4, name: 'stamp' }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div class="cs-stage">' +
+            '<svg width="960" height="540" style="position:absolute;inset:0;pointer-events:none">' +
+            '<defs><pattern id="grid-cs" width="24" height="24" patternUnits="userSpaceOnUse">' +
+            '<path d="M 10 12 H 14 M 12 10 V 14" stroke="rgba(37,99,235,0.11)" stroke-width="1"/></pattern></defs>' +
+            '<rect width="960" height="540" fill="url(#grid-cs)"/></svg>' +
+            '<div class="cs-title">轻量订阅模式：三大零门槛优势</div>' +
+            '</div>';
+
+          var root = stage.querySelector('.cs-stage');
+          titleEl = root.querySelector('.cs-title');
+
+          COLS.forEach(function (col, idx) {
+            var el = document.createElement('div');
+            el.className = 'cs-card';
+            el.style.left = col.left + 'px';
+            el.innerHTML =
+              '<div class="cs-num">0' + (idx + 1) + '</div>' +
+              '<div>' + col.svg + '</div>' +
+              '<div><div class="cs-main">' + col.title + '</div><div class="cs-sub">' + col.sub + '</div></div>' +
+              '<div class="cs-stamp">' + col.stamp + '</div>';
+            root.appendChild(el);
+            cardEls.push({
+              el: el,
+              num: el.querySelector('.cs-num'),
+              stamp: el.querySelector('.cs-stamp'),
+              checks: el.querySelectorAll('.accent-check'),
+              blues: el.querySelectorAll('.accent-blue'),
+              reds: el.querySelectorAll('.accent-red'),
+              cfg: col
+            });
+          });
+        },
+        render: function (t) {
+          var tp = E.tw(t, 0, 10 / 30, E.outCubic);
+          titleEl.style.opacity = tp.toFixed(3);
+          titleEl.style.transform = 'translate3d(0,' + ((1 - tp) * 10).toFixed(2) + 'px,0)';
+
+          cardEls.forEach(function (c) {
+            var reached = t >= c.cfg.t0;
+            var pop = reached ? E.spring(t, c.cfg.t0, 195, 14) : 0;
+            var stampT0 = c.cfg.t0 + 6 / 30;
+            var stampSpring = t >= stampT0 ? E.spring(t, stampT0, 240, 11) : 0;
+
+            var opacity = reached ? 0.24 + 0.76 * E.clamp01(pop * 1.25) : 0.24;
+            var scale = reached ? 0.94 + 0.06 * pop : 0.94;
+
+            c.el.style.opacity = opacity.toFixed(3);
+            c.el.style.backgroundColor = reached ? '#FFFFFF' : 'rgba(255,255,255,0.72)';
+            c.el.style.border = '2px solid ' + (reached ? '#18181B' : 'rgba(148,163,184,0.4)');
+            c.el.style.boxShadow = reached ? '0 14px 30px rgba(15,23,42,0.11)' : 'none';
+            c.el.style.transform = 'scale(' + scale.toFixed(4) + ')';
+
+            c.num.style.color = reached ? 'rgba(217,72,30,0.26)' : 'rgba(148,163,184,0.28)';
+            c.stamp.style.border = '2px solid ' + (reached ? '#15803D' : '#94A3B8');
+            c.stamp.style.backgroundColor = reached ? '#F0FDF4' : '#F8FAFC';
+            c.stamp.style.color = reached ? '#15803D' : '#94A3B8';
+            c.stamp.style.transform = 'rotate(-3deg) scale(' + (0.8 + 0.2 * stampSpring).toFixed(4) + ')';
+
+            for (var i = 0; i < c.checks.length; i++) c.checks[i].setAttribute('stroke', reached ? '#15803D' : '#18181B');
+            for (var j = 0; j < c.blues.length; j++) c.blues[j].setAttribute('stroke', reached ? '#2563EB' : '#18181B');
+            for (var k = 0; k < c.reds.length; k++) c.reds[k].setAttribute('stroke', reached ? '#D9481E' : '#94A3B8');
+          });
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,212 @@
+#!/usr/bin/env node
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const ROOT = path.resolve(__dirname, '..');
+
+const EXPECTED_SLUGS = [
+  'funnel-tiers',
+  'vs-split-verdict',
+  'checklist-stamps',
+  'left-verdict-rows',
+  'horizontal-flow-chain',
+  'crosshair-quadrant',
+  'hazard-redline-board',
+  'minimal-equation',
+  'tactile-calculator',
+  'balance-scale-lever',
+  'full-bleed-number',
+  'counter-compare-bars',
+  'triple-charge-overlay',
+  'visual-collage-beat',
+  'spotlight-zoom-split',
+  'vox-paper-clash',
+  'dual-phone-clash',
+  'phone-scroll-callout',
+  'optical-loupe-inspect',
+  'dropdown-formula-split',
+  'chapter-slate-minimal',
+  'perspective-plane-3d',
+  'parallax-layer-stack',
+  'split-blade-wipe',
+  'whip-pan-transition',
+  'mask-reveal-headline',
+  'hand-drawn-markers',
+  'kinetic-caption-styles',
+];
+
+const VALID_CATEGORIES = new Set([
+  '逻辑版式',
+  '数据算账',
+  '证据推拉',
+  '空间光学',
+  '标题标注',
+  '警示互动',
+]);
+
+const REQUIRED_FRONTMATTER = [
+  'name',
+  '标题',
+  '优先级',
+  '类别',
+  '语义',
+  '输入',
+  '时长',
+  '能量',
+  '代码',
+  'demo',
+  '一句话',
+];
+
+const FORBIDDEN_TERMS = [
+  '闲鱼',
+  '咸鱼',
+  '108计',
+  '阿奇索',
+  '闲管家',
+  '瑞幸代下单',
+  '鱼小铺',
+  '拼豆',
+  '小红书引流',
+  '卡券甄选',
+  '卡卡西',
+];
+
+function parseFrontmatter(raw) {
+  const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  if (!match) return null;
+  const map = {};
+  for (const line of match[1].split(/\r?\n/)) {
+    const t = line.trim();
+    if (!t || t.startsWith('#')) continue;
+    const idx = t.indexOf(':');
+    if (idx === -1) continue;
+    const k = t.slice(0, idx).trim();
+    let v = t.slice(idx + 1).trim();
+    if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
+      v = v.slice(1, -1);
+    }
+    map[k] = v;
+  }
+  return map;
+}
+
+function walkFiles(dir, out = []) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === 'node_modules' || entry.name === '.git') continue;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      walkFiles(full, out);
+    } else if (/\.(md|ts|tsx|html|js|mjs|css|json|svg)$/i.test(entry.name)) {
+      out.push(full);
+    }
+  }
+  return out;
+}
+
+const errors = [];
+
+// 1. 28 卡三件套完整性与合约检查
+for (const slug of EXPECTED_SLUGS) {
+  const mdPath = path.join(ROOT, 'references', 'cards', `${slug}.md`);
+  const tsxPath = path.join(ROOT, 'template', 'cards', `${slug}.tsx`);
+  const htmlPath = path.join(ROOT, 'demos', slug, 'index.html');
+
+  if (!fs.existsSync(mdPath)) {
+    errors.push(`[MISSING] references/cards/${slug}.md`);
+  } else {
+    const mdRaw = fs.readFileSync(mdPath, 'utf8');
+    const fm = parseFrontmatter(mdRaw);
+    if (!fm) {
+      errors.push(`[FRONTMATTER] ${slug}.md 缺少 YAML Frontmatter`);
+    } else {
+      for (const k of REQUIRED_FRONTMATTER) {
+        if (!fm[k]) errors.push(`[FRONTMATTER] ${slug}.md 缺少字段: ${k}`);
+      }
+      if (fm.name && fm.name !== slug) {
+        errors.push(`[FRONTMATTER] ${slug}.md name=${fm.name} 与文件名不一致`);
+      }
+      if (fm['类别'] && !VALID_CATEGORIES.has(fm['类别'])) {
+        errors.push(`[FRONTMATTER] ${slug}.md 类别="${fm['类别']}" 不在枚举内`);
+      }
+    }
+  }
+
+  if (!fs.existsSync(tsxPath)) {
+    errors.push(`[MISSING] template/cards/${slug}.tsx`);
+  } else {
+    const tsxRaw = fs.readFileSync(tsxPath, 'utf8');
+    const imports = [...tsxRaw.matchAll(/import\s+[\s\S]*?from\s+['"]([^'"]+)['"]/g)].map(
+      (m) => m[1],
+    );
+    for (const imp of imports) {
+      if (imp !== 'react' && imp !== 'remotion') {
+        errors.push(`[TSX-IMPORT] ${slug}.tsx 禁止外部依赖 import "${imp}"`);
+      }
+    }
+    if (!/export\s+const\s+meta\s*=/.test(tsxRaw)) {
+      errors.push(`[TSX-CONTRACT] ${slug}.tsx 缺少 export const meta`);
+    }
+    if (!/export\s+default\s+function\s+/.test(tsxRaw)) {
+      errors.push(`[TSX-CONTRACT] ${slug}.tsx 缺少 export default function`);
+    }
+    if (/Math\.random\s*\(|Date\.now\s*\(|new\s+Date\s*\(/.test(tsxRaw)) {
+      errors.push(`[TSX-DETERMINISM] ${slug}.tsx 严禁使用 Math.random / Date.now / new Date`);
+    }
+    if (/https?:\/\//i.test(tsxRaw)) {
+      errors.push(`[TSX-OFFLINE] ${slug}.tsx 禁止出现外网 URL`);
+    }
+  }
+
+  if (!fs.existsSync(htmlPath)) {
+    errors.push(`[MISSING] demos/${slug}/index.html`);
+  } else {
+    const htmlRaw = fs.readFileSync(htmlPath, 'utf8');
+    if (/https?:\/\//i.test(htmlRaw)) {
+      errors.push(`[DEMO-OFFLINE] demos/${slug}/index.html 禁止外网 CDN/URL`);
+    }
+    if (!htmlRaw.includes('../_lib/demo-shell.js')) {
+      errors.push(`[DEMO-CONTRACT] demos/${slug}/index.html 缺少 ../_lib/demo-shell.js`);
+    }
+    if (!htmlRaw.includes('DemoShell.register')) {
+      errors.push(`[DEMO-CONTRACT] demos/${slug}/index.html 缺少 DemoShell.register`);
+    }
+  }
+}
+
+// 2. 全仓脱敏扫描（跳过 scripts/verify-repo.mjs 自身词表）
+const allFiles = walkFiles(ROOT);
+for (const fp of allFiles) {
+  const rel = path.relative(ROOT, fp).replace(/\\/g, '/');
+  if (rel === 'scripts/verify-repo.mjs') continue;
+  const txt = fs.readFileSync(fp, 'utf8');
+  for (const term of FORBIDDEN_TERMS) {
+    if (txt.includes(term)) {
+      errors.push(`[SANITIZE] ${rel} 包含内部敏感词 "${term}"`);
+    }
+  }
+}
+
+// 3. 画廊 catalog.js 同步校验
+const catalogJsPath = path.join(ROOT, 'gallery', 'catalog.js');
+if (!fs.existsSync(catalogJsPath)) {
+  errors.push('[GALLERY] 缺少 gallery/catalog.js，请先运行 npm run build:gallery');
+} else {
+  const catText = fs.readFileSync(catalogJsPath, 'utf8');
+  for (const slug of EXPECTED_SLUGS) {
+    if (!catText.includes(`"slug":"${slug}"`)) {
+      errors.push(`[GALLERY] gallery/catalog.js 缺少卡片 "${slug}"，请重跑 build-gallery.mjs`);
+    }
+  }
+}
+
+if (errors.length > 0) {
+  console.error(`\n[verify-repo] FAILED with ${errors.length} error(s):\n`);
+  for (const err of errors) console.error(`  - ${err}`);
+  process.exit(1);
+}
+
+console.log(`[verify-repo] PASS: 28 cards complete, TSX/HTML contracts valid, gallery synced, 0 forbidden terms.`);

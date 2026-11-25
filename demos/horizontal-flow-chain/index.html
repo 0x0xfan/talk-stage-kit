@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>三步动作链路流 · horizontal-flow-chain</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    .hf-stage {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      background: linear-gradient(180deg, #F7F9FC 0%, #EEF2F7 65%, #E3EAF3 100%);
+      overflow: hidden;
+    }
+    .hf-title {
+      position: absolute;
+      left: 70px;
+      top: 56px;
+      font-size: 24px;
+      font-weight: 900;
+      color: #18181B;
+      letter-spacing: -0.3px;
+    }
+    .hf-node {
+      position: absolute;
+      text-align: center;
+    }
+    .hf-node-title {
+      margin-top: 14px;
+      font-size: 17px;
+      font-weight: 900;
+      color: #18181B;
+      white-space: nowrap;
+    }
+    .hf-node-sub {
+      margin-top: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #64748B;
+      white-space: nowrap;
+    }
+    .hf-phone {
+      position: absolute;
+      left: 682px;
+      top: 132px;
+      width: 156px;
+      height: 250px;
+      background: #FFFFFF;
+      border: 4.5px solid #18181B;
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .hf-notch {
+      position: absolute;
+      top: 10px;
+      width: 44px;
+      height: 7px;
+      background: #18181B;
+      border-radius: 999px;
+    }
+    .hf-phone-code {
+      margin-top: 10px;
+      font-size: 38px;
+      font-weight: 900;
+      color: #D9481E;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .hf-phone-status {
+      margin-top: 18px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .hf-arrow {
+      position: absolute;
+      top: 190px;
+      width: 122px;
+      height: 62px;
+    }
+    .hf-arrow-label {
+      position: absolute;
+      top: 2px;
+      width: 122px;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #D9481E;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = window.DemoShell.ease;
+      var titleEl, n1El, n2El, phoneEl, codeEl, statusEl, arrows = [];
+
+      window.DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { t: 0.27, name: 'pop' },
+          { t: 1.05, name: 'swipe' },
+          { t: 1.33, name: 'pop' },
+          { t: 2.18, name: 'swipe' },
+          { t: 2.47, name: 'ding' }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div class="hf-stage">' +
+            '<svg width="960" height="540" style="position:absolute;inset:0;pointer-events:none">' +
+            '<defs><pattern id="grid-hf" width="24" height="24" patternUnits="userSpaceOnUse">' +
+            '<path d="M 10 12 H 14 M 12 10 V 14" stroke="rgba(37,99,235,0.11)" stroke-width="1"/></pattern></defs>' +
+            '<rect width="960" height="540" fill="url(#grid-hf)"/></svg>' +
+            '<div class="hf-title">为什么这套自动化服务能秒级响应？</div>' +
+            '<div class="hf-node hf-n1" style="left:74px;top:186px;width:152px">' +
+            '<svg width="62" height="62" viewBox="0 0 112 112" fill="none" style="margin:0 auto;display:block">' +
+            '<circle cx="56" cy="56" r="44" stroke="#18181B" stroke-width="4.5" fill="#FFFFFF"/>' +
+            '<polygon class="accent-fill" points="62,22 34,60 54,60 48,90 78,50 58,50" fill="#94A3B8" stroke="#18181B" stroke-width="3" stroke-linejoin="round"/>' +
+            '</svg>' +
+            '<div class="hf-node-title">用户触发请求</div>' +
+            '<div class="hf-node-sub">前端埋点一键发起</div>' +
+            '</div>' +
+            '<div class="hf-node hf-n2" style="left:360px;top:186px;width:170px">' +
+            '<svg width="62" height="62" viewBox="0 0 112 112" fill="none" style="margin:0 auto;display:block">' +
+            '<circle cx="56" cy="56" r="44" stroke="#18181B" stroke-width="4.5" fill="#FFFFFF"/>' +
+            '<path class="accent-stroke" d="M 46 66 L 66 46 M 38 56 L 48 46 C 54 40, 64 40, 70 46 C 76 52, 76 62, 70 68 L 60 78 M 74 56 L 64 66 C 58 72, 48 72, 42 66 C 36 60, 36 50, 42 44 L 52 34" stroke="#94A3B8" stroke-width="4.5" stroke-linecap="round"/>' +
+            '</svg>' +
+            '<div class="hf-node-title">网关鉴权路由</div>' +
+            '<div class="hf-node-sub">校验签名并智能分发</div>' +
+            '</div>' +
+            '<div class="hf-phone">' +
+            '<div class="hf-notch"></div>' +
+            '<div style="font-size:13px;font-weight:800;color:#64748B;letter-spacing:0.8px">实时回执</div>' +
+            '<div class="hf-phone-code">28ms</div>' +
+            '<div class="hf-phone-status">● 服务状态正常</div>' +
+            '</div>' +
+            '<div class="hf-arrow hf-a1" style="left:234px">' +
+            '<div class="hf-arrow-label">加密透传</div>' +
+            '<svg width="122" height="44" viewBox="0 0 230 80" fill="none" style="margin-top:18px;overflow:visible">' +
+            '<path class="arc-bg" d="M 12 36 Q 115 10 212 36" pathLength="100" stroke="#18181B" stroke-width="4.5" stroke-dasharray="10 8" stroke-linecap="round"/>' +
+            '<path class="arc-fg" d="M 12 36 Q 115 10 212 36" pathLength="100" stroke="#D9481E" stroke-width="4.5" stroke-dasharray="100" stroke-dashoffset="100" stroke-linecap="round" opacity="0.75"/>' +
+            '<path class="arc-head" d="M 192 22 L 216 37 L 190 48" stroke="#18181B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '</svg></div>' +
+            '<div class="hf-arrow hf-a2" style="left:540px">' +
+            '<div class="hf-arrow-label">并发直连</div>' +
+            '<svg width="122" height="44" viewBox="0 0 230 80" fill="none" style="margin-top:18px;overflow:visible">' +
+            '<path class="arc-bg" d="M 12 36 Q 115 10 212 36" pathLength="100" stroke="#18181B" stroke-width="4.5" stroke-dasharray="10 8" stroke-linecap="round"/>' +
+            '<path class="arc-fg" d="M 12 36 Q 115 10 212 36" pathLength="100" stroke="#D9481E" stroke-width="4.5" stroke-dasharray="100" stroke-dashoffset="100" stroke-linecap="round" opacity="0.75"/>' +
+            '<path class="arc-head" d="M 192 22 L 216 37 L 190 48" stroke="#18181B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '</svg></div>' +
+            '</div>';
+
+          titleEl = stage.querySelector('.hf-title');
+          n1El = stage.querySelector('.hf-n1');
+          n2El = stage.querySelector('.hf-n2');
+          phoneEl = stage.querySelector('.hf-phone');
+          codeEl = stage.querySelector('.hf-phone-code');
+          statusEl = stage.querySelector('.hf-phone-status');
+          ['.hf-a1', '.hf-a2'].forEach(function (sel, i) {
+            var el = stage.querySelector(sel);
+            arrows.push({
+              el: el,
+              bg: el.querySelector('.arc-bg'),
+              fg: el.querySelector('.arc-fg'),
+              head: el.querySelector('.arc-head'),
+              t0: (i === 0 ? 30 : 64) / 30
+            });
+          });
+        },
+        render: function (t) {
+          var tp = E.tw(t, 0, 0.4, E.outCubic);
+          titleEl.style.opacity = tp.toFixed(3);
+          titleEl.style.transform = 'translate3d(0,' + ((1 - tp) * 10).toFixed(2) + 'px,0)';
+
+          var t1 = 8 / 30, t2 = 40 / 30, t3 = 74 / 30;
+          var r1 = t >= t1, r2 = t >= t2, r3 = t >= t3;
+          var p1 = r1 ? E.spring(t, t1, 170, 16) : 0;
+          var p2 = r2 ? E.spring(t, t2, 170, 16) : 0;
+          var p3 = r3 ? E.spring(t, t3, 170, 16) : 0;
+
+          n1El.style.opacity = (r1 ? 0.24 + 0.76 * E.clamp01(p1 * 1.2) : 0.24).toFixed(3);
+          n1El.style.transform = 'scale(' + (r1 ? 0.96 + 0.04 * p1 : 0.96).toFixed(4) + ')';
+          n1El.querySelector('.accent-fill').setAttribute('fill', r1 ? '#D9481E' : '#94A3B8');
+
+          n2El.style.opacity = (r2 ? 0.24 + 0.76 * E.clamp01(p2 * 1.2) : 0.24).toFixed(3);
+          n2El.style.transform = 'scale(' + (r2 ? 0.96 + 0.04 * p2 : 0.96).toFixed(4) + ')';
+          n2El.querySelector('.accent-stroke').setAttribute('stroke', r2 ? '#D9481E' : '#94A3B8');
+
+          phoneEl.style.opacity = (r3 ? 0.24 + 0.76 * E.clamp01(p3 * 1.2) : 0.24).toFixed(3);
+          phoneEl.style.transform = 'scale(' + (r3 ? 0.96 + 0.04 * p3 : 0.96).toFixed(4) + ')';
+          phoneEl.style.boxShadow = r3 ? '0 16px 34px rgba(24,24,27,0.16)' : 'none';
+
+          var msP = E.tw(t, t3, 0.6, E.outCubic);
+          var msVal = Math.round(E.lerp(180, 28, msP));
+          codeEl.textContent = r3 ? (msVal + 'ms') : '28ms';
+          statusEl.style.backgroundColor = r3 ? '#F0FDF4' : '#F1F5F9';
+          statusEl.style.color = r3 ? '#15803D' : '#64748B';
+
+          arrows.forEach(function (a) {
+            var grow = E.tw(t, a.t0, 16 / 30, E.outCubic);
+            a.el.style.opacity = (0.24 + 0.76 * grow).toFixed(3);
+            a.bg.setAttribute('opacity', grow > 0.02 ? '1' : '0.25');
+            a.fg.setAttribute('stroke-dashoffset', (100 * (1 - grow)).toFixed(1));
+            a.head.setAttribute('opacity', E.clamp01((grow - 0.55) / 0.45).toFixed(3));
+          });
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

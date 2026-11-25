@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>counter-compare-bars · 双栏滚轮柱状对比</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage.cc-stage {
+      background: linear-gradient(180deg, #F7F9FC 0%, #E6ECF5 100%);
+      color: #18181B;
+    }
+    .cc-dots {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(15, 23, 42, 0.05) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+    }
+    .cc-col {
+      position: absolute;
+      top: 44px;
+      width: 360px;
+      height: 382px;
+    }
+    .cc-label {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 25px;
+      font-weight: 800;
+      color: #18181B;
+      white-space: nowrap;
+    }
+    .cc-num {
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 58px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -1.5px;
+      white-space: nowrap;
+    }
+    .cc-bar-slot {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 8px;
+      height: 196px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .cc-bar {
+      width: 168px;
+      height: 0;
+      border-radius: 10px 10px 0 0;
+      box-shadow: 0 -6px 18px rgba(15, 23, 42, 0.08);
+    }
+    .cc-base {
+      position: absolute;
+      left: 20px;
+      right: 20px;
+      bottom: 4px;
+      height: 3.5px;
+      background: #18181B;
+    }
+    .cc-verdict-wrap {
+      position: absolute;
+      left: 80px;
+      right: 80px;
+      top: 446px;
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cc-verdict {
+      font-size: 32px;
+      font-weight: 900;
+      color: #D9481E;
+      letter-spacing: 1px;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage" class="cc-stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var VAL_A = 180;
+      var VAL_B = 12;
+      var MAX_V = 180;
+      var BAR_MAX = 196;
+      var els = {};
+
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { t: 0.05, name: 'swipe', vol: 0.8 },
+          { t: 0.35, name: 'tick', vol: 0.7 },
+          { t: 0.85, name: 'tick', vol: 0.7 },
+          { t: 1.35, name: 'tick', vol: 0.7 },
+          { t: 1.75, name: 'stamp', vol: 0.95 }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div class="cc-dots"></div>' +
+            '<div class="cc-col" style="left:76px">' +
+              '<div class="cc-label" id="ccLabelL">人工逐条整理</div>' +
+              '<div class="cc-num" id="ccNumL" style="color:#D9481E">0 分钟</div>' +
+              '<div class="cc-bar-slot"><div class="cc-bar" id="ccBarL" style="background:#D9481E"></div></div>' +
+              '<div class="cc-base" id="ccBaseL" style="transform-origin:left center"></div>' +
+            '</div>' +
+            '<div class="cc-col" style="left:524px">' +
+              '<div class="cc-label" id="ccLabelR">自动化管线</div>' +
+              '<div class="cc-num" id="ccNumR" style="color:#2563EB">0 分钟</div>' +
+              '<div class="cc-bar-slot"><div class="cc-bar" id="ccBarR" style="background:#2563EB"></div></div>' +
+              '<div class="cc-base" id="ccBaseR" style="transform-origin:right center"></div>' +
+            '</div>' +
+            '<div class="cc-verdict-wrap"><div class="cc-verdict" id="ccVerdict">处理效率直接提升 15 倍</div></div>';
+
+          els.labelL = stage.querySelector('#ccLabelL');
+          els.labelR = stage.querySelector('#ccLabelR');
+          els.numL = stage.querySelector('#ccNumL');
+          els.numR = stage.querySelector('#ccNumR');
+          els.barL = stage.querySelector('#ccBarL');
+          els.barR = stage.querySelector('#ccBarR');
+          els.baseL = stage.querySelector('#ccBaseL');
+          els.baseR = stage.querySelector('#ccBaseR');
+          els.verdict = stage.querySelector('#ccVerdict');
+        },
+        render: function (t) {
+          var sL = E.tw(t, 0, 0.6, E.outBack);
+          var sR = E.tw(t, 0.13, 0.6, E.outBack);
+
+          els.labelL.style.opacity = E.clamp01(sL * 2.4).toFixed(3);
+          els.labelL.style.transform = 'translate3d(' + (-90 * (1 - sL)).toFixed(2) + 'px,0,0)';
+          els.baseL.style.transform = 'scaleX(' + E.clamp01(sL * 1.2).toFixed(4) + ')';
+
+          els.labelR.style.opacity = E.clamp01(sR * 2.4).toFixed(3);
+          els.labelR.style.transform = 'translate3d(' + (90 * (1 - sR)).toFixed(2) + 'px,0,0)';
+          els.baseR.style.transform = 'scaleX(' + E.clamp01(sR * 1.2).toFixed(4) + ')';
+
+          var rollP = E.tw(t, 0.33, 1.33, E.outCubic);
+          els.numL.textContent = Math.round(VAL_A * rollP) + ' 分钟';
+          els.numR.textContent = Math.round(VAL_B * rollP) + ' 分钟';
+
+          els.barL.style.height = (rollP > 0 ? Math.max(12, BAR_MAX * (VAL_A / MAX_V) * rollP) : 0).toFixed(1) + 'px';
+          els.barR.style.height = (rollP > 0 ? Math.max(12, BAR_MAX * (VAL_B / MAX_V) * rollP) : 0).toFixed(1) + 'px';
+
+          var verdictT = 1.73;
+          if (t < verdictT) {
+            els.verdict.style.opacity = '0';
+          } else {
+            var st = E.clamp01((t - verdictT) / 0.6);
+            if (st < 0.42) {
+              var q = Math.pow(st / 0.42, 3);
+              els.verdict.style.opacity = E.clamp01(q * 3).toFixed(3);
+              els.verdict.style.transform = 'scale(' + (2.2 - 1.2 * q).toFixed(3) + ') rotate(' + (-8 + 5 * q).toFixed(2) + 'deg)';
+            } else if (st < 1) {
+              var after = (st - 0.42) / 0.58;
+              var amp = 4.5 * Math.pow(1 - after, 2);
+              var sx = Math.sin(after * 22) * amp;
+              var sy = Math.cos(after * 19) * amp;
+              var sc = 1 - 0.05 * Math.sin(after * Math.PI) * (1 - after);
+              els.verdict.style.opacity = '1';
+              els.verdict.style.transform =
+                'translate3d(' + sx.toFixed(2) + 'px,' + sy.toFixed(2) + 'px,0) scale(' + sc.toFixed(3) + ') rotate(' + (-3 * (1 - after)).toFixed(2) + 'deg)';
+            } else {
+              els.verdict.style.opacity = '1';
+              els.verdict.style.transform = 'scale(1) rotate(0deg)';
+            }
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

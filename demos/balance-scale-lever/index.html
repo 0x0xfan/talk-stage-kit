@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>balance-scale-lever · 动态物理天平杠杆</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage.bs-stage {
+      background: linear-gradient(165deg, #F7F9FC 0%, #E3EAF3 100%);
+      color: #18181B;
+    }
+    .bs-dots {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(37, 99, 235, 0.09) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+    }
+    .bs-headline {
+      position: absolute;
+      left: 60px;
+      right: 60px;
+      top: 46px;
+      text-align: center;
+      font-size: 25px;
+      font-weight: 900;
+      color: #18181B;
+    }
+    .bs-svg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .bs-pan {
+      position: absolute;
+      width: 256px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.94);
+      padding: 15px 16px;
+      border-radius: 12px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+    }
+    .bs-pan-val {
+      font-weight: 900;
+      line-height: 1.1;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .bs-pan-sub {
+      margin-top: 6px;
+      font-size: 14.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .bs-verdict-wrap {
+      position: absolute;
+      left: 160px;
+      right: 160px;
+      top: 406px;
+      text-align: center;
+    }
+    .bs-verdict {
+      display: inline-block;
+      font-size: 34px;
+      font-weight: 900;
+      color: #D9481E;
+      letter-spacing: 1.2px;
+      background: rgba(255, 255, 255, 0.88);
+      padding: 6px 26px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(217, 72, 30, 0.25);
+      box-shadow: 0 8px 20px rgba(217, 72, 30, 0.12);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage" class="bs-stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var PIVOT_X = 480;
+      var PIVOT_Y = 200;
+      var ARM_LEN = 215;
+      var TIP_T = 1.0;
+      var VERDICT_T = 2.7;
+      var els = {};
+
+      DemoShell.register({
+        duration: 5.0,
+        fps: 30,
+        cues: [
+          { t: 0.12, name: 'pop', vol: 0.85 },
+          { t: 1.0, name: 'whoosh', vol: 0.9 },
+          { t: 2.7, name: 'stamp', vol: 0.95 }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div class="bs-dots"></div>' +
+            '<div class="bs-headline" id="bsHead">单次买断小单 vs 年度订阅复购池</div>' +
+            '<svg class="bs-svg" id="bsSvg" width="960" height="540" viewBox="0 0 960 540">' +
+              '<path d="M 480 200 L 458 348 H 502 Z" fill="#CBD5E1"></path>' +
+              '<rect x="410" y="348" width="140" height="8" rx="4" fill="#64748B"></rect>' +
+              '<line id="bsBeam" x1="265" y1="200" x2="695" y2="200" stroke="#18181B" stroke-width="6" stroke-linecap="round"></line>' +
+              '<circle cx="480" cy="200" r="11" fill="#D9481E"></circle>' +
+              '<circle cx="480" cy="200" r="4" fill="#FFFFFF"></circle>' +
+              '<line id="bsRopeL" x1="265" y1="200" x2="265" y2="242" stroke="#64748B" stroke-width="2.5"></line>' +
+              '<line id="bsRopeR" x1="695" y1="200" x2="695" y2="242" stroke="#64748B" stroke-width="2.5"></line>' +
+            '</svg>' +
+            '<div class="bs-pan" id="bsPanL" style="border-top:4px solid #64748B">' +
+              '<div class="bs-pan-val" style="font-size:30px;color:#64748B">28 元/次</div>' +
+              '<div class="bs-pan-sub" style="color:#475569">单次买断小单 · 停手归零</div>' +
+            '</div>' +
+            '<div class="bs-pan" id="bsPanR" style="border-top:4px solid #D9481E">' +
+              '<div class="bs-pan-val" style="font-size:28px;color:#D9481E">320 元 × 12 期</div>' +
+              '<div class="bs-pan-sub" style="color:#18181B">年度订阅复购池 · 长期留存复利</div>' +
+            '</div>' +
+            '<div class="bs-verdict-wrap" id="bsVerdictWrap"><div class="bs-verdict">总产出相差 137 倍</div></div>';
+
+          els.head = stage.querySelector('#bsHead');
+          els.svg = stage.querySelector('#bsSvg');
+          els.beam = stage.querySelector('#bsBeam');
+          els.ropeL = stage.querySelector('#bsRopeL');
+          els.ropeR = stage.querySelector('#bsRopeR');
+          els.panL = stage.querySelector('#bsPanL');
+          els.panR = stage.querySelector('#bsPanR');
+          els.verdict = stage.querySelector('#bsVerdictWrap');
+        },
+        render: function (t, _p, frame) {
+          var enter = E.spring(t, 0, 170, 16);
+          els.head.style.opacity = E.clamp01(enter * 1.4).toFixed(3);
+          els.head.style.transform = 'translate3d(0,' + ((1 - enter) * 10).toFixed(1) + 'px,0)';
+          els.svg.style.opacity = E.clamp01(enter * 1.4).toFixed(3);
+          els.panL.style.opacity = E.clamp01(enter * 1.4).toFixed(3);
+          els.panR.style.opacity = E.clamp01(enter * 1.4).toFixed(3);
+
+          var tipSpring = t < TIP_T ? 0 : E.spring(t, TIP_T, 125, 11);
+          var idleSway = Math.sin(frame * 0.085) * 1.4;
+          var angleDeg = idleSway + 11.5 * tipSpring;
+          var rad = (angleDeg * Math.PI) / 180;
+
+          var lx = PIVOT_X - Math.cos(rad) * ARM_LEN;
+          var ly = PIVOT_Y - Math.sin(rad) * ARM_LEN;
+          var rx = PIVOT_X + Math.cos(rad) * ARM_LEN;
+          var ry = PIVOT_Y + Math.sin(rad) * ARM_LEN;
+
+          els.beam.setAttribute('x1', lx.toFixed(2));
+          els.beam.setAttribute('y1', ly.toFixed(2));
+          els.beam.setAttribute('x2', rx.toFixed(2));
+          els.beam.setAttribute('y2', ry.toFixed(2));
+
+          els.ropeL.setAttribute('x1', lx.toFixed(2));
+          els.ropeL.setAttribute('y1', ly.toFixed(2));
+          els.ropeL.setAttribute('x2', lx.toFixed(2));
+          els.ropeL.setAttribute('y2', (ly + 42).toFixed(2));
+
+          els.ropeR.setAttribute('x1', rx.toFixed(2));
+          els.ropeR.setAttribute('y1', ry.toFixed(2));
+          els.ropeR.setAttribute('x2', rx.toFixed(2));
+          els.ropeR.setAttribute('y2', (ry + 42).toFixed(2));
+
+          els.panL.style.left = (lx - 128).toFixed(1) + 'px';
+          els.panL.style.top = (ly + 42).toFixed(1) + 'px';
+          els.panR.style.left = (rx - 128).toFixed(1) + 'px';
+          els.panR.style.top = (ry + 42).toFixed(1) + 'px';
+
+          if (t < VERDICT_T - 0.05) {
+            els.verdict.style.opacity = '0';
+          } else {
+            var vPop = E.spring(t, VERDICT_T, 195, 14);
+            els.verdict.style.opacity = E.clamp01(vPop * 1.25).toFixed(3);
+            els.verdict.style.transform = 'scale(' + (0.86 + 0.14 * vPop).toFixed(4) + ')';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

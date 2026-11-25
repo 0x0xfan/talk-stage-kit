@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>triple-charge-overlay · 居中柔焦三连互动卡</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage.tc3-stage {
+      background: linear-gradient(160deg, #F7F9FC 0%, #E3EAF3 100%);
+      color: #18181B;
+    }
+    .tc3-bg-mock {
+      position: absolute;
+      inset: 34px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      opacity: 0.45;
+      pointer-events: none;
+    }
+    .tc3-mock-box {
+      border-radius: 18px;
+      background: #FFFFFF;
+      border: 1.5px solid rgba(15, 23, 42, 0.08);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .tc3-overlay {
+      position: absolute;
+      inset: 0;
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tc3-card {
+      position: relative;
+      width: 590px;
+      background: rgba(255, 255, 255, 0.97);
+      border: 2px solid rgba(251, 114, 153, 0.44);
+      border-radius: 20px;
+      box-shadow: 0 22px 54px rgba(15, 23, 42, 0.28);
+      padding: 28px 28px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+    .tc3-track-area {
+      position: relative;
+      width: 532px;
+      height: 142px;
+    }
+    .tc3-node {
+      position: absolute;
+      top: 0;
+      width: 128px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .tc3-circle {
+      position: relative;
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      background: #F8FAFC;
+      border: 2.5px solid rgba(148, 163, 184, 0.42);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tc3-label {
+      font-size: 21px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #64748B;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+    .tc3-cursor {
+      position: absolute;
+      left: 0;
+      top: 0;
+      filter: drop-shadow(0 4px 8px rgba(15, 23, 42, 0.28));
+      pointer-events: none;
+    }
+    .tc3-pill {
+      font-size: 17.5px;
+      font-weight: 900;
+      color: #18181B;
+      background: rgba(250, 204, 21, 0.34);
+      border: 1.5px solid rgba(250, 204, 21, 0.72);
+      padding: 7px 20px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage" class="tc3-stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var T1 = 0.4;
+      var T2 = 1.13;
+      var T3 = 1.93;
+      var CHARGE_END = 2.93;
+      var R_RING = 42;
+      var CIRC = 2 * Math.PI * R_RING;
+      var els = { rays: [] };
+
+      function lerpStops(t, times, vals) {
+        if (t <= times[0]) return vals[0];
+        for (var i = 0; i < times.length - 1; i++) {
+          if (t <= times[i + 1]) {
+            var span = Math.max(0.0001, times[i + 1] - times[i]);
+            var p = E.inOutCubic((t - times[i]) / span);
+            return E.lerp(vals[i], vals[i + 1], p);
+          }
+        }
+        return vals[vals.length - 1];
+      }
+
+      DemoShell.register({
+        duration: 5.0,
+        fps: 30,
+        cues: [
+          { t: 0.08, name: 'pop', vol: 0.8 },
+          { t: 0.4, name: 'click', vol: 0.95 },
+          { t: 1.13, name: 'click', vol: 0.95 },
+          { t: 1.98, name: 'tick', vol: 0.8 },
+          { t: 2.9, name: 'ding', vol: 0.9 },
+          { t: 2.95, name: 'stamp', vol: 0.85 }
+        ],
+        setup: function (stage) {
+          var raySvg = '';
+          for (var d = 0; d < 8; d++) {
+            raySvg += '<line id="tc3Ray' + d + '" x1="53" y1="53" x2="53" y2="53" stroke="#FB7299" stroke-width="2.5" stroke-linecap="round" opacity="0"></line>';
+          }
+
+          stage.innerHTML =
+            '<div class="tc3-bg-mock">' +
+              '<div class="tc3-mock-box">' +
+                '<div style="width:58%;height:22px;border-radius:6px;background:#CBD5E1"></div>' +
+                '<div style="width:88%;height:14px;border-radius:4px;background:#E2E8F0"></div>' +
+                '<div style="width:76%;height:14px;border-radius:4px;background:#E2E8F0"></div>' +
+                '<div style="margin-top:18px;height:160px;border-radius:12px;background:#F1F5F9"></div>' +
+              '</div>' +
+              '<div class="tc3-mock-box">' +
+                '<div style="width:48%;height:22px;border-radius:6px;background:#CBD5E1"></div>' +
+                '<div style="height:64px;border-radius:12px;background:#FEE2E2"></div>' +
+                '<div style="height:64px;border-radius:12px;background:#DBEAFE"></div>' +
+                '<div style="height:64px;border-radius:12px;background:#DCFCE7"></div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="tc3-overlay" id="tc3Overlay">' +
+              '<div class="tc3-card" id="tc3Card">' +
+                '<div class="tc3-track-area">' +
+                  '<svg width="532" height="142" viewBox="0 0 532 142" style="position:absolute;inset:0;pointer-events:none">' +
+                    '<line x1="108" y1="48" x2="424" y2="48" stroke="rgba(100,116,139,0.24)" stroke-width="2.5" stroke-dasharray="6 6"></line>' +
+                    '<line id="tc3Line" x1="108" y1="48" x2="108" y2="48" stroke="#FB7299" stroke-width="3.5" stroke-linecap="round"></line>' +
+                  '</svg>' +
+                  '<div class="tc3-node" style="left:44px">' +
+                    '<div class="tc3-circle" id="tc3Cir0">' +
+                      '<svg width="38" height="38" viewBox="0 0 64 64" fill="none">' +
+                        '<path id="tc3LikeA" d="M22 28 L31 10 C34 10 38 14 36 22 L35 26 H50 C54 26 56 30 55 34 L51 50 C50 53 47 55 43 55 H22 Z" fill="#94A3B8"></path>' +
+                        '<rect id="tc3LikeB" x="10" y="28" width="9" height="27" rx="3" fill="#CBD5E1"></rect>' +
+                      '</svg>' +
+                    '</div>' +
+                    '<div class="tc3-label" id="tc3Lbl0">点赞</div>' +
+                  '</div>' +
+                  '<div class="tc3-node" style="left:202px">' +
+                    '<div class="tc3-circle" id="tc3Cir1">' +
+                      '<svg width="38" height="38" viewBox="0 0 64 64" fill="none">' +
+                        '<circle id="tc3FolA" cx="26" cy="22" r="10" fill="#94A3B8"></circle>' +
+                        '<path id="tc3FolB" d="M10 52 C10 40 18 35 26 35 C34 35 42 40 42 52 Z" fill="#94A3B8"></path>' +
+                        '<path id="tc3FolC" d="M49 22 V38 M41 30 H57" stroke="#94A3B8" stroke-width="6" stroke-linecap="round"></path>' +
+                      '</svg>' +
+                    '</div>' +
+                    '<div class="tc3-label" id="tc3Lbl1">关注</div>' +
+                  '</div>' +
+                  '<div class="tc3-node" style="left:360px">' +
+                    '<div class="tc3-circle" id="tc3Cir2">' +
+                      '<svg width="106" height="106" viewBox="0 0 106 106" style="position:absolute;left:-9px;top:-9px;pointer-events:none">' +
+                        '<circle cx="53" cy="53" r="42" fill="none" stroke="rgba(217,72,30,0.18)" stroke-width="3.5"></circle>' +
+                        '<circle id="tc3Ring" cx="53" cy="53" r="42" fill="none" stroke="#D9481E" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + CIRC.toFixed(2) + '" stroke-dashoffset="' + CIRC.toFixed(2) + '" transform="rotate(-90 53 53)"></circle>' +
+                        raySvg +
+                      '</svg>' +
+                      '<svg width="40" height="40" viewBox="0 0 64 64" fill="none">' +
+                        '<path id="tc3Star" d="M32 8 L38.6 22.8 L54.6 24.6 L42.5 35.6 L45.8 51.6 L32 43.5 L18.2 51.6 L21.5 35.6 L9.4 24.6 L25.4 22.8 Z" fill="#94A3B8" stroke="none" stroke-width="2.5" stroke-linejoin="round"></path>' +
+                        '<circle id="tc3StarDot" cx="32" cy="31" r="6.5" fill="#FFFFFF" opacity="0.4"></circle>' +
+                      '</svg>' +
+                    '</div>' +
+                    '<div class="tc3-label" id="tc3Lbl2">一键三连</div>' +
+                  '</div>' +
+                  '<svg id="tc3Cursor" class="tc3-cursor" width="22" height="28" viewBox="0 0 24 30" fill="none">' +
+                    '<path d="M2 2 L2 24 L7.5 18.5 L12.2 27.5 L15.6 25.8 L11.0 16.8 L18.5 16.8 Z" fill="#18181B" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"></path>' +
+                  '</svg>' +
+                '</div>' +
+                '<div class="tc3-pill">拆解笔记干货满满，顺手三连防走丢</div>' +
+              '</div>' +
+            '</div>';
+
+          els.overlay = stage.querySelector('#tc3Overlay');
+          els.card = stage.querySelector('#tc3Card');
+          els.line = stage.querySelector('#tc3Line');
+          els.cir0 = stage.querySelector('#tc3Cir0');
+          els.cir1 = stage.querySelector('#tc3Cir1');
+          els.cir2 = stage.querySelector('#tc3Cir2');
+          els.lbl0 = stage.querySelector('#tc3Lbl0');
+          els.lbl1 = stage.querySelector('#tc3Lbl1');
+          els.lbl2 = stage.querySelector('#tc3Lbl2');
+          els.likeA = stage.querySelector('#tc3LikeA');
+          els.likeB = stage.querySelector('#tc3LikeB');
+          els.folA = stage.querySelector('#tc3FolA');
+          els.folB = stage.querySelector('#tc3FolB');
+          els.folC = stage.querySelector('#tc3FolC');
+          els.ring = stage.querySelector('#tc3Ring');
+          els.star = stage.querySelector('#tc3Star');
+          els.starDot = stage.querySelector('#tc3StarDot');
+          els.cursor = stage.querySelector('#tc3Cursor');
+          els.rays = [];
+          for (var i = 0; i < 8; i++) {
+            els.rays.push(stage.querySelector('#tc3Ray' + i));
+          }
+        },
+        render: function (t) {
+          var enter = E.spring(t, 0, 185, 16);
+          var exitP = E.clamp01((5.0 - t) / 0.33);
+          var op = Math.min(E.clamp01(enter * 1.3), exitP);
+          els.overlay.style.opacity = op.toFixed(3);
+          els.overlay.style.backgroundColor = 'rgba(15, 23, 42, ' + (0.28 * op).toFixed(3) + ')';
+          els.card.style.transform = 'scale(' + (0.94 + 0.06 * enter).toFixed(4) + ')';
+
+          var lineP = E.clamp01((t - T1) / (T3 - T1));
+          els.line.setAttribute('x2', (108 + 316 * lineP).toFixed(1));
+
+          var chargePct = E.clamp01((t - T2) / (CHARGE_END - T2));
+          var burst = t < CHARGE_END - 0.1 ? 0 : E.spring(t, CHARGE_END - 0.1, 210, 12);
+
+          // 0: 点赞
+          var done0 = t >= T1;
+          var pop0 = done0 ? E.spring(t, T1, 210, 13) : 0;
+          els.cir0.style.backgroundColor = done0 ? '#FFF7ED' : '#F8FAFC';
+          els.cir0.style.borderColor = done0 ? '#2563EB' : 'rgba(148,163,184,0.42)';
+          els.cir0.style.boxShadow = done0 ? '0 12px 26px rgba(37,99,235,0.16)' : '0 4px 12px rgba(15,23,42,0.06)';
+          els.cir0.style.transform = 'scale(' + (done0 ? (0.92 + 0.08 * pop0) : 0.94).toFixed(4) + ')';
+          els.lbl0.style.color = done0 ? '#2563EB' : '#64748B';
+          els.likeA.setAttribute('fill', done0 ? '#2563EB' : '#94A3B8');
+          els.likeB.setAttribute('fill', done0 ? '#1E3A8A' : '#CBD5E1');
+
+          // 1: 关注
+          var done1 = t >= T2;
+          var pop1 = done1 ? E.spring(t, T2, 210, 13) : 0;
+          els.cir1.style.backgroundColor = done1 ? '#FFF7ED' : '#F8FAFC';
+          els.cir1.style.borderColor = done1 ? '#FB7299' : 'rgba(148,163,184,0.42)';
+          els.cir1.style.boxShadow = done1 ? '0 12px 26px rgba(251,114,153,0.18)' : '0 4px 12px rgba(15,23,42,0.06)';
+          els.cir1.style.transform = 'scale(' + (done1 ? (0.92 + 0.08 * pop1) : 0.94).toFixed(4) + ')';
+          els.lbl1.style.color = done1 ? '#FB7299' : '#64748B';
+          els.folA.setAttribute('fill', done1 ? '#FB7299' : '#94A3B8');
+          els.folB.setAttribute('fill', done1 ? '#FB7299' : '#94A3B8');
+          els.folC.setAttribute('stroke', done1 ? '#D9481E' : '#94A3B8');
+
+          // 2: 一键三连
+          var done2 = t >= T3;
+          var pop2 = done2 ? E.spring(t, T3, 210, 13) : 0;
+          var s2 = burst > 0.1 ? (1 + Math.sin(burst * Math.PI) * 0.14) : (done2 ? 0.92 + 0.08 * pop2 : 0.94);
+          els.cir2.style.backgroundColor = done2 ? '#FFF7ED' : '#F8FAFC';
+          els.cir2.style.borderColor = done2 ? '#D9481E' : 'rgba(148,163,184,0.42)';
+          els.cir2.style.boxShadow = done2 ? '0 12px 26px rgba(217,72,30,0.18)' : '0 4px 12px rgba(15,23,42,0.06)';
+          els.cir2.style.transform = 'scale(' + s2.toFixed(4) + ')';
+          els.lbl2.style.color = done2 ? '#D9481E' : '#64748B';
+          els.ring.setAttribute('stroke-dashoffset', (CIRC * (1 - chargePct)).toFixed(2));
+          els.star.setAttribute('fill', chargePct > 0.2 ? '#F59E0B' : '#94A3B8');
+          els.star.setAttribute('stroke', done2 ? '#D9481E' : 'none');
+          els.starDot.setAttribute('opacity', done2 ? '0.9' : '0.4');
+
+          for (var r = 0; r < 8; r++) {
+            var ray = els.rays[r];
+            if (chargePct >= 0.96) {
+              var rad = (r * 45 * Math.PI) / 180;
+              var r1 = 45 + burst * 4;
+              var r2 = 50 + burst * 8;
+              ray.setAttribute('x1', (53 + Math.cos(rad) * r1).toFixed(1));
+              ray.setAttribute('y1', (53 + Math.sin(rad) * r1).toFixed(1));
+              ray.setAttribute('x2', (53 + Math.cos(rad) * r2).toFixed(1));
+              ray.setAttribute('y2', (53 + Math.sin(rad) * r2).toFixed(1));
+              ray.setAttribute('opacity', (1 - burst * 0.35).toFixed(3));
+            } else {
+              ray.setAttribute('opacity', '0');
+            }
+          }
+
+          var cx = lerpStops(t, [0, T1, T2, T3, CHARGE_END], [60, 108, 266, 424, 424]);
+          var cy = lerpStops(t, [0, T1, T2, T3], [140, 62, 62, 62]);
+          var pressing = Math.abs(t - T1) < 0.13 || Math.abs(t - T2) < 0.13 || (t >= T3 && t <= CHARGE_END + 0.08);
+          els.cursor.style.transform =
+            'translate3d(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px,0) scale(' + (pressing ? 0.88 : 1) + ')';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

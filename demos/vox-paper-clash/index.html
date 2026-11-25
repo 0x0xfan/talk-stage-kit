@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>vox-paper-clash · 相纸荧光水彩对撞</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    .vpc-stage {
+      position: relative;
+      width: 960px;
+      height: 540px;
+      overflow: hidden;
+      background: radial-gradient(circle at 30% 40%, #F7F9FC 0%, #EEF2F7 58%, #E3EAF3 100%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", sans-serif;
+    }
+    .vpc-paper {
+      position: absolute;
+      left: 48px;
+      top: 86px;
+      width: 494px;
+      background: #FFFFFF;
+      padding: 10px;
+      border: 1px solid rgba(24, 24, 27, 0.16);
+      box-shadow: 0 18px 40px rgba(24, 24, 27, 0.17), 4px 5px 0 rgba(24, 24, 27, 0.06);
+      z-index: 10;
+    }
+    .vpc-sheet {
+      position: relative;
+      width: 474px;
+      height: 342px;
+      background: #FAF9F5;
+      padding: 18px 22px;
+      border: 1px solid rgba(24, 24, 27, 0.08);
+      overflow: hidden;
+    }
+    .vpc-hl {
+      position: absolute;
+      left: 20px;
+      width: 0px;
+      height: 28px;
+      background: #FACC15;
+      mix-blend-mode: multiply;
+      opacity: 0.86;
+      pointer-events: none;
+    }
+    .vpc-hero {
+      position: absolute;
+      left: 680px;
+      top: 162px;
+      z-index: 12;
+    }
+    .vpc-strike {
+      font-size: 17px;
+      font-weight: 800;
+      color: #64748B;
+      text-decoration: line-through;
+      text-decoration-thickness: 2px;
+    }
+    .vpc-price {
+      margin-top: 8px;
+      font-size: 78px;
+      font-weight: 900;
+      color: #D9481E;
+      line-height: 0.94;
+      letter-spacing: -3px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .vpc-subwrap {
+      position: relative;
+      margin-top: 18px;
+      display: inline-block;
+    }
+    .vpc-sub {
+      position: relative;
+      z-index: 2;
+      font-size: 18px;
+      font-weight: 900;
+      color: #18181B;
+      white-space: nowrap;
+    }
+    .vpc-subline {
+      position: absolute;
+      left: -3px;
+      bottom: 0;
+      height: 8px;
+      width: 0;
+      background: rgba(250, 204, 21, 0.85);
+      mix-blend-mode: multiply;
+      transform: rotate(-0.5deg);
+      z-index: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = window.DemoShell.ease;
+      var els = {};
+
+      window.DemoShell.register({
+        duration: 5.5,
+        fps: 30,
+        cues: [
+          { t: 0.12, name: 'pop', vol: 0.9 },
+          { t: 0.48, name: 'swipe', vol: 0.85 },
+          { t: 1.48, name: 'swipe', vol: 0.85 },
+          { t: 1.88, name: 'swipe', vol: 0.75 },
+          { t: 2.18, name: 'stamp', vol: 1.0 }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div class="vpc-stage">' +
+              '<svg width="960" height="540" style="position:absolute;inset:0;opacity:0.36;pointer-events:none;">' +
+                '<defs><pattern id="grid-vpc" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(100,116,139,0.16)" stroke-width="1"/></pattern></defs>' +
+                '<rect width="100%" height="100%" fill="url(#grid-vpc)"/>' +
+              '</svg>' +
+              '<div class="vpc-paper" id="vpc-paper">' +
+                '<div class="vpc-sheet">' +
+                  '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #18181B;padding-bottom:8px;">' +
+                    '<span style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:#64748B;">RESEARCH BRIEF · #REP-2025-09</span>' +
+                    '<span style="font-size:10px;font-weight:800;color:#18181B;background:#E2E8F0;padding:2px 6px;border-radius:3px;">实测摘要</span>' +
+                  '</div>' +
+                  '<div style="font-size:17px;font-weight:900;color:#18181B;margin-top:10px;line-height:1.3;">2025 企业软件采购与隐性维护成本基准报告</div>' +
+                  '<div style="font-size:11px;color:#475569;margin-top:6px;line-height:1.55;">样本覆盖 340 家中小团队全年度运维工单统计，对比传统人工部署与云端自动化托管方案的真实支出差异：</div>' +
+                  '<div style="margin-top:14px;border-top:1px solid #CBD5E1;border-bottom:1px solid #CBD5E1;padding:6px 0;">' +
+                    '<div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:800;color:#64748B;padding:0 4px 4px;">' +
+                      '<span>核算口径</span><span>人力与服务器耗时</span><span>年度实付支出</span>' +
+                    '</div>' +
+                    '<div style="display:flex;justify-content:space-between;font-size:13.5px;font-weight:900;color:#18181B;padding:8px 4px;border-top:1px dashed #E2E8F0;">' +
+                      '<span>1. 传统自建人工运维均值</span><span style="color:#475569;font-weight:700;">38.5 工时/年</span><span>¥4,800 / 年</span>' +
+                    '</div>' +
+                    '<div style="height:34px;"></div>' +
+                    '<div style="display:flex;justify-content:space-between;font-size:13.5px;font-weight:900;color:#18181B;padding:8px 4px;border-top:1px dashed #E2E8F0;">' +
+                      '<span>2. 自动化云端托管实测</span><span style="color:#475569;font-weight:700;">0.5 工时/年</span><span style="color:#D9481E;">¥399 / 年</span>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div style="margin-top:14px;font-size:10.5px;color:#64748B;line-height:1.5;">注：以上含补丁升级、故障排错与数据备份人工折算，未计入宕机损失。</div>' +
+                  '<div class="vpc-hl" id="vpc-hl1" style="top:174px;transform:rotate(-0.7deg);"></div>' +
+                  '<div class="vpc-hl" id="vpc-hl2" style="top:242px;transform:rotate(0.5deg);"></div>' +
+                '</div>' +
+              '</div>' +
+              '<svg width="116" height="84" viewBox="0 0 116 84" fill="none" style="position:absolute;left:548px;top:206px;overflow:visible;z-index:15;">' +
+                '<path id="vpc-arr1" d="M 4 52 C 36 16, 72 16, 108 40" pathLength="100" stroke="#18181B" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="100" stroke-dashoffset="100"/>' +
+                '<path id="vpc-arr2" d="M 94 26 L 110 41 L 91 49" pathLength="100" stroke="#18181B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="100" stroke-dashoffset="100"/>' +
+              '</svg>' +
+              '<div class="vpc-hero" id="vpc-hero">' +
+                '<div class="vpc-strike">原年均成本 ¥4,800</div>' +
+                '<div class="vpc-price">¥399</div>' +
+                '<div class="vpc-subwrap">' +
+                  '<span class="vpc-sub">总成本直降 91.7%</span>' +
+                  '<div class="vpc-subline" id="vpc-subline"></div>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+
+          els.paper = document.getElementById('vpc-paper');
+          els.hl1 = document.getElementById('vpc-hl1');
+          els.hl2 = document.getElementById('vpc-hl2');
+          els.arr1 = document.getElementById('vpc-arr1');
+          els.arr2 = document.getElementById('vpc-arr2');
+          els.hero = document.getElementById('vpc-hero');
+          els.subline = document.getElementById('vpc-subline');
+        },
+        render: function (t) {
+          var paperS = E.spring(t, 0, 150, 16);
+          els.paper.style.opacity = E.clamp01(paperS * 1.3);
+          els.paper.style.transform = 'translate3d(0,' + ((1 - paperS) * 18).toFixed(2) + 'px,0) rotate(-1.5deg) scale(' + (0.96 + 0.04 * paperS).toFixed(4) + ')';
+
+          var p1 = E.tw(t, 0.46, 0.54, E.outCubic);
+          els.hl1.style.width = (420 * p1).toFixed(1) + 'px';
+          els.hl1.style.opacity = p1 > 0.01 ? 0.86 : 0;
+
+          var p2 = E.tw(t, 1.46, 0.54, E.outCubic);
+          els.hl2.style.width = (420 * p2).toFixed(1) + 'px';
+          els.hl2.style.opacity = p2 > 0.01 ? 0.86 : 0;
+
+          var arrP = E.tw(t, 1.86, 0.72, E.outCubic);
+          els.arr1.style.strokeDashoffset = (100 * (1 - arrP)).toFixed(2);
+          els.arr2.style.strokeDashoffset = (100 * (1 - E.clamp01((arrP - 0.62) / 0.38))).toFixed(2);
+
+          var heroS = t >= 2.16 ? E.spring(t, 2.16, 165, 15) : 0;
+          els.hero.style.opacity = E.clamp01(heroS * 1.3);
+          els.hero.style.transform = 'translate3d(0,' + ((1 - heroS) * 14).toFixed(2) + 'px,0)';
+
+          var subP = E.tw(t, 2.5, 0.58, E.outCubic);
+          els.subline.style.width = 'calc(' + (subP * 100).toFixed(1) + '% + 6px)';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

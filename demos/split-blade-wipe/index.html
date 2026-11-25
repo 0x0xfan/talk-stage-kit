@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>斜刀双幕光学切景 · split-blade-wipe</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: #121318;
+      font-family: "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .sb-old {
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 30% 40%, #1e1b24 0%, #121318 72%);
+      padding: 64px 72px; display: flex; flex-direction: column; justify-content: center; gap: 22px;
+    }
+    .sb-new {
+      position: absolute; inset: 0;
+      background: linear-gradient(155deg, #f8fafc 0%, #eef2f7 55%, #e2e8f0 100%);
+      padding: 64px 72px; display: flex; flex-direction: column; justify-content: center; gap: 24px;
+    }
+    .sb-seam {
+      position: absolute; width: 20px; height: 1000px; pointer-events: none;
+      display: flex; justify-content: center; transform-origin: center center;
+    }
+    .sb-seam-core {
+      width: 3px; height: 100%; background: #fff;
+      box-shadow: 0 0 16px 4px #60a5fa, 0 0 34px 8px rgba(255,255,255,0.65);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var oldEl, newEl, seamEl, badgeEl, stepEls;
+
+      function computeBlade(w, h, p, angleDeg) {
+        var rad = (angleDeg * Math.PI) / 180;
+        var nx = Math.cos(rad), ny = Math.sin(rad);
+        var cx = w / 2, cy = h / 2;
+        var corners = [{x:0,y:0},{x:w,y:0},{x:w,y:h},{x:0,y:h}];
+        var minD = Infinity, maxD = -Infinity;
+        for (var i = 0; i < 4; i++) {
+          var d = (corners[i].x - cx) * nx + (corners[i].y - cy) * ny;
+          if (d < minD) minD = d;
+          if (d > maxD) maxD = d;
+        }
+        var th = minD + (maxD - minD) * p;
+        var sx = cx + th * nx, sy = cy + th * ny;
+        if (p <= 0) return { clip: 'polygon(0% 0%, 0% 0%, 0% 0%)', sx: sx, sy: sy, rot: angleDeg };
+        if (p >= 1) return { clip: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)', sx: sx, sy: sy, rot: angleDeg };
+        var edged = [];
+        for (var j = 0; j < 4; j++) {
+          var cur = corners[j], nxt = corners[(j + 1) % 4];
+          var curIn = ((cur.x - cx) * nx + (cur.y - cy) * ny) <= th;
+          var nxtIn = ((nxt.x - cx) * nx + (nxt.y - cy) * ny) <= th;
+          if (curIn) edged.push(cur);
+          if (curIn !== nxtIn) {
+            var a = (cur.x - cx) * nx + (cur.y - cy) * ny;
+            var b = (nxt.x - cx) * nx + (nxt.y - cy) * ny;
+            var tt = Math.abs(b - a) < 1e-6 ? 0 : (th - a) / (b - a);
+            edged.push({ x: cur.x + (nxt.x - cur.x) * tt, y: cur.y + (nxt.y - cur.y) * tt });
+          }
+        }
+        var pts = edged.map(function (pt) {
+          return (Math.round(pt.x / w * 100000) / 1000) + '% ' + (Math.round(pt.y / h * 100000) / 1000) + '%';
+        }).join(', ');
+        return { clip: 'polygon(' + pts + ')', sx: sx, sy: sy, rot: angleDeg };
+      }
+
+      DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [
+          { t: 0.92, name: 'swipe', vol: 1.0 },
+          { t: 2.0, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div class="sb-old" id="sb-old">' +
+              '<span style="align-self:flex-start;font-size:13px;font-weight:800;letter-spacing:1.8px;color:#F87171;padding:5px 12px;border-radius:6px;background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.35)">OLD WORKFLOW · 人工逐条堆砌</span>' +
+              '<div style="font-size:40px;font-weight:900;color:#E2E8F0;line-height:1.2">效率卡在手工重复 · 转化仅 1.8%</div>' +
+              '<div style="display:flex;gap:16px;margin-top:8px">' +
+                '<div style="flex:1;padding:16px 18px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(248,113,113,0.25);color:#94A3B8;font-size:16px;font-weight:700"><span style="color:#EF4444;margin-right:8px">✕</span>日均手工整理 3.5h</div>' +
+                '<div style="flex:1;padding:16px 18px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(248,113,113,0.25);color:#94A3B8;font-size:16px;font-weight:700"><span style="color:#EF4444;margin-right:8px">✕</span>口径错漏率 19%</div>' +
+                '<div style="flex:1;padding:16px 18px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(248,113,113,0.25);color:#94A3B8;font-size:16px;font-weight:700"><span style="color:#EF4444;margin-right:8px">✕</span>线索流失无法回溯</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="sb-new" id="sb-new">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between">' +
+                '<span style="font-size:13px;font-weight:800;letter-spacing:1.8px;color:#2563EB;padding:5px 12px;border-radius:6px;background:#DBEAFE">NEW PARADIGM · 编辑部流程闭环</span>' +
+                '<span id="sb-badge" style="font-size:15px;font-weight:900;color:#fff;background:#15803D;padding:7px 16px;border-radius:999px;box-shadow:0 8px 20px rgba(21,128,61,0.24)">整体效率 4.6x</span>' +
+              '</div>' +
+              '<div style="font-size:42px;font-weight:900;color:#18181B;line-height:1.2">三步自动流转 · 产出提效 4.6x</div>' +
+              '<div style="display:flex;gap:18px;margin-top:6px">' +
+                '<div class="sb-step" style="flex:1;background:#fff;border:1px solid #CBD5E1;border-radius:14px;padding:18px 20px;box-shadow:0 12px 26px rgba(15,23,42,0.06)"><div style="font-size:13px;font-weight:900;color:#2563EB">STEP 01</div><div style="font-size:18px;font-weight:800;color:#18181B;margin-top:6px">规则模板导入</div><div style="font-size:15px;font-weight:800;color:#15803D;margin-top:6px">10 分钟</div></div>' +
+                '<div class="sb-step" style="flex:1;background:#fff;border:1px solid #CBD5E1;border-radius:14px;padding:18px 20px;box-shadow:0 12px 26px rgba(15,23,42,0.06)"><div style="font-size:13px;font-weight:900;color:#2563EB">STEP 02</div><div style="font-size:18px;font-weight:800;color:#18181B;margin-top:6px">语义自动校准</div><div style="font-size:15px;font-weight:800;color:#15803D;margin-top:6px">零人工核验</div></div>' +
+                '<div class="sb-step" style="flex:1;background:#fff;border:1px solid #CBD5E1;border-radius:14px;padding:18px 20px;box-shadow:0 12px 26px rgba(15,23,42,0.06)"><div style="font-size:13px;font-weight:900;color:#2563EB">STEP 03</div><div style="font-size:18px;font-weight:800;color:#18181B;margin-top:6px">结构化输出</div><div style="font-size:15px;font-weight:800;color:#15803D;margin-top:6px">转化 8.3%</div></div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="sb-seam" id="sb-seam"><div class="sb-seam-core"></div></div>';
+
+          oldEl = document.getElementById('sb-old');
+          newEl = document.getElementById('sb-new');
+          seamEl = document.getElementById('sb-seam');
+          badgeEl = document.getElementById('sb-badge');
+          stepEls = stage.querySelectorAll('.sb-step');
+        },
+        render: function (t) {
+          var wipeP = E.tw(t, 0.9, 1.2, E.inOutCubic);
+          var oldScale = 1 + 0.035 * E.tw(t, 0, 2.1, E.linear);
+          var settleP = E.tw(t, 1.96, 0.6, E.outBack);
+
+          var g = computeBlade(960, 540, wipeP, 14);
+          oldEl.style.transform = 'scale(' + oldScale.toFixed(4) + ')';
+          newEl.style.clipPath = g.clip;
+          newEl.style.webkitClipPath = g.clip;
+
+          var seamOp = wipeP > 0.01 && wipeP < 0.99 ? Math.sin(wipeP * Math.PI) : 0;
+          seamEl.style.opacity = seamOp.toFixed(3);
+          seamEl.style.left = (g.sx - 10).toFixed(2) + 'px';
+          seamEl.style.top = (g.sy - 500).toFixed(2) + 'px';
+          seamEl.style.transform = 'rotate(' + g.rot + 'deg)';
+
+          badgeEl.style.transform = 'scale(' + (0.8 + 0.2 * settleP).toFixed(3) + ')';
+          for (var i = 0; i < stepEls.length; i++) {
+            stepEls[i].style.transform = 'translate3d(0,' + ((1 - settleP) * 14).toFixed(2) + 'px,0)';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

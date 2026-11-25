@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>full-bleed-number · 斜带冲击全屏巨字</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage.fb-stage {
+      background: #F7F8FA;
+      color: #18181B;
+    }
+    .fb-shake {
+      position: absolute;
+      inset: 0;
+    }
+    .fb-band {
+      position: absolute;
+      left: -14%;
+      right: -14%;
+      top: 176px;
+      height: 184px;
+      background: rgba(217, 72, 30, 0.13);
+      transform-origin: 0% 50%;
+    }
+    .fb-kicker-wrap {
+      position: absolute;
+      left: 60px;
+      right: 60px;
+      top: 86px;
+      text-align: center;
+      overflow: hidden;
+    }
+    .fb-kicker {
+      font-size: 30px;
+      font-weight: 800;
+      color: #18181B;
+      letter-spacing: 1px;
+    }
+    .fb-center {
+      position: absolute;
+      left: 40px;
+      right: 40px;
+      top: 148px;
+      height: 224px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .fb-num {
+      font-size: 178px;
+      font-weight: 900;
+      color: #D9481E;
+      line-height: 1;
+      letter-spacing: -4px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .fb-bar {
+      margin-top: 14px;
+      width: 480px;
+      height: 7px;
+      background: #18181B;
+      transform-origin: 0% 50%;
+    }
+    .fb-caption {
+      position: absolute;
+      left: 60px;
+      right: 60px;
+      top: 404px;
+      text-align: center;
+      font-size: 25px;
+      font-weight: 700;
+      color: #475569;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage" class="fb-stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var TARGET = 84.6;
+      var els = {};
+
+      DemoShell.register({
+        duration: 3.8,
+        fps: 30,
+        cues: [
+          { t: 0.05, name: 'swipe', vol: 0.85 },
+          { t: 0.25, name: 'stamp', vol: 0.9 },
+          { t: 0.9, name: 'whoosh', vol: 0.7 },
+          { t: 1.15, name: 'ding', vol: 0.75 }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div class="fb-shake" id="fbShake">' +
+              '<div class="fb-band" id="fbBand"></div>' +
+              '<div class="fb-kicker-wrap"><div class="fb-kicker" id="fbKicker">大盘高频刚需信号</div></div>' +
+              '<div class="fb-center">' +
+                '<div class="fb-num" id="fbNum">0.0%</div>' +
+                '<div class="fb-bar" id="fbBar"></div>' +
+              '</div>' +
+              '<div class="fb-caption" id="fbCap">连续 90 天保持高复购检索热度</div>' +
+            '</div>';
+
+          els.shake = stage.querySelector('#fbShake');
+          els.band = stage.querySelector('#fbBand');
+          els.kicker = stage.querySelector('#fbKicker');
+          els.num = stage.querySelector('#fbNum');
+          els.bar = stage.querySelector('#fbBar');
+          els.cap = stage.querySelector('#fbCap');
+        },
+        render: function (t, _p, frame) {
+          var bandP = E.tw(t, 0, 0.73, E.inOutCubic);
+          els.band.style.transform = 'rotate(-7deg) scaleX(' + bandP.toFixed(4) + ')';
+
+          var kickerP = E.tw(t, 0.06, 0.54, E.outCubic);
+          els.kicker.style.clipPath = 'inset(' + ((1 - kickerP) * 100).toFixed(1) + '% 0 0 0)';
+          els.kicker.style.transform = 'translate3d(0,' + ((1 - kickerP) * 24).toFixed(2) + 'px,0)';
+
+          var rollP = E.tw(t, 0.2, 1.0, E.outCubic);
+          els.num.style.opacity = E.clamp01((t - 0.13) / 0.2).toFixed(3);
+          els.num.textContent = (TARGET * rollP).toFixed(1) + '%';
+
+          var sx = 0;
+          var sy = 0;
+          if (frame >= 8 && frame <= 20) {
+            var decay = 1 - (frame - 8) / 12;
+            sx = Math.sin(frame * 2.7) * 4.5 * decay;
+            sy = Math.cos(frame * 3.1) * 3.2 * decay;
+          }
+          els.shake.style.transform = 'translate3d(' + sx.toFixed(2) + 'px,' + sy.toFixed(2) + 'px,0)';
+
+          var barP = E.tw(t, 0.87, 0.53, E.outCubic);
+          els.bar.style.transform = 'scaleX(' + barP.toFixed(4) + ')';
+
+          var capP = E.tw(t, 1.13, 0.6, E.outCubic);
+          els.cap.style.opacity = E.clamp01(capP * 1.4).toFixed(3);
+          els.cap.style.filter = 'blur(' + ((1 - capP) * 10).toFixed(2) + 'px)';
+          els.cap.style.transform = 'scale(' + (1.06 - 0.06 * capP).toFixed(4) + ')';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

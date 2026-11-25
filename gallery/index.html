@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>talk-stage-kit · 口播舞台动效配方库</title>
+  <script>
+    try {
+      var t = localStorage.getItem('tsk-theme');
+      if (t) document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0b0d13;
+      --panel: #131722;
+      --panel2: #181d2b;
+      --line: #232a3b;
+      --txt: #f1f5f9;
+      --txt2: #cbd5e1;
+      --dim: #8b98ae;
+      --acc: #3b82f6;
+      --acc-soft: rgba(59, 130, 246, 0.16);
+      --warn: #f59e0b;
+      --bar: rgba(11, 13, 19, 0.9);
+      --input: #141925;
+      --code-bg: #0c1018;
+      --shadow: rgba(0, 0, 0, 0.45);
+    }
+    html[data-theme="light"] {
+      --bg: #f1f5f9;
+      --panel: #ffffff;
+      --panel2: #f8fafc;
+      --line: #dbe3ee;
+      --txt: #0f172a;
+      --txt2: #334155;
+      --dim: #64748b;
+      --acc: #2563eb;
+      --acc-soft: rgba(37, 99, 235, 0.1);
+      --warn: #d9481e;
+      --bar: rgba(255, 255, 255, 0.92);
+      --input: #ffffff;
+      --code-bg: #0f172a;
+      --shadow: rgba(15, 23, 42, 0.1);
+    }
+    body {
+      background: var(--bg);
+      color: var(--txt);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.5;
+    }
+
+    /* 顶部导航栏 */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 28px;
+      background: var(--bar);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--txt);
+      flex-shrink: 0;
+    }
+    .brand img { width: 32px; height: 32px; display: block; }
+    .brand h1 { font-size: 19px; font-weight: 900; letter-spacing: -0.3px; }
+    .badge-count {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--acc-soft);
+      color: var(--acc);
+      white-space: nowrap;
+    }
+    .search-box {
+      flex: 1;
+      max-width: 420px;
+      margin-left: auto;
+      position: relative;
+    }
+    .search-box input {
+      width: 100%;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--input);
+      color: var(--txt);
+      font-size: 13.5px;
+      font-family: inherit;
+      outline: none;
+    }
+    .search-box input:focus { border-color: var(--acc); }
+
+    .tbtn {
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--txt2);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .tbtn:hover { border-color: var(--acc); color: var(--acc); }
+    .tbtn.primary {
+      background: var(--acc);
+      border-color: var(--acc);
+      color: #ffffff;
+    }
+
+    /* 介绍横幅 + 分类标签栏 */
+    .hero-strip {
+      max-width: 1440px;
+      margin: 20px auto 0;
+      padding: 0 28px;
+    }
+    .hero-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 22px;
+      border-radius: 14px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+    }
+    .hero-banner p { font-size: 14px; color: var(--txt2); }
+    .hero-banner strong { color: var(--txt); }
+    .hero-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      color: var(--dim);
+    }
+
+    .tabs-bar {
+      max-width: 1440px;
+      margin: 16px auto 0;
+      padding: 0 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .tab-btn {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--txt2);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .tab-btn.active {
+      background: var(--acc);
+      border-color: var(--acc);
+      color: #ffffff;
+    }
+    .tab-count { opacity: 0.78; margin-left: 4px; font-size: 11.5px; }
+
+    /* 卡片网格 */
+    .grid {
+      max-width: 1440px;
+      margin: 18px auto 48px;
+      padding: 0 28px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--acc);
+      box-shadow: 0 14px 32px var(--shadow);
+    }
+    .card-preview {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #0d1017;
+      border-bottom: 1px solid var(--line);
+      overflow: hidden;
+    }
+    .card-preview iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      pointer-events: none;
+    }
+    .card-preview-overlay {
+      position: absolute;
+      inset: 0;
+      cursor: pointer;
+    }
+    .card-body {
+      padding: 14px 16px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-title { font-size: 16px; font-weight: 800; color: var(--txt); }
+    .card-badges { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .p-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--acc-soft);
+      color: var(--acc);
+    }
+    .p-badge.p0 { background: rgba(217, 72, 30, 0.16); color: var(--warn); }
+    .cat-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      color: var(--dim);
+    }
+    .card-summary {
+      font-size: 13px;
+      color: var(--txt2);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      flex: 1;
+    }
+    .card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--dim);
+    }
+    .card-actions { display: flex; gap: 8px; }
+    .mini-btn {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: var(--panel2);
+      color: var(--txt2);
+      cursor: pointer;
+      text-decoration: none;
+      font-family: inherit;
+    }
+    .mini-btn:hover { border-color: var(--acc); color: var(--acc); }
+
+    /* 详情弹窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(5, 8, 15, 0.76);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(1160px, 100%);
+      max-height: 92vh;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.6);
+    }
+    .modal-head {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .modal-head h2 { font-size: 18px; font-weight: 900; }
+    .modal-sub { font-size: 12.5px; color: var(--dim); margin-left: 10px; font-weight: 600; }
+    .modal-body {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      overflow: hidden;
+      flex: 1;
+      min-height: 460px;
+    }
+    @media (max-width: 920px) {
+      .modal-body { grid-template-columns: 1fr; overflow-y: auto; }
+    }
+    .modal-stage {
+      background: #0b0e15;
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-stage iframe {
+      width: 100%;
+      flex: 1;
+      min-height: 360px;
+      border: 0;
+    }
+    .modal-side {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .side-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--line);
+      background: var(--panel2);
+    }
+    .side-tab {
+      padding: 5px 12px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--dim);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .side-tab.active {
+      background: var(--panel);
+      border-color: var(--line);
+      color: var(--txt);
+    }
+    .side-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 18px;
+      font-size: 13.5px;
+      color: var(--txt2);
+    }
+    .md-view h2 { font-size: 15px; font-weight: 800; color: var(--txt); margin: 14px 0 8px; }
+    .md-view h2:first-child { margin-top: 0; }
+    .md-view ul { padding-left: 18px; margin-bottom: 10px; }
+    .md-view li { margin-bottom: 4px; }
+    .md-view p { margin-bottom: 8px; }
+    .md-view table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 12.5px; }
+    .md-view th, .md-view td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; }
+    .md-view th { background: var(--panel2); color: var(--txt); }
+    .md-view code {
+      background: var(--panel2);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+    }
+    .code-wrap { position: relative; }
+    .code-pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 14px;
+      border-radius: 10px;
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    footer {
+      max-width: 1440px;
+      margin: 0 auto 36px;
+      padding: 18px 28px 0;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12.5px;
+      color: var(--dim);
+    }
+    footer a { color: var(--acc); text-decoration: none; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#">
+      <img src="../assets/logo.svg" alt="talk-stage-kit" />
+      <h1>talk-stage-kit</h1>
+      <span class="badge-count" id="totalBadge">28 张实战动效卡</span>
+    </a>
+    <div class="search-box">
+      <input id="searchInput" type="search" placeholder="搜索卡名、语义（如：漏斗、算账、推拉、三连、字幕）..." />
+    </div>
+    <button class="tbtn" id="themeBtn">☀️ 切换主题</button>
+    <a class="tbtn primary" href="../SKILL.md" target="_blank">📖 SKILL.md 指南</a>
+  </header>
+
+  <section class="hero-strip">
+    <div class="hero-banner">
+      <p>
+        <strong>口播与商业拆解舞台组件库</strong>：按口播语义防撞脸轮换（模式 A 80/20）· 词级「开口即亮」锚点 · 每张卡均附 <strong>离线 HTML 演示</strong> 与 <strong>单文件 Remotion TSX</strong>。
+      </p>
+      <div class="hero-pills">
+        <span class="pill">零外部 CDN 离线即播</span>
+        <span class="pill">React + Remotion 单文件复制</span>
+        <span class="pill">圣矾 (Shengfan) 开源整理</span>
+      </div>
+    </div>
+  </section>
+
+  <nav class="tabs-bar" id="tabsBar"></nav>
+
+  <main class="grid" id="cardGrid"></main>
+
+  <footer>
+    <span>talk-stage-kit · MIT License · 开源整理与实战沉淀：<strong>圣矾 (Shengfan)</strong></span>
+    <span>方法论与画廊设计致敬 <a href="https://github.com/Vincentwei1021/video-talkcraft" target="_blank">video-talkcraft</a> · <a href="../README.md" target="_blank">README.md</a></span>
+  </footer>
+
+  <!-- 详情预览弹窗 -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <div>
+          <span id="modalTitle" style="font-size:18px;font-weight:900;"></span>
+          <span id="modalSub" class="modal-sub"></span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="tbtn" id="copyTsxBtn">📋 复制 Remotion TSX</button>
+          <a class="tbtn" id="openStandaloneBtn" href="#" target="_blank">↗ 独立打开 Demo</a>
+          <button class="tbtn" id="closeModalBtn">✕ 关闭</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="modal-stage">
+          <iframe id="modalIframe" src="about:blank"></iframe>
+        </div>
+        <div class="modal-side">
+          <div class="side-tabs">
+            <button class="side-tab active" data-pane="recipe">配方说明书</button>
+            <button class="side-tab" data-pane="tsx">Remotion TSX 源码</button>
+          </div>
+          <div class="side-content" id="sideContent"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="catalog.js"></script>
+  <script>
+    (function () {
+      var catalog = window.TALK_STAGE_CATALOG || { categories: [], cards: [] };
+      var cards = catalog.cards || [];
+      var activeCat = '全部';
+      var query = '';
+      var currentCard = null;
+      var activePane = 'recipe';
+
+      var totalBadge = document.getElementById('totalBadge');
+      var tabsBar = document.getElementById('tabsBar');
+      var cardGrid = document.getElementById('cardGrid');
+      var searchInput = document.getElementById('searchInput');
+      var themeBtn = document.getElementById('themeBtn');
+      var modalBackdrop = document.getElementById('modalBackdrop');
+      var modalIframe = document.getElementById('modalIframe');
+      var modalTitle = document.getElementById('modalTitle');
+      var modalSub = document.getElementById('modalSub');
+      var sideContent = document.getElementById('sideContent');
+      var copyTsxBtn = document.getElementById('copyTsxBtn');
+      var openStandaloneBtn = document.getElementById('openStandaloneBtn');
+      var closeModalBtn = document.getElementById('closeModalBtn');
+
+      totalBadge.textContent = cards.length + ' 张实战动效卡';
+
+      function syncThemeBtn() {
+        var isLight = document.documentElement.dataset.theme === 'light';
+        themeBtn.textContent = isLight ? '🌙 暗色模式' : '☀️ 浅色模式';
+      }
+      syncThemeBtn();
+      themeBtn.addEventListener('click', function () {
+        var next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+        document.documentElement.dataset.theme = next;
+        try { localStorage.setItem('tsk-theme', next); } catch (e) {}
+        syncThemeBtn();
+      });
+
+      // 简单的轻量 Markdown 渲染（零外库依赖）
+      function renderMarkdown(md) {
+        var lines = String(md || '').split(/\r?\n/);
+        var html = [];
+        var inList = false;
+        var inTable = false;
+        var tableHeaderDone = false;
+
+        function esc(s) {
+          return s
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/`([^`]+)`/g, '<code>$1</code>')
+            .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        }
+        function closeBlocks() {
+          if (inList) { html.push('</ul>'); inList = false; }
+          if (inTable) { html.push('</tbody></table>'); inTable = false; tableHeaderDone = false; }
+        }
+
+        for (var i = 0; i < lines.length; i++) {
+          var line = lines[i].trim();
+          if (!line) {
+            closeBlocks();
+            continue;
+          }
+          if (line.startsWith('## ')) {
+            closeBlocks();
+            html.push('<h2>' + esc(line.slice(3)) + '</h2>');
+          } else if (line.startsWith('|')) {
+            if (inList) { html.push('</ul>'); inList = false; }
+            if (/^\|[\s:|-]+\|$/.test(line)) continue;
+            var cells = line.split('|').slice(1, -1).map(function (c) { return c.trim(); });
+            if (!inTable) {
+              inTable = true;
+              html.push('<table><thead><tr>' + cells.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>');
+              tableHeaderDone = true;
+            } else {
+              html.push('<tr>' + cells.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>');
+            }
+          } else if (line.startsWith('- ') || line.startsWith('* ')) {
+            if (inTable) { html.push('</tbody></table>'); inTable = false; }
+            if (!inList) { html.push('<ul>'); inList = true; }
+            html.push('<li>' + esc(line.slice(2)) + '</li>');
+          } else {
+            closeBlocks();
+            html.push('<p>' + esc(line) + '</p>');
+          }
+        }
+        closeBlocks();
+        return html.join('\n');
+      }
+
+      function renderTabs() {
+        var counts = { '全部': cards.length };
+        (catalog.categories || []).forEach(function (c) { counts[c] = 0; });
+        cards.forEach(function (c) { counts[c.category] = (counts[c.category] || 0) + 1; });
+
+        var list = ['全部'].concat(catalog.categories || []);
+        tabsBar.innerHTML = list.map(function (cat) {
+          var active = cat === activeCat ? ' active' : '';
+          return '<button class="tab-btn' + active + '" data-cat="' + cat + '">' + cat +
+            '<span class="tab-count">(' + (counts[cat] || 0) + ')</span></button>';
+        }).join('');
+
+        tabsBar.querySelectorAll('.tab-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            activeCat = btn.getAttribute('data-cat');
+            renderTabs();
+            renderGrid();
+          });
+        });
+      }
+
+      var observer = window.IntersectionObserver
+        ? new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              var iframe = entry.target.querySelector('iframe');
+              if (!iframe || !iframe.contentWindow) return;
+              iframe.contentWindow.postMessage({ type: entry.isIntersecting ? 'demo:play' : 'demo:pause' }, '*');
+            });
+          }, { threshold: 0.15 })
+        : null;
+
+      function renderGrid() {
+        if (observer) observer.disconnect();
+        var q = query.trim().toLowerCase();
+        var filtered = cards.filter(function (c) {
+          if (activeCat !== '全部' && c.category !== activeCat) return false;
+          if (!q) return true;
+          var hay = [c.slug, c.title, c.category, c.summary].concat(c.semantics || []).join(' ').toLowerCase();
+          return hay.indexOf(q) !== -1;
+        });
+
+        cardGrid.innerHTML = filtered.map(function (c) {
+          var pCls = c.priority === 'P0' ? ' p0' : '';
+          return (
+            '<article class="card" data-slug="' + c.slug + '">' +
+              '<div class="card-preview">' +
+                '<iframe src="../' + c.demoPath + '?embed=1" loading="lazy"></iframe>' +
+                '<div class="card-preview-overlay" data-open="' + c.slug + '"></div>' +
+              '</div>' +
+              '<div class="card-body">' +
+                '<div class="card-head">' +
+                  '<div class="card-title">' + c.title + '</div>' +
+                  '<div class="card-badges">' +
+                    '<span class="p-badge' + pCls + '">' + c.priority + '</span>' +
+                    '<span class="cat-tag">' + c.category + '</span>' +
+                  '</div>' +
+                '</div>' +
+                '<p class="card-summary">' + c.summary + '</p>' +
+                '<div class="card-foot">' +
+                  '<span>' + c.slug + ' · ' + c.duration + '</span>' +
+                  '<div class="card-actions">' +
+                    '<button class="mini-btn" data-open="' + c.slug + '">源码 / 配方</button>' +
+                    '<a class="mini-btn" href="../' + c.demoPath + '" target="_blank">全屏</a>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+
+        cardGrid.querySelectorAll('[data-open]').forEach(function (el) {
+          el.addEventListener('click', function () {
+            openModal(el.getAttribute('data-open'));
+          });
+        });
+
+        if (observer) {
+          cardGrid.querySelectorAll('.card').forEach(function (el) {
+            observer.observe(el);
+          });
+        }
+      }
+
+      function renderSidePane() {
+        if (!currentCard) return;
+        if (activePane === 'recipe') {
+          sideContent.innerHTML = '<div class="md-view">' + renderMarkdown(currentCard.markdown) + '</div>';
+        } else {
+          var pre = document.createElement('pre');
+          pre.className = 'code-pre';
+          pre.textContent = currentCard.tsxSource || '// 源码加载为空';
+          sideContent.innerHTML = '';
+          sideContent.appendChild(pre);
+        }
+      }
+
+      function openModal(slug) {
+        currentCard = cards.find(function (c) { return c.slug === slug; });
+        if (!currentCard) return;
+        modalTitle.textContent = currentCard.title;
+        modalSub.textContent = currentCard.slug + ' · ' + currentCard.category + ' · ' + currentCard.duration;
+        modalIframe.src = '../' + currentCard.demoPath;
+        openStandaloneBtn.href = '../' + currentCard.demoPath;
+        activePane = 'recipe';
+        document.querySelectorAll('.side-tab').forEach(function (t) {
+          t.classList.toggle('active', t.getAttribute('data-pane') === 'recipe');
+        });
+        renderSidePane();
+        modalBackdrop.classList.add('open');
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.remove('open');
+        modalIframe.src = 'about:blank';
+        currentCard = null;
+      }
+
+      document.querySelectorAll('.side-tab').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activePane = btn.getAttribute('data-pane');
+          document.querySelectorAll('.side-tab').forEach(function (t) {
+            t.classList.toggle('active', t === btn);
+          });
+          renderSidePane();
+        });
+      });
+
+      copyTsxBtn.addEventListener('click', function () {
+        if (!currentCard || !currentCard.tsxSource) return;
+        navigator.clipboard.writeText(currentCard.tsxSource).then(function () {
+          copyTsxBtn.textContent = '✅ 已复制 TSX';
+          setTimeout(function () { copyTsxBtn.textContent = '📋 复制 Remotion TSX'; }, 1600);
+        }).catch(function () {});
+      });
+
+      closeModalBtn.addEventListener('click', closeModal);
+      modalBackdrop.addEventListener('click', function (e) {
+        if (e.target === modalBackdrop) closeModal();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && modalBackdrop.classList.contains('open')) closeModal();
+      });
+      searchInput.addEventListener('input', function () {
+        query = searchInput.value;
+        renderGrid();
+      });
+
+      renderTabs();
+      renderGrid();
+    })();
+  </script>
+</body>
+</html>

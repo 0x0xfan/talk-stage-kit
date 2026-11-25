@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>多层空间景深视差 · parallax-layer-stack</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: linear-gradient(155deg, #f7f9fc 0%, #eef2f7 52%, #e2e8f0 100%);
+      font-family: "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      perspective: 1400px;
+      perspective-origin: 50% 50%;
+    }
+    .pls-head {
+      position: absolute; top: 22px; left: 44px; right: 44px;
+      display: flex; align-items: center; justify-content: space-between; z-index: 40;
+    }
+    .pls-sub { font-size: 12px; font-weight: 800; color: #2563eb; letter-spacing: 1.6px; }
+    .pls-title { font-size: 22px; font-weight: 900; color: #18181b; margin-top: 2px; }
+    .pls-yaw {
+      font-size: 13px; font-weight: 800; color: #475569;
+      background: rgba(255,255,255,0.78); border: 1px solid #cbd5e1;
+      padding: 6px 12px; border-radius: 999px; font-variant-numeric: tabular-nums;
+    }
+    .pls-rig { position: absolute; inset: 0; transform-style: preserve-3d; }
+    .pls-layer { position: absolute; inset: 0; transform-style: preserve-3d; }
+    .pls-far { inset: -60px; }
+    .pls-mid { display: flex; align-items: center; justify-content: center; padding-top: 42px; }
+    .pls-board {
+      width: 590px; height: 334px; background: #fff; border-radius: 16px;
+      border: 1px solid rgba(203, 213, 225, 0.9);
+      box-shadow: 0 24px 54px rgba(15,23,42,0.12), 0 4px 12px rgba(15,23,42,0.05);
+      padding: 22px 26px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .pls-fore { pointer-events: none; }
+    .pls-card-tr {
+      position: absolute; right: 84px; top: 108px;
+      background: #18181b; color: #fff; border-radius: 14px; padding: 14px 18px;
+      box-shadow: 0 22px 44px rgba(15,23,42,0.28);
+    }
+    .pls-card-bl {
+      position: absolute; left: 84px; bottom: 66px;
+      background: #fff; border: 2px solid #2563eb; border-radius: 14px; padding: 12px 18px;
+      box-shadow: 0 20px 40px rgba(37,99,235,0.22);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var rigEl, farEl, midEl, foreEl, headEl, yawEl, card1El, card2El;
+
+      function buildGridSvg() {
+        var circles = '';
+        for (var gx = 40; gx <= 1040; gx += 64) {
+          for (var gy = 30; gy <= 560; gy += 64) {
+            var key = ((gx + gy) % 5 === 0);
+            circles += '<circle cx="' + gx + '" cy="' + gy + '" r="' + (key ? 2.6 : 1.5) + '" fill="' + (key ? 'rgba(37,99,235,0.25)' : 'rgba(100,116,139,0.22)') + '"/>';
+          }
+        }
+        return '<svg width="1080" height="660" style="display:block">' +
+          circles +
+          '<circle cx="540" cy="340" r="210" fill="none" stroke="rgba(37,99,235,0.1)" stroke-width="1.5" stroke-dasharray="8 8"/>' +
+          '<line x1="100" y1="340" x2="980" y2="340" stroke="rgba(37,99,235,0.08)" stroke-width="1"/>' +
+          '</svg>';
+      }
+
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { t: 0.15, name: 'whoosh', vol: 0.7 },
+          { t: 0.9, name: 'pop' },
+          { t: 1.35, name: 'pop' }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div class="pls-head" id="pls-head">' +
+              '<div>' +
+                '<div class="pls-sub">FAR GRID (-160px) · MID BOARD (0px) · FORE CARDS (+120px)</div>' +
+                '<div class="pls-title">Z 轴三层景深错位视差</div>' +
+              '</div>' +
+              '<div class="pls-yaw" id="pls-yaw">YAW -4.5°</div>' +
+            '</div>' +
+            '<div class="pls-rig" id="pls-rig">' +
+              '<div class="pls-layer pls-far" id="pls-far">' + buildGridSvg() + '</div>' +
+              '<div class="pls-layer pls-mid" id="pls-mid">' +
+                '<div class="pls-board">' +
+                  '<div style="display:flex;justify-content:space-between;align-items:center">' +
+                    '<div>' +
+                      '<div style="font-size:13px;font-weight:700;color:#64748B">MIDGROUND · 核心业务看板</div>' +
+                      '<div style="font-size:21px;font-weight:900;color:#18181B;margin-top:2px">连续六个月留存与客单走势</div>' +
+                    '</div>' +
+                    '<span style="font-size:13px;font-weight:800;color:#2563EB;background:#EFF6FF;padding:5px 12px;border-radius:8px">Z = 0px</span>' +
+                  '</div>' +
+                  '<svg width="538" height="148" viewBox="0 0 538 148" style="display:block">' +
+                    '<defs><linearGradient id="pls-demo-area" x1="0" y1="0" x2="0" y2="1">' +
+                      '<stop offset="0%" stop-color="#2563EB" stop-opacity="0.22"/><stop offset="100%" stop-color="#2563EB" stop-opacity="0"/>' +
+                    '</linearGradient></defs>' +
+                    '<line x1="0" y1="36" x2="538" y2="36" stroke="#F1F5F9" stroke-width="1"/>' +
+                    '<line x1="0" y1="78" x2="538" y2="78" stroke="#F1F5F9" stroke-width="1"/>' +
+                    '<line x1="0" y1="120" x2="538" y2="120" stroke="#E2E8F0" stroke-width="1"/>' +
+                    '<path d="M 12 114 C 95 104, 150 90, 224 72 C 300 54, 385 44, 524 20 L 524 128 L 12 128 Z" fill="url(#pls-demo-area)"/>' +
+                    '<path d="M 12 114 C 95 104, 150 90, 224 72 C 300 54, 385 44, 524 20" fill="none" stroke="#2563EB" stroke-width="3.5" stroke-linecap="round"/>' +
+                    '<circle cx="12" cy="114" r="5" fill="#fff" stroke="#2563EB" stroke-width="3"/><text x="12" y="144" text-anchor="middle" font-size="11" font-weight="700" fill="#64748B">M1</text>' +
+                    '<circle cx="118" cy="96" r="5" fill="#fff" stroke="#2563EB" stroke-width="3"/><text x="118" y="144" text-anchor="middle" font-size="11" font-weight="700" fill="#64748B">M2</text>' +
+                    '<circle cx="224" cy="72" r="5" fill="#fff" stroke="#2563EB" stroke-width="3"/><text x="224" y="144" text-anchor="middle" font-size="11" font-weight="700" fill="#64748B">M3</text>' +
+                    '<circle cx="330" cy="52" r="5" fill="#fff" stroke="#2563EB" stroke-width="3"/><text x="330" y="144" text-anchor="middle" font-size="11" font-weight="700" fill="#64748B">M4</text>' +
+                    '<circle cx="428" cy="36" r="5" fill="#fff" stroke="#2563EB" stroke-width="3"/><text x="428" y="144" text-anchor="middle" font-size="11" font-weight="700" fill="#64748B">M5</text>' +
+                    '<circle cx="524" cy="20" r="5" fill="#fff" stroke="#2563EB" stroke-width="3"/><text x="524" y="144" text-anchor="middle" font-size="11" font-weight="700" fill="#64748B">M6</text>' +
+                  '</svg>' +
+                  '<div style="display:flex;justify-content:space-between;border-top:1px solid #F1F5F9;padding-top:12px">' +
+                    '<div><div style="font-size:12px;color:#64748B;font-weight:700">样本周期</div><div style="font-size:18px;font-weight:900;color:#18181B">180 天追踪</div></div>' +
+                    '<div><div style="font-size:12px;color:#64748B;font-weight:700">均单贡献</div><div style="font-size:18px;font-weight:900;color:#2563EB">¥ 328.0</div></div>' +
+                    '<div><div style="font-size:12px;color:#64748B;font-weight:700">净留存爬坡</div><div style="font-size:18px;font-weight:900;color:#15803D">+41.5%</div></div>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="pls-layer pls-fore" id="pls-fore">' +
+                '<div class="pls-card-tr" id="pls-c1">' +
+                  '<div style="font-size:11px;font-weight:800;color:#FACC15;letter-spacing:1px">FOREGROUND · Z +120px</div>' +
+                  '<div style="font-size:14px;font-weight:700;color:#CBD5E1;margin-top:4px">老客二次复购贡献</div>' +
+                  '<div style="font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;margin-top:2px">64.2%</div>' +
+                '</div>' +
+                '<div class="pls-card-bl" id="pls-c2">' +
+                  '<div style="display:flex;align-items:center;gap:8px">' +
+                    '<span style="width:8px;height:8px;border-radius:50%;background:#15803D"></span>' +
+                    '<span style="font-size:13px;font-weight:800;color:#475569">决策转化周期缩短</span>' +
+                  '</div>' +
+                  '<div style="font-size:28px;font-weight:900;color:#2563EB;font-variant-numeric:tabular-nums;margin-top:2px">-38.4%</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+
+          rigEl = document.getElementById('pls-rig');
+          farEl = document.getElementById('pls-far');
+          midEl = document.getElementById('pls-mid');
+          foreEl = document.getElementById('pls-fore');
+          headEl = document.getElementById('pls-head');
+          yawEl = document.getElementById('pls-yaw');
+          card1El = document.getElementById('pls-c1');
+          card2El = document.getElementById('pls-c2');
+        },
+        render: function (t, progress) {
+          var p = E.inOutCubic(progress);
+          var enterP = E.tw(t, 0, 0.72, E.outCubic);
+          var b1P = E.tw(t, 0.86, 0.66, E.outBack);
+          var b2P = E.tw(t, 1.32, 0.66, E.outBack);
+
+          var ry = -4.5 + 9.0 * p;
+          var rx = 2.5 - 4.3 * p;
+          var c = p - 0.5;
+
+          headEl.style.opacity = enterP.toFixed(3);
+          yawEl.textContent = 'YAW ' + (ry >= 0 ? '+' : '') + ry.toFixed(1) + '°';
+          rigEl.style.transform = 'rotateX(' + rx.toFixed(3) + 'deg) rotateY(' + ry.toFixed(3) + 'deg)';
+          farEl.style.transform = 'translate3d(' + (-32 * c).toFixed(2) + 'px,' + (-10 * c).toFixed(2) + 'px,-160px)';
+          midEl.style.opacity = enterP.toFixed(3);
+          midEl.style.transform = 'translate3d(' + (28 * c).toFixed(2) + 'px,' + (8 * c).toFixed(2) + 'px,0px)';
+          foreEl.style.transform = 'translate3d(' + (88 * c).toFixed(2) + 'px,' + (-18 * c).toFixed(2) + 'px,120px)';
+
+          card1El.style.opacity = E.clamp01(b1P).toFixed(3);
+          card1El.style.transform = 'scale(' + (0.85 + 0.15 * b1P).toFixed(3) + ')';
+          card2El.style.opacity = E.clamp01(b2P).toFixed(3);
+          card2El.style.transform = 'scale(' + (0.85 + 0.15 * b2P).toFixed(3) + ')';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

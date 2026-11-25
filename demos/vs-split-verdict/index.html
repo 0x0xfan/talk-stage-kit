@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>红绿路线二选一 · vs-split-verdict</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    .vs-stage {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      background: linear-gradient(180deg, #F7F9FC 0%, #EEF2F7 65%, #E3EAF3 100%);
+      overflow: hidden;
+    }
+    .vs-question {
+      position: absolute;
+      left: 64px;
+      right: 64px;
+      top: 38px;
+      text-align: center;
+      font-size: 23px;
+      font-weight: 900;
+      color: #18181B;
+    }
+    .vs-premise {
+      position: absolute;
+      left: 180px;
+      top: 82px;
+      width: 600px;
+      height: 44px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1.5px solid rgba(24, 24, 27, 0.16);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 0 18px;
+    }
+    .vs-badge {
+      position: absolute;
+      left: 456px;
+      top: 266px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #18181B;
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.24);
+      z-index: 14;
+    }
+    .vs-card {
+      position: absolute;
+      top: 152px;
+      width: 376px;
+      height: 274px;
+      border-radius: 18px;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 11px;
+    }
+    .vs-card-left {
+      left: 64px;
+      background: #FEF2F2;
+      border: 2.5px solid #D9481E;
+      box-shadow: 0 12px 26px rgba(217, 72, 30, 0.12);
+    }
+    .vs-card-right {
+      left: 520px;
+      background: #F0FDF4;
+      border: 2.5px solid #15803D;
+      z-index: 11;
+    }
+    .vs-card-title {
+      font-size: 23px;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+    .vs-card-sub {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    .vs-stamp-left {
+      margin-top: 4px;
+      padding: 5px 16px;
+      border-radius: 8px;
+      border: 2px solid #D9481E;
+      color: #D9481E;
+      font-size: 14px;
+      font-weight: 900;
+      transform: rotate(-4deg);
+    }
+    .vs-stamp-right {
+      margin-top: 4px;
+      padding: 5px 18px;
+      border-radius: 8px;
+      background: #15803D;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 900;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = window.DemoShell.ease;
+      var qEl, pEl, lineEl, vsEl, leftEl, rightEl, stampRightEl;
+
+      window.DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { t: 0.1, name: 'click' },
+          { t: 0.67, name: 'pop' },
+          { t: 1.4, name: 'swipe' },
+          { t: 2.2, name: 'stamp' },
+          { t: 2.6, name: 'ding' }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div class="vs-stage">' +
+            '<svg width="960" height="540" style="position:absolute;inset:0;pointer-events:none">' +
+            '<defs><pattern id="grid-vs" width="24" height="24" patternUnits="userSpaceOnUse">' +
+            '<path d="M 10 12 H 14 M 12 10 V 14" stroke="rgba(37,99,235,0.11)" stroke-width="1"/></pattern></defs>' +
+            '<rect width="960" height="540" fill="url(#grid-vs)"/>' +
+            '<line class="vs-line" x1="480" y1="154" x2="480" y2="154" stroke="rgba(100,116,139,0.38)" stroke-width="2" stroke-dasharray="6 6"/>' +
+            '</svg>' +
+            '<div class="vs-question">业务上线选型：为什么别从零造轮子？</div>' +
+            '<div class="vs-premise">' +
+            '<span style="font-size:15px;font-weight:900;color:#18181B">同等并发指标</span>' +
+            '<span style="font-size:13px;font-weight:700;color:#64748B">· 交付时间与研发投入对比</span>' +
+            '</div>' +
+            '<div class="vs-badge">VS</div>' +
+            '<div class="vs-card vs-card-left">' +
+            '<svg width="60" height="60" viewBox="0 0 112 112" fill="none">' +
+            '<circle cx="56" cy="56" r="42" stroke="#D9481E" stroke-width="5.5" fill="#FFFFFF"/>' +
+            '<path d="M 40 40 L 72 72 M 72 40 L 40 72" stroke="#D9481E" stroke-width="6.5" stroke-linecap="round"/>' +
+            '</svg>' +
+            '<div class="vs-card-title" style="color:#D9481E">自建重资产系统</div>' +
+            '<div class="vs-card-sub" style="color:#7F1D1D">高研发成本 · 半年交付周期</div>' +
+            '<div class="vs-stamp-left">成本过高 ❌</div>' +
+            '</div>' +
+            '<div class="vs-card vs-card-right">' +
+            '<svg width="60" height="60" viewBox="0 0 112 112" fill="none">' +
+            '<circle cx="56" cy="56" r="42" stroke="#15803D" stroke-width="5.5" fill="#FFFFFF"/>' +
+            '<path d="M 37 57 L 50 71 L 76 42" stroke="#15803D" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '</svg>' +
+            '<div class="vs-card-title" style="color:#15803D">接入成熟云 API</div>' +
+            '<div class="vs-card-sub" style="color:#14532D">零压测运维 · 当天灰度上线</div>' +
+            '<div class="vs-stamp-right">当天上线 ✅</div>' +
+            '</div>' +
+            '</div>';
+
+          qEl = stage.querySelector('.vs-question');
+          pEl = stage.querySelector('.vs-premise');
+          lineEl = stage.querySelector('.vs-line');
+          vsEl = stage.querySelector('.vs-badge');
+          leftEl = stage.querySelector('.vs-card-left');
+          rightEl = stage.querySelector('.vs-card-right');
+          stampRightEl = stage.querySelector('.vs-stamp-right');
+        },
+        render: function (t) {
+          var tLeft = 20 / 30;
+          var tDiv = 42 / 30;
+          var tVs = 44 / 30;
+          var tRight = 66 / 30;
+          var tStampR = 74 / 30;
+
+          var pop0 = E.spring(t, 0, 180, 16);
+          qEl.style.opacity = E.clamp01(pop0 * 1.25).toFixed(3);
+          qEl.style.transform = 'translate3d(0,' + ((1 - pop0) * 10).toFixed(2) + 'px,0)';
+
+          pEl.style.opacity = E.clamp01(pop0 * 1.25).toFixed(3);
+          pEl.style.transform = 'scale(' + (0.95 + 0.05 * pop0).toFixed(4) + ')';
+
+          var divP = E.tw(t, tDiv, 0.4, E.outCubic);
+          lineEl.setAttribute('y2', (154 + 272 * divP).toFixed(1));
+
+          var vsPop = t >= tVs ? E.spring(t, tVs, 220, 12) : 0;
+          vsEl.style.opacity = E.clamp01(vsPop * 1.3).toFixed(3);
+          vsEl.style.transform = 'scale(' + (0.4 + 0.6 * vsPop).toFixed(4) + ')';
+
+          var leftActive = t >= tLeft;
+          var rightActive = t >= tRight;
+          var popL = leftActive ? E.spring(t, tLeft, 180, 15) : 0;
+          var popR = rightActive ? E.spring(t, tRight, 185, 14) : 0;
+          var srPop = t >= tStampR ? E.spring(t, tStampR, 240, 11) : 0;
+
+          var leftOpacity = leftActive ? (rightActive ? 0.64 : 0.25 + 0.75 * popL) : 0.22;
+          var leftScale = leftActive ? (rightActive ? 0.96 : 0.94 + 0.06 * popL) : 0.94;
+          leftEl.style.opacity = leftOpacity.toFixed(3);
+          leftEl.style.transform = 'scale(' + leftScale.toFixed(4) + ')';
+
+          var rightOpacity = rightActive ? 0.25 + 0.75 * popR : 0.22;
+          var rightScale = rightActive ? 0.95 + 0.07 * popR : 0.95;
+          rightEl.style.opacity = rightOpacity.toFixed(3);
+          rightEl.style.boxShadow = rightActive ? '0 16px 36px rgba(21,128,61,0.18)' : 'none';
+          rightEl.style.transform = 'scale(' + rightScale.toFixed(4) + ')';
+          stampRightEl.style.transform = 'rotate(2deg) scale(' + (0.84 + 0.16 * srPop).toFixed(4) + ')';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>编辑部遮罩破土标题 · mask-reveal-headline</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: #110f0e;
+      font-family: "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      display: flex; flex-direction: column; justify-content: center; padding: 0 88px;
+    }
+    .mrh-glow {
+      position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(ellipse at 52% 44%, rgba(245, 158, 11, 0.12) 0%, rgba(17, 15, 14, 0) 68%);
+    }
+    .mrh-kicker { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
+    .mrh-rule { height: 3px; border-radius: 2px; background: #f59e0b; width: 0; }
+    .mrh-ktext { font-size: 13px; font-weight: 800; letter-spacing: 2.2px; color: #f59e0b; }
+    .mrh-mask { overflow: hidden; padding: 4px 0 10px; }
+    .mrh-line { font-size: 46px; font-weight: 900; line-height: 1.2; letter-spacing: 1px; color: #f5f2eb; }
+    .mrh-line.big { font-size: 50px; }
+    .mrh-accent-wrap { position: relative; display: inline-block; color: #f59e0b; }
+    .mrh-underline {
+      position: absolute; left: 0; bottom: -4px; height: 4px;
+      border-radius: 2px; background: #f59e0b; opacity: 0.72; width: 0%;
+    }
+    .mrh-foot {
+      margin-top: 30px; padding-top: 18px;
+      border-top: 1px solid rgba(245, 242, 235, 0.14);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .mrh-vig {
+      position: absolute; inset: 0; pointer-events: none; z-index: 80;
+      background: radial-gradient(ellipse at 50% 46%, rgba(0,0,0,0) 54%, rgba(10,8,7,0.44) 100%);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var ruleEl, kickerEl, lineEls, ulEl, footEl, vigEl;
+      var enterTimes = [10 / 30, 22 / 30, 34 / 30];
+
+      DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [
+          { t: 0.34, name: 'tick', vol: 0.7 },
+          { t: 0.74, name: 'tick', vol: 0.7 },
+          { t: 1.14, name: 'stamp', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div class="mrh-glow"></div>' +
+            '<div class="mrh-kicker" id="mrh-kicker">' +
+              '<div class="mrh-rule" id="mrh-rule"></div>' +
+              '<span class="mrh-ktext">EDITORIAL STATEMENT · 核心判断</span>' +
+            '</div>' +
+            '<div style="display:flex;flex-direction:column;gap:4px;z-index:10">' +
+              '<div class="mrh-mask"><div class="mrh-line" id="mrh-l0">真正拉开内容差距的</div></div>' +
+              '<div class="mrh-mask"><div class="mrh-line" id="mrh-l1">从来不是素材堆多满</div></div>' +
+              '<div class="mrh-mask"><div class="mrh-line big" id="mrh-l2">而是 <span class="mrh-accent-wrap">前三秒的视觉定调<span class="mrh-underline" id="mrh-ul"></span></span></div></div>' +
+            '</div>' +
+            '<div class="mrh-foot" id="mrh-foot">' +
+              '<span style="font-size:17px;font-weight:600;color:#A8A29E">少即是多 · 用行高遮罩与留白让观点自然破土</span>' +
+              '<span style="font-size:12px;font-weight:800;letter-spacing:1.6px;color:rgba(245,242,235,0.48)">MASK REVEAL · 30FPS</span>' +
+            '</div>' +
+            '<div class="mrh-vig" id="mrh-vig"></div>' +
+            '<svg width="100%" height="100%" style="position:absolute;inset:0;opacity:0.04;mix-blend-mode:overlay;pointer-events:none;z-index:85">' +
+              '<defs><filter id="mrh-demo-grain" x="0%" y="0%" width="100%" height="100%">' +
+                '<feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="3" seed="19" stitchTiles="stitch"/>' +
+              '</filter></defs>' +
+              '<rect width="100%" height="100%" filter="url(#mrh-demo-grain)"/>' +
+            '</svg>';
+
+          ruleEl = document.getElementById('mrh-rule');
+          kickerEl = document.getElementById('mrh-kicker');
+          lineEls = [0, 1, 2].map(function (i) { return document.getElementById('mrh-l' + i); });
+          ulEl = document.getElementById('mrh-ul');
+          footEl = document.getElementById('mrh-foot');
+          vigEl = document.getElementById('mrh-vig');
+        },
+        render: function (t, progress, frame) {
+          var ruleP = E.tw(t, 0.06, 0.6, E.outCubic);
+          var kickerP = E.tw(t, 0.13, 0.46, E.outCubic);
+          var ulP = E.tw(t, 1.4, 0.66, E.outCubic);
+          var footP = E.tw(t, 1.8, 0.66, E.outCubic);
+
+          ruleEl.style.width = (56 * ruleP).toFixed(2) + 'px';
+          kickerEl.style.opacity = kickerP.toFixed(3);
+
+          for (var i = 0; i < 3; i++) {
+            var sp = E.spring(t, enterTimes[i], 152, 18);
+            lineEls[i].style.transform = 'translate3d(0,' + ((1 - sp) * 64).toFixed(2) + 'px,0)';
+            lineEls[i].style.opacity = E.clamp01(sp).toFixed(3);
+          }
+
+          ulEl.style.width = (ulP * 100).toFixed(1) + '%';
+          footEl.style.opacity = footP.toFixed(3);
+          footEl.style.transform = 'translate3d(0,' + ((1 - footP) * 10).toFixed(2) + 'px,0)';
+          vigEl.style.opacity = (0.88 + 0.12 * Math.sin(frame * 0.045)).toFixed(3);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>dual-phone-clash · 双手机左右硬对比</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    .dpc-stage {
+      position: relative;
+      width: 960px;
+      height: 540px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, #F7F9FC 0%, #EEF2F7 60%, #E3EAF3 100%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", sans-serif;
+    }
+    .dpc-label {
+      position: absolute;
+      top: 40px;
+      width: 230px;
+      display: flex;
+      justify-content: center;
+      z-index: 14;
+    }
+    .dpc-phone {
+      position: absolute;
+      top: 104px;
+      width: 230px;
+      height: 390px;
+      border-radius: 28px;
+      padding: 2.5px;
+      background: linear-gradient(145deg, #E2DFD7 0%, #ABA79F 36%, #ECEAE4 68%, #8F8B83 100%);
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.2), 0 5px 12px rgba(15, 23, 42, 0.1), inset 0 1px 1px rgba(255,255,255,0.75);
+      z-index: 12;
+    }
+    .dpc-bezel {
+      width: 100%;
+      height: 100%;
+      border-radius: 25px;
+      background: #121215;
+      padding: 4.5px;
+    }
+    .dpc-screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 21px;
+      background: #FFFFFF;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .dpc-status {
+      height: 22px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .dpc-island {
+      position: absolute;
+      left: 50%;
+      top: 5px;
+      transform: translateX(-50%);
+      width: 56px;
+      height: 12px;
+      border-radius: 999px;
+      background: #0B0B0D;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = window.DemoShell.ease;
+      var els = {};
+
+      function phoneUIHtml(isEnt) {
+        var rows = isEnt
+          ? [[true, '不限空间存储与版本回溯'], [true, '全员席位协同 + SSO 单点登录'], [true, '开放全量 Webhook & API'], [true, '专属安全审计日志导出']]
+          : [[true, '50 GB 标准文件存储空间'], [false, '最多仅限 3 个协作席位'], [false, '不支持外部 API 数据同步'], [false, '无审计日志与自动备份']];
+
+        var listHtml = rows.map(function (r) {
+          return (
+            '<div style="display:flex;align-items:center;gap:7px;font-size:10.5px;font-weight:700;color:' + (r[0] ? '#1E293B' : '#94A3B8') + ';">' +
+              '<span style="width:14px;height:14px;border-radius:50%;background:' + (r[0] ? '#DCFCE7' : '#FEE2E2') + ';color:' + (r[0] ? '#15803D' : '#DC2626') + ';font-size:9px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">' + (r[0] ? '✓' : '✕') + '</span>' +
+              '<span>' + r[1] + '</span>' +
+            '</div>'
+          );
+        }).join('');
+
+        return (
+          '<div id="' + (isEnt ? 'dpc-rui' : 'dpc-lui') + '" style="width:100%;height:100%;padding:10px 14px;background:' + (isEnt ? '#FFFBF9' : '#FFFFFF') + ';transform-origin:50% 42%;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+              '<span style="font-size:10px;font-weight:800;color:#64748B;">云效订阅方案</span>' +
+              '<span style="font-size:9px;font-weight:800;padding:2px 7px;border-radius:999px;background:' + (isEnt ? '#DCFCE7' : '#F1F5F9') + ';color:' + (isEnt ? '#15803D' : '#64748B') + ';">' + (isEnt ? '推荐升级' : '个人试用') + '</span>' +
+            '</div>' +
+            '<div style="font-size:16px;font-weight:900;color:#0F172A;margin-top:8px;">' + (isEnt ? '企业全量旗舰版' : '基础入门标准版') + '</div>' +
+            '<div style="position:relative;margin-top:10px;padding:10px;border-radius:8px;background:' + (isEnt ? '#FEF2F2' : '#F8FAFC') + ';border:1px solid ' + (isEnt ? '#FECACA' : '#E2E8F0') + ';">' +
+              '<div style="display:flex;align-items:baseline;gap:4px;">' +
+                '<span style="font-size:28px;font-weight:900;color:' + (isEnt ? '#D9481E' : '#18181B') + ';font-variant-numeric:tabular-nums;">' + (isEnt ? '¥299' : '¥99') + '</span>' +
+                '<span style="font-size:11px;font-weight:700;color:#64748B;">/ 月</span>' +
+              '</div>' +
+              '<div style="font-size:10px;font-weight:700;color:' + (isEnt ? '#B91C1C' : '#64748B') + ';margin-top:3px;">' + (isEnt ? '支持全员协同 + API 实时同步' : '仅含单点基础权限') + '</div>' +
+              '<svg width="186" height="66" viewBox="0 0 186 66" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;">' +
+                '<rect id="' + (isEnt ? 'dpc-rbox' : 'dpc-lbox') + '" x="1" y="1" width="184" height="64" rx="8" fill="none" stroke="' + (isEnt ? '#DC2626' : '#F59E0B') + '" stroke-width="2.5" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>' +
+              '</svg>' +
+            '</div>' +
+            '<div style="margin-top:14px;display:flex;flex-direction:column;gap:9px;">' + listHtml + '</div>' +
+            '<div style="margin-top:18px;height:30px;border-radius:8px;background:' + (isEnt ? '#D9481E' : '#E2E8F0') + ';color:' + (isEnt ? '#FFFFFF' : '#475569') + ';font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;">' + (isEnt ? '立即启用企业版' : '当前基础配置') + '</div>' +
+          '</div>'
+        );
+      }
+
+      window.DemoShell.register({
+        duration: 5.5,
+        fps: 30,
+        cues: [
+          { t: 0.12, name: 'pop', vol: 0.9 },
+          { t: 2.26, name: 'whoosh', vol: 0.9 },
+          { t: 2.42, name: 'swipe', vol: 0.85 },
+          { t: 2.75, name: 'stamp', vol: 1.0 }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div class="dpc-stage">' +
+              '<svg width="960" height="540" style="position:absolute;inset:0;opacity:0.36;pointer-events:none;">' +
+                '<defs><pattern id="grid-dpc" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(100,116,139,0.16)" stroke-width="1"/></pattern></defs>' +
+                '<rect width="100%" height="100%" fill="url(#grid-dpc)"/>' +
+              '</svg>' +
+              '<div class="dpc-label" id="dpc-llabel" style="left:166px;">' +
+                '<div style="position:relative;display:inline-block;">' +
+                  '<span id="dpc-ltxt1" style="font-size:34px;font-weight:900;color:#18181B;white-space:nowrap;display:block;">基础版方案</span>' +
+                  '<span id="dpc-ltxt2" style="position:absolute;inset:0;font-size:34px;font-weight:900;color:#64748B;white-space:nowrap;opacity:0;">基础版方案</span>' +
+                  '<svg viewBox="0 0 100 40" preserveAspectRatio="none" style="position:absolute;left:-6px;top:4px;width:calc(100% + 12px);height:calc(100% - 8px);overflow:visible;">' +
+                    '<line id="dpc-strike" x1="0" y1="32" x2="100" y2="8" pathLength="100" stroke="#DC2626" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="100" stroke-dashoffset="100"/>' +
+                  '</svg>' +
+                '</div>' +
+              '</div>' +
+              '<div class="dpc-phone" id="dpc-lphone" style="left:166px;">' +
+                '<div class="dpc-bezel"><div class="dpc-screen">' +
+                  '<div class="dpc-status"><span style="font-size:9px;font-weight:800;">09:41</span><div class="dpc-island"></div><div style="width:12px;height:7px;border-radius:2px;border:1px solid #18181B;padding:1px;"><div style="width:80%;height:100%;background:#18181B;"></div></div></div>' +
+                  '<div style="position:relative;width:216px;height:342px;overflow:hidden;">' + phoneUIHtml(false) + '</div>' +
+                  '<div style="height:12px;display:flex;align-items:center;justify-content:center;"><div style="width:64px;height:3px;border-radius:999px;background:#18181B;opacity:0.25;"></div></div>' +
+                '</div></div>' +
+              '</div>' +
+              '<svg width="120" height="68" viewBox="0 0 120 68" fill="none" style="position:absolute;left:420px;top:248px;z-index:15;overflow:visible;">' +
+                '<path id="dpc-arr1" d="M 6 38 C 40 16, 78 16, 112 34" pathLength="100" stroke="#18181B" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="100" stroke-dashoffset="100"/>' +
+                '<path id="dpc-arr2" d="M 98 22 L 114 35 L 96 44" pathLength="100" stroke="#18181B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="100" stroke-dashoffset="100"/>' +
+              '</svg>' +
+              '<div class="dpc-label" id="dpc-rlabel" style="left:564px;opacity:0;">' +
+                '<span style="font-size:34px;font-weight:900;color:#D9481E;white-space:nowrap;">企业版方案</span>' +
+              '</div>' +
+              '<div class="dpc-phone" id="dpc-rphone" style="left:564px;opacity:0;">' +
+                '<div class="dpc-bezel"><div class="dpc-screen">' +
+                  '<div class="dpc-status"><span style="font-size:9px;font-weight:800;">09:41</span><div class="dpc-island"></div><div style="width:12px;height:7px;border-radius:2px;border:1px solid #18181B;padding:1px;"><div style="width:80%;height:100%;background:#18181B;"></div></div></div>' +
+                  '<div style="position:relative;width:216px;height:342px;overflow:hidden;">' + phoneUIHtml(true) + '</div>' +
+                  '<div style="height:12px;display:flex;align-items:center;justify-content:center;"><div style="width:64px;height:3px;border-radius:999px;background:#18181B;opacity:0.25;"></div></div>' +
+                '</div></div>' +
+              '</div>' +
+            '</div>';
+
+          els.llabel = document.getElementById('dpc-llabel');
+          els.ltxt1 = document.getElementById('dpc-ltxt1');
+          els.ltxt2 = document.getElementById('dpc-ltxt2');
+          els.strike = document.getElementById('dpc-strike');
+          els.lphone = document.getElementById('dpc-lphone');
+          els.lui = document.getElementById('dpc-lui');
+          els.lbox = document.getElementById('dpc-lbox');
+          els.arr1 = document.getElementById('dpc-arr1');
+          els.arr2 = document.getElementById('dpc-arr2');
+          els.rlabel = document.getElementById('dpc-rlabel');
+          els.rphone = document.getElementById('dpc-rphone');
+          els.rui = document.getElementById('dpc-rui');
+          els.rbox = document.getElementById('dpc-rbox');
+        },
+        render: function (t) {
+          var rightStart = 2.26;
+          var leftEnter = E.spring(t, 0, 165, 16);
+          var rightVis = t >= rightStart;
+          var rightEnter = rightVis ? E.spring(t, rightStart, 165, 15) : 0;
+          var rightPhase = rightVis ? E.tw(t, rightStart, 0.53, E.outCubic) : 0;
+
+          els.llabel.style.opacity = E.clamp01(leftEnter * 1.3);
+          els.llabel.style.transform = 'translate3d(0,' + ((1 - leftEnter) * 10).toFixed(2) + 'px,0)';
+          els.ltxt1.style.opacity = (1 - rightPhase).toFixed(3);
+          els.ltxt2.style.opacity = rightPhase.toFixed(3);
+
+          var strikeP = rightVis ? E.tw(t, rightStart + 0.06, 0.46, E.outCubic) : 0;
+          els.strike.style.strokeDashoffset = ((1 - strikeP) * 100).toFixed(2);
+
+          var lScale = (0.94 + 0.08 * leftEnter) * (1 - 0.085 * rightPhase);
+          els.lphone.style.opacity = (E.clamp01(leftEnter * 1.35) * (1 - 0.14 * rightPhase)).toFixed(3);
+          els.lphone.style.transform = 'scale(' + lScale.toFixed(4) + ')';
+
+          var lZoom = E.lerp(1.02, 1.09, E.tw(t, 0, 0.8, E.outCubic)) * (1 - 0.08 * rightPhase);
+          els.lui.style.transform = 'scale(' + lZoom.toFixed(4) + ')';
+          els.lbox.style.strokeDashoffset = (100 * (1 - E.tw(t, 0.2, 0.46, E.outCubic))).toFixed(2);
+
+          var arrP = rightVis ? E.tw(t, rightStart, 0.46, E.outCubic) : 0;
+          els.arr1.style.strokeDashoffset = ((1 - arrP) * 100).toFixed(2);
+          els.arr2.style.strokeDashoffset = ((1 - E.clamp01((arrP - 0.62) / 0.38)) * 100).toFixed(2);
+
+          els.rlabel.style.opacity = E.clamp01(rightEnter * 1.35);
+          els.rlabel.style.transform = 'translate3d(0,' + ((1 - rightEnter) * 10).toFixed(2) + 'px,0) scale(' + (0.95 + 0.05 * rightEnter).toFixed(4) + ')';
+          els.rphone.style.opacity = E.clamp01(rightEnter * 1.35);
+          els.rphone.style.transform = 'scale(' + (0.92 + 0.1 * rightEnter).toFixed(4) + ')';
+
+          var rZoom = rightVis ? E.lerp(1.0, 1.07, E.tw(t, rightStart, 0.8, E.outCubic)) : 1;
+          els.rui.style.transform = 'scale(' + rZoom.toFixed(4) + ')';
+          var rBoxP = rightVis ? E.tw(t, rightStart + 0.2, 0.46, E.outCubic) : 0;
+          els.rbox.style.strokeDashoffset = (100 * (1 - rBoxP)).toFixed(2);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

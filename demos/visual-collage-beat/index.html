@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>visual-collage-beat · 大主角节拍串讲台</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage.vc-stage {
+      background: linear-gradient(160deg, #F7F9FC 0%, #E3EAF3 100%);
+      color: #18181B;
+    }
+    .vc-dots {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(15, 23, 42, 0.055) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+    }
+    .vc-top-dots {
+      position: absolute;
+      left: 50%;
+      top: 44px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .vc-dot-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.45);
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      font-size: 12px;
+      font-weight: 900;
+      color: #64748B;
+      font-variant-numeric: tabular-nums;
+    }
+    .vc-dot-led {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #94A3B8;
+    }
+    .vc-hero {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 112px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .vc-icon-box {
+      width: 176px;
+      height: 176px;
+      border-radius: 30px;
+      background: #FFFFFF;
+      border: 2.5px solid rgba(37, 99, 235, 0.14);
+      box-shadow: 0 20px 48px rgba(15, 23, 42, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .vc-keyword {
+      margin-top: 28px;
+      font-size: 44px;
+      font-weight: 900;
+      text-align: center;
+      line-height: 1.12;
+      letter-spacing: -0.5px;
+      white-space: nowrap;
+    }
+    .vc-sub {
+      margin-top: 10px;
+      font-size: 20px;
+      font-weight: 700;
+      color: #475569;
+      text-align: center;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage" class="vc-stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var BEATS = [
+        {
+          t: 0.0,
+          color: '#2563EB',
+          kw: '文档检索',
+          sub: '毫秒级全文索引定位',
+          svg:
+            '<svg width="104" height="104" viewBox="0 0 120 120" fill="none">' +
+              '<rect x="10" y="10" width="100" height="100" rx="26" fill="#2563EB"></rect>' +
+              '<rect x="30" y="24" width="44" height="58" rx="7" fill="#FFFFFF"></rect>' +
+              '<path d="M40 40 H64 M40 52 H60 M40 64 H52" stroke="#93C5FD" stroke-width="5.5" stroke-linecap="round"></path>' +
+              '<circle cx="74" cy="72" r="16" fill="#FACC15" stroke="#1E3A8A" stroke-width="5"></circle>' +
+              '<path d="M85 83 L96 94" stroke="#1E3A8A" stroke-width="7" stroke-linecap="round"></path>' +
+            '</svg>'
+        },
+        {
+          t: 1.6,
+          color: '#0F766E',
+          kw: '数据看板',
+          sub: '多维指标实时聚合',
+          svg:
+            '<svg width="104" height="104" viewBox="0 0 120 120" fill="none">' +
+              '<rect x="10" y="10" width="100" height="100" rx="26" fill="#0F766E"></rect>' +
+              '<rect x="28" y="64" width="14" height="26" rx="4" fill="#99F6E4"></rect>' +
+              '<rect x="52" y="48" width="14" height="42" rx="4" fill="#FFFFFF"></rect>' +
+              '<rect x="76" y="34" width="14" height="56" rx="4" fill="#FACC15"></rect>' +
+              '<path d="M32 48 L56 34 L82 24" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>' +
+            '</svg>'
+        },
+        {
+          t: 3.2,
+          color: '#D9481E',
+          kw: '自动报表',
+          sub: '定时生成一键归档',
+          svg:
+            '<svg width="104" height="104" viewBox="0 0 120 120" fill="none">' +
+              '<rect x="10" y="10" width="100" height="100" rx="26" fill="#D9481E"></rect>' +
+              '<rect x="28" y="24" width="64" height="72" rx="10" fill="#FFFFFF"></rect>' +
+              '<path d="M42 46 L52 56 L74 36" stroke="#15803D" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"></path>' +
+              '<path d="M42 70 H78 M42 82 H66" stroke="#CBD5E1" stroke-width="6" stroke-linecap="round"></path>' +
+            '</svg>'
+        }
+      ];
+      var lastIdx = -1;
+      var els = { dots: [] };
+
+      DemoShell.register({
+        duration: 4.8,
+        fps: 30,
+        cues: [
+          { t: 0.05, name: 'pop', vol: 0.9 },
+          { t: 1.6, name: 'whoosh', vol: 0.75 },
+          { t: 1.64, name: 'pop', vol: 0.9 },
+          { t: 3.2, name: 'whoosh', vol: 0.75 },
+          { t: 3.24, name: 'stamp', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var dotsHtml = BEATS.map(function (_b, idx) {
+            return '<div class="vc-dot-pill" id="vcDot' + idx + '"><span class="vc-dot-led"></span><span>0' + (idx + 1) + '</span></div>';
+          }).join('');
+
+          stage.innerHTML =
+            '<div class="vc-dots"></div>' +
+            '<div class="vc-top-dots">' + dotsHtml + '</div>' +
+            '<div class="vc-hero" id="vcHero">' +
+              '<div class="vc-icon-box" id="vcIconBox"></div>' +
+              '<div class="vc-keyword" id="vcKw"></div>' +
+              '<div class="vc-sub" id="vcSub"></div>' +
+            '</div>';
+
+          els.hero = stage.querySelector('#vcHero');
+          els.iconBox = stage.querySelector('#vcIconBox');
+          els.kw = stage.querySelector('#vcKw');
+          els.sub = stage.querySelector('#vcSub');
+          els.dots = [];
+          for (var i = 0; i < BEATS.length; i++) {
+            els.dots.push(stage.querySelector('#vcDot' + i));
+          }
+          lastIdx = -1;
+        },
+        render: function (t) {
+          var activeIdx = 0;
+          for (var i = 0; i < BEATS.length; i++) {
+            if (t >= BEATS[i].t) activeIdx = i;
+          }
+          var beat = BEATS[activeIdx];
+          if (activeIdx !== lastIdx) {
+            lastIdx = activeIdx;
+            els.iconBox.innerHTML = beat.svg;
+            els.iconBox.style.borderColor = beat.color + '24';
+            els.kw.textContent = beat.kw;
+            els.kw.style.color = beat.color;
+            els.sub.textContent = beat.sub;
+
+            for (var j = 0; j < BEATS.length; j++) {
+              var pill = els.dots[j];
+              var led = pill.querySelector('.vc-dot-led');
+              var active = j === activeIdx;
+              var col = BEATS[j].color;
+              pill.style.background = active ? '#FFFFFF' : 'rgba(255,255,255,0.45)';
+              pill.style.borderColor = active ? col : 'rgba(148,163,184,0.35)';
+              pill.style.color = active ? col : '#64748B';
+              pill.style.boxShadow = active ? '0 6px 14px rgba(15,23,42,0.08)' : 'none';
+              led.style.background = active ? col : '#94A3B8';
+            }
+          }
+
+          var pop = E.spring(t, beat.t, 210, 14);
+          els.hero.style.opacity = E.clamp01(0.45 + 0.55 * pop).toFixed(3);
+          els.hero.style.transform =
+            'scale(' + (0.86 + 0.14 * pop).toFixed(4) + ') translate3d(0,' + ((1 - pop) * 16).toFixed(1) + 'px,0)';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
