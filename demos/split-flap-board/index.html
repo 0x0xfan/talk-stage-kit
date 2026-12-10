@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>机场机械翻牌大字 · split-flap-board</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: #111827;
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .sf-title {
+      position: absolute;
+      top: 46px;
+      left: 60px;
+      right: 60px;
+      text-align: center;
+      font-size: 27px;
+      font-weight: 900;
+      color: #f8fafc;
+    }
+    .sf-wrap {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 22px;
+    }
+    .sf-board {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 18px 22px;
+      border-radius: 13px;
+      background: #090d16;
+      border: 1.5px solid rgba(255,255,255,0.1);
+      box-shadow: 0 18px 46px rgba(0,0,0,0.62);
+    }
+    .sf-cell {
+      width: 78px;
+      height: 100px;
+      position: relative;
+      border-radius: 7px;
+      perspective: 350px;
+      box-shadow: 0 5px 12px rgba(0,0,0,0.45);
+    }
+    .sf-top-base, .sf-bot-base, .sf-top-flap, .sf-bot-flap {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 50px;
+      overflow: hidden;
+    }
+    .sf-top-base, .sf-top-flap { top: 0; border-radius: 7px 7px 0 0; background: #232a38; }
+    .sf-bot-base, .sf-bot-flap { bottom: 0; border-radius: 0 0 7px 7px; background: #1e2430; }
+    .sf-top-flap { transform-origin: bottom center; backface-visibility: hidden; z-index: 5; background: #262e3e; }
+    .sf-bot-flap { transform-origin: top center; backface-visibility: hidden; z-index: 5; }
+    .sf-glyph {
+      width: 78px;
+      height: 100px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 50px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: #f8fafc;
+    }
+    .sf-seam { position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: #06090f; z-index: 10; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var target = '复购毛利44%';
+      var chars = Array.from(target);
+      var dScr = ['8','3','9','5','2','7','4','6','1','0'];
+      var cScr = ['价','差','成','本','利','润','爆','单','溢','实'];
+      var flips = 4, stagger = 0.133, flipSec = 0.2;
+      var getScr = function (ch, s, i) {
+        return /[\d¥$%.,+-]/.test(ch) ? dScr[(s + i * 3) % dScr.length] : cScr[(s + i * 2) % cScr.length];
+      };
+      var titleEl, boardEl, cellMeta = [];
+
+      DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [
+          { at: 0.2, sfx: 'tick', vol: 0.7 },
+          { at: 0.55, sfx: 'tick', vol: 0.75 },
+          { at: 0.9, sfx: 'tick', vol: 0.8 },
+          { at: 1.4, sfx: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var html = '<div class="sf-title" id="sf-title">看懂这套模式之后，核心利润来源一句话定性</div><div class="sf-wrap"><div class="sf-board" id="sf-board">';
+          for (var i = 0; i < chars.length; i++) {
+            html +=
+              '<div class="sf-cell">' +
+                '<div class="sf-top-base"><div class="sf-glyph" id="sf-tb-' + i + '"></div></div>' +
+                '<div class="sf-bot-base"><div class="sf-glyph" id="sf-bb-' + i + '" style="margin-top:-50px"></div></div>' +
+                '<div class="sf-top-flap" id="sf-tfw-' + i + '"><div class="sf-glyph" id="sf-tf-' + i + '"></div></div>' +
+                '<div class="sf-bot-flap" id="sf-bfw-' + i + '"><div class="sf-glyph" id="sf-bf-' + i + '" style="margin-top:-50px"></div></div>' +
+                '<div class="sf-seam"></div>' +
+              '</div>';
+          }
+          html += '</div></div>';
+          stage.innerHTML = html;
+          titleEl = document.getElementById('sf-title');
+          boardEl = document.getElementById('sf-board');
+          for (var j = 0; j < chars.length; j++) {
+            cellMeta.push({
+              ch: chars[j],
+              isNum: /[\d¥$%.,+-]/.test(chars[j]),
+              tb: document.getElementById('sf-tb-' + j),
+              bb: document.getElementById('sf-bb-' + j),
+              tfw: document.getElementById('sf-tfw-' + j),
+              tf: document.getElementById('sf-tf-' + j),
+              bfw: document.getElementById('sf-bfw-' + j),
+              bf: document.getElementById('sf-bf-' + j)
+            });
+          }
+        },
+        render: function (t) {
+          var enter = E.spring(t, 0, 140, 18);
+          titleEl.style.opacity = E.clamp01(enter).toFixed(3);
+          boardEl.style.opacity = E.clamp01(enter).toFixed(3);
+          boardEl.style.transform = 'scale(' + (0.94 + enter * 0.06).toFixed(4) + ')';
+
+          for (var i = 0; i < cellMeta.length; i++) {
+            var m = cellMeta[i];
+            var local = Math.max(0, t - (0.2 + i * stagger));
+            var total = flips * flipSec;
+            var settled = local >= total;
+            var step = settled ? flips : Math.floor(local / flipSec);
+            var frac = settled ? 1 : (local % flipSec) / flipSec;
+            var prev = step === 0 ? getScr(m.ch, 0, i) : step >= flips ? m.ch : getScr(m.ch, step - 1, i);
+            var next = step >= flips - 1 ? m.ch : getScr(m.ch, step, i);
+            var col = settled && m.isNum ? '#facc15' : '#f8fafc';
+
+            m.tb.textContent = settled ? m.ch : next;
+            m.tb.style.color = col;
+            m.bb.textContent = settled ? m.ch : prev;
+            m.bb.style.color = col;
+
+            m.tfw.style.display = !settled && frac < 0.5 ? 'block' : 'none';
+            m.bfw.style.display = !settled && frac >= 0.5 ? 'block' : 'none';
+            if (!settled && frac < 0.5) {
+              m.tf.textContent = prev;
+              m.tfw.style.transform = 'rotateX(' + E.lerp(0, -90, frac / 0.5).toFixed(1) + 'deg)';
+            } else if (!settled) {
+              m.bf.textContent = next;
+              m.bf.style.color = col;
+              m.bfw.style.transform = 'rotateX(' + E.lerp(90, 0, (frac - 0.5) / 0.5).toFixed(1) + 'deg)';
+            }
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -36,6 +36,40 @@ const EXPECTED_SLUGS = [
   'mask-reveal-headline',
   'hand-drawn-markers',
   'kinetic-caption-styles',
+  // 新增 22 张（28 -> 50）
+  'echo-blur-bed',
+  'gallery-wall-dolly',
+  'card-fan-spread',
+  'rack-focus-pair',
+  'split-compare-slider',
+  'xray-scan-reveal',
+  'paper-tear-split',
+  'polaroid-toss-desk',
+  'search-dropdown-demo',
+  'carousel-3d-ring',
+  'cube-flip-90',
+  'mosaic-grid-reframe',
+  'fly-through-words',
+  'slot-machine-price',
+  'gauge-meter-surge',
+  'rolodex-flip-cards',
+  'diagonal-split-vs',
+  'redact-reveal-bars',
+  'spotlight-tv-off',
+  'split-flap-board',
+  'chat-flow-dialogue',
+  'crumple-toss-away',
+  // 新增第二批 10 张（50 -> 60）
+  'screen-zoom-cursor',
+  'text-rewrite-diff',
+  'phone-stack-showcase',
+  'title-demote-stage',
+  'agent-workflow-steps',
+  'bezier-converge',
+  'bar-chart-race',
+  'chip-select-price',
+  'heatmap-calendar',
+  'clock-peak-wheel',
 ];
 
 const VALID_CATEGORIES = new Set([
@@ -109,7 +143,7 @@ function walkFiles(dir, out = []) {
 
 const errors = [];
 
-// 1. 28 卡三件套完整性与合约检查
+// 1. 60 卡三件套完整性与合约检查
 for (const slug of EXPECTED_SLUGS) {
   const mdPath = path.join(ROOT, 'references', 'cards', `${slug}.md`);
   const tsxPath = path.join(ROOT, 'template', 'cards', `${slug}.tsx`);
@@ -209,4 +243,4 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log(`[verify-repo] PASS: 28 cards complete, TSX/HTML contracts valid, gallery synced, 0 forbidden terms.`);
+console.log(`[verify-repo] PASS: 60 cards complete, TSX/HTML contracts valid, gallery synced, 0 forbidden terms.`);

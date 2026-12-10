@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D 立方体 90° 翻面 · cube-flip-90</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: #eef2f7;
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .cb-title {
+      position: absolute;
+      top: 34px;
+      left: 60px;
+      right: 60px;
+      text-align: center;
+      font-size: 25px;
+      font-weight: 900;
+      color: #18181b;
+    }
+    .cb-stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 28px;
+      perspective: 950px;
+    }
+    .cb-cube {
+      width: 540px;
+      height: 280px;
+      position: relative;
+      transform-style: preserve-3d;
+    }
+    .cb-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 15px;
+      padding: 26px 36px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+      backface-visibility: hidden;
+      box-shadow: 0 18px 40px rgba(15,23,42,0.22);
+      overflow: hidden;
+    }
+    .cb-shade { position: absolute; inset: 0; background: #000; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var cubeW = 540, half = cubeW / 2;
+      var titleEl, cubeEl, fShade, sShade, sideValEl;
+
+      DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [
+          { at: 0.1, sfx: 'pop', vol: 0.65 },
+          { at: 1.27, sfx: 'whoosh', vol: 0.9 },
+          { at: 1.8, sfx: 'stamp', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div class="cb-title" id="cb-title">同一款爆单商品，翻到背面才知道谁在赚钱</div>' +
+            '<div class="cb-stage"><div class="cb-cube" id="cb-cube">' +
+              '<div class="cb-face" style="background:#ffffff;color:#18181b;border:1.5px solid rgba(15,23,42,0.1);transform:translateZ(' + half + 'px)">' +
+                '<div style="font-size:26px;font-weight:900">表面宣传的爆款售价</div>' +
+                '<div style="font-size:56px;font-weight:900;color:#d9481e;line-height:1.05">¥19.9</div>' +
+                '<div style="font-size:15px;font-weight:600;color:#64748b">前台看着薄利多销，看似只是交个朋友引流量</div>' +
+                '<div class="cb-shade" id="cb-fsh"></div>' +
+              '</div>' +
+              '<div class="cb-face" style="background:#0f172a;color:#f8fafc;border:2px solid #d9481e;transform:rotateY(90deg) translateZ(' + half + 'px)">' +
+                '<div style="font-size:26px;font-weight:900">源头后台真实结算底价</div>' +
+                '<div id="cb-sval" style="font-size:56px;font-weight:900;color:#facc15;line-height:1.05">¥1.80</div>' +
+                '<div style="font-size:15px;font-weight:600;color:#94a3b8">叠加自动履约与后续升级包，单客净毛利翻 11 倍</div>' +
+                '<div class="cb-shade" id="cb-ssh"></div>' +
+              '</div>' +
+            '</div></div>';
+          titleEl = document.getElementById('cb-title');
+          cubeEl = document.getElementById('cb-cube');
+          fShade = document.getElementById('cb-fsh');
+          sShade = document.getElementById('cb-ssh');
+          sideValEl = document.getElementById('cb-sval');
+        },
+        render: function (t) {
+          var enter = E.spring(t, 0, 130, 18);
+          var flip = E.spring(t, 1.27, 105, 16);
+          var pop = E.spring(t, 1.8, 200, 13);
+
+          var angle = flip * 90;
+          var pullback = Math.sin(E.clamp01(flip) * Math.PI) * 70;
+          titleEl.style.opacity = E.clamp01(enter).toFixed(3);
+          cubeEl.style.opacity = E.clamp01(enter).toFixed(3);
+          cubeEl.style.transform = 'scale(' + (0.92 + enter * 0.08).toFixed(4) + ') translateZ(' + (-half - pullback).toFixed(1) + 'px) rotateY(' + (-angle).toFixed(2) + 'deg)';
+          fShade.style.opacity = (E.clamp01(flip) * 0.36).toFixed(3);
+          sShade.style.opacity = ((1 - E.clamp01(flip)) * 0.36).toFixed(3);
+          sideValEl.style.transform = 'scale(' + (0.9 + pop * 0.1).toFixed(4) + ')';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

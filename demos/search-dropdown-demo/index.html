@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>模拟搜索下拉词筛选 · search-dropdown-demo</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: #eef2f7;
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .sd-title {
+      position: absolute;
+      top: 34px;
+      left: 60px;
+      right: 60px;
+      text-align: center;
+      font-size: 25px;
+      font-weight: 900;
+      color: #18181b;
+    }
+    .sd-wrap {
+      position: absolute;
+      left: 50%;
+      top: 94px;
+      width: 570px;
+      transform: translateX(-50%);
+    }
+    .sd-input {
+      height: 48px;
+      border-radius: 12px;
+      background: #ffffff;
+      box-shadow: 0 9px 22px rgba(15,23,42,0.1);
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .sd-text { font-size: 19px; font-weight: 700; color: #18181b; display: flex; align-items: center; }
+    .sd-caret { width: 2px; height: 20px; margin-left: 2px; background: #d9481e; border-radius: 1px; }
+    .sd-list {
+      margin-top: 10px;
+      border-radius: 13px;
+      background: #ffffff;
+      border: 1px solid rgba(15,23,42,0.1);
+      box-shadow: 0 14px 34px rgba(15,23,42,0.14);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sd-row {
+      height: 44px;
+      border-radius: 8px;
+      padding: 0 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1.5px solid transparent;
+    }
+    .sd-row-l { font-size: 17px; font-weight: 600; color: #18181b; }
+    .sd-row-r { display: flex; align-items: center; gap: 8px; }
+    .sd-metric { font-size: 12px; font-weight: 600; color: #64748b; }
+    .sd-badge { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: #e2e8f0; color: #18181b; }
+    .sd-cursor { position: absolute; pointer-events: none; z-index: 30; }
+    .sd-ripple {
+      position: absolute;
+      left: -14px;
+      top: -14px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid #d9481e;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var query = '会员直充';
+      var sugs = [
+        { text: '会员直充 官方直连店', badge: '高竞争', metric: '同质店铺 > 1200' },
+        { text: '会员直充 低价秒发月卡', badge: '价格战', metric: '利润不足 5%' },
+        { text: '会员直充 企业福利渠道直供', badge: '蓝海词', metric: '搜多供少' },
+        { text: '会员直充 自动化接口核销', badge: '高复购', metric: '留存率 34%' }
+      ];
+      var targetIdx = 2;
+      var titleEl, wrapEl, inputEl, typedEl, caretEl, listEl, cursorEl, rippleEl, rowEls = [], badgeEls = [];
+
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { at: 0.35, sfx: 'tick', vol: 0.55 },
+          { at: 0.55, sfx: 'tick', vol: 0.55 },
+          { at: 0.75, sfx: 'tick', vol: 0.55 },
+          { at: 0.95, sfx: 'tick', vol: 0.55 },
+          { at: 2.27, sfx: 'click', vol: 0.95 }
+        ],
+        setup: function (stage) {
+          var rowsHtml = '';
+          for (var i = 0; i < sugs.length; i++) {
+            var s = sugs[i];
+            rowsHtml +=
+              '<div class="sd-row" id="sd-r-' + i + '">' +
+                '<div class="sd-row-l" id="sd-rl-' + i + '">' + s.text + '</div>' +
+                '<div class="sd-row-r">' +
+                  '<span class="sd-metric">' + s.metric + '</span>' +
+                  '<span class="sd-badge" id="sd-b-' + i + '">' + s.badge + '</span>' +
+                '</div>' +
+              '</div>';
+          }
+          stage.innerHTML =
+            '<div class="sd-title" id="sd-title">同样做数字商品，真正有溢价的是这一个搜索长尾词</div>' +
+            '<div class="sd-wrap" id="sd-wrap">' +
+              '<div class="sd-input" id="sd-input">' +
+                '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7.5" stroke="#d9481e" stroke-width="2.6"/><path d="M16.8 16.8L21.5 21.5" stroke="#d9481e" stroke-width="2.6" stroke-linecap="round"/></svg>' +
+                '<div class="sd-text"><span id="sd-typed"></span><span class="sd-caret" id="sd-caret"></span></div>' +
+              '</div>' +
+              '<div class="sd-list" id="sd-list">' + rowsHtml + '</div>' +
+              '<div class="sd-cursor" id="sd-cursor">' +
+                '<div class="sd-ripple" id="sd-ripple"></div>' +
+                '<svg width="24" height="24" viewBox="0 0 28 28"><path d="M4 3L4 23L10.2 17.6L14.8 25L18 23.2L13.5 15.8L21.5 15.2L4 3Z" fill="#18181b" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>' +
+              '</div>' +
+            '</div>';
+          titleEl = document.getElementById('sd-title');
+          wrapEl = document.getElementById('sd-wrap');
+          inputEl = document.getElementById('sd-input');
+          typedEl = document.getElementById('sd-typed');
+          caretEl = document.getElementById('sd-caret');
+          listEl = document.getElementById('sd-list');
+          cursorEl = document.getElementById('sd-cursor');
+          rippleEl = document.getElementById('sd-ripple');
+          for (var j = 0; j < sugs.length; j++) {
+            rowEls.push(document.getElementById('sd-r-' + j));
+            badgeEls.push(document.getElementById('sd-b-' + j));
+          }
+        },
+        render: function (t, p, frame) {
+          var enter = E.spring(t, 0, 140, 18);
+          var typedCnt = Math.floor(E.tw(t, 0.33, 0.8, E.linear) * query.length);
+          var typed = query.slice(0, typedCnt);
+          var caretShow = (t < 1.6) && (Math.floor(frame / 12) % 2 === 0);
+
+          var dropP = E.spring(t, 0.77, 150, 16);
+          var moveP = E.tw(t, 1.6, 0.6, E.outCubic);
+          var curOp = E.tw(t, 1.4, 0.2, E.linear);
+          var isSel = t >= 2.27;
+          var ripP = E.tw(t, 2.27, 0.46, E.linear);
+
+          titleEl.style.opacity = E.clamp01(enter).toFixed(3);
+          wrapEl.style.opacity = E.clamp01(enter).toFixed(3);
+          inputEl.style.border = typedCnt > 0 ? '2px solid #d9481e' : '2px solid rgba(15,23,42,0.16)';
+          typedEl.textContent = typed || '输入核心词根';
+          typedEl.style.color = typed ? '#18181b' : '#64748b';
+          caretEl.style.display = caretShow ? 'inline-block' : 'none';
+
+          listEl.style.opacity = E.clamp01(dropP).toFixed(3);
+          listEl.style.transform = 'translateY(' + ((1 - dropP) * -9).toFixed(1) + 'px)';
+
+          for (var i = 0; i < sugs.length; i++) {
+            var isT = i === targetIdx;
+            var hov = isT && moveP > 0.85;
+            var locked = isT && isSel;
+            var rIn = E.spring(t, 0.77 + i * 0.1, 170, 18);
+            var row = rowEls[i];
+            row.style.opacity = (E.clamp01(rIn) * (isSel && !isT ? 0.42 : 1)).toFixed(3);
+            row.style.background = locked ? 'rgba(217,72,30,0.1)' : hov ? '#f1f5f9' : 'transparent';
+            row.style.borderColor = locked ? '#d9481e' : 'transparent';
+            badgeEls[i].style.background = locked ? '#d9481e' : '#e2e8f0';
+            badgeEls[i].style.color = locked ? '#f8fafc' : '#18181b';
+          }
+
+          var cx = E.lerp(410, 355, moveP);
+          var cy = E.lerp(26, 48 + 10 + 8 + targetIdx * 50 + 22, moveP);
+          cursorEl.style.opacity = curOp.toFixed(3);
+          cursorEl.style.left = cx.toFixed(1) + 'px';
+          cursorEl.style.top = cy.toFixed(1) + 'px';
+          rippleEl.style.display = isSel && ripP < 1 ? 'block' : 'none';
+          if (isSel && ripP < 1) {
+            rippleEl.style.transform = 'scale(' + (0.4 + ripP * 1.4).toFixed(3) + ')';
+            rippleEl.style.opacity = (1 - ripP).toFixed(3);
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

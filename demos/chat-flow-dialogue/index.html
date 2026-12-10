@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>拟真聊单对话流 · chat-flow-dialogue</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 85% 75% at 50% 38%, #faf9f4 0%, #e9e5db 84%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .cf-wrap {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 46px;
+      padding: 32px 64px 56px;
+      box-sizing: border-box;
+    }
+    .cf-copy { flex: 0 0 270px; display: flex; flex-direction: column; gap: 11px; }
+    .cf-bar { width: 26px; height: 3px; border-radius: 2px; background: #c83e2b; }
+    .cf-h { font-size: 27px; font-weight: 800; line-height: 1.24; color: #18181b; }
+    .cf-phone {
+      width: 380px;
+      height: 390px;
+      border-radius: 14px;
+      background: #ededed;
+      border: 1px solid rgba(24,24,27,0.1);
+      box-shadow: 0 12px 32px rgba(24,24,27,0.14);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .cf-hdr {
+      height: 41px;
+      background: #f7f7f7;
+      border-bottom: 1px solid rgba(24,24,27,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: #18181b;
+    }
+    .cf-stream {
+      flex: 1;
+      padding: 16px 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      overflow: hidden;
+    }
+    .cf-row { display: flex; }
+    .cf-bbl {
+      max-width: 78%;
+      padding: 9px 12px;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.45;
+      color: #18181b;
+      box-shadow: 0 2px 7px rgba(0,0,0,0.08);
+    }
+    .cf-dots {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 10px 13px;
+      border-radius: 3px 10px 10px 10px;
+      background: #ffffff;
+      box-shadow: 0 2px 7px rgba(0,0,0,0.08);
+    }
+    .cf-dot { width: 6px; height: 6px; border-radius: 50%; background: #71717a; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var msgs = [
+        { from: 'them', text: '你们这张月卡怎么比官网便宜这么多？' },
+        { from: 'me', text: '源头渠道直采，扫码直充到你本人账号。' },
+        { from: 'them', text: '会中途失效或者被找回吗？' },
+        { from: 'me', text: '支持官方后台实时核验订单，先充后确认。' }
+      ];
+      var typingDur = 0.55, step = (5.0 - 0.25 - 0.6) / msgs.length;
+      var sched = msgs.map(function (m, i) {
+        return { from: m.from, text: m.text, at: 0.25 + i * step + (m.from === 'them' ? typingDur : 0) };
+      });
+      var wrapEl, copyEl, phoneEl, hdrEl, msgEls = [], typingRow, dotEls = [];
+
+      DemoShell.register({
+        duration: 5.0,
+        fps: 30,
+        cues: sched.map(function (m) { return { at: m.at, sfx: m.from === 'me' ? 'pop' : 'tick', vol: 0.8 }; }),
+        setup: function (stage) {
+          var bHtml = '';
+          for (var i = 0; i < sched.length; i++) {
+            var m = sched[i], isMe = m.from === 'me';
+            bHtml +=
+              '<div class="cf-row" id="cf-m-' + i + '" style="justify-content:' + (isMe ? 'flex-end' : 'flex-start') + ';transform-origin:' + (isMe ? 'right bottom' : 'left bottom') + '">' +
+                '<div class="cf-bbl" style="border-radius:' + (isMe ? '10px 3px 10px 10px' : '3px 10px 10px 10px') + ';background:' + (isMe ? '#95ec69' : '#ffffff') + '">' + m.text + '</div>' +
+              '</div>';
+          }
+          bHtml +=
+            '<div class="cf-row" id="cf-typing" style="justify-content:flex-start">' +
+              '<div class="cf-dots"><div class="cf-dot" id="cf-d0"></div><div class="cf-dot" id="cf-d1"></div><div class="cf-dot" id="cf-d2"></div></div>' +
+            '</div>';
+          stage.innerHTML =
+            '<div class="cf-wrap" id="cf-wrap">' +
+              '<div class="cf-copy" id="cf-copy"><div class="cf-bar"></div><div class="cf-h">成交前最后一问，决定转化率高出三倍</div></div>' +
+              '<div class="cf-phone" id="cf-phone"><div class="cf-hdr" id="cf-hdr">直采老客户 · 小陈</div><div class="cf-stream">' + bHtml + '</div></div>' +
+            '</div>';
+          wrapEl = document.getElementById('cf-wrap');
+          copyEl = document.getElementById('cf-copy');
+          phoneEl = document.getElementById('cf-phone');
+          hdrEl = document.getElementById('cf-hdr');
+          typingRow = document.getElementById('cf-typing');
+          for (var j = 0; j < sched.length; j++) msgEls.push(document.getElementById('cf-m-' + j));
+          for (var d = 0; d < 3; d++) dotEls.push(document.getElementById('cf-d' + d));
+        },
+        render: function (t, p, frame) {
+          var enter = E.spring(t, 0, 150, 20);
+          var exitOp = t > 4.6 ? 1 - E.tw(t, 4.6, 0.4, E.linear) : 1;
+          var typingNow = sched.some(function (m) { return m.from === 'them' && t >= m.at - typingDur && t < m.at; });
+
+          wrapEl.style.opacity = exitOp.toFixed(3);
+          copyEl.style.opacity = E.clamp01(enter).toFixed(3);
+          phoneEl.style.opacity = E.clamp01(enter).toFixed(3);
+          phoneEl.style.transform = 'translateY(' + ((1 - enter) * 12).toFixed(1) + 'px) scale(' + (0.95 + 0.05 * enter).toFixed(4) + ')';
+          hdrEl.textContent = typingNow ? '对方正在输入...' : '直采老客户 · 小陈';
+
+          for (var i = 0; i < sched.length; i++) {
+            var m = sched[i], el = msgEls[i];
+            if (t < m.at) {
+              el.style.display = 'none';
+            } else {
+              el.style.display = 'flex';
+              var pop = E.spring(t, m.at, 210, 16);
+              el.style.opacity = E.clamp01(pop).toFixed(3);
+              el.style.transform = 'translateY(' + ((1 - pop) * 9).toFixed(1) + 'px) scale(' + (0.9 + 0.1 * pop).toFixed(4) + ')';
+            }
+          }
+
+          typingRow.style.display = typingNow ? 'flex' : 'none';
+          if (typingNow) {
+            for (var d = 0; d < 3; d++) {
+              var b = Math.max(0, Math.sin((frame * 0.28 + d * 1.1) % (Math.PI * 2)));
+              dotEls[d].style.opacity = (0.45 + 0.55 * b).toFixed(2);
+              dotEls[d].style.transform = 'translateY(' + (-b * 3.5).toFixed(1) + 'px)';
+            }
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

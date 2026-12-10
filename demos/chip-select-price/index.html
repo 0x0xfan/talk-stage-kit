@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>单选压黑原价划线结算 · chip-select-price</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: #eef2f7;
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .cs-title {
+      position: absolute;
+      top: 42px;
+      left: 55px;
+      right: 55px;
+      text-align: center;
+      font-size: 28px;
+      font-weight: 900;
+      color: #18181b;
+    }
+    .cs-grid {
+      position: absolute;
+      left: 50%;
+      top: 145px;
+      width: 760px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+    .cs-chip {
+      padding: 11px 22px;
+      border-radius: 10px;
+      font-size: 19px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .cs-settle {
+      position: absolute;
+      left: 50%;
+      bottom: 66px;
+      width: 680px;
+      background: #ffffff;
+      border-radius: 17px;
+      padding: 22px 32px;
+      box-sizing: border-box;
+      border: 1.5px solid rgba(217,72,30,0.28);
+      box-shadow: 0 14px 36px rgba(15,23,42,0.14);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .cs-badge {
+      padding: 6px 15px;
+      border-radius: 999px;
+      background: #18181b;
+      color: #facc15;
+      font-size: 16px;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var chips = ['官网包月直充', '渠道共享七天卡', '大牌联名年卡', '普通单天体验', '代下自动发货'];
+      var targetIdx = 1, selAt = 0.8;
+      var titleEl, gridEl, settleEl, origEl, slashLine, botEl, badgeEl, chipEls = [];
+
+      DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [
+          { at: selAt, sfx: 'click', vol: 0.9 },
+          { at: selAt + 0.6, sfx: 'swipe', vol: 0.85 },
+          { at: selAt + 0.87, sfx: 'ding', vol: 0.95 }
+        ],
+        setup: function (stage) {
+          var cHtml = '';
+          for (var i = 0; i < chips.length; i++) cHtml += '<div class="cs-chip" id="cs-c-' + i + '">' + chips[i] + '</div>';
+          stage.innerHTML =
+            '<div class="cs-title" id="cs-title">选对这一档拿货，直接省下九成成本</div>' +
+            '<div class="cs-grid" id="cs-grid">' + cHtml + '</div>' +
+            '<div class="cs-settle" id="cs-settle">' +
+              '<div style="display:inline-flex;flex-direction:column;gap:4px">' +
+                '<div style="font-size:16px;font-weight:700;color:#64748b">公开标价</div>' +
+                '<div id="cs-orig" style="position:relative;font-size:39px;font-weight:800;font-variant-numeric:tabular-nums">¥89.00' +
+                  '<svg width="100%" height="100%" viewBox="0 0 130 45" preserveAspectRatio="none" style="position:absolute;inset:0;overflow:visible">' +
+                    '<line id="cs-sl" x1="-4" y1="36" x2="-4" y2="36" stroke="#dc2626" stroke-width="5.5" stroke-linecap="round"/>' +
+                  '</svg>' +
+                '</div>' +
+              '</div>' +
+              '<svg width="38" height="27" viewBox="0 0 76 54" fill="none"><path d="M6 27H66M66 27L44 8M66 27L44 46" stroke="#d9481e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+              '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:7px">' +
+                '<div id="cs-bot" style="font-size:56px;font-weight:900;line-height:1;color:#d9481e;font-variant-numeric:tabular-nums">¥9.90</div>' +
+                '<div class="cs-badge" id="cs-bd">立省 89% · 单笔毛利 ¥19</div>' +
+              '</div>' +
+            '</div>';
+          titleEl = document.getElementById('cs-title');
+          gridEl = document.getElementById('cs-grid');
+          settleEl = document.getElementById('cs-settle');
+          origEl = document.getElementById('cs-orig');
+          slashLine = document.getElementById('cs-sl');
+          botEl = document.getElementById('cs-bot');
+          badgeEl = document.getElementById('cs-bd');
+          for (var j = 0; j < chips.length; j++) chipEls.push(document.getElementById('cs-c-' + j));
+        },
+        render: function (t) {
+          var enter = E.spring(t, 0, 150, 18);
+          var flash = t >= selAt && t < selAt + 0.067;
+          var blk = E.tw(t, selAt + 0.033, 0.2, E.linear);
+          var lift = E.spring(t, selAt + 0.33, 135, 16);
+          var slashP = E.tw(t, selAt + 0.6, 0.4, E.outCubic);
+          var botP = E.spring(t, selAt + 0.87, 220, 11);
+          var bdP = E.spring(t, selAt + 1.13, 180, 15);
+
+          titleEl.style.opacity = E.clamp01(enter).toFixed(3);
+          gridEl.style.transform = 'translate(-50%,' + (-lift * 34).toFixed(1) + 'px)';
+
+          for (var i = 0; i < chips.length; i++) {
+            var cIn = E.spring(t, i * 0.1, 160, 16);
+            var isSel = i === targetIdx;
+            var bg = '#ffffff', col = '#18181b', br = '1.5px solid rgba(15,23,42,0.14)', sc = 1, op = E.clamp01(cIn);
+            if (isSel) {
+              if (flash) { bg = '#cbd5e1'; sc = 0.95; }
+              else if (blk > 0) { bg = '#18181b'; col = '#facc15'; br = '2px solid #d9481e'; sc = 1 + blk * 0.06; }
+            } else {
+              op *= E.lerp(1, 0.18, blk);
+            }
+            var el = chipEls[i];
+            el.style.background = bg; el.style.color = col; el.style.border = br;
+            el.style.opacity = op.toFixed(3);
+            el.style.transform = 'translateY(' + ((1 - cIn) * 10).toFixed(1) + 'px) scale(' + sc.toFixed(4) + ')';
+          }
+
+          settleEl.style.opacity = E.clamp01(lift).toFixed(3);
+          settleEl.style.transform = 'translate(-50%,' + ((1 - lift) * 24).toFixed(1) + 'px)';
+          origEl.style.color = slashP > 0.4 ? '#94a3b8' : '#18181b';
+          slashLine.setAttribute('x2', (-4 + 138 * slashP).toFixed(1));
+          slashLine.setAttribute('y2', (36 - 27 * slashP).toFixed(1));
+          botEl.style.opacity = E.clamp01(botP).toFixed(3);
+          botEl.style.transform = 'scale(' + (0.8 + botP * 0.2).toFixed(4) + ')';
+          badgeEl.style.opacity = E.clamp01(bdP).toFixed(3);
+          badgeEl.style.transform = 'translateY(' + ((1 - bdP) * 7).toFixed(1) + 'px)';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

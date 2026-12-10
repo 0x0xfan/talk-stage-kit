@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>动态排位赛跑条形图 · bar-chart-race</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: #0f172a;
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .br-title {
+      position: absolute;
+      top: 39px;
+      left: 55px;
+      right: 55px;
+      font-size: 28px;
+      font-weight: 900;
+      color: #f8fafc;
+    }
+    .br-wm {
+      position: absolute;
+      right: 55px;
+      bottom: 62px;
+      font-size: 42px;
+      font-weight: 900;
+      color: rgba(248,250,252,0.14);
+      pointer-events: none;
+    }
+    .br-chart {
+      position: absolute;
+      left: 55px;
+      top: 114px;
+      right: 55px;
+      height: 320px;
+    }
+    .br-row {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 46px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .br-lbl { width: 120px; text-align: right; font-size: 19px; flex-shrink: 0; }
+    .br-bar { height: 46px; border-radius: 9px; flex-shrink: 0; }
+    .br-val { font-size: 21px; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var items = [
+        { label: '卡券代下', color: '#d9481e', hi: true },
+        { label: '办公会员', color: '#3b82f6' },
+        { label: '数码配件', color: '#64748b' },
+        { label: '虚拟模板', color: '#0ea5e9' },
+        { label: '本地团购', color: '#475569' }
+      ];
+      var stages = [
+        { lbl: '第 1 周', vals: [120, 310, 260, 190, 150] },
+        { lbl: '第 2 周', vals: [340, 380, 310, 250, 210] },
+        { lbl: '第 3 周', vals: [690, 470, 360, 340, 260] },
+        { lbl: '第 4 周', vals: [1180, 560, 420, 460, 310] }
+      ];
+      var ranks = function (vals) {
+        var idx = vals.map(function (v, i) { return { v: v, i: i }; });
+        idx.sort(function (a, b) { return b.v - a.v || a.i - b.i; });
+        var out = new Array(vals.length);
+        idx.forEach(function (e, r) { out[e.i] = r; });
+        return out;
+      };
+      var titleEl, wmEl, chartEl, rowEls = [], lblEls = [], barEls = [], valEls = [];
+
+      DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [
+          { at: 0.25, sfx: 'whoosh', vol: 0.65 },
+          { at: 1.45, sfx: 'pop', vol: 0.8 },
+          { at: 2.33, sfx: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var html = '';
+          for (var i = 0; i < items.length; i++) {
+            var it = items[i];
+            html +=
+              '<div class="br-row" id="br-r-' + i + '">' +
+                '<div class="br-lbl" id="br-l-' + i + '">' + it.label + '</div>' +
+                '<div class="br-bar" id="br-b-' + i + '" style="background:' + (it.hi ? 'linear-gradient(90deg,#d9481e 0%,#f97316 100%)' : it.color) + ';border:' + (it.hi ? '1.5px solid #facc15' : '1px solid rgba(255,255,255,0.14)') + '"></div>' +
+                '<div class="br-val" id="br-v-' + i + '">0 <span style="font-size:15px;color:#94a3b8;font-weight:700">单</span></div>' +
+              '</div>';
+          }
+          stage.innerHTML =
+            '<div class="br-title" id="br-title">细分赛道四周出单量反超排行</div>' +
+            '<div class="br-wm" id="br-wm">第 1 周</div>' +
+            '<div class="br-chart" id="br-ch">' + html + '</div>';
+          titleEl = document.getElementById('br-title');
+          wmEl = document.getElementById('br-wm');
+          chartEl = document.getElementById('br-ch');
+          for (var j = 0; j < items.length; j++) {
+            rowEls.push(document.getElementById('br-r-' + j));
+            lblEls.push(document.getElementById('br-l-' + j));
+            barEls.push(document.getElementById('br-b-' + j));
+            valEls.push(document.getElementById('br-v-' + j));
+          }
+        },
+        render: function (t) {
+          var enter = E.spring(t, 0, 140, 18);
+          var raceP = E.tw(t, 0.2, 2.13, E.linear) * (stages.length - 1);
+          var s0 = Math.min(stages.length - 2, Math.floor(raceP));
+          var s1 = s0 + 1;
+          var lt = E.inOutCubic(E.clamp01(raceP - s0));
+
+          var v0 = stages[s0].vals, v1 = stages[s1].vals;
+          var r0 = ranks(v0), r1 = ranks(v1);
+          var curV = items.map(function (_, i) { return E.lerp(v0[i], v1[i], lt); });
+          var curR = items.map(function (_, i) { return E.lerp(r0[i], r1[i], lt); });
+          var maxV = Math.max.apply(null, curV.concat([1]));
+
+          titleEl.style.opacity = E.clamp01(enter).toFixed(3);
+          chartEl.style.opacity = E.clamp01(enter).toFixed(3);
+          wmEl.textContent = lt >= 0.5 ? stages[s1].lbl : stages[s0].lbl;
+
+          for (var i = 0; i < items.length; i++) {
+            var w = Math.max(44, (curV[i] / maxV) * 590);
+            var y = curR[i] * 64;
+            var lead = items[i].hi || curR[i] < 0.35;
+            rowEls[i].style.transform = 'translateY(' + y.toFixed(1) + 'px)';
+            lblEls[i].style.fontWeight = lead ? '900' : '700';
+            lblEls[i].style.color = lead ? '#facc15' : '#f8fafc';
+            barEls[i].style.width = w.toFixed(1) + 'px';
+            valEls[i].style.color = lead ? '#facc15' : '#f8fafc';
+            valEls[i].innerHTML = Math.round(curV[i]).toLocaleString('zh-CN') + ' <span style="font-size:15px;color:#94a3b8;font-weight:700">单</span>';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

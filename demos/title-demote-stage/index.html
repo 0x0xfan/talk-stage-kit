@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>大字标题缩退让位主舞台 · title-demote-stage</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 86% 76% at 50% 38%, #faf9f4 0%, #eae6dc 84%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .td-hero {
+      position: absolute;
+      font-size: 43px;
+      font-weight: 900;
+      white-space: nowrap;
+      transform-origin: 0% 50%;
+      z-index: 20;
+    }
+    .td-stage {
+      position: absolute;
+      inset: 0;
+      padding: 75px 55px 60px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+    }
+    .td-sh { font-size: 29px; font-weight: 900; line-height: 1.24; color: #18181b; }
+    .td-list { display: flex; flex-direction: column; gap: 11px; }
+    .td-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid rgba(24,24,27,0.11);
+      box-shadow: 0 5px 14px rgba(0,0,0,0.08);
+    }
+    .td-bar { width: 4px; height: 20px; border-radius: 2px; background: #c83e2b; flex-shrink: 0; }
+    .td-txt { font-size: 17px; font-weight: 700; color: #18181b; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var bullets = [
+        '前台零售页只给散客看，利润空间早被吃干',
+        '批量卡券渠道按周卡结算，单价压到几毛钱',
+        '先拿小额订单跑通交付，再复制矩阵铺量'
+      ];
+      var heroEl, stageEl, shEl, rowEls = [];
+
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { at: 0.08, sfx: 'pop', vol: 0.85 },
+          { at: 0.87, sfx: 'whoosh', vol: 0.8 },
+          { at: 1.25, sfx: 'ding', vol: 0.8 }
+        ],
+        setup: function (stage) {
+          var rHtml = '';
+          for (var i = 0; i < bullets.length; i++) {
+            rHtml += '<div class="td-row" id="td-r-' + i + '"><div class="td-bar"></div><div class="td-txt">' + bullets[i] + '</div></div>';
+          }
+          stage.innerHTML =
+            '<div class="td-hero" id="td-hero">拆解源头价差底牌</div>' +
+            '<div class="td-stage" id="td-st">' +
+              '<div class="td-sh" id="td-sh">同一个商品，换个入口成本直降九成</div>' +
+              '<div class="td-list">' + rHtml + '</div>' +
+            '</div>';
+          heroEl = document.getElementById('td-hero');
+          stageEl = document.getElementById('td-st');
+          shEl = document.getElementById('td-sh');
+          for (var j = 0; j < bullets.length; j++) rowEls.push(document.getElementById('td-r-' + j));
+        },
+        render: function (t) {
+          var revP = E.tw(t, 0, 0.27, E.outCubic);
+          var demP = E.tw(t, 0.87, 0.6, E.inOutCubic);
+          var stageStart = 0.87 + 0.33;
+          var stP = E.spring(t, stageStart, 145, 19);
+          var exitOp = t > 4.14 ? 1 - E.tw(t, 4.14, 0.36, E.linear) : 1;
+
+          var tx = E.lerp(480, 55, demP), ty = E.lerp(243, 38, demP);
+          var tsc = E.lerp(1, 0.44, demP), cx = -(1 - demP) * 50;
+          heroEl.style.left = tx.toFixed(1) + 'px';
+          heroEl.style.top = ty.toFixed(1) + 'px';
+          heroEl.style.color = demP > 0.6 ? '#c83e2b' : '#18181b';
+          heroEl.style.opacity = (revP * exitOp).toFixed(3);
+          heroEl.style.filter = 'blur(' + ((1 - revP) * 5).toFixed(1) + 'px)';
+          heroEl.style.transform = 'translate(' + cx.toFixed(1) + '%,-50%) scale(' + tsc.toFixed(4) + ')';
+
+          stageEl.style.opacity = exitOp.toFixed(3);
+          shEl.style.opacity = E.clamp01(stP).toFixed(3);
+          shEl.style.transform = 'translateY(' + ((1 - stP) * 13).toFixed(1) + 'px)';
+
+          for (var i = 0; i < rowEls.length; i++) {
+            var rp = E.spring(t, stageStart + 0.2 + i * 0.23, 150, 19);
+            rowEls[i].style.opacity = E.clamp01(rp).toFixed(3);
+            rowEls[i].style.transform = 'translateY(' + ((1 - rp) * 12).toFixed(1) + 'px)';
+            rowEls[i].style.clipPath = 'inset(0 ' + ((1 - E.clamp01(rp)) * 35).toFixed(1) + '% 0 0)';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

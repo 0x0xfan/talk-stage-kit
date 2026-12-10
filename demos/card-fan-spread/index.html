@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>叠放卡堆扇形展开高亮 · card-fan-spread</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 85% 75% at 50% 38%, #faf9f4 0%, #e9e5db 84%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .cf-title {
+      position: absolute;
+      top: 26px;
+      left: 60px;
+      right: 60px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 800;
+      color: #18181b;
+    }
+    .cf-pivot {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      width: 0;
+      height: 0;
+    }
+    .cf-card {
+      position: absolute;
+      left: -88px;
+      top: -115px;
+      width: 176px;
+      height: 230px;
+      padding: 6px;
+      box-sizing: border-box;
+      border-radius: 9px;
+      background: #ffffff;
+      transform-origin: center 150%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .cf-body {
+      flex: 1;
+      border-radius: 6px;
+      padding: 12px;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .cf-tag {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .cf-cap {
+      position: absolute;
+      left: 50%;
+      bottom: 42px;
+      transform: translateX(-50%);
+      font-size: 18px;
+      font-weight: 800;
+      color: #c83e2b;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var cards = [
+        { tag: '玩法 A', name: '靠比价走量', val: '5%', bg: '#1e293b', ac: '#94a3b8' },
+        { tag: '玩法 B', name: '纯内容硬广', val: '12%', bg: '#1f2937', ac: '#38bdf8' },
+        { tag: '跑通核心', name: '钩子+复购升级', val: '44%', bg: '#2c1816', ac: '#facc15', cap: '关键在前端钩子后的高毛利升级单' },
+        { tag: '玩法 D', name: '盲目铺货', val: '8%', bg: '#1e242b', ac: '#a1a1aa' }
+      ];
+      var hi = 2, cardEls = [], titleEl, capEl;
+
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { at: 0.1, sfx: 'pop', vol: 0.7 },
+          { at: 0.72, sfx: 'swipe', vol: 0.85 },
+          { at: 2.15, sfx: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var html = '<div class="cf-title" id="cf-title">四条变现路径摊开对比，只有这一条能长久赚钱</div><div class="cf-pivot">';
+          for (var i = 0; i < cards.length; i++) {
+            var c = cards[i];
+            var isHi = i === hi;
+            html +=
+              '<div class="cf-card" id="cf-c-' + i + '">' +
+                '<div class="cf-tag" style="background:' + (isHi ? '#c83e2b' : '#18181b') + ';color:#fff">' + c.tag + '</div>' +
+                '<div class="cf-body" style="background:' + c.bg + '">' +
+                  '<div style="font-size:15px;font-weight:800">' + c.name + '</div>' +
+                  '<div style="font-size:38px;font-weight:900;color:' + c.ac + '">' + c.val + '</div>' +
+                  '<div style="font-size:11px;opacity:0.7">实测样本净利占比</div>' +
+                '</div>' +
+              '</div>';
+          }
+          html += '</div><div class="cf-cap" id="cf-cap">' + cards[hi].cap + '</div>';
+          stage.innerHTML = html;
+          titleEl = document.getElementById('cf-title');
+          capEl = document.getElementById('cf-cap');
+          for (var j = 0; j < cards.length; j++) cardEls.push(document.getElementById('cf-c-' + j));
+        },
+        render: function (t) {
+          var enter = E.spring(t, 0, 150, 18);
+          var fan = E.spring(t, 0.72, 130, 16);
+          var highlight = E.spring(t, 2.15, 160, 16);
+          var exitOp = t > 4.14 ? 1 - E.tw(t, 4.14, 0.36, E.linear) : 1;
+
+          titleEl.style.opacity = (E.clamp01(enter) * exitOp).toFixed(3);
+          capEl.style.opacity = (E.clamp01(highlight) * exitOp).toFixed(3);
+
+          var n = cards.length;
+          var mid = (n - 1) / 2;
+          for (var i = 0; i < n; i++) {
+            var offset = i - mid;
+            var isHi = i === hi;
+            var baseAngle = offset * 14.5 * fan;
+            var finalAngle = isHi ? baseAngle * (1 - highlight * 0.75) : baseAngle;
+            var x = offset * 56 * fan;
+            var y = Math.abs(offset) * 14 * fan - (isHi ? 42 * highlight : 0);
+            var sc = isHi ? 1 + 0.14 * highlight : 1 - 0.04 * highlight;
+            var op = (isHi ? 1 : 1 - 0.32 * highlight) * E.clamp01(enter) * exitOp;
+
+            var el = cardEls[i];
+            el.style.opacity = op.toFixed(3);
+            el.style.zIndex = isHi && highlight > 0.2 ? 30 : i + 1;
+            el.style.border = isHi && highlight > 0.25 ? '2px solid #c83e2b' : '1px solid rgba(24,24,27,0.12)';
+            el.style.boxShadow = isHi && highlight > 0.25 ? '0 18px 40px rgba(200,62,43,0.28)' : '0 10px 26px rgba(24,24,27,0.14)';
+            el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + (y + (1 - enter) * 20).toFixed(1) + 'px,0) rotate(' + finalAngle.toFixed(2) + 'deg) scale(' + (sc * (0.9 + 0.1 * enter)).toFixed(4) + ')';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

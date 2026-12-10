@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>发光中线拉帘对比 · split-compare-slider</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 84% 72% at 50% 42%, #1c202b 0%, #090b10 82%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .sc-title {
+      position: absolute;
+      top: 20px;
+      left: 60px;
+      right: 60px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 800;
+      color: #f5f5f7;
+    }
+    .sc-box {
+      position: absolute;
+      left: 70px;
+      right: 70px;
+      top: 62px;
+      bottom: 58px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: 0 14px 36px rgba(0,0,0,0.52);
+      background: #12141a;
+    }
+    .sc-pane {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .sc-blur {
+      position: absolute;
+      inset: -16px;
+      filter: blur(15px) saturate(1.15) brightness(0.45);
+      opacity: 0.9;
+    }
+    .sc-phone-card {
+      position: relative;
+      z-index: 2;
+      width: 230px;
+      height: 360px;
+      border-radius: 10px;
+      padding: 18px;
+      box-sizing: border-box;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #f8fafc;
+    }
+    .sc-wing-val {
+      position: absolute;
+      z-index: 3;
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 8px 16px;
+      border-radius: 8px;
+      background: rgba(12,14,20,0.88);
+      font-size: 22px;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.34);
+    }
+    .sc-pill {
+      position: absolute;
+      top: 14px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(12,14,20,0.88);
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 8;
+    }
+    .sc-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2.5px;
+      margin-left: -1.25px;
+      background: #ffffff;
+      box-shadow: 0 0 10px #facc15, 0 0 20px rgba(255,255,255,0.65);
+      z-index: 10;
+    }
+    .sc-knob {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 30px;
+      height: 30px;
+      margin: -15px 0 0 -15px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1.5px solid #facc15;
+      color: #18181b;
+      font-size: 12px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.42), 0 0 10px #facc15;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var boxEl, leftClipEl, lineEl, titleEl, lPill, rPill, lCard, rCard, lBlur, rBlur;
+      var seg = function (u, a, b, from, to) {
+        var k = E.inOutCubic(E.clamp01((u - a) / Math.max(1e-4, b - a)));
+        return from + (to - from) * k;
+      };
+
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { at: 0.36, sfx: 'swipe', vol: 0.8 },
+          { at: 1.8, sfx: 'swipe', vol: 0.7 },
+          { at: 2.43, sfx: 'swipe', vol: 0.85 },
+          { at: 3.6, sfx: 'ding', vol: 0.85 }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div class="sc-title" id="sc-title">同一套服务左右一拉对比，立刻看懂高价差怎么来的</div>' +
+            '<div class="sc-box" id="sc-box">' +
+              '<div class="sc-pane" style="background:#14201a">' +
+                '<div class="sc-blur" id="sc-rb" style="background:radial-gradient(circle at 50% 45%,#facc15 0%,#14532d 42%,#0b1510 80%)"></div>' +
+                '<div class="sc-phone-card" id="sc-rc" style="background:#10241a;border:1px solid rgba(250,204,21,0.35)">' +
+                  '<div style="font-size:11px;font-weight:800;color:#111827;background:#facc15;align-self:flex-start;padding:3px 10px;border-radius:999px">源头后台</div>' +
+                  '<div><div style="font-size:17px;font-weight:900">渠道单日结算价</div><div style="font-size:38px;font-weight:900;color:#facc15;margin:6px 0">¥0.58</div></div>' +
+                  '<div style="font-size:12px;color:#cbd5e1;background:rgba(255,255,255,0.06);padding:10px;border-radius:7px;line-height:1.5">全自动接口直采叠加 44% 净毛利 · 实拍竖屏单据核验</div>' +
+                '</div>' +
+                '<div class="sc-wing-val" style="right:22px;color:#facc15">¥0.58 / 天</div>' +
+              '</div>' +
+              '<div class="sc-pane" id="sc-left" style="background:#201517">' +
+                '<div class="sc-blur" id="sc-lb" style="background:radial-gradient(circle at 50% 45%,#fb7185 0%,#7f1d1d 42%,#180d0f 80%)"></div>' +
+                '<div class="sc-phone-card" id="sc-lc" style="background:#241417;border:1px solid rgba(251,113,133,0.35)">' +
+                  '<div style="font-size:11px;font-weight:800;color:#111827;background:#fb7185;align-self:flex-start;padding:3px 10px;border-radius:999px">零售前台</div>' +
+                  '<div><div style="font-size:17px;font-weight:900">官方包月挂牌价</div><div style="font-size:38px;font-weight:900;color:#fb7185;margin:6px 0">¥38.0</div></div>' +
+                  '<div style="font-size:12px;color:#cbd5e1;background:rgba(255,255,255,0.06);padding:10px;border-radius:7px;line-height:1.5">单月买断面向散客公开零售 · 同源服务对照样本</div>' +
+                '</div>' +
+                '<div class="sc-wing-val" style="left:22px;color:#f8fafc">¥38.0 / 月</div>' +
+              '</div>' +
+              '<div class="sc-line" id="sc-line"><div class="sc-knob">⇄</div></div>' +
+              '<div class="sc-pill" id="sc-lp" style="left:14px;color:#f8fafc">前台零售标价</div>' +
+              '<div class="sc-pill" id="sc-rp" style="right:14px;color:#facc15">同源真实底价</div>' +
+            '</div>';
+          titleEl = document.getElementById('sc-title');
+          boxEl = document.getElementById('sc-box');
+          leftClipEl = document.getElementById('sc-left');
+          lineEl = document.getElementById('sc-line');
+          lPill = document.getElementById('sc-lp');
+          rPill = document.getElementById('sc-rp');
+          lCard = document.getElementById('sc-lc');
+          rCard = document.getElementById('sc-rc');
+          lBlur = document.getElementById('sc-lb');
+          rBlur = document.getElementById('sc-rb');
+        },
+        render: function (t, u) {
+          var p = 100;
+          if (u < 0.08) p = 100;
+          else if (u < 0.24) p = seg(u, 0.08, 0.24, 100, 50);
+          else if (u < 0.40) p = 50;
+          else if (u < 0.47) p = seg(u, 0.40, 0.47, 50, 40);
+          else if (u < 0.54) p = seg(u, 0.47, 0.54, 40, 50);
+          else if (u < 0.68) p = seg(u, 0.54, 0.68, 50, 12);
+          else if (u < 0.80) p = 12;
+          else if (u < 0.90) p = seg(u, 0.80, 0.90, 12, 50);
+          else p = 50;
+
+          var push = 1 + 0.032 * u;
+          var exitOp = t > 4.14 ? 1 - E.tw(t, 4.14, 0.36, E.linear) : 1;
+          titleEl.style.opacity = exitOp.toFixed(3);
+          boxEl.style.opacity = exitOp.toFixed(3);
+          leftClipEl.style.clipPath = 'inset(0 ' + (100 - p).toFixed(2) + '% 0 0)';
+          lineEl.style.left = p.toFixed(2) + '%';
+          lPill.style.opacity = p >= 34 ? '1' : '0';
+          rPill.style.opacity = (100 - p) >= 34 ? '1' : '0';
+          lCard.style.transform = 'scale(' + push.toFixed(4) + ')';
+          rCard.style.transform = 'scale(' + push.toFixed(4) + ')';
+          lBlur.style.transform = 'scale(' + (push * 1.08).toFixed(4) + ')';
+          rBlur.style.transform = 'scale(' + (push * 1.08).toFixed(4) + ')';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>多源贝塞尔飞线汇聚池 · bezier-converge</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: #0b1120;
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .bz-title {
+      position: absolute;
+      top: 34px;
+      left: 50px;
+      right: 50px;
+      text-align: center;
+      font-size: 28px;
+      font-weight: 900;
+      color: #f8fafc;
+      z-index: 20;
+    }
+    .bz-node {
+      position: absolute;
+      left: 55px;
+      width: 235px;
+      height: 66px;
+      border-radius: 11px;
+      background: #172033;
+      padding: 0 14px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.36);
+      z-index: 15;
+    }
+    .bz-hub {
+      position: absolute;
+      left: 595px;
+      top: 185px;
+      width: 270px;
+      height: 190px;
+      border-radius: 17px;
+      background: #131c2e;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px 18px;
+      box-sizing: border-box;
+      gap: 8px;
+      z-index: 18;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var sources = [
+        { label: '源头卡券批发', detail: '低至三折拿货', color: '#38bdf8' },
+        { label: '大促权益捡漏', detail: '满减叠加差价', color: '#34d399' },
+        { label: '企业团购余量', detail: '稳定高频供应', color: '#facc15' },
+        { label: '自动代下接口', detail: '秒级履约发货', color: '#fb7185' }
+      ];
+      var evalBz = function (t, p0, p1, p2, p3) {
+        var u = 1 - t;
+        return u * u * u * p0 + 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t * p3;
+      };
+      var topY = 115, botY = 445, cardH = 66, x0 = 290, x1 = 601, y1 = 280, hubCx = 730, hubCy = 280;
+      var titleEl, auraEl, waveEl, hubEl, valEl, subEl, nodeEls = [], flowEls = [], tailEls = [], dotEls = [], paths = [];
+
+      DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [
+          { at: 0.25, sfx: 'whoosh', vol: 0.7 },
+          { at: 0.9, sfx: 'swipe', vol: 0.75 },
+          { at: 1.6, sfx: 'stamp', vol: 0.9 },
+          { at: 1.75, sfx: 'ding', vol: 0.95 }
+        ],
+        setup: function (stage) {
+          var svgPaths = '', nodesHtml = '';
+          for (var i = 0; i < sources.length; i++) {
+            var s = sources[i];
+            var ratio = i / (sources.length - 1);
+            var cardTop = topY + ratio * (botY - topY - cardH);
+            var y0 = cardTop + cardH / 2;
+            var c1x = x0 + (x1 - x0) * 0.48, c2x = x0 + (x1 - x0) * 0.54;
+            var d = 'M ' + x0 + ' ' + y0.toFixed(1) + ' C ' + c1x.toFixed(1) + ' ' + y0.toFixed(1) + ', ' + c2x.toFixed(1) + ' ' + y1 + ', ' + x1 + ' ' + y1;
+            paths.push({ x0: x0, y0: y0, c1x: c1x, c2x: c2x, x1: x1, y1: y1 });
+            svgPaths +=
+              '<path d="' + d + '" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="1.5"/>' +
+              '<path id="bz-f-' + i + '" d="' + d + '" fill="none" stroke="' + s.color + '" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="460" stroke-dashoffset="460" opacity="0.85"/>' +
+              '<line id="bz-tl-' + i + '" stroke="#facc15" stroke-width="4" stroke-linecap="round" opacity="0.75"/>' +
+              '<circle id="bz-dt-' + i + '" r="5.5" fill="#f8fafc" stroke="' + s.color + '" stroke-width="2"/>';
+            nodesHtml +=
+              '<div class="bz-node" id="bz-n-' + i + '" style="top:' + cardTop.toFixed(1) + 'px;border:1.5px solid ' + s.color + '88;border-left:5px solid ' + s.color + '">' +
+                '<div style="font-size:19px;font-weight:900;color:#f8fafc">' + s.label + '</div>' +
+                '<div style="font-size:15px;font-weight:600;color:#94a3b8">' + s.detail + '</div>' +
+              '</div>';
+          }
+          stage.innerHTML =
+            '<div class="bz-title" id="bz-title">多渠道低价货源汇聚成单品利润池</div>' +
+            '<svg width="960" height="540" viewBox="0 0 960 540" style="position:absolute;inset:0;pointer-events:none;z-index:10">' +
+              '<defs><radialGradient id="bz-aura" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#d9481e" stop-opacity="0.42"/><stop offset="55%" stop-color="#facc15" stop-opacity="0.12"/><stop offset="100%" stop-color="#d9481e" stop-opacity="0"/></radialGradient></defs>' +
+              '<circle id="bz-au" cx="' + hubCx + '" cy="' + hubCy + '" r="120" fill="url(#bz-aura)" opacity="0.25"/>' +
+              '<circle id="bz-wv" cx="' + hubCx + '" cy="' + hubCy + '" r="80" fill="none" stroke="#facc15" stroke-width="3"/>' +
+              svgPaths +
+            '</svg>' +
+            nodesHtml +
+            '<div class="bz-hub" id="bz-hub">' +
+              '<div style="font-size:22px;font-weight:900;color:#f8fafc">爆单利润核心池</div>' +
+              '<div id="bz-val" style="font-size:48px;font-weight:900;color:#facc15;font-variant-numeric:tabular-nums">¥18,400</div>' +
+              '<div id="bz-sub" style="font-size:17px;font-weight:700;color:#94a3b8">单店月均净利</div>' +
+            '</div>';
+          titleEl = document.getElementById('bz-title');
+          auraEl = document.getElementById('bz-au');
+          waveEl = document.getElementById('bz-wv');
+          hubEl = document.getElementById('bz-hub');
+          valEl = document.getElementById('bz-val');
+          subEl = document.getElementById('bz-sub');
+          for (var j = 0; j < sources.length; j++) {
+            nodeEls.push(document.getElementById('bz-n-' + j));
+            flowEls.push(document.getElementById('bz-f-' + j));
+            tailEls.push(document.getElementById('bz-tl-' + j));
+            dotEls.push(document.getElementById('bz-dt-' + j));
+          }
+        },
+        render: function (t) {
+          var tIn = E.spring(t, 0.13, 140, 18);
+          var hubIg = E.spring(t, 1.6, 180, 12);
+          var wvT = E.tw(t, 1.6, 0.87, E.outCubic);
+          var dim = E.lerp(1, 0.72, E.clamp01(hubIg));
+
+          titleEl.style.opacity = E.clamp01(tIn).toFixed(3);
+          auraEl.setAttribute('r', (120 + hubIg * 60).toFixed(1));
+          auraEl.setAttribute('opacity', (0.25 + E.clamp01(hubIg) * 0.75).toFixed(3));
+          waveEl.style.display = wvT > 0.01 && wvT < 0.99 ? 'inline' : 'none';
+          waveEl.setAttribute('r', (80 + wvT * 130).toFixed(1));
+          waveEl.setAttribute('stroke-width', (3 * (1 - wvT)).toFixed(2));
+          waveEl.setAttribute('opacity', ((1 - wvT) * 0.85).toFixed(3));
+
+          hubEl.style.opacity = E.clamp01(tIn).toFixed(3);
+          hubEl.style.border = hubIg > 0.2 ? '2px solid #d9481e' : '2px solid rgba(248,250,252,0.18)';
+          hubEl.style.boxShadow = hubIg > 0.2 ? '0 16px 42px rgba(0,0,0,0.56), 0 0 32px rgba(217,72,30,0.35)' : '0 12px 30px rgba(0,0,0,0.42)';
+          hubEl.style.transform = 'scale(' + (0.92 + tIn * 0.06 + Math.sin(E.clamp01(hubIg) * Math.PI) * 0.05).toFixed(4) + ')';
+          valEl.style.opacity = (0.35 + E.clamp01(hubIg) * 0.65).toFixed(3);
+          valEl.style.transform = 'scale(' + (0.86 + hubIg * 0.14).toFixed(4) + ')';
+          subEl.style.opacity = E.clamp01(hubIg).toFixed(3);
+
+          for (var i = 0; i < sources.length; i++) {
+            var nIn = E.spring(t, 0.13 + i * 0.13, 155, 16);
+            nodeEls[i].style.opacity = (E.clamp01(nIn) * dim).toFixed(3);
+            nodeEls[i].style.transform = 'translateX(' + ((1 - nIn) * -21).toFixed(1) + 'px)';
+
+            var drawP = E.tw(t, 0.33 + i * 0.13, 0.6, E.outCubic);
+            flowEls[i].setAttribute('stroke-dashoffset', (460 * (1 - drawP)).toFixed(1));
+
+            var pt = Math.pow(E.tw(t, 0.67 + i * 0.13, 0.8, E.linear), 2);
+            var showP = pt > 0.01 && pt < 0.99;
+            tailEls[i].style.display = showP ? 'inline' : 'none';
+            dotEls[i].style.display = showP ? 'inline' : 'none';
+            if (showP) {
+              var g = paths[i];
+              var px = evalBz(pt, g.x0, g.c1x, g.c2x, g.x1), py = evalBz(pt, g.y0, g.y0, g.y1, g.y1);
+              var tt = Math.max(0, pt - 0.12);
+              var tx = evalBz(tt, g.x0, g.c1x, g.c2x, g.x1), ty = evalBz(tt, g.y0, g.y0, g.y1, g.y1);
+              tailEls[i].setAttribute('x1', tx.toFixed(1)); tailEls[i].setAttribute('y1', ty.toFixed(1));
+              tailEls[i].setAttribute('x2', px.toFixed(1)); tailEls[i].setAttribute('y2', py.toFixed(1));
+              dotEls[i].setAttribute('cx', px.toFixed(1)); dotEls[i].setAttribute('cy', py.toFixed(1));
+            }
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

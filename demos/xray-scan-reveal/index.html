@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>X光透视扫描揭底价 · xray-scan-reveal</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 82% 70% at 50% 42%, #1c202a 0%, #0a0c10 80%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .xr-box {
+      position: absolute;
+      left: 110px;
+      top: 56px;
+      width: 740px;
+      height: 410px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid rgba(255,255,255,0.14);
+      box-shadow: 0 18px 48px rgba(0,0,0,0.56);
+    }
+    .xr-layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 12px;
+      padding: 28px 36px;
+      box-sizing: border-box;
+    }
+    .xr-surface { background: #1b1f29; color: #f5f5f7; }
+    .xr-xray {
+      background-color: #070b12;
+      background-image: linear-gradient(rgba(56,189,248,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(56,189,248,0.08) 1px, transparent 1px);
+      background-size: 22px 22px;
+      color: #f8fafc;
+    }
+    .xr-pill {
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .xr-price {
+      font-size: 76px;
+      font-weight: 900;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+    .xr-note {
+      font-size: 18px;
+      font-weight: 600;
+      max-width: 440px;
+      line-height: 1.45;
+      opacity: 0.9;
+    }
+    .xr-trail {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 72px;
+      margin-left: -72px;
+      background: linear-gradient(90deg, transparent 0%, rgba(56,189,248,0.22) 78%, rgba(56,189,248,0.5) 100%);
+      pointer-events: none;
+    }
+    .xr-beam {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      margin-left: -1.5px;
+      background: #ffffff;
+      box-shadow: 0 0 10px #38bdf8, 0 0 24px #38bdf8;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var boxEl, xrayEl, trailEl, beamEl;
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { at: 0.1, sfx: 'pop', vol: 0.6 },
+          { at: 0.65, sfx: 'whoosh', vol: 0.85 },
+          { at: 3.45, sfx: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div class="xr-box" id="xr-box">' +
+              '<div class="xr-layer xr-surface">' +
+                '<div class="xr-pill" style="background:rgba(255,255,255,0.08);color:rgba(245,245,247,0.7)">前台标价</div>' +
+                '<div class="xr-price">¥199</div>' +
+                '<div class="xr-note">包装成“官方年度特惠尊享包”，单次买断看似省心</div>' +
+              '</div>' +
+              '<div class="xr-layer xr-xray" id="xr-xray">' +
+                '<div class="xr-pill" style="background:rgba(56,189,248,0.16);border:1px solid #38bdf8;color:#38bdf8">源头拿货底价</div>' +
+                '<div class="xr-price" style="color:#38bdf8;text-shadow:0 0 20px rgba(56,189,248,0.45)">¥14.8</div>' +
+                '<div class="xr-note">真实成本不到一折，差价全花在信息差与话术包装上</div>' +
+              '</div>' +
+              '<div class="xr-trail" id="xr-trail"></div>' +
+              '<div class="xr-beam" id="xr-beam"></div>' +
+            '</div>';
+          boxEl = document.getElementById('xr-box');
+          xrayEl = document.getElementById('xr-xray');
+          trailEl = document.getElementById('xr-trail');
+          beamEl = document.getElementById('xr-beam');
+        },
+        render: function (t) {
+          var scanP = E.tw(t, 0.63, 2.88, E.inOutCubic);
+          var pct = scanP * 100;
+          var exitOp = t > 4.14 ? 1 - E.tw(t, 4.14, 0.36, E.linear) : 1;
+          var showBeam = scanP > 0.005 && scanP < 0.995;
+
+          boxEl.style.opacity = exitOp.toFixed(3);
+          xrayEl.style.clipPath = 'inset(0 ' + (100 - pct).toFixed(2) + '% 0 0)';
+          trailEl.style.display = showBeam ? 'block' : 'none';
+          beamEl.style.display = showBeam ? 'block' : 'none';
+          trailEl.style.left = pct.toFixed(2) + '%';
+          beamEl.style.left = pct.toFixed(2) + '%';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

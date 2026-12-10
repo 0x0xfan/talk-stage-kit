@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D 旋转木马展架 · carousel-3d-ring</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: #eef2f7;
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .c3-title {
+      position: absolute;
+      top: 30px;
+      left: 60px;
+      right: 60px;
+      text-align: center;
+      font-size: 25px;
+      font-weight: 900;
+      color: #18181b;
+      z-index: 20;
+    }
+    .c3-stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 32px;
+      perspective: 850px;
+      perspective-origin: 50% 48%;
+    }
+    .c3-ring {
+      position: relative;
+      width: 245px;
+      height: 245px;
+      transform-style: preserve-3d;
+    }
+    .c3-card {
+      position: absolute;
+      inset: 0;
+      border-radius: 13px;
+      padding: 10px;
+      box-sizing: border-box;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .c3-inner {
+      flex: 1;
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .c3-cap {
+      position: absolute;
+      left: 50%;
+      bottom: 44px;
+      background: #18181b;
+      color: #f8fafc;
+      padding: 8px 20px;
+      border-radius: 999px;
+      font-size: 16px;
+      font-weight: 700;
+      border-left: 4px solid #d9481e;
+      box-shadow: 0 8px 20px rgba(15,23,42,0.22);
+      white-space: nowrap;
+      z-index: 25;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var items = [
+        { tag: '节点 01', name: '前端引流商品', val: '¥0.58', bg: '#f8fafc', ac: '#64748b' },
+        { tag: '节点 02', name: '首单试用转化', val: '34.2%', bg: '#fefce8', ac: '#d97706' },
+        { tag: '节点 03', name: '周期复购续费', val: '68.0%', bg: '#eff6ff', ac: '#2563eb' },
+        { tag: '节点 04', name: '高毛利升级单', val: '44.0%', bg: '#fef2f2', ac: '#d9481e', cap: '第四步高毛利升级才是真正利润池' }
+      ];
+      var targetIdx = 3, radius = 240, stepDeg = 360 / items.length, totalAngle = targetIdx * stepDeg;
+      var titleEl, ringEl, capEl, cardEls = [];
+
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { at: 0.27, sfx: 'whoosh', vol: 0.8 },
+          { at: 1.8, sfx: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var html = '<div class="c3-title" id="c3-title">四步拆穿完整闭环，真正赚钱的是最后一张牌</div><div class="c3-stage"><div class="c3-ring" id="c3-ring">';
+          for (var i = 0; i < items.length; i++) {
+            var it = items[i];
+            html +=
+              '<div class="c3-card" id="c3-c-' + i + '">' +
+                '<div class="c3-inner" style="background:' + it.bg + '">' +
+                  '<div style="font-size:12px;font-weight:800;color:' + it.ac + '">' + it.tag + '</div>' +
+                  '<div style="font-size:19px;font-weight:900;color:#0f172a">' + it.name + '</div>' +
+                  '<div style="font-size:44px;font-weight:900;color:' + it.ac + '">' + it.val + '</div>' +
+                  '<div style="font-size:11px;color:#64748b">实测履约转化节点</div>' +
+                '</div>' +
+              '</div>';
+          }
+          html += '</div></div><div class="c3-cap" id="c3-cap">' + items[targetIdx].cap + '</div>';
+          stage.innerHTML = html;
+          titleEl = document.getElementById('c3-title');
+          ringEl = document.getElementById('c3-ring');
+          capEl = document.getElementById('c3-cap');
+          for (var j = 0; j < items.length; j++) cardEls.push(document.getElementById('c3-c-' + j));
+        },
+        render: function (t) {
+          var enter = E.spring(t, 0, 120, 18);
+          var spinP = E.tw(t, 0.27, 1.73, E.outQuart);
+          var lockP = E.spring(t, 1.8, 170, 16);
+          var rot = spinP * totalAngle;
+
+          titleEl.style.opacity = E.clamp01(enter).toFixed(3);
+          ringEl.style.transform = 'translateY(' + ((1 - enter) * 16).toFixed(1) + 'px) rotateX(' + E.lerp(-7, -2, lockP).toFixed(2) + 'deg) rotateY(' + (-rot).toFixed(2) + 'deg)';
+          capEl.style.opacity = E.clamp01(lockP).toFixed(3);
+          capEl.style.transform = 'translate(-50%,' + ((1 - lockP) * 12).toFixed(1) + 'px) scale(' + (0.94 + lockP * 0.06).toFixed(4) + ')';
+
+          for (var i = 0; i < items.length; i++) {
+            var a = i * stepDeg;
+            var diff = Math.abs((((a - rot) % 360) + 540) % 360 - 180);
+            var dr = E.clamp01(diff / 180);
+            var isT = i === targetIdx;
+            var sc = isT ? 1 + 0.1 * lockP : E.lerp(1, 0.82, dr);
+            var op = isT ? 1 : (1 - dr * 0.82) * E.lerp(1, 0.55, lockP);
+            var c = cardEls[i];
+            c.style.opacity = op.toFixed(3);
+            c.style.border = isT ? '2.5px solid #d9481e' : '1px solid rgba(15,23,42,0.12)';
+            c.style.boxShadow = isT ? '0 16px 36px rgba(15,23,42,0.22)' : '0 8px 20px rgba(15,23,42,0.1)';
+            c.style.transform = 'rotateY(' + a + 'deg) translateZ(' + radius + 'px) scale(' + sc.toFixed(4) + ')';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

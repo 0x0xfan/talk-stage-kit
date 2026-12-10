@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>三十五天收益热力日历 · heatmap-calendar</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: #0b1120;
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .hm-title {
+      position: absolute;
+      top: 40px;
+      left: 55px;
+      right: 55px;
+      text-align: center;
+      font-size: 28px;
+      font-weight: 900;
+      color: #f8fafc;
+    }
+    .hm-body {
+      position: absolute;
+      inset: 0;
+      padding: 95px 55px 60px;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 44px;
+    }
+    .hm-grid {
+      padding: 17px;
+      border-radius: 15px;
+      background: #131c2e;
+      border: 1px solid rgba(248,250,252,0.12);
+      box-shadow: 0 14px 36px rgba(0,0,0,0.48);
+      display: grid;
+      grid-template-columns: repeat(7, 46px);
+      gap: 8px;
+    }
+    .hm-cell { width: 46px; height: 46px; border-radius: 8px; }
+    .hm-sum { width: 280px; display: flex; flex-direction: column; gap: 12px; }
+    .hm-peak {
+      margin-top: 4px;
+      padding: 9px 17px;
+      border-radius: 10px;
+      background: rgba(250,204,21,0.12);
+      border: 1.5px solid #facc15;
+      font-size: 18px;
+      font-weight: 900;
+      color: #f8fafc;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var cells = [
+        1,1,2,1,2,2,3, 1,2,2,3,2,3,3, 2,2,3,3,4,3,4, 2,3,3,4,3,4,4, 3,3,4,3,4,4,3
+      ];
+      var colors = ['#1e293b', '#14532d', '#15803d', '#22c55e', '#facc15'];
+      var waveEnd = 0.2 + 12 * 0.08 + 0.4;
+      var titleEl, sumEl, cellEls = [];
+
+      DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [
+          { at: 0.25, sfx: 'pop', vol: 0.65 },
+          { at: 0.8, sfx: 'pop', vol: 0.7 },
+          { at: waveEnd - 0.15, sfx: 'ding', vol: 0.95 }
+        ],
+        setup: function (stage) {
+          var gHtml = '';
+          for (var i = 0; i < cells.length; i++) {
+            var lv = cells[i], pk = lv === 4;
+            gHtml += '<div class="hm-cell" id="hm-c-' + i + '" style="background:' + colors[lv] + ';border:' + (pk ? '1.5px solid #fef08a' : '1px solid rgba(255,255,255,0.06)') + '"></div>';
+          }
+          stage.innerHTML =
+            '<div class="hm-title" id="hm-title">实测三十五天稳定出单热力分布</div>' +
+            '<div class="hm-body">' +
+              '<div class="hm-grid">' + gHtml + '</div>' +
+              '<div class="hm-sum" id="hm-sum">' +
+                '<div style="font-size:18px;font-weight:700;color:#94a3b8">单月累计成交</div>' +
+                '<div style="font-size:54px;font-weight:900;color:#facc15;font-variant-numeric:tabular-nums">486 单</div>' +
+                '<div class="hm-peak">峰值单日净利 ¥1,680</div>' +
+              '</div>' +
+            '</div>';
+          titleEl = document.getElementById('hm-title');
+          sumEl = document.getElementById('hm-sum');
+          for (var j = 0; j < cells.length; j++) cellEls.push(document.getElementById('hm-c-' + j));
+        },
+        render: function (t) {
+          var tIn = E.spring(t, 0, 140, 18);
+          var sumP = E.spring(t, waveEnd - 0.2, 170, 13);
+          var pulse = t >= waveEnd ? 0.5 + 0.5 * Math.sin(((t - waveEnd) / 0.47) * Math.PI) : 0;
+
+          titleEl.style.opacity = E.clamp01(tIn).toFixed(3);
+          sumEl.style.opacity = E.clamp01(sumP).toFixed(3);
+          sumEl.style.transform = 'translateY(' + ((1 - sumP) * 16).toFixed(1) + 'px)';
+
+          for (var i = 0; i < cells.length; i++) {
+            var c = i % 7, r = Math.floor(i / 7), pk = cells[i] === 4;
+            var pop = E.spring(t, 0.2 + (c + r) * 0.08, 210, 14);
+            var el = cellEls[i];
+            el.style.opacity = E.clamp01(pop).toFixed(3);
+            el.style.transform = 'scale(' + (0.35 + pop * 0.65 + (pk ? pulse * 0.05 : 0)).toFixed(4) + ')';
+            if (pk) el.style.boxShadow = '0 0 ' + Math.round(9 + pulse * 9) + 'px rgba(250,204,21,0.68)';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

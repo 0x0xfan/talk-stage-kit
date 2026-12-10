@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>价格滚轮错峰急停 · slot-machine-price</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: #0f172a;
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .sm-title {
+      position: absolute;
+      top: 46px;
+      left: 60px;
+      right: 60px;
+      text-align: center;
+      font-size: 27px;
+      font-weight: 900;
+      color: #f8fafc;
+    }
+    .sm-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-top: 16px;
+    }
+    .sm-box {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 19px 27px;
+      border-radius: 17px;
+      background: #182234;
+    }
+    .sm-reel {
+      width: 74px;
+      height: 108px;
+      border-radius: 10px;
+      background: #0b1220;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 7px 12px rgba(0,0,0,0.65), inset 0 -7px 12px rgba(0,0,0,0.65);
+    }
+    .sm-strip { position: absolute; left: 0; right: 0; top: 0; }
+    .sm-d {
+      height: 108px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 76px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: #f8fafc;
+    }
+    .sm-mask {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(11,18,32,0.78) 0%, rgba(11,18,32,0) 24%, rgba(11,18,32,0) 76%, rgba(11,18,32,0.78) 100%);
+      pointer-events: none;
+    }
+    .sm-sub {
+      margin-top: 22px;
+      font-size: 19px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var valStr = '0.58', chars = valStr.split(''), cellH = 108;
+      var baseStop = 1.07, stagger = 0.27;
+      var digitReels = [];
+      var titleEl, boxEl, subEl;
+
+      DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [
+          { at: 0.2, sfx: 'whoosh', vol: 0.6 },
+          { at: 1.07, sfx: 'stamp', vol: 0.8 },
+          { at: 1.34, sfx: 'stamp', vol: 0.85 },
+          { at: 1.61, sfx: 'ding', vol: 0.95 }
+        ],
+        setup: function (stage) {
+          var stripHtml = '';
+          for (var n = 0; n < 40; n++) stripHtml += '<div class="sm-d">' + (n % 10) + '</div>';
+          var reelsHtml = '<div style="font-size:52px;font-weight:900;color:#facc15;margin-right:3px">¥</div>';
+          var rIdx = 0;
+          for (var i = 0; i < chars.length; i++) {
+            var ch = chars[i];
+            if (/\d/.test(ch)) {
+              reelsHtml +=
+                '<div class="sm-reel" id="sm-r-' + rIdx + '">' +
+                  '<div class="sm-strip" id="sm-s-' + rIdx + '">' + stripHtml + '</div>' +
+                  '<div class="sm-mask"></div>' +
+                '</div>';
+              rIdx++;
+            } else {
+              reelsHtml += '<div style="font-size:66px;font-weight:900;color:#f8fafc;align-self:flex-end;margin-bottom:12px">' + ch + '</div>';
+            }
+          }
+          reelsHtml += '<div style="font-size:34px;font-weight:800;color:#f8fafc;align-self:flex-end;margin:0 0 11px 4px">元 / 天</div>';
+
+          stage.innerHTML =
+            '<div class="sm-title" id="sm-title">把隐形通道费全剥掉，真实结算底价惊人</div>' +
+            '<div class="sm-center"><div class="sm-box" id="sm-box">' + reelsHtml + '</div>' +
+            '<div class="sm-sub" id="sm-sub">对照前台 ¥38.00/月，单日真实拿货成本不到六毛钱</div></div>';
+
+          titleEl = document.getElementById('sm-title');
+          boxEl = document.getElementById('sm-box');
+          subEl = document.getElementById('sm-sub');
+          var k = 0;
+          for (var c = 0; c < chars.length; c++) {
+            if (/\d/.test(chars[c])) {
+              digitReels.push({
+                target: Number(chars[c]),
+                stopAt: baseStop + k * stagger,
+                reel: document.getElementById('sm-r-' + k),
+                strip: document.getElementById('sm-s-' + k)
+              });
+              k++;
+            }
+          }
+        },
+        render: function (t) {
+          var enter = E.spring(t, 0, 140, 18);
+          var lastStop = baseStop + (digitReels.length - 1) * stagger;
+          var slam = E.spring(t, lastStop + 0.13, 260, 11);
+          var subP = E.spring(t, lastStop + 0.33, 150, 16);
+          var hScale = t >= lastStop + 0.13 ? 1 + Math.sin(E.clamp01(slam) * Math.PI) * 0.035 : 0.94 + enter * 0.06;
+
+          titleEl.style.opacity = E.clamp01(enter).toFixed(3);
+          boxEl.style.opacity = E.clamp01(enter).toFixed(3);
+          boxEl.style.transform = 'scale(' + hScale.toFixed(4) + ')';
+          boxEl.style.border = t >= lastStop ? '2px solid #d9481e' : '2px solid rgba(248,250,252,0.14)';
+          subEl.style.opacity = E.clamp01(subP).toFixed(3);
+          subEl.style.transform = 'translateY(' + ((1 - subP) * 10).toFixed(1) + 'px)';
+
+          for (var i = 0; i < digitReels.length; i++) {
+            var r = digitReels[i];
+            var sp = E.tw(t, 0.2, r.stopAt - 0.2, E.outCubic);
+            var b = E.spring(t, r.stopAt, 320, 10);
+            var over = t >= r.stopAt ? (1 - b) * 9 * Math.sin(E.clamp01((t - r.stopAt) / 0.27) * Math.PI) : 0;
+            var y = -(sp * (20 + r.target) * cellH) + over;
+            var locked = t >= r.stopAt;
+            r.strip.style.transform = 'translateY(' + y.toFixed(1) + 'px)';
+            r.reel.style.border = locked ? '1.5px solid #d9481e' : '1px solid rgba(255,255,255,0.12)';
+            var cells = r.strip.children;
+            for (var j = 0; j < cells.length; j++) cells[j].style.color = locked ? '#facc15' : '#f8fafc';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

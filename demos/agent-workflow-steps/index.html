@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>自动化多步勾选与结论流 · agent-workflow-steps</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 84% 72% at 50% 40%, #1b202c 0%, #090b10 80%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .aw-wrap {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 27px 80px 58px;
+      box-sizing: border-box;
+    }
+    .aw-hd { font-size: 28px; font-weight: 900; color: #f8fafc; text-align: center; }
+    .aw-steps { width: 100%; max-width: 730px; display: flex; flex-direction: column; gap: 8px; }
+    .aw-row {
+      height: 46px;
+      padding: 0 16px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-sizing: border-box;
+    }
+    .aw-left { display: flex; align-items: center; gap: 11px; }
+    .aw-ico {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .aw-spin { position: absolute; inset: -2px; border-radius: 50%; border: 2px solid transparent; border-top-color: #facc15; }
+    .aw-box {
+      width: 100%;
+      max-width: 730px;
+      min-height: 82px;
+      padding: 14px 19px;
+      border-radius: 10px;
+      background: #1d2230;
+      border: 1.5px solid #facc15;
+      box-shadow: 0 13px 36px rgba(0,0,0,0.54);
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .aw-cur { display: inline-block; width: 3px; height: 18px; margin-left: 3px; vertical-align: middle; background: #facc15; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var steps = [
+        { label: '检索同行高赞在售链接', tag: '提取 18 条样本' },
+        { label: '比对源头卡券批发渠道价', tag: '底价 ¥0.42' },
+        { label: '扣除平台费与退款损耗', tag: '综合费率 4.2%' },
+        { label: '输出可复制单品利润模型', tag: '净利 82%' }
+      ];
+      var cText = '单笔进货 ¥0.42、售价 ¥2.90，扣费后纯利超过八成，可直接起号跑单。';
+      var cChars = Array.from(cText);
+      var stepsEnd = 2.9, per = stepsEnd / steps.length, cStart = stepsEnd + 0.07;
+      var wrapEl, boxEl, strEl, curEl, rowEls = [], icoEls = [], chkEls = [], spnEls = [], tagEls = [];
+
+      DemoShell.register({
+        duration: 5.0,
+        fps: 30,
+        cues: [
+          { at: per * 0.72, sfx: 'pop', vol: 0.7 },
+          { at: per * 1.72, sfx: 'pop', vol: 0.75 },
+          { at: per * 2.72, sfx: 'pop', vol: 0.8 },
+          { at: per * 3.72, sfx: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var sHtml = '';
+          for (var i = 0; i < steps.length; i++) {
+            sHtml +=
+              '<div class="aw-row" id="aw-r-' + i + '">' +
+                '<div class="aw-left">' +
+                  '<div class="aw-ico" id="aw-i-' + i + '">' +
+                    '<svg id="aw-ck-' + i + '" width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M5 12.5 L10 17.5 L19 7.5" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+                    '<div class="aw-spin" id="aw-sp-' + i + '"></div>' +
+                  '</div>' +
+                  '<div style="font-size:18px;font-weight:700;color:#f8fafc">' + steps[i].label + '</div>' +
+                '</div>' +
+                '<div id="aw-t-' + i + '" style="font-size:16px;font-weight:800;color:#22c55e">' + steps[i].tag + '</div>' +
+              '</div>';
+          }
+          stage.innerHTML =
+            '<div class="aw-wrap" id="aw-wrap">' +
+              '<div class="aw-hd">四步自动拆出单品真实利润</div>' +
+              '<div class="aw-steps">' + sHtml + '</div>' +
+              '<div class="aw-box" id="aw-box">' +
+                '<div style="font-size:16px;font-weight:800;color:#facc15">测算结论</div>' +
+                '<div style="font-size:19px;font-weight:800;line-height:1.42;color:#f8fafc"><span id="aw-str"></span><span class="aw-cur" id="aw-cur"></span></div>' +
+              '</div>' +
+            '</div>';
+          wrapEl = document.getElementById('aw-wrap');
+          boxEl = document.getElementById('aw-box');
+          strEl = document.getElementById('aw-str');
+          curEl = document.getElementById('aw-cur');
+          for (var j = 0; j < steps.length; j++) {
+            rowEls.push(document.getElementById('aw-r-' + j));
+            icoEls.push(document.getElementById('aw-i-' + j));
+            chkEls.push(document.getElementById('aw-ck-' + j));
+            spnEls.push(document.getElementById('aw-sp-' + j));
+            tagEls.push(document.getElementById('aw-t-' + j));
+          }
+        },
+        render: function (t, p, frame) {
+          var exitOp = t > 4.6 ? 1 - E.tw(t, 4.6, 0.4, E.linear) : 1;
+          var cPop = E.spring(t, cStart, 155, 18);
+          var cnt = Math.floor(E.tw(t, cStart + 0.1, 1.4, E.linear) * cChars.length);
+
+          wrapEl.style.opacity = exitOp.toFixed(3);
+          boxEl.style.opacity = E.clamp01(cPop).toFixed(3);
+          boxEl.style.transform = 'translateY(' + ((1 - cPop) * 10).toFixed(1) + 'px)';
+          strEl.textContent = cChars.slice(0, cnt).join('');
+          curEl.style.display = t >= cStart + 0.1 && cnt < cChars.length ? 'inline-block' : 'none';
+          curEl.style.opacity = Math.floor(frame / 5) % 2 === 0 ? '1' : '0.2';
+
+          for (var i = 0; i < steps.length; i++) {
+            var sAt = i * per, dAt = (i + 0.72) * per;
+            var started = t >= sAt, done = t >= dAt;
+            var rIn = E.spring(t, sAt, 170, 20);
+            var ckP = E.tw(t, dAt, 0.27, E.outCubic);
+            var row = rowEls[i];
+            row.style.background = done ? 'rgba(34,197,94,0.12)' : '#151922';
+            row.style.border = done ? '1px solid #22c55e' : started ? '1px solid #facc15' : '1px solid rgba(255,255,255,0.13)';
+            row.style.opacity = (started ? 0.25 + 0.75 * rIn : 0.28).toFixed(3);
+            row.style.transform = 'translateY(' + ((1 - (started ? rIn : 0)) * 8).toFixed(1) + 'px)';
+            icoEls[i].style.background = done ? '#22c55e' : 'transparent';
+            icoEls[i].style.border = done ? 'none' : started ? '2px solid rgba(250,204,21,0.2)' : '1.5px solid rgba(255,255,255,0.13)';
+            chkEls[i].style.display = done ? 'block' : 'none';
+            chkEls[i].style.opacity = ckP.toFixed(3);
+            spnEls[i].style.display = started && !done ? 'block' : 'none';
+            spnEls[i].style.transform = 'rotate(' + ((t - sAt) * 420).toFixed(1) + 'deg)';
+            tagEls[i].style.opacity = done ? ckP.toFixed(3) : '0';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

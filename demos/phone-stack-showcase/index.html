@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>三端手机 3D 错落切换 · phone-stack-showcase</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 86% 76% at 50% 38%, #faf9f4 0%, #eae6dc 84%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .ps-title {
+      position: absolute;
+      top: 20px;
+      left: 55px;
+      right: 55px;
+      text-align: center;
+      font-size: 27px;
+      font-weight: 900;
+      color: #18181b;
+    }
+    .ps-stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 26px;
+      padding-bottom: 44px;
+      perspective: 800px;
+    }
+    .ps-deck {
+      position: relative;
+      width: 740px;
+      height: 350px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ps-item {
+      position: absolute;
+      width: 170px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      backface-visibility: hidden;
+    }
+    .ps-frame {
+      width: 170px;
+      height: 305px;
+      border-radius: 21px;
+      padding: 6px;
+      box-sizing: border-box;
+      background: #171920;
+      display: flex;
+      flex-direction: column;
+    }
+    .ps-top {
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .ps-role { padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .ps-scr {
+      flex: 1;
+      border-radius: 14px;
+      background: linear-gradient(160deg, #1e2432 0%, #11141c 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 12px;
+      box-sizing: border-box;
+    }
+    .ps-cap {
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: 800;
+      color: #18181b;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var phones = [
+        { role: '买家端', cap: '前台标价 ¥19.9', price: '¥19.9' },
+        { role: '卖家端', cap: '零售挂单 ¥2.9', price: '¥2.9' },
+        { role: '货源端', cap: '渠道拿货 ¥0.42', price: '¥0.42' }
+      ];
+      var stepDur = 5.0 / 3;
+      var titleEl, stageEl, itemEls = [], frameEls = [], roleEls = [], priceEls = [], capEls = [];
+
+      DemoShell.register({
+        duration: 5.0,
+        fps: 30,
+        cues: [
+          { at: 0.1, sfx: 'pop', vol: 0.7 },
+          { at: stepDur, sfx: 'swipe', vol: 0.8 },
+          { at: stepDur * 2, sfx: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var html = '<div class="ps-title" id="ps-title">三端同屏对照，一眼看透中间价差</div><div class="ps-stage" id="ps-st"><div class="ps-deck">';
+          for (var i = 0; i < phones.length; i++) {
+            var p = phones[i];
+            html +=
+              '<div class="ps-item" id="ps-i-' + i + '">' +
+                '<div class="ps-frame" id="ps-f-' + i + '">' +
+                  '<div class="ps-top"><div class="ps-role" id="ps-r-' + i + '">' + p.role + '</div></div>' +
+                  '<div class="ps-scr">' +
+                    '<div style="font-size:16px;font-weight:700;color:#cbd5e1">' + p.role + '实测</div>' +
+                    '<div id="ps-p-' + i + '" style="font-size:32px;font-weight:900;font-variant-numeric:tabular-nums">' + p.price + '</div>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="ps-cap" id="ps-c-' + i + '">' + p.cap + '</div>' +
+              '</div>';
+          }
+          html += '</div></div>';
+          stage.innerHTML = html;
+          titleEl = document.getElementById('ps-title');
+          stageEl = document.getElementById('ps-st');
+          for (var j = 0; j < phones.length; j++) {
+            itemEls.push(document.getElementById('ps-i-' + j));
+            frameEls.push(document.getElementById('ps-f-' + j));
+            roleEls.push(document.getElementById('ps-r-' + j));
+            priceEls.push(document.getElementById('ps-p-' + j));
+            capEls.push(document.getElementById('ps-c-' + j));
+          }
+        },
+        render: function (t) {
+          var activeIdx = Math.min(2, Math.floor(t / stepDur));
+          var focus = E.spring(t - activeIdx * stepDur, 0, 140, 17);
+          var exitOp = t > 4.6 ? 1 - E.tw(t, 4.6, 0.4, E.linear) : 1;
+
+          titleEl.style.opacity = exitOp.toFixed(3);
+          stageEl.style.opacity = exitOp.toFixed(3);
+
+          for (var i = 0; i < phones.length; i++) {
+            var rel = ((i - activeIdx + 4) % 3) - 1;
+            var isC = i === activeIdx;
+            var sx = rel * 235;
+            var sy = isC ? -8 * focus : 11;
+            var sc = isC ? 1 + 0.06 * focus : 0.86;
+            var ry = rel * -16;
+
+            itemEls[i].style.zIndex = isC ? 20 : 10;
+            itemEls[i].style.filter = 'brightness(' + (isC ? 1 : 0.68) + ')';
+            itemEls[i].style.transform = 'translate3d(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px,0) rotateY(' + ry + 'deg) scale(' + sc.toFixed(4) + ')';
+            frameEls[i].style.border = isC ? '2px solid #c83e2b' : '1px solid rgba(255,255,255,0.16)';
+            frameEls[i].style.boxShadow = isC ? '0 15px 38px rgba(0,0,0,0.26)' : '0 11px 30px rgba(24,24,27,0.14)';
+            roleEls[i].style.background = isC ? '#c83e2b' : 'rgba(255,255,255,0.12)';
+            roleEls[i].style.color = isC ? '#ffffff' : '#e4e4e7';
+            priceEls[i].style.color = isC ? '#c83e2b' : '#f8fafc';
+            capEls[i].style.background = isC ? '#ffffff' : 'transparent';
+            capEls[i].style.border = isC ? '1px solid #c83e2b' : '1px solid transparent';
+            capEls[i].style.boxShadow = isC ? '0 5px 14px rgba(0,0,0,0.14)' : 'none';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

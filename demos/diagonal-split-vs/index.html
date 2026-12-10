@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>对角斜切双阵营对峙 · diagonal-split-vs</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: #eef2f7;
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .ds-side { position: absolute; inset: 0; }
+    .ds-camp {
+      position: absolute;
+      top: 105px;
+      bottom: 60px;
+      width: 360px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+    }
+    .ds-head { font-size: 30px; font-weight: 900; line-height: 1.15; }
+    .ds-val { font-size: 52px; font-weight: 900; line-height: 1.05; font-variant-numeric: tabular-nums; }
+    .ds-det { font-size: 16px; font-weight: 600; opacity: 0.82; line-height: 1.45; max-width: 310px; }
+    .ds-pill {
+      position: absolute;
+      top: 32px;
+      left: 50%;
+      background: #18181b;
+      color: #f8fafc;
+      padding: 7px 22px;
+      border-radius: 999px;
+      font-size: 21px;
+      font-weight: 900;
+      border: 1.5px solid #facc15;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.28);
+      white-space: nowrap;
+      z-index: 25;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var topX = 58, botX = 42;
+      var leftSide, rightSide, leftCamp, rightCamp, slashLine, pillEl;
+
+      DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [
+          { at: 0.08, sfx: 'stamp', vol: 0.8 },
+          { at: 0.25, sfx: 'swipe', vol: 0.9 },
+          { at: 0.6, sfx: 'ding', vol: 0.8 }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div class="ds-side" id="ds-r" style="background:#eef2f7;clip-path:polygon(' + topX + '% 0%, 100% 0%, 100% 100%, ' + botX + '% 100%)">' +
+              '<div class="ds-camp" id="ds-rc" style="right:48px;align-items:flex-end;text-align:right">' +
+                '<div class="ds-head" style="color:#18181b">后端升级复购闭环</div>' +
+                '<div class="ds-val" style="color:#d9481e">¥148</div>' +
+                '<div class="ds-det" style="color:#18181b">前端低价筛精准买家，后端自动化承接长期升级服务</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="ds-side" id="ds-l" style="background:#0f172a;clip-path:polygon(0% 0%, ' + topX + '% 0%, ' + botX + '% 100%, 0% 100%)">' +
+              '<div class="ds-camp" id="ds-lc" style="left:48px;align-items:flex-start;text-align:left">' +
+                '<div class="ds-head" style="color:#f8fafc">普通散户单买差价</div>' +
+                '<div class="ds-val" style="color:#facc15">¥2.4</div>' +
+                '<div class="ds-det" style="color:#f8fafc">纯靠比价抢单，一单结束即流失，广告费越来越贵</div>' +
+              '</div>' +
+            '</div>' +
+            '<svg width="960" height="540" viewBox="0 0 960 540" style="position:absolute;inset:0;pointer-events:none;z-index:15">' +
+              '<line id="ds-line" x1="' + (topX * 9.6).toFixed(1) + '" y1="0" x2="' + (topX * 9.6).toFixed(1) + '" y2="0" stroke="#d9481e" stroke-width="5" stroke-linecap="round"/>' +
+            '</svg>' +
+            '<div class="ds-pill" id="ds-pill">硬拼一次性差价 vs 搭建长周期复购结构</div>';
+          leftSide = document.getElementById('ds-l');
+          rightSide = document.getElementById('ds-r');
+          leftCamp = document.getElementById('ds-lc');
+          rightCamp = document.getElementById('ds-rc');
+          slashLine = document.getElementById('ds-line');
+          pillEl = document.getElementById('ds-pill');
+        },
+        render: function (t) {
+          var splitP = E.spring(t, 0, 115, 18);
+          var contP = E.spring(t, 0.33, 150, 16);
+          var lineP = E.tw(t, 0.13, 0.6, E.outCubic);
+
+          leftSide.style.transform = 'translateX(' + ((1 - splitP) * -60).toFixed(1) + 'px)';
+          rightSide.style.transform = 'translateX(' + ((1 - splitP) * 60).toFixed(1) + 'px)';
+          leftCamp.style.opacity = E.clamp01(contP).toFixed(3);
+          leftCamp.style.transform = 'translateY(' + ((1 - contP) * 13).toFixed(1) + 'px)';
+          rightCamp.style.opacity = E.clamp01(contP).toFixed(3);
+          rightCamp.style.transform = 'translateY(' + ((1 - contP) * 13).toFixed(1) + 'px)';
+
+          var x1 = topX * 9.6, x2 = botX * 9.6;
+          slashLine.setAttribute('x2', (x1 + (x2 - x1) * lineP).toFixed(1));
+          slashLine.setAttribute('y2', (540 * lineP).toFixed(1));
+          pillEl.style.opacity = E.clamp01(splitP).toFixed(3);
+          pillEl.style.transform = 'translate(-50%,' + ((1 - splitP) * -10).toFixed(1) + 'px)';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

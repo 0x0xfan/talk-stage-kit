@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>话术删改重写实时对照 · text-rewrite-diff</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 86% 76% at 50% 38%, #faf9f4 0%, #eae6dc 84%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .tr-wrap {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 31px 75px 62px;
+      box-sizing: border-box;
+    }
+    .tr-hd { font-size: 28px; font-weight: 900; color: #18181b; text-align: center; }
+    .tr-card {
+      width: 100%;
+      max-width: 760px;
+      border-radius: 12px;
+      padding: 17px 24px;
+      box-sizing: border-box;
+      box-shadow: 0 11px 30px rgba(24,24,27,0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .tr-before { background: #ffffff; border: 1px solid rgba(24,24,27,0.11); }
+    .tr-after { background: #f2fbf5; border: 1.5px solid #16a34a; min-height: 120px; }
+    .tr-strike {
+      position: absolute;
+      left: -4px;
+      right: -4px;
+      top: 50%;
+      height: 4px;
+      margin-top: -2px;
+      border-radius: 2px;
+      background: #dc2626;
+      transform-origin: left center;
+    }
+    .tr-caret {
+      display: inline-block;
+      width: 3px;
+      height: 26px;
+      margin-left: 3px;
+      vertical-align: middle;
+      border-radius: 2px;
+      background: #16a34a;
+    }
+    .tr-note { font-size: 17px; font-weight: 700; color: #52525b; text-align: center; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var afterTxt = '官方直充秒到账，七天只要九毛九，拍下直接发手机号';
+      var chars = Array.from(afterTxt);
+      var wrapEl, befEl, strEl, aftEl, typEl, carEl, noteEl;
+
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { at: 1.08, sfx: 'swipe', vol: 0.9 },
+          { at: 1.89, sfx: 'pop', vol: 0.8 },
+          { at: 3.51, sfx: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div class="tr-wrap" id="tr-wrap">' +
+              '<div class="tr-hd">换一种说法，咨询率直接翻三倍</div>' +
+              '<div class="tr-card tr-before" id="tr-bef">' +
+                '<div style="font-size:16px;font-weight:700;color:#dc2626">外行自嗨写法</div>' +
+                '<div style="position:relative;font-size:24px;font-weight:700;line-height:1.42;color:#18181b">' +
+                  '<span>专业代充各种平台会员，欢迎私信咨询，诚信经营绝对靠谱</span>' +
+                  '<div class="tr-strike" id="tr-str"></div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="tr-card tr-after" id="tr-aft">' +
+                '<div style="font-size:16px;font-weight:800;color:#16a34a">内行爆款话术</div>' +
+                '<div style="font-size:28px;font-weight:900;line-height:1.38;color:#18181b">' +
+                  '<span id="tr-typ"></span><span class="tr-caret" id="tr-car"></span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="tr-note" id="tr-note">删掉空洞自夸，只留结果、低价与下一步动作</div>' +
+            '</div>';
+          wrapEl = document.getElementById('tr-wrap');
+          befEl = document.getElementById('tr-bef');
+          strEl = document.getElementById('tr-str');
+          aftEl = document.getElementById('tr-aft');
+          typEl = document.getElementById('tr-typ');
+          carEl = document.getElementById('tr-car');
+          noteEl = document.getElementById('tr-note');
+        },
+        render: function (t, p, frame) {
+          var strP = E.tw(t, 1.08, 0.42, E.inOutCubic);
+          var aftP = E.spring(t, 1.76, 155, 18);
+          var cnt = Math.floor(E.tw(t, 1.89, 1.62, E.linear) * chars.length);
+          var noteP = E.spring(t, 3.51, 150, 18);
+          var exitOp = t > 4.14 ? 1 - E.tw(t, 4.14, 0.36, E.linear) : 1;
+
+          wrapEl.style.opacity = exitOp.toFixed(3);
+          befEl.style.opacity = (1 - strP * 0.48).toFixed(3);
+          strEl.style.display = strP > 0 ? 'block' : 'none';
+          strEl.style.transform = 'scaleX(' + strP.toFixed(4) + ') rotate(-1.2deg)';
+
+          aftEl.style.opacity = E.clamp01(aftP).toFixed(3);
+          aftEl.style.transform = 'translateY(' + ((1 - aftP) * 12).toFixed(1) + 'px)';
+          typEl.textContent = chars.slice(0, cnt).join('');
+          carEl.style.display = t >= 1.89 && cnt < chars.length ? 'inline-block' : 'none';
+          carEl.style.opacity = Math.floor(frame / 6) % 2 === 0 ? '1' : '0.25';
+
+          noteEl.style.opacity = E.clamp01(noteP).toFixed(3);
+          noteEl.style.transform = 'translateY(' + ((1 - noteP) * 7).toFixed(1) + 'px)';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

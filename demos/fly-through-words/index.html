@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Z轴穿越文字空间 · fly-through-words</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: #0b1120;
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .ft-glow {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 48%, rgba(217,72,30,0.22) 0%, rgba(30,41,59,0.12) 45%, rgba(11,17,32,0) 75%);
+      pointer-events: none;
+    }
+    .ft-space {
+      position: absolute;
+      inset: 0;
+      perspective: 460px;
+      perspective-origin: 50% 48%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ft-world {
+      position: relative;
+      width: 960px;
+      height: 540px;
+      transform-style: preserve-3d;
+    }
+    .ft-ring {
+      position: absolute;
+      left: 50%;
+      top: 48%;
+      width: 660px;
+      height: 350px;
+      margin: -175px 0 0 -330px;
+      border: 1px solid rgba(248,250,252,0.25);
+      border-radius: 14px;
+      pointer-events: none;
+    }
+    .ft-word {
+      position: absolute;
+      left: 50%;
+      top: 48%;
+      text-align: center;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .ft-main { font-weight: 900; letter-spacing: 0.04em; line-height: 1.1; }
+    .ft-sub { margin-top: 13px; font-size: 18px; font-weight: 600; color: #f8fafc; letter-spacing: 0.03em; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var layers = [
+        { text: '先用低价钩子' },
+        { text: '筛选出精准需求' },
+        { text: '再交高毛利交付' },
+        { text: '闭环才是护城河', subtext: '单次差价赚快钱，复购链路才撑起长期稳定现金流', accent: true }
+      ];
+      var spacingZ = 480, stepDur = 0.87, startT = 0.13;
+      var finalZ = (layers.length - 1) * spacingZ;
+      var totalDur = (layers.length - 1) * stepDur;
+      var ringEls = [], wordEls = [], subEl;
+
+      DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [
+          { at: 0.25, sfx: 'whoosh', vol: 0.7 },
+          { at: 1.1, sfx: 'whoosh', vol: 0.75 },
+          { at: 2.0, sfx: 'whoosh', vol: 0.8 },
+          { at: 2.75, sfx: 'ding', vol: 0.95 }
+        ],
+        setup: function (stage) {
+          var html = '<div class="ft-glow"></div><div class="ft-space"><div class="ft-world">';
+          for (var r = 0; r < 5; r++) html += '<div class="ft-ring" id="ft-r-' + r + '"></div>';
+          for (var i = 0; i < layers.length; i++) {
+            var l = layers[i], isLast = i === layers.length - 1;
+            html +=
+              '<div class="ft-word" id="ft-w-' + i + '">' +
+                '<div class="ft-main" style="font-size:' + (isLast ? 66 : 58) + 'px;color:' + (l.accent || isLast ? '#facc15' : '#f8fafc') + '">' + l.text + '</div>' +
+                (l.subtext ? '<div class="ft-sub" id="ft-sub">' + l.subtext + '</div>' : '') +
+              '</div>';
+          }
+          html += '</div></div>';
+          stage.innerHTML = html;
+          for (var j = 0; j < 5; j++) ringEls.push(document.getElementById('ft-r-' + j));
+          for (var k = 0; k < layers.length; k++) wordEls.push(document.getElementById('ft-w-' + k));
+          subEl = document.getElementById('ft-sub');
+        },
+        render: function (t) {
+          var flyP = E.tw(t, startT, totalDur, E.inOutCubic);
+          var entryZ = E.lerp(-130, 0, E.tw(t, 0, startT, E.linear));
+          var camZ = entryZ + flyP * finalZ;
+          var settle = E.spring(t, startT + totalDur - 0.27, 150, 16);
+
+          for (var r = 0; r < 5; r++) {
+            var rz = -r * spacingZ + camZ;
+            var rop = rz < -1200 || rz > 260 ? 0 : rz < -100 ? E.clamp01((rz + 1200) / 1100) * 0.14 : rz < 60 ? 0.16 : E.clamp01((260 - rz) / 200) * 0.18;
+            ringEls[r].style.opacity = rop.toFixed(3);
+            ringEls[r].style.transform = 'translateZ(' + rz.toFixed(1) + 'px)';
+          }
+
+          for (var i = 0; i < layers.length; i++) {
+            var isLast = i === layers.length - 1;
+            var relZ = -i * spacingZ + camZ;
+            var op;
+            if (isLast) {
+              op = relZ <= -spacingZ * 1.8 ? 0 : relZ < -210 ? E.lerp(0, 0.45, (relZ + spacingZ * 1.8) / (spacingZ * 1.8 - 210)) : E.lerp(0.45, 1, E.clamp01((relZ + 210) / 210));
+            } else {
+              op = relZ <= -spacingZ * 1.6 || relZ >= 210 ? 0 : relZ < -130 ? E.lerp(0, 0.72, (relZ + spacingZ * 1.6) / (spacingZ * 1.6 - 130)) : relZ <= 20 ? E.lerp(0.72, 1, (relZ + 130) / 150) : E.lerp(1, 0, (relZ - 20) / 190);
+            }
+            var el = wordEls[i];
+            if (op <= 0.01) {
+              el.style.display = 'none';
+              continue;
+            }
+            el.style.display = 'block';
+            var blur = relZ > 55 ? E.clamp01((relZ - 55) / 155) * 7 : relZ < -160 ? E.clamp01((-160 - relZ) / (spacingZ * 1.6 - 160)) * 4 : 0;
+            var ox = isLast ? 0 : (i % 2 === 0 ? -24 : 24);
+            var oy = isLast ? -8 : (i % 2 === 0 ? -12 : 10);
+            el.style.opacity = op.toFixed(3);
+            el.style.filter = blur > 0.1 ? 'blur(' + blur.toFixed(1) + 'px)' : 'none';
+            el.style.transform = 'translate(-50%,-50%) translate3d(' + ox + 'px,' + oy + 'px,' + relZ.toFixed(1) + 'px)';
+            if (isLast && subEl) {
+              subEl.style.opacity = E.clamp01(settle).toFixed(3);
+              subEl.style.transform = 'translateY(' + ((1 - settle) * 9).toFixed(1) + 'px)';
+            }
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

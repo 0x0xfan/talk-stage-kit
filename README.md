@@ -5,15 +5,15 @@
 <h1>talk-stage-kit</h1>
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-%E5%9C%A8%E7%BA%BF%E4%BA%A4%E4%BA%92%E7%94%BB%E5%BB%8A-2563EB?style=for-the-badge)](https://0x0xfan.github.io/talk-stage-kit/)
-[![Gallery](https://img.shields.io/badge/Cards-28%20%E5%BC%A0%E5%AE%9E%E6%88%98%E5%8A%A8%E6%95%88%E5%8D%A1-0F766E?style=for-the-badge)](#-28-%E5%BC%A0%E5%AE%9E%E6%88%98%E5%8A%A8%E6%95%88%E5%8D%A1%E5%85%A8%E5%9B%BE%E9%89%B4%E6%8C%89-6-%E5%A4%A7%E7%B1%BB%E9%A2%84%E8%A7%88)
+[![Gallery](https://img.shields.io/badge/Cards-60%20%E5%BC%A0%E5%AE%9E%E6%88%98%E5%8A%A8%E6%95%88%E5%8D%A1-0F766E?style=for-the-badge)](#-60-%E5%BC%A0%E5%AE%9E%E6%88%98%E5%8A%A8%E6%95%88%E5%8D%A1%E5%85%A8%E5%9B%BE%E9%89%B4%E6%8C%89-6-%E5%A4%A7%E7%B1%BB%E9%A2%84%E8%A7%88)
 [![Remotion](https://img.shields.io/badge/Remotion-TSX%20%E5%8D%95%E6%96%87%E4%BB%B6%E5%8F%AF%E5%A4%8D%E5%88%B6-18181B?style=for-the-badge)](template/cards/)
 [![Mode A](https://img.shields.io/badge/%E7%94%BB%E9%9D%A2%E4%B8%B0%E5%AF%8C%E5%BA%A6-%E6%A8%A1%E5%BC%8F%20A%2080%2F20-D9481E?style=for-the-badge)](references/visual-variety-playbook.md)
 [![License](https://img.shields.io/badge/License-MIT-15803D?style=for-the-badge)](LICENSE)
 
 **面向口播与商业拆解视频的舞台组件库 & Agent Skill**  
-**28 张实战动效配方卡 · 模式 A 防撞脸机制 · 词级「开口即亮」锚点 · 离线交互画廊 + 自包含 Remotion TSX**
+**60 张实战动效配方卡 · 模式 A 防撞脸机制 · 词级「开口即亮」锚点 · 离线交互画廊 + 自包含 Remotion TSX**
 
-🚀 **[点击在线体验 28 张动效交互画廊（GitHub Pages）→](https://0x0xfan.github.io/talk-stage-kit/)**
+🚀 **[点击在线体验 60 张动效交互画廊（GitHub Pages）→](https://0x0xfan.github.io/talk-stage-kit/)**
 
 <a href="https://0x0xfan.github.io/talk-stage-kit/">
   <img src="assets/previews/gallery-hero.png" alt="talk-stage-kit 在线交互画廊预览" width="100%" />
@@ -100,9 +100,9 @@
 
 ---
 
-## 🖼 28 张实战动效卡全图鉴（按 6 大类预览）
+## 🖼 60 张实战动效卡全图鉴（按 6 大类预览）
 
-### 1. 逻辑版式（6 张）
+### 1. 逻辑版式（10 张）
 
 <table>
   <tr>
@@ -147,7 +147,13 @@
   </tr>
 </table>
 
-### 2. 数据算账（5 张）
+> **新增入库（+4 张）**：
+> - **名片滚轮 3D 翻页清单** `rolodex-flip-cards` — 机械轴孔翻页槽 3D 上下翻出核心红线清单（[▶ 演示](demos/rolodex-flip-cards/index.html) · [TSX](template/cards/rolodex-flip-cards.tsx) · [配方](references/cards/rolodex-flip-cards.md)）
+> - **对角斜切双阵营对峙** `diagonal-split-vs` — 锐利斜切光刃撕裂深浅双阵营强对比（[▶ 演示](demos/diagonal-split-vs/index.html) · [TSX](template/cards/diagonal-split-vs.tsx) · [配方](references/cards/diagonal-split-vs.md)）
+> - **话术删改重写实时对照** `text-rewrite-diff` — 上卡外行原文红线划掉压暗，下卡绿色内行爆款话术实时打字重写（[▶ 演示](demos/text-rewrite-diff/index.html) · [TSX](template/cards/text-rewrite-diff.tsx) · [配方](references/cards/text-rewrite-diff.md)）
+> - **自动化多步勾选与结论流** `agent-workflow-steps` — 四步任务从旋转加载变绿勾亮结果 Tag，底部卡片流式吐出结论（[▶ 演示](demos/agent-workflow-steps/index.html) · [TSX](template/cards/agent-workflow-steps.tsx) · [配方](references/cards/agent-workflow-steps.md)）
+
+### 2. 数据算账（11 张）
 
 <table>
   <tr>
@@ -190,7 +196,15 @@
   </tr>
 </table>
 
-### 3. 证据推拉（6 张）
+> **新增入库（+6 张）**：
+> - **价格滚轮错峰急停** `slot-machine-price` — 老虎机机械滚筒从左到右错峰急停回弹锁死底价（[▶ 演示](demos/slot-machine-price/index.html) · [TSX](template/cards/slot-machine-price.tsx) · [配方](references/cards/slot-machine-price.md)）
+> - **弹簧超调仪表盘飙升** `gauge-meter-surge` — 三色圆弧刻度盘配合低阻尼弹簧指针超调飙升（[▶ 演示](demos/gauge-meter-surge/index.html) · [TSX](template/cards/gauge-meter-surge.tsx) · [配方](references/cards/gauge-meter-surge.md)）
+> - **动态排位赛跑条形图** `bar-chart-race` — 多赛道在关键帧间平滑换位反超与实时数字递增（[▶ 演示](demos/bar-chart-race/index.html) · [TSX](template/cards/bar-chart-race.tsx) · [配方](references/cards/bar-chart-race.md)）
+> - **单选压黑原价划线结算** `chip-select-price` — 选项灰闪反黑其余压暗，下方红线划掉原价放大底价（[▶ 演示](demos/chip-select-price/index.html) · [TSX](template/cards/chip-select-price.tsx) · [配方](references/cards/chip-select-price.md)）
+> - **三十五天收益热力日历** `heatmap-calendar` — 热力矩阵对角波浪点亮并脉冲标出峰值，右侧输出总大数（[▶ 演示](demos/heatmap-calendar/index.html) · [TSX](template/cards/heatmap-calendar.tsx) · [配方](references/cards/heatmap-calendar.md)）
+> - **24 小时高峰分布轮盘** `clock-peak-wheel` — 24 格环形时钟轮盘指针扫过点亮黄金时段扇区（[▶ 演示](demos/clock-peak-wheel/index.html) · [TSX](template/cards/clock-peak-wheel.tsx) · [配方](references/cards/clock-peak-wheel.md)）
+
+### 3. 证据推拉（17 张）
 
 <table>
   <tr>
@@ -235,7 +249,20 @@
   </tr>
 </table>
 
-### 4. 空间光学（4 张）
+> **新增入库（+11 张）**：
+> - **同源模糊底床主图缓推** `echo-blur-bed` — 同源背景虚化铺满画幅消除黑边，前景清晰单据缓推（[▶ 演示](demos/echo-blur-bed/index.html) · [TSX](template/cards/echo-blur-bed.tsx) · [配方](references/cards/echo-blur-bed.md)）
+> - **3D 照片墙横扫聚焦** `gallery-wall-dolly` — 3~5 张实证截图排成微弧展墙横扫锁定焦点卡（[▶ 演示](demos/gallery-wall-dolly/index.html) · [TSX](template/cards/gallery-wall-dolly.tsx) · [配方](references/cards/gallery-wall-dolly.md)）
+> - **叠放卡堆扇形展开高亮** `card-fan-spread` — 叠放卡堆扑克式扇形展开并抽出目标卡片高亮（[▶ 演示](demos/card-fan-spread/index.html) · [TSX](template/cards/card-fan-spread.tsx) · [配方](references/cards/card-fan-spread.md)）
+> - **左右双卡焦点接力** `rack-focus-pair` — 左右双卡电影变焦景深切换先抑后扬反转（[▶ 演示](demos/rack-focus-pair/index.html) · [TSX](template/cards/rack-focus-pair.tsx) · [配方](references/cards/rack-focus-pair.md)）
+> - **发光中线拉帘对比** `split-compare-slider` — 同源模糊放大底床 + 侧翼价签配合发光中线往复拉帘对比（[▶ 演示](demos/split-compare-slider/index.html) · [TSX](template/cards/split-compare-slider.tsx) · [配方](references/cards/split-compare-slider.md)）
+> - **X光透视扫描揭底价** `xray-scan-reveal` — 发光扫描光束穿透前台报价层实时露出底层底价（[▶ 演示](demos/xray-scan-reveal/index.html) · [TSX](template/cards/xray-scan-reveal.tsx) · [配方](references/cards/xray-scan-reveal.md)）
+> - **锯齿撕纸揭示底层真相** `paper-tear-split` — 表层纸面蓄力微震后沿锯齿向两侧撕开露底牌（[▶ 演示](demos/paper-tear-split/index.html) · [TSX](template/cards/paper-tear-split.tsx) · [配方](references/cards/paper-tear-split.md)）
+> - **拍立得连甩落桌** `polaroid-toss-desk` — 3~4 张带手写短注的白边实拍相纸依次甩落桌面（[▶ 演示](demos/polaroid-toss-desk/index.html) · [TSX](template/cards/polaroid-toss-desk.tsx) · [配方](references/cards/polaroid-toss-desk.md)）
+> - **模拟搜索下拉词筛选** `search-dropdown-demo` — 仿真搜索框逐字键入弹出联想词并点击锁定蓝海词（[▶ 演示](demos/search-dropdown-demo/index.html) · [TSX](template/cards/search-dropdown-demo.tsx) · [配方](references/cards/search-dropdown-demo.md)）
+> - **录屏网页变焦点击特写** `screen-zoom-cursor` — 支持真机录屏/截图 2.2x 变焦跟焦与光标波纹点击特写（[▶ 演示](demos/screen-zoom-cursor/index.html) · [TSX](template/cards/screen-zoom-cursor.tsx) · [配方](references/cards/screen-zoom-cursor.md)）
+> - **三端手机 3D 错落切换** `phone-stack-showcase` — 3 部竖屏真机框 3D 错落叠放依次推中高亮与外置短注（[▶ 演示](demos/phone-stack-showcase/index.html) · [TSX](template/cards/phone-stack-showcase.tsx) · [配方](references/cards/phone-stack-showcase.md)）
+
+### 4. 空间光学（9 张）
 
 <table>
   <tr>
@@ -268,7 +295,14 @@
   </tr>
 </table>
 
-### 5. 标题标注（4 张）
+> **新增入库（+5 张）**：
+> - **3D 旋转木马展架** `carousel-3d-ring` — 3~5 张卡片沿 3D 圆环匀速飞转并弹簧锁死目标核心卡（[▶ 演示](demos/carousel-3d-ring/index.html) · [TSX](template/cards/carousel-3d-ring.tsx) · [配方](references/cards/carousel-3d-ring.md)）
+> - **3D 立方体 90° 翻面** `cube-flip-90` — 浅色表面卖点随 3D 立方体翻转 90° 切入深色真实底价（[▶ 演示](demos/cube-flip-90/index.html) · [TSX](template/cards/cube-flip-90.tsx) · [配方](references/cards/cube-flip-90.md)）
+> - **多图网格推近聚焦** `mosaic-grid-reframe` — 4~6 张证据图矩阵推近重组锁定唯一核心证据（[▶ 演示](demos/mosaic-grid-reframe/index.html) · [TSX](template/cards/mosaic-grid-reframe.tsx) · [配方](references/cards/mosaic-grid-reframe.md)）
+> - **Z轴穿越文字空间** `fly-through-words` — 3~5 层关键词沿 Z 轴纵深排布高速穿越定格金句（[▶ 演示](demos/fly-through-words/index.html) · [TSX](template/cards/fly-through-words.tsx) · [配方](references/cards/fly-through-words.md)）
+> - **多源贝塞尔飞线汇聚池** `bezier-converge` — 左侧多条来源沿发光贝塞尔弧线发射脉冲汇聚撞击核心大池（[▶ 演示](demos/bezier-converge/index.html) · [TSX](template/cards/bezier-converge.tsx) · [配方](references/cards/bezier-converge.md)）
+
+### 5. 标题标注（8 张）
 
 <table>
   <tr>
@@ -301,7 +335,13 @@
   </tr>
 </table>
 
-### 6. 警示互动（3 张）
+> **新增入库（+4 张）**：
+> - **机密黑条依次拉开解密** `redact-reveal-bars` — 档案黑条逐条向右收缩拉开揭晓底价与内幕词（[▶ 演示](demos/redact-reveal-bars/index.html) · [TSX](template/cards/redact-reveal-bars.tsx) · [配方](references/cards/redact-reveal-bars.md)）
+> - **聚光灯金句+电视关机收束** `spotlight-tv-off` — 顶部聚光灯摇摆锁心照亮金句，收尾复古电视关机荧光收束（[▶ 演示](demos/spotlight-tv-off/index.html) · [TSX](template/cards/spotlight-tv-off.tsx) · [配方](references/cards/spotlight-tv-off.md)）
+> - **机场机械翻牌大字** `split-flap-board` — 带中缝铰链翻牌格错峰上下翻折拍停亮出核心结论（[▶ 演示](demos/split-flap-board/index.html) · [TSX](template/cards/split-flap-board.tsx) · [配方](references/cards/split-flap-board.md)）
+> - **大字标题缩退让位主舞台** `title-demote-stage` — 章节大字居中停留 0.6s 后缩小退居左上角眉题，无缝让位正文要点（[▶ 演示](demos/title-demote-stage/index.html) · [TSX](template/cards/title-demote-stage.tsx) · [配方](references/cards/title-demote-stage.md)）
+
+### 6. 警示互动（5 张）
 
 <table>
   <tr>
@@ -326,6 +366,10 @@
   </tr>
 </table>
 
+> **新增入库（+2 张）**：
+> - **拟真聊单对话流** `chat-flow-dialogue` — 还原真实手机聊单界面，带对方正在输入三点跳动气泡（[▶ 演示](demos/chat-flow-dialogue/index.html) · [TSX](template/cards/chat-flow-dialogue.tsx) · [配方](references/cards/chat-flow-dialogue.md)）
+> - **打叉揉纸团抛飞淘汰** `crumple-toss-away` — 错误玩法先打粗红叉再定格揉成纸团抛飞浮现正解（[▶ 演示](demos/crumple-toss-away/index.html) · [TSX](template/cards/crumple-toss-away.tsx) · [配方](references/cards/crumple-toss-away.md)）
+
 ---
 
 ## 🚀 快速预览与使用
@@ -342,7 +386,7 @@
    git clone https://github.com/0x0xfan/talk-stage-kit.git
    cd talk-stage-kit
    ```
-2. **直接用浏览器打开** [`gallery/index.html`](gallery/index.html)（无需 `npm install`，无需启动服务器，`file://` 下全部 28 个动效交互演示离线即播）。
+2. **直接用浏览器打开** [`gallery/index.html`](gallery/index.html)（无需 `npm install`，无需启动服务器，`file://` 下全部 60 个动效交互演示离线即播）。
 3. 或使用本地 HTTP 服务：
    ```bash
    npx serve .
@@ -379,20 +423,20 @@ talk-stage-kit/
 ├── tsconfig.json                     # Remotion TSX 严格类型检查配置
 ├── assets/
 │   ├── logo.svg                      # 项目矢量标识
-│   └── previews/                     # README 预览截图、28 卡静态图与代表 GIF
+│   └── previews/                     # README 预览截图、静态图与代表 GIF
 ├── references/
-│   ├── taxonomy.md                   # 6 大类 28 张卡总索引（含语义与输入映射）
+│   ├── taxonomy.md                   # 6 大类 60 张卡总索引（含语义与输入映射）
 │   ├── visual-variety-playbook.md    # 「模式 A」80/20 画面丰富度与词级锚点手册
 │   ├── design-language.md            # 双视觉语言令牌、安全区与中性卡蒙皮契约
 │   ├── demo-spec.md                  # 配方卡 / TSX / HTML Demo 编写与校验规范
-│   └── cards/                        # 28 份配方卡 Markdown（意图、参数表、已知坑）
+│   └── cards/                        # 60 份配方卡 Markdown（意图、参数表、已知坑）
 ├── template/
-│   ├── cards/                        # 28 份单文件自包含 Remotion TSX（复制即用）
+│   ├── cards/                        # 60 份单文件自包含 Remotion TSX（复制即用）
 │   ├── motion-systems/               # 词级锚点、3D 透视/放大镜/光刃物理算子、甩镜过渡
 │   └── components/                   # 底部字幕条、四式无框动态字幕、顶部章节进度条
 ├── demos/
 │   ├── _lib/                         # 离线演示外壳（demo-shell.css/js + WebAudio sfx.js）
-│   └── <slug>/index.html             # 28 个可离线独立播放的 16:9 HTML/CSS/SVG 演示
+│   └── <slug>/index.html             # 60 个可离线独立播放的 16:9 HTML/CSS/SVG 演示
 ├── gallery/
 │   ├── index.html                    # 单页交互画廊（暗/亮主题、实时播放、源码复制）
 │   ├── catalog.js                    # file:// 离线直读目录数据（由脚本自动生成）
@@ -425,7 +469,7 @@ npm run typecheck
 HTML Demo 让人「打开网页就能秒看效果、拖进度条、听拟音」，无需安装 Node/Remotion 环境；Remotion TSX 则保证「零外部依赖、纯帧号驱动（`useCurrentFrame()`）、可直接进工程渲染 4K/1080p 成片」。
 
 **3. 复用 `template/cards/` 里的 TSX 需要改哪些依赖？**  
-不需要改任何内部路径！`template/cards/` 下所有 28 个 TSX 文件均只 `import` 了 `"react"` 和 `"remotion"`，内置了演示用的 SVG 占位图与模拟数据，复制单个文件到你的 Remotion 工程即可跑通，随后替换顶部 `CONFIG` 常量与真实图片路径即可。
+不需要改任何内部路径！`template/cards/` 下所有 60 个 TSX 文件均只 `import` 了 `"react"` 和 `"remotion"`，内置了演示用的 SVG 占位图与模拟数据，复制单个文件到你的 Remotion 工程即可跑通，随后替换顶部 `CONFIG` 常量与真实图片路径即可。
 
 ---
 

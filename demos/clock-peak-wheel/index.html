@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>24 小时高峰分布轮盘 · clock-peak-wheel</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: #0f172a;
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .cp-title {
+      position: absolute;
+      top: 36px;
+      left: 55px;
+      right: 55px;
+      text-align: center;
+      font-size: 28px;
+      font-weight: 900;
+      color: #f8fafc;
+    }
+    .cp-body {
+      position: absolute;
+      inset: 0;
+      padding: 85px 50px 55px;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 48px;
+    }
+    .cp-wheel { width: 360px; height: 360px; flex-shrink: 0; }
+    .cp-side { width: 310px; display: flex; flex-direction: column; align-items: flex-start; gap: 11px; }
+    .cp-pill { padding: 5px 13px; border-radius: 999px; background: #d9481e; color: #f8fafc; font-size: 16px; font-weight: 800; }
+    .cp-range { font-size: 39px; font-weight: 900; color: #facc15; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var weights = [
+        0.22,0.14,0.10,0.08,0.08,0.12,0.20,0.34,0.48,0.56,0.60,0.66,
+        0.74,0.62,0.54,0.58,0.64,0.72,0.80,0.88,0.96,1.00,0.94,0.68
+      ];
+      var cx = 180, cy = 180, innerR = 64, maxLen = 74, step = 15;
+      var toXY = function (deg, radPx) {
+        var rad = ((deg - 90) * Math.PI) / 180;
+        return { x: cx + radPx * Math.cos(rad), y: cy + radPx * Math.sin(rad) };
+      };
+      var arcD = function (sd, ed, ri, ro) {
+        var p1 = toXY(sd, ro), p2 = toXY(ed, ro), p3 = toXY(ed, ri), p4 = toXY(sd, ri);
+        return 'M ' + p1.x.toFixed(1) + ' ' + p1.y.toFixed(1) + ' A ' + ro.toFixed(1) + ' ' + ro.toFixed(1) + ' 0 0 1 ' + p2.x.toFixed(1) + ' ' + p2.y.toFixed(1) + ' L ' + p3.x.toFixed(1) + ' ' + p3.y.toFixed(1) + ' A ' + ri.toFixed(1) + ' ' + ri.toFixed(1) + ' 0 0 0 ' + p4.x.toFixed(1) + ' ' + p4.y.toFixed(1) + ' Z';
+      };
+      var titleEl, wheelEl, sideEl, ptrEl, secEls = [];
+
+      DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [
+          { at: 0.2, sfx: 'whoosh', vol: 0.65 },
+          { at: 1.45, sfx: 'ding', vol: 0.95 }
+        ],
+        setup: function (stage) {
+          var sHtml = '', lblHtml = '';
+          for (var h = 0; h < 24; h++) sHtml += '<path id="cp-s-' + h + '"/>';
+          [{d:0,t:'0点'},{d:90,t:'6点'},{d:180,t:'12点'},{d:270,t:'18点'}].forEach(function (it) {
+            var pos = toXY(it.d, innerR + maxLen + 23);
+            lblHtml += '<text x="' + pos.x.toFixed(1) + '" y="' + (pos.y + 5.5).toFixed(1) + '" text-anchor="middle" fill="#f8fafc" font-size="16" font-weight="800">' + it.t + '</text>';
+          });
+          stage.innerHTML =
+            '<div class="cp-title" id="cp-title">全天二十四小时咨单高峰分布轮盘</div>' +
+            '<div class="cp-body">' +
+              '<div class="cp-wheel" id="cp-wh"><svg width="360" height="360" viewBox="0 0 360 360" style="overflow:visible">' +
+                '<circle cx="' + cx + '" cy="' + cy + '" r="' + innerR + '" fill="none" stroke="rgba(248,250,252,0.16)" stroke-width="1.5"/>' +
+                '<circle cx="' + cx + '" cy="' + cy + '" r="' + (innerR + maxLen) + '" fill="none" stroke="rgba(248,250,252,0.10)" stroke-width="1" stroke-dasharray="3 4"/>' +
+                sHtml +
+                '<line id="cp-ptr" x1="' + cx + '" y1="' + cy + '" x2="' + cx + '" y2="' + (cy - innerR) + '" stroke="#facc15" stroke-width="2" stroke-linecap="round"/>' +
+                '<circle cx="' + cx + '" cy="' + cy + '" r="7" fill="#f8fafc"/><circle cx="' + cx + '" cy="' + cy + '" r="3" fill="#d9481e"/>' +
+                lblHtml +
+              '</svg></div>' +
+              '<div class="cp-side" id="cp-side">' +
+                '<div class="cp-pill">晚间黄金出单窗</div>' +
+                '<div class="cp-range">20:00 - 23:00</div>' +
+                '<div style="font-size:18px;font-weight:700;color:#f8fafc">全天六成成交集中爆发</div>' +
+              '</div>' +
+            '</div>';
+          titleEl = document.getElementById('cp-title');
+          wheelEl = document.getElementById('cp-wh');
+          sideEl = document.getElementById('cp-side');
+          ptrEl = document.getElementById('cp-ptr');
+          for (var j = 0; j < 24; j++) secEls.push(document.getElementById('cp-s-' + j));
+        },
+        render: function (t) {
+          var enter = E.spring(t, 0, 140, 18);
+          var sweepP = E.tw(t, 0.2, 1.53, E.inOutCubic);
+          var sweepDeg = sweepP * 360;
+          var conP = E.spring(t, 1.53, 165, 14);
+
+          titleEl.style.opacity = E.clamp01(enter).toFixed(3);
+          wheelEl.style.opacity = E.clamp01(enter).toFixed(3);
+          wheelEl.style.transform = 'scale(' + (0.92 + enter * 0.08).toFixed(4) + ')';
+          sideEl.style.opacity = E.clamp01(conP).toFixed(3);
+          sideEl.style.transform = 'translateX(' + ((1 - conP) * 16).toFixed(1) + 'px)';
+
+          var tip = toXY(sweepDeg, innerR + maxLen + 7);
+          ptrEl.setAttribute('x2', tip.x.toFixed(1));
+          ptrEl.setAttribute('y2', tip.y.toFixed(1));
+          ptrEl.setAttribute('opacity', sweepP < 0.99 ? '0.9' : '0.4');
+
+          for (var h = 0; h < 24; h++) {
+            var w = weights[h], trigDeg = h * step;
+            var rev = sweepDeg >= trigDeg;
+            var sp = rev ? E.spring(t, 0.2 + (trigDeg / 360) * 1.53, 200, 14) : 0;
+            var isPeak = w >= 0.85, isWarm = w >= 0.68 && !isPeak;
+            var len = Math.max(9, w * maxLen) * (rev ? sp : 0.08);
+            var el = secEls[h];
+            el.setAttribute('d', arcD(h * step + 1.4, (h + 1) * step - 1.4, innerR + 2, innerR + len));
+            el.setAttribute('fill', !rev ? 'rgba(148,163,184,0.18)' : isPeak ? '#d9481e' : isWarm ? '#facc15' : '#334155');
+            el.setAttribute('stroke', isPeak && rev ? '#facc15' : 'none');
+            el.setAttribute('stroke-width', isPeak && rev ? '1' : '0');
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

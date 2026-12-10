@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>拍立得连甩落桌 · polaroid-toss-desk</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 85% 75% at 50% 38%, #faf9f4 0%, #e9e5db 84%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .po-title {
+      position: absolute;
+      top: 24px;
+      left: 60px;
+      right: 60px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 800;
+      color: #18181b;
+    }
+    .po-pivot {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 0;
+      height: 0;
+    }
+    .po-card {
+      position: absolute;
+      left: -108px;
+      top: -134px;
+      width: 216px;
+      height: 268px;
+      padding-top: 8px;
+      box-sizing: border-box;
+      background: #fdfcf8;
+      border-radius: 4px;
+      box-shadow: 0 12px 26px rgba(24,24,27,0.18), 0 2px 6px rgba(24,24,27,0.1);
+    }
+    .po-photo {
+      width: 200px;
+      height: 216px;
+      margin: 0 auto;
+      border-radius: 2px;
+      padding: 14px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #f8fafc;
+    }
+    .po-cap {
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: #26242c;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var items = [
+        { bg: '#181b24', tag: '样本 01', name: '前端钩子价', val: '¥0.58', ac: '#facc15', cap: '引流钩子先起量', ang: -6.5 },
+        { bg: '#1a222d', tag: '样本 02', name: '老客复购率', val: '34.2%', ac: '#38bdf8', cap: '复购沉淀真实口碑', ang: 4.2 },
+        { bg: '#24181c', tag: '样本 03', name: '升级净毛利', val: '44.0%', ac: '#fb7185', cap: '长单才赚真钱', ang: -3.4 }
+      ];
+      var cardEls = [], capEls = [], titleEl, pivotEl;
+      var step = 0.93;
+
+      DemoShell.register({
+        duration: 5.0,
+        fps: 30,
+        cues: [
+          { at: 0.14, sfx: 'stamp', vol: 0.7 },
+          { at: 1.07, sfx: 'stamp', vol: 0.75 },
+          { at: 2.0, sfx: 'stamp', vol: 0.8 }
+        ],
+        setup: function (stage) {
+          var html = '<div class="po-title" id="po-title">三张后台实拍，看清赚钱的真实链条</div><div class="po-pivot" id="po-pivot">';
+          for (var i = 0; i < items.length; i++) {
+            var it = items[i];
+            html +=
+              '<div class="po-card" id="po-c-' + i + '">' +
+                '<div class="po-photo" style="background:' + it.bg + '">' +
+                  '<div style="font-size:11px;font-weight:800;color:' + it.ac + '">' + it.tag + '</div>' +
+                  '<div>' +
+                    '<div style="font-size:17px;font-weight:800">' + it.name + '</div>' +
+                    '<div style="font-size:38px;font-weight:900;color:' + it.ac + ';margin-top:6px">' + it.val + '</div>' +
+                  '</div>' +
+                  '<div style="font-size:11px;opacity:0.68">后台实拍核验样本</div>' +
+                '</div>' +
+                '<div class="po-cap" id="po-cap-' + i + '">' + it.cap + '</div>' +
+              '</div>';
+          }
+          html += '</div>';
+          stage.innerHTML = html;
+          titleEl = document.getElementById('po-title');
+          pivotEl = document.getElementById('po-pivot');
+          for (var j = 0; j < items.length; j++) {
+            cardEls.push(document.getElementById('po-c-' + j));
+            capEls.push(document.getElementById('po-cap-' + j));
+          }
+        },
+        render: function (t) {
+          var exitOp = t > 4.6 ? 1 - E.tw(t, 4.6, 0.4, E.linear) : 1;
+          titleEl.style.opacity = exitOp.toFixed(3);
+          pivotEl.style.opacity = exitOp.toFixed(3);
+
+          var mid = (items.length - 1) / 2;
+          for (var i = 0; i < items.length; i++) {
+            var dropAt = 0.12 + i * step;
+            var el = cardEls[i];
+            if (t < dropAt) {
+              el.style.display = 'none';
+              continue;
+            }
+            el.style.display = 'block';
+            var local = t - dropAt;
+            var land = E.spring(local, 0, 140, 14);
+            var tx = (i - mid) * 205;
+            var ty = (i % 2 === 0 ? -9 : 11) + 12;
+            var ta = items[i].ang;
+            var fx = tx + (i % 2 === 0 ? -170 : 170);
+            var fy = -370;
+            var fa = ta + (i % 2 === 0 ? -26 : 26);
+
+            var x = fx + (tx - fx) * land;
+            var y = fy + (ty - fy) * land;
+            var a = fa + (ta - fa) * land;
+            var sc = 1.18 - 0.18 * land;
+            el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) rotate(' + a.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')';
+            capEls[i].style.opacity = E.tw(local, 0.33, 0.4, E.linear).toFixed(3);
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

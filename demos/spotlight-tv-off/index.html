@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>聚光灯金句+电视关机收束 · spotlight-tv-off</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: #000000;
+      font-family: "Noto Serif SC", "Songti SC", serif;
+    }
+    .st-stage {
+      position: absolute;
+      inset: 0;
+      background: #090a0e;
+      transform-origin: 50% 50%;
+    }
+    .st-copy {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0 100px 45px;
+      box-sizing: border-box;
+      gap: 14px;
+      text-align: center;
+    }
+    .st-quote {
+      font-size: 36px;
+      font-weight: 800;
+      line-height: 1.32;
+      color: #faf9f5;
+      letter-spacing: 0.02em;
+      text-shadow: 0 0 22px rgba(255,251,235,0.28);
+    }
+    .st-sub {
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      color: rgba(250,249,245,0.72);
+    }
+    .st-line {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      height: 2px;
+      transform: translate(-50%, -50%);
+      background: #eaf6ff;
+      box-shadow: 0 0 12px #bfdbfe, 0 0 28px #93c5fd;
+    }
+    .st-dot {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, #ffffff 0%, #bae6fd 45%, transparent 75%);
+      box-shadow: 0 0 18px #bae6fd;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var W = 960, H = 540, apexX = 480, apexY = -64, floorY = 453, spread = 250, apexHalf = 13;
+      var mainEl, copyEl, conePoly, poolEl, stop1, stop2, pStop, lineEl, dotEl;
+
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { at: 0.15, sfx: 'whoosh', vol: 0.65 },
+          { at: 1.15, sfx: 'ding', vol: 0.9 },
+          { at: 3.9, sfx: 'click', vol: 0.95 }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div class="st-stage" id="st-main">' +
+              '<svg width="960" height="540" viewBox="0 0 960 540" style="position:absolute;inset:0;pointer-events:none">' +
+                '<defs>' +
+                  '<linearGradient id="st-cone" x1="0" y1="0" x2="0" y2="1">' +
+                    '<stop id="st-s1" offset="0%" stop-color="#fffbeb" stop-opacity="0.34"/>' +
+                    '<stop id="st-s2" offset="68%" stop-color="#fffbeb" stop-opacity="0.14"/>' +
+                    '<stop offset="100%" stop-color="#fffbeb" stop-opacity="0"/>' +
+                  '</linearGradient>' +
+                  '<radialGradient id="st-pool" cx="50%" cy="50%" r="50%">' +
+                    '<stop id="st-ps" offset="0%" stop-color="#fffbeb" stop-opacity="0.28"/>' +
+                    '<stop offset="100%" stop-color="#fffbeb" stop-opacity="0"/>' +
+                  '</radialGradient>' +
+                  '<filter id="st-blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="12"/></filter>' +
+                '</defs>' +
+                '<polygon id="st-poly" fill="url(#st-cone)" filter="url(#st-blur)"/>' +
+                '<ellipse id="st-el" cy="' + floorY + '" rx="' + (spread * 0.92) + '" ry="' + (H * 0.08) + '" fill="url(#st-pool)" filter="url(#st-blur)"/>' +
+              '</svg>' +
+              '<div class="st-copy" id="st-copy">' +
+                '<div class="st-quote">真正值钱的从来不是信息本身，而是你能比别人先走一步。</div>' +
+                '<div class="st-sub">所有可复制的拆解结论，看懂只是起点，跑通才是分水岭</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="st-line" id="st-line"></div>' +
+            '<div class="st-dot" id="st-dot"></div>';
+          mainEl = document.getElementById('st-main');
+          copyEl = document.getElementById('st-copy');
+          conePoly = document.getElementById('st-poly');
+          poolEl = document.getElementById('st-el');
+          stop1 = document.getElementById('st-s1');
+          stop2 = document.getElementById('st-s2');
+          pStop = document.getElementById('st-ps');
+          lineEl = document.getElementById('st-line');
+          dotEl = document.getElementById('st-dot');
+        },
+        render: function (t) {
+          var xf;
+          if (t < 0.45) xf = E.lerp(0.16, 0.28, E.inOutCubic(t / 0.45));
+          else if (t < 0.95) xf = E.lerp(0.28, 0.72, E.inOutCubic((t - 0.45) / 0.5));
+          else xf = E.lerp(0.72, 0.5, E.spring(t, 0.95, 125, 12));
+
+          var beamOn = E.tw(t, 0, 0.2, E.outCubic);
+          var cov = Math.max(0, 1 - Math.abs(xf - 0.5) / 0.32);
+          var lit = Math.max(0.14, 0.14 + 0.86 * cov * cov * beamOn);
+          var tx = xf * W;
+
+          conePoly.setAttribute('points', (apexX - apexHalf) + ',' + apexY + ' ' + (apexX + apexHalf) + ',' + apexY + ' ' + (tx + spread).toFixed(1) + ',' + floorY + ' ' + (tx - spread).toFixed(1) + ',' + floorY);
+          poolEl.setAttribute('cx', tx.toFixed(1));
+          stop1.setAttribute('stop-opacity', (0.34 * beamOn).toFixed(3));
+          stop2.setAttribute('stop-opacity', (0.14 * beamOn).toFixed(3));
+          pStop.setAttribute('stop-opacity', (0.28 * beamOn).toFixed(3));
+          copyEl.style.opacity = lit.toFixed(3);
+          copyEl.style.filter = 'brightness(' + (0.55 + 0.65 * lit).toFixed(3) + ')';
+
+          var tvP = E.clamp01((t - 3.9) / 0.6);
+          var col = E.clamp01(tvP / 0.55);
+          var pin = E.clamp01((tvP - 0.55) / 0.28);
+          var dec = E.clamp01((tvP - 0.83) / 0.17);
+          var sy = tvP > 0 ? Math.max(0.004, Math.pow(0.005, col)) : 1;
+          var sx = tvP > 0 ? Math.max(0.006, Math.pow(0.006, pin)) : 1;
+          var sop = tvP > 0 ? Math.pow(1 - dec, 2.2) : 1;
+          var lop = tvP > 0 ? E.clamp01((col - 0.35) / 0.55) * (1 - dec) : 0;
+          var dop = tvP > 0 ? E.clamp01((pin - 0.2) / 0.65) * Math.pow(1 - dec, 1.8) : 0;
+
+          mainEl.style.opacity = sop.toFixed(3);
+          mainEl.style.transform = 'scale(' + sx.toFixed(4) + ',' + sy.toFixed(4) + ')';
+          lineEl.style.display = lop > 0.005 ? 'block' : 'none';
+          lineEl.style.width = (sx * 100).toFixed(2) + '%';
+          lineEl.style.opacity = lop.toFixed(3);
+          dotEl.style.display = dop > 0.005 ? 'block' : 'none';
+          dotEl.style.opacity = dop.toFixed(3);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

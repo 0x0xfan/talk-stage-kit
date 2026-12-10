@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D 照片墙横扫聚焦 · gallery-wall-dolly</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 85% 75% at 50% 42%, #1d222e 0%, #0a0c12 82%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .gw-title {
+      position: absolute;
+      top: 26px;
+      left: 56px;
+      right: 56px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 800;
+      color: #f5f5f7;
+    }
+    .gw-stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1100px;
+      padding-bottom: 34px;
+    }
+    .gw-track {
+      position: relative;
+      height: 290px;
+      transform-style: preserve-3d;
+    }
+    .gw-card {
+      position: absolute;
+      top: 50%;
+      width: 215px;
+      height: 280px;
+      margin-top: -140px;
+      border-radius: 10px;
+      padding: 8px;
+      box-sizing: border-box;
+      background: #171b24;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .gw-inner {
+      flex: 1;
+      border-radius: 6px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #f8fafc;
+    }
+    .gw-cap {
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      color: #facc15;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var items = [
+        { tag: '样本 01', name: '纯低价铺货', val: '¥9.9', sub: '一单即走零留存', accent: '#64748b', bg: '#161b26' },
+        { tag: '样本 02', name: '单一搬运号', val: '4.8%', sub: '缺少差异化壁垒', accent: '#94a3b8', bg: '#181e2c' },
+        { tag: '实测跑通', name: '钩子+复购链路', val: '34.2%', sub: '稳定复购才是利润池', accent: '#facc15', bg: '#231c10' },
+        { tag: '样本 04', name: '无跟进静默', val: '6.1%', sub: '老客流失严重', accent: '#38bdf8', bg: '#13202e' }
+      ];
+      var cardEls = [], capEl, titleEl, trackEl;
+      var gap = 246;
+      var focusIdx = 2;
+
+      DemoShell.register({
+        duration: 5.0,
+        fps: 30,
+        cues: [
+          { at: 0.1, sfx: 'whoosh', vol: 0.7 },
+          { at: 1.5, sfx: 'swipe', vol: 0.65 },
+          { at: 3.1, sfx: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var html = '<div class="gw-title" id="gw-title">四组实测横扫对比：真正跑通利润闭环的是第三张</div><div class="gw-stage"><div class="gw-track" id="gw-track">';
+          for (var i = 0; i < items.length; i++) {
+            var it = items[i];
+            html +=
+              '<div class="gw-card" id="gw-c-' + i + '">' +
+                '<div class="gw-inner" style="background:' + it.bg + '">' +
+                  '<div style="font-size:11px;font-weight:800;color:' + it.accent + '">' + it.tag + '</div>' +
+                  '<div>' +
+                    '<div style="font-size:18px;font-weight:900">' + it.name + '</div>' +
+                    '<div style="font-size:36px;font-weight:900;color:' + it.accent + ';margin:8px 0">' + it.val + '</div>' +
+                    '<div style="font-size:12px;opacity:0.75">' + it.sub + '</div>' +
+                  '</div>' +
+                '</div>' +
+                (i === focusIdx ? '<div class="gw-cap" id="gw-cap">' + it.sub + '</div>' : '') +
+              '</div>';
+          }
+          html += '</div></div>';
+          stage.innerHTML = html;
+          titleEl = document.getElementById('gw-title');
+          trackEl = document.getElementById('gw-track');
+          capEl = document.getElementById('gw-cap');
+          for (var j = 0; j < items.length; j++) cardEls.push(document.getElementById('gw-c-' + j));
+        },
+        render: function (t) {
+          var enter = E.spring(t, 0, 140, 18);
+          var dollyP = E.tw(t, 0.3, 2.9, E.inOutCubic);
+          var lockP = E.spring(t, 3.2, 165, 16);
+          var exitOp = t > 4.6 ? 1 - E.tw(t, 4.6, 0.4, E.linear) : 1;
+
+          var camX = E.lerp(0, focusIdx * gap, dollyP);
+          titleEl.style.opacity = (E.clamp01(enter) * exitOp).toFixed(3);
+          trackEl.style.opacity = exitOp.toFixed(3);
+          if (capEl) capEl.style.opacity = E.clamp01(lockP).toFixed(3);
+
+          for (var i = 0; i < items.length; i++) {
+            var worldX = i * gap - camX;
+            var isTarget = i === focusIdx;
+            var dist = Math.abs(worldX) / gap;
+            var cardZ = isTarget ? 60 * lockP : -dist * 45 - lockP * 40;
+            var cardY = (i % 2 === 0 ? -9 : 11) * (1 - (isTarget ? lockP : 0));
+            var rotY = Math.max(-16, Math.min(16, (worldX / gap) * 6));
+            var sc = isTarget ? 1 + 0.12 * lockP : Math.max(0.84, 1 - dist * 0.07) * (1 - 0.08 * lockP);
+            var op = isTarget ? E.clamp01(enter) : E.clamp01(enter) * Math.max(0.32, 1 - dist * 0.28) * (1 - 0.45 * lockP);
+
+            var el = cardEls[i];
+            el.style.left = '-107px';
+            el.style.opacity = op.toFixed(3);
+            el.style.zIndex = Math.round(100 - dist * 10);
+            el.style.border = isTarget && lockP > 0.25 ? '2px solid #facc15' : '1px solid rgba(255,255,255,0.14)';
+            el.style.boxShadow = isTarget && lockP > 0.25 ? '0 14px 36px rgba(0,0,0,0.6), 0 0 18px rgba(250,204,21,0.32)' : '0 12px 30px rgba(0,0,0,0.42)';
+            el.style.transform = 'translate3d(' + worldX.toFixed(1) + 'px,' + (cardY + (1 - enter) * 18).toFixed(1) + 'px,' + cardZ.toFixed(1) + 'px) rotateY(' + rotY.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

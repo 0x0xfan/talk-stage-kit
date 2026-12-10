@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>名片滚轮 3D 翻页清单 · rolodex-flip-cards</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 85% 75% at 50% 38%, #faf9f4 0%, #e9e5db 84%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .rl-head {
+      position: absolute;
+      top: 48px;
+      left: 60px;
+      right: 60px;
+      text-align: center;
+      font-size: 21px;
+      font-weight: 800;
+      color: #52525b;
+    }
+    .rl-slot {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      width: 640px;
+      height: 210px;
+      margin: -105px 0 0 -320px;
+      perspective: 700px;
+    }
+    .rl-back {
+      position: absolute;
+      left: 11px;
+      right: 11px;
+      top: -7px;
+      bottom: 7px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1px solid rgba(24,24,27,0.1);
+      opacity: 0.48;
+    }
+    .rl-card {
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      background: #ffffff;
+      box-shadow: 0 11px 30px rgba(24,24,27,0.14);
+      padding: 24px 38px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+      backface-visibility: hidden;
+    }
+    .rl-seam { position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(24,24,27,0.1); opacity: 0.7; }
+    .rl-notch-l, .rl-notch-r { position: absolute; top: 50%; width: 10px; height: 18px; margin-top: -9px; border-radius: 5px; background: #f3f1eb; }
+    .rl-notch-l { left: -5px; }
+    .rl-notch-r { right: -5px; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var items = [
+        { text: '别一上来就拼最低价', sub: '没有复购承接的纯低价只会把利润卷干', accent: false },
+        { text: '先看真实履约周转率', sub: '跑通单客闭环，比盲目冲曝光更重要', accent: false },
+        { text: '绝不碰无授权灰产账密', sub: '守住平台合规底线，才能长期复利滚雪球', accent: true }
+      ];
+      var flipDur = 0.36, interval = 4.6 / items.length;
+      var cardEls = [], headEl, slotEl;
+
+      DemoShell.register({
+        duration: 5.0,
+        fps: 30,
+        cues: [
+          { at: interval, sfx: 'click', vol: 0.9 },
+          { at: interval * 2, sfx: 'click', vol: 0.9 },
+          { at: interval * 2 + 0.3, sfx: 'ding', vol: 0.85 }
+        ],
+        setup: function (stage) {
+          var html = '<div class="rl-head" id="rl-head">实操必须守住的三条核心底线</div><div class="rl-slot" id="rl-slot"><div class="rl-back"></div>';
+          for (var i = 0; i < items.length; i++) {
+            var it = items[i];
+            html +=
+              '<div class="rl-card" id="rl-c-' + i + '" style="border:' + (it.accent ? '2px solid #c83e2b' : '1px solid rgba(24,24,27,0.1)') + '">' +
+                '<div class="rl-seam"></div><div class="rl-notch-l"></div><div class="rl-notch-r"></div>' +
+                '<div style="font-size:29px;font-weight:900;line-height:1.24;color:' + (it.accent ? '#c83e2b' : '#18181b') + '">' + it.text + '</div>' +
+                '<div style="font-size:15px;font-weight:500;color:#52525b">' + it.sub + '</div>' +
+              '</div>';
+          }
+          html += '</div>';
+          stage.innerHTML = html;
+          headEl = document.getElementById('rl-head');
+          slotEl = document.getElementById('rl-slot');
+          for (var j = 0; j < items.length; j++) cardEls.push(document.getElementById('rl-c-' + j));
+        },
+        render: function (t) {
+          var exitOp = t > 4.6 ? 1 - E.tw(t, 4.6, 0.4, E.linear) : 1;
+          headEl.style.opacity = exitOp.toFixed(3);
+          slotEl.style.opacity = exitOp.toFixed(3);
+
+          for (var i = 0; i < items.length; i++) {
+            var rotX = 0, y = 0, op = 1;
+            if (i > 0) {
+              var pIn = E.tw(t, i * interval, flipDur, E.outCubic);
+              rotX = (1 - pIn) * -86;
+              y = (1 - pIn) * 17;
+              op = pIn;
+            }
+            if (i < items.length - 1) {
+              var pOut = E.tw(t, (i + 1) * interval - flipDur * 0.45, flipDur, E.inOutCubic);
+              rotX += pOut * 86;
+              y -= pOut * 17;
+              op *= 1 - pOut;
+            }
+            var el = cardEls[i];
+            if (op <= 0.005) {
+              el.style.display = 'none';
+            } else {
+              el.style.display = 'flex';
+              el.style.opacity = op.toFixed(3);
+              el.style.transform = 'translateY(' + y.toFixed(1) + 'px) rotateX(' + rotX.toFixed(2) + 'deg)';
+            }
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

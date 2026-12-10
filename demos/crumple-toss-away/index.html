@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>打叉揉纸团抛飞淘汰 · crumple-toss-away</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 85% 75% at 50% 38%, #faf9f4 0%, #e9e5db 84%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .ct-stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 48px;
+      box-sizing: border-box;
+    }
+    .ct-rev {
+      position: absolute;
+      max-width: 660px;
+      padding: 0 50px;
+      text-align: center;
+      font-size: 32px;
+      font-weight: 900;
+      line-height: 1.26;
+      color: #18181b;
+    }
+    .ct-wad { position: relative; width: 390px; height: 220px; }
+    .ct-piece { position: absolute; inset: 0; }
+    .ct-card {
+      width: 390px;
+      height: 220px;
+      background: #fdfcf8;
+      border: 1px solid rgba(24,24,27,0.14);
+      border-radius: 9px;
+      box-shadow: 0 9px 25px rgba(0,0,0,0.18);
+      padding: 22px 26px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      position: relative;
+    }
+    .ct-wt { font-size: 26px; font-weight: 900; color: #18181b; line-height: 1.24; }
+    .ct-wd { font-size: 14px; font-weight: 500; color: #52525b; line-height: 1.48; }
+    .ct-shade { position: absolute; inset: 0; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var W = 390, H = 220, count = 9, hw = W / 2, hh = H / 2, wad = H * 0.34;
+      var seed = 424242;
+      var rnd = function () { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+      var ray = function (a) { var c = Math.cos(a), s = Math.sin(a), k = Math.min(hw / (Math.abs(c) || 1e-9), hh / (Math.abs(s) || 1e-9)); return [c * k, s * k]; };
+      var corners = [[hw, hh], [-hw, hh], [-hw, -hh], [hw, -hh]];
+      var norm = function (a) { return ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2); };
+      var toPct = function (pt) { return (((pt[0] + hw) / W) * 100).toFixed(1) + '% ' + (((pt[1] + hh) / H) * 100).toFixed(1) + '%'; };
+      var angles = [];
+      for (var i = 0; i < count; i++) angles.push((i / count) * Math.PI * 2 + (rnd() - 0.5) * 0.28);
+      var shades = ['rgba(255,255,255,0.42)','rgba(24,24,27,0.14)','rgba(24,24,27,0.24)','rgba(255,255,255,0.20)'];
+      var pieces = angles.map(function (ang, i) {
+        var next = angles[(i + 1) % count] + (i === count - 1 ? Math.PI * 2 : 0);
+        var span = norm(next - ang);
+        var bet = corners.map(function (c) { return [c, norm(Math.atan2(c[1], c[0]) - ang)]; })
+          .filter(function (x) { return x[1] > 0 && x[1] < span; })
+          .sort(function (a, b) { return a[1] - b[1]; })
+          .map(function (x) { return x[0]; });
+        var sh = [[0, 0], ray(ang)].concat(bet).concat([ray(next)]);
+        var cx = sh.reduce(function (s, p) { return s + p[0]; }, 0) / sh.length;
+        var cy = sh.reduce(function (s, p) { return s + p[1]; }, 0) / sh.length;
+        var hd = Math.atan2(cy, cx), reach = wad * (0.26 + (rnd() - 0.5) * 0.1);
+        return {
+          clip: 'polygon(' + sh.map(toPct).join(',') + ')',
+          origin: toPct([cx, cy]),
+          dx: Math.cos(hd) * reach - cx,
+          dy: Math.sin(hd) * reach - cy,
+          sc: 0.42 + rnd() * 0.16,
+          rot: (rnd() - 0.5) * 76,
+          shade: shades[i % shades.length]
+        };
+      });
+
+      var cardHtml = function (idSuffix) {
+        return '<div class="ct-card">' +
+          '<div class="ct-wt">靠低价硬拼单量</div>' +
+          '<div class="ct-wd">一味补贴价格只换来一次性薅羊毛流量，毛利跌破履约成本线</div>' +
+          '<svg width="390" height="220" viewBox="0 0 390 220" style="position:absolute;inset:0;pointer-events:none">' +
+            '<line class="ct-x1" x1="55" y1="35" x2="55" y2="35" stroke="#dc2626" stroke-width="11" stroke-linecap="round"/>' +
+            '<line class="ct-x2" x1="335" y1="35" x2="335" y2="35" stroke="#dc2626" stroke-width="11" stroke-linecap="round"/>' +
+          '</svg>' +
+        '</div>';
+      };
+
+      var revEl, wadEl, flatEl, pcsWrap, pieceEls = [], shadeEls = [], x1Els, x2Els;
+      DemoShell.register({
+        duration: 5.0,
+        fps: 30,
+        cues: [
+          { at: 1.2, sfx: 'swipe', vol: 0.8 },
+          { at: 2.3, sfx: 'click', vol: 0.9 },
+          { at: 2.75, sfx: 'whoosh', vol: 0.9 },
+          { at: 3.1, sfx: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var pHtml = '';
+          for (var i = 0; i < pieces.length; i++) {
+            pHtml += '<div class="ct-piece" id="ct-p-' + i + '" style="clip-path:' + pieces[i].clip + ';transform-origin:' + pieces[i].origin + '">' +
+              cardHtml(i) + '<div class="ct-shade" id="ct-sh-' + i + '" style="background:linear-gradient(135deg,' + pieces[i].shade + ',transparent 60%)"></div></div>';
+          }
+          stage.innerHTML =
+            '<div class="ct-stage">' +
+              '<div class="ct-rev" id="ct-rev">把高毛利升级服务接在前端流量后面</div>' +
+              '<div class="ct-wad" id="ct-wad">' +
+                '<div id="ct-flat">' + cardHtml('f') + '</div>' +
+                '<div id="ct-pcs">' + pHtml + '</div>' +
+              '</div>' +
+            '</div>';
+          revEl = document.getElementById('ct-rev');
+          wadEl = document.getElementById('ct-wad');
+          flatEl = document.getElementById('ct-flat');
+          pcsWrap = document.getElementById('ct-pcs');
+          for (var j = 0; j < pieces.length; j++) {
+            pieceEls.push(document.getElementById('ct-p-' + j));
+            shadeEls.push(document.getElementById('ct-sh-' + j));
+          }
+          x1Els = stage.querySelectorAll('.ct-x1');
+          x2Els = stage.querySelectorAll('.ct-x2');
+        },
+        render: function (t) {
+          var c1 = E.tw(t, 1.2, 0.23, E.outCubic);
+          var c2 = E.tw(t, 1.37, 0.25, E.outCubic);
+          var rawCr = E.clamp01((t - 2.3) / 0.45);
+          var crush = rawCr >= 1 ? 1 : Math.floor(rawCr * 6) / 6;
+          var tossP = E.clamp01((t - 2.75) / 0.58);
+          var te = tossP * tossP;
+          var wadOp = tossP >= 1 ? 0 : (tossP < 0.72 ? 1 : 1 - (tossP - 0.72) / 0.28);
+          var revP = E.spring(t, 3.01, 145, 18);
+
+          revEl.style.display = t >= 2.95 ? 'block' : 'none';
+          revEl.style.opacity = E.clamp01(revP).toFixed(3);
+          revEl.style.transform = 'scale(' + (0.92 + 0.08 * revP).toFixed(4) + ')';
+
+          wadEl.style.display = wadOp > 0.005 ? 'block' : 'none';
+          wadEl.style.opacity = wadOp.toFixed(3);
+          wadEl.style.transform = 'translate3d(' + (te * 540).toFixed(1) + 'px,' + (-Math.sin(tossP * Math.PI) * 160 + te * 340).toFixed(1) + 'px,0) rotate(' + (te * 320).toFixed(1) + 'deg) scale(' + (1 - te * 0.55).toFixed(4) + ')';
+
+          flatEl.style.display = crush <= 0 ? 'block' : 'none';
+          pcsWrap.style.display = crush > 0 ? 'block' : 'none';
+
+          for (var k = 0; k < x1Els.length; k++) {
+            x1Els[k].style.display = c1 > 0 ? 'inline' : 'none';
+            x1Els[k].setAttribute('x2', (55 + 280 * c1).toFixed(1));
+            x1Els[k].setAttribute('y2', (35 + 150 * c1).toFixed(1));
+            x2Els[k].style.display = c2 > 0 ? 'inline' : 'none';
+            x2Els[k].setAttribute('x2', (335 - 280 * c2).toFixed(1));
+            x2Els[k].setAttribute('y2', (35 + 150 * c2).toFixed(1));
+          }
+          if (crush > 0) {
+            for (var p = 0; p < pieces.length; p++) {
+              var pc = pieces[p];
+              pieceEls[p].style.transform = 'translate3d(' + (pc.dx * crush).toFixed(1) + 'px,' + (pc.dy * crush).toFixed(1) + 'px,0) rotate(' + (pc.rot * crush).toFixed(1) + 'deg) scale(' + (1 - (1 - pc.sc) * crush).toFixed(4) + ')';
+              shadeEls[p].style.opacity = crush.toFixed(3);
+            }
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

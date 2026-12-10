@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>锯齿撕纸揭示底层真相 · paper-tear-split</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: #0c0e14;
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .pt-layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 36px 80px 56px;
+      box-sizing: border-box;
+      gap: 12px;
+    }
+    .pt-reveal {
+      background: radial-gradient(ellipse 80% 70% at 50% 45%, #191b22 0%, #0d0f14 82%);
+      color: #f8fafc;
+    }
+    .pt-surface {
+      background: radial-gradient(ellipse 85% 75% at 50% 38%, #faf9f4 0%, #e9e5db 84%);
+      color: #18181b;
+    }
+    .pt-val { font-size: 62px; font-weight: 900; line-height: 1.05; }
+    .pt-h { font-size: 32px; font-weight: 900; line-height: 1.24; }
+    .pt-sub { font-size: 16px; font-weight: 500; line-height: 1.5; max-width: 560px; }
+    .pt-half { position: absolute; inset: 0; }
+    .pt-paper { position: absolute; inset: 0; background: #faf9f5; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var revEl, leftHalf, rightHalf, lPaper, lPrint, rPaper, rPrint;
+      var W = 960, H = 540, segs = 28;
+      var pts = [];
+      for (var i = 0; i <= segs; i++) {
+        var k = i / segs;
+        var wander = Math.sin(k * Math.PI * 2.2 + 0.7) * W * 0.022 + Math.sin(k * Math.PI * 5.1 + 1.9) * W * 0.01;
+        var zig = (i % 2 === 0 ? 1 : -1) * (0.45 + 0.55 * Math.abs(Math.sin(i * 12.9898)));
+        pts.push({
+          x: W / 2 + wander * 1.03 + zig * 7.2,
+          y: -20 + k * (H + 40),
+          lf: 8 + 6 * Math.abs(Math.cos(i * 4.13)),
+          rf: 7 + 5 * Math.abs(Math.sin(i * 7.77))
+        });
+      }
+      var px = function (x, y) { return x.toFixed(1) + 'px ' + y.toFixed(1) + 'px'; };
+      var pad = 600;
+      var lOuter = [px(-pad, H + pad), px(-pad, -pad)];
+      var rOuter = [px(W + pad, H + pad), px(W + pad, -pad)];
+
+      var buildHtml = function (isReveal) {
+        return isReveal
+          ? '<div class="pt-val" style="color:#facc15">¥14.8</div><div class="pt-h">底层真实成本不到一折</div><div class="pt-sub" style="color:rgba(248,250,252,0.72)">靠后续升级服务与复购周期赚取 44% 净毛利</div>'
+          : '<div class="pt-val" style="color:#c83e2b">¥199</div><div class="pt-h">表面是“一次性低价买断”</div><div class="pt-sub" style="color:#52525b">看似替买家省去月费，包装成限时补贴福利包</div>';
+      };
+
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { at: 1.26, sfx: 'click', vol: 0.7 },
+          { at: 1.58, sfx: 'swipe', vol: 0.95 },
+          { at: 2.25, sfx: 'ding', vol: 0.8 }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div class="pt-layer pt-reveal" id="pt-rev">' + buildHtml(true) + '</div>' +
+            '<div class="pt-half" id="pt-lh" style="transform-origin:0% 50%">' +
+              '<div class="pt-paper" id="pt-lpap"></div>' +
+              '<div class="pt-layer pt-surface" id="pt-lpr">' + buildHtml(false) + '</div>' +
+            '</div>' +
+            '<div class="pt-half" id="pt-rh" style="transform-origin:100% 50%">' +
+              '<div class="pt-paper" id="pt-rpap"></div>' +
+              '<div class="pt-layer pt-surface" id="pt-rpr">' + buildHtml(false) + '</div>' +
+            '</div>';
+          revEl = document.getElementById('pt-rev');
+          leftHalf = document.getElementById('pt-lh');
+          rightHalf = document.getElementById('pt-rh');
+          lPaper = document.getElementById('pt-lpap');
+          lPrint = document.getElementById('pt-lpr');
+          rPaper = document.getElementById('pt-rpap');
+          rPrint = document.getElementById('pt-rpr');
+        },
+        render: function (t) {
+          var tearStart = 1.26, tearDur = 1.1;
+          var p = E.clamp01((t - tearStart) / tearDur);
+          var STRAIN = 0.2, IMPACT = 0.3;
+          var frontY = -40 + Math.pow(E.clamp01((p - STRAIN) / (IMPACT - STRAIN)), 2) * (H + 100);
+
+          var edgePts = [], lInk = [], rInk = [];
+          for (var i = 0; i < pts.length; i++) {
+            var pt = pts[i];
+            var open = E.clamp01((frontY - pt.y) / 60);
+            edgePts.push(px(pt.x, pt.y));
+            lInk.push(px(pt.x - pt.lf * open, pt.y));
+            rInk.push(px(pt.x + pt.rf * open, pt.y));
+          }
+          var lPoly = 'polygon(' + edgePts.concat(lOuter).join(',') + ')';
+          var rPoly = 'polygon(' + edgePts.concat(rOuter).join(',') + ')';
+          lPaper.style.clipPath = lPoly;
+          rPaper.style.clipPath = rPoly;
+          lPrint.style.clipPath = 'polygon(' + lInk.concat(lOuter).join(',') + ')';
+          rPrint.style.clipPath = 'polygon(' + rInk.concat(rOuter).join(',') + ')';
+
+          var strain = p < STRAIN ? p / STRAIN : 1;
+          var tremble = p > 0 && p < IMPACT ? Math.sin(p * 240) * 3 * strain : 0;
+          var peel = p >= IMPACT ? E.spring((p - IMPACT) / (1 - IMPACT), 0, 155, 15) : 0;
+          var revScale = E.lerp(1.06, 1, p >= IMPACT ? E.outCubic(E.clamp01((p - IMPACT) / (1 - IMPACT))) : 0);
+
+          revEl.style.transform = 'scale(' + revScale.toFixed(4) + ')';
+          var showHalves = peel < 0.995;
+          leftHalf.style.display = showHalves ? 'block' : 'none';
+          rightHalf.style.display = showHalves ? 'block' : 'none';
+          if (showHalves) {
+            var travel = W * 0.66 * peel;
+            var curl = peel * 22;
+            leftHalf.style.transform = 'perspective(1200px) translateX(' + (tremble - travel).toFixed(1) + 'px) rotateY(' + curl.toFixed(2) + 'deg)';
+            rightHalf.style.transform = 'perspective(1200px) translateX(' + (tremble + travel).toFixed(1) + 'px) rotateY(' + (-curl).toFixed(2) + 'deg)';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

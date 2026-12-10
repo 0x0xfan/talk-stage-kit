@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>左右双卡焦点接力 · rack-focus-pair</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 85% 75% at 50% 42%, #1d222e 0%, #0a0c12 82%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .rf-title {
+      position: absolute;
+      top: 26px;
+      left: 60px;
+      right: 60px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 800;
+      color: #f5f5f7;
+    }
+    .rf-row {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 36px;
+      padding: 66px 68px 46px;
+      box-sizing: border-box;
+    }
+    .rf-card {
+      width: 375px;
+      height: 360px;
+      border-radius: 14px;
+      padding: 20px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: #171b24;
+    }
+    .rf-pill {
+      align-self: flex-start;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .rf-h { font-size: 23px; font-weight: 900; color: #f5f5f7; }
+    .rf-n { font-size: 13px; color: rgba(245,245,247,0.68); line-height: 1.45; }
+    .rf-panel {
+      flex: 1;
+      border-radius: 9px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+      background: #101319;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .rf-val { font-size: 46px; font-weight: 900; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var leftEl, rightEl, lPill, rPill, titleEl, rowEl;
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { at: 0.1, sfx: 'pop', vol: 0.7 },
+          { at: 1.7, sfx: 'whoosh', vol: 0.85 },
+          { at: 2.35, sfx: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div class="rf-title" id="rf-title">镜头从表面话术切到真实后台，利润差出几十倍</div>' +
+            '<div class="rf-row" id="rf-row">' +
+              '<div class="rf-card" id="rf-left">' +
+                '<div class="rf-pill" id="rf-lp">大家看到的表层报价</div>' +
+                '<div class="rf-h">官方前台标价 ¥38 / 月</div>' +
+                '<div class="rf-n">按月整包购买，买完就完事，几乎零后续服务空间</div>' +
+                '<div class="rf-panel">' +
+                  '<div style="font-size:12px;color:#94a3b8">表层结算单口径</div>' +
+                  '<div class="rf-val" style="color:#f8fafc">¥38.00</div>' +
+                  '<div style="font-size:12px;color:#64748b">普通买家直接为信息差买单</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="rf-card" id="rf-right">' +
+                '<div class="rf-pill" id="rf-rp">真实后台结算口径</div>' +
+                '<div class="rf-h">源头拿货底价 ¥0.58 / 天</div>' +
+                '<div class="rf-n">先用极低门槛钩子获客，再用 44% 净毛利升级服务稳赚</div>' +
+                '<div class="rf-panel" style="background:#231c10;border-color:rgba(250,204,21,0.35)">' +
+                  '<div style="font-size:12px;color:#fde047">后台真实单日底价</div>' +
+                  '<div class="rf-val" style="color:#facc15">¥0.58</div>' +
+                  '<div style="font-size:12px;color:#fef08a">复购留存转化率实测 34.2%</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+          titleEl = document.getElementById('rf-title');
+          rowEl = document.getElementById('rf-row');
+          leftEl = document.getElementById('rf-left');
+          rightEl = document.getElementById('rf-right');
+          lPill = document.getElementById('rf-lp');
+          rPill = document.getElementById('rf-rp');
+        },
+        render: function (t) {
+          var enter = E.spring(t, 0, 150, 20);
+          var rackP = E.tw(t, 1.71, 0.9, E.inOutCubic);
+          var exitOp = t > 4.14 ? 1 - E.tw(t, 4.14, 0.36, E.linear) : 1;
+
+          var lFocus = 1 - rackP;
+          var rFocus = rackP;
+
+          titleEl.style.opacity = (E.clamp01(enter) * exitOp).toFixed(3);
+          rowEl.style.opacity = exitOp.toFixed(3);
+
+          var applyCard = function (el, pill, f, isRight) {
+            var sc = (0.93 + 0.11 * f) * (0.95 + 0.05 * enter);
+            var blur = (1 - f) * 5;
+            var op = (0.42 + 0.58 * f) * E.clamp01(enter);
+            var active = f > 0.55;
+            el.style.opacity = op.toFixed(3);
+            el.style.filter = blur > 0.1 ? 'blur(' + blur.toFixed(2) + 'px)' : 'none';
+            el.style.transform = 'translateY(' + ((1 - enter) * 12).toFixed(1) + 'px) scale(' + sc.toFixed(4) + ')';
+            el.style.border = active ? '2px solid #facc15' : '1px solid rgba(255,255,255,0.12)';
+            el.style.boxShadow = active ? '0 16px 40px rgba(0,0,0,0.58), 0 0 18px rgba(250,204,21,0.24)' : '0 10px 24px rgba(0,0,0,0.36)';
+            pill.style.background = active ? '#facc15' : 'rgba(255,255,255,0.09)';
+            pill.style.color = active ? '#111827' : '#a1a1aa';
+          };
+
+          applyCard(leftEl, lPill, lFocus, false);
+          applyCard(rightEl, rPill, rFocus, true);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
