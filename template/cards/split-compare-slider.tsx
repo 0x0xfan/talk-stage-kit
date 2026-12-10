@@ -370,9 +370,13 @@ export default function SplitCompareSlider(props?: Partial<typeof CONFIG>) {
             backgroundColor: tokens.cardInnerBg,
           }}
         >
-          <AbsoluteFill>{renderPaneContent(cfg.right, true)}</AbsoluteFill>
+          <AbsoluteFill style={{ zIndex: 1, isolation: 'isolate' }}>
+            {renderPaneContent(cfg.right, true)}
+          </AbsoluteFill>
           <AbsoluteFill
             style={{
+              zIndex: 2,
+              isolation: 'isolate',
               clipPath: `inset(0 ${(100 - p).toFixed(3)}% 0 0)`,
             }}
           >
@@ -382,6 +386,7 @@ export default function SplitCompareSlider(props?: Partial<typeof CONFIG>) {
           <div
             style={{
               position: 'absolute',
+              zIndex: 3,
               top: 0,
               bottom: 0,
               left: `${p.toFixed(3)}%`,
@@ -428,6 +433,7 @@ export default function SplitCompareSlider(props?: Partial<typeof CONFIG>) {
           <div
             style={{
               position: 'absolute',
+              zIndex: 4,
               top: 28,
               left: 28,
               padding: '8px 20px',
@@ -444,6 +450,7 @@ export default function SplitCompareSlider(props?: Partial<typeof CONFIG>) {
           <div
             style={{
               position: 'absolute',
+              zIndex: 4,
               top: 28,
               right: 28,
               padding: '8px 20px',
