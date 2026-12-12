@@ -10,7 +10,7 @@ name: slope-trend-shock
 代码: template/cards/slope-trend-shock.tsx
 demo: demos/slope-trend-shock/index.html
 一句话: 折线起初沿平缓刻度稳步爬坡，越过关键拐点后曲线突然冲破原坐标轴天花板，刻度自动压缩让位引爆倍增数字
-音效: 曲线/仪表飙升滑音 + 液压/重磅大字砸落
+音效: 科技上扬蓄能提示 + 电影沉重落定重击
 ---
 
 ## 意图与适用场景
@@ -36,20 +36,19 @@ demo: demos/slope-trend-shock/index.html
 | `points` | `{ label: string; val: number }[]` | 6 个时间点数据 | 含前缓后陡的数值曲线 |
 | `inflectionIdx` | `number` | `3` | 拐点索引（触发重缩放与变色） |
 | `shockBadge` | `string` | `'6.8× 爆发'` | 峰值高光徽章 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.72` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.64` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.72`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：曲线爬坡穿破坐标轴配上升滑音，坐标重缩放引爆倍增数用金币鸣响。
+- **默认推荐混音音量（`sfxVolume`）**：`0.64`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：越过拐点冲破坐标轴时给科技上扬蓄能，倍增破顶大数砸落定格。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `16f` | `0.53s` | 曲线/仪表飙升滑音 | `meter_rise` | `0.48` | 折线沿平缓刻度开始爬坡 |
-| `46f` | `1.53s` | 曲线/仪表飙升滑音 | `meter_rise` | `0.6` (rate `1.15`) | 越过拐点冲破坐标轴重缩放飙升 |
-| `74f` | `2.47s` | 液压/重磅大字砸落 | `heavy_press` | `0.72` | 倍增破顶大数砸落定格 |
+| `46f` | `1.53s` | 科技上扬蓄能提示 | `meter_rise` | `0.52` | 越过拐点冲破坐标轴重缩放飙升 |
+| `74f` | `2.47s` | 电影沉重落定重击 | `heavy_press` | `0.68` | 倍增破顶大数砸落定格 |
 
 ## 已知坑与避雷
 

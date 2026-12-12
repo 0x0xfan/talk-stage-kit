@@ -10,7 +10,7 @@ name: perspective-stack-deck
 代码: template/cards/perspective-stack-deck.tsx
 demo: demos/perspective-stack-deck/index.html
 一句话: 四张 3D 卡片沿纵深斜向叠成抽屉队列，前卡向左上方翻飞退场，后卡丝滑向前推近补位聚焦定格终卡
-音效: 纸页翻动/档案抽出 + 校验打勾完成音
+音效: 真实纸页翻动抽出 + 柔和完成确认音
 ---
 
 ## 意图与适用场景
@@ -33,21 +33,21 @@ demo: demos/perspective-stack-deck/index.html
 | :--- | :--- | :--- | :--- |
 | `title` | `string` | `'跑通这四个关键动作，单店效率翻四倍'` | 左侧固定标题区 |
 | `cards` | `DeckCard[]` | 4 张纵深序列卡 | 含 `step`、`title`、`metric`、`note`、`color` |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.66` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.58` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.66`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：抽屉队列前卡向左上翻飞退场，每次翻飞配真实卡片滑走音，终卡聚焦定格。
+- **默认推荐混音音量（`sfxVolume`）**：`0.58`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：三张卡片抽屉翻飞退场配真实翻纸声，终卡定格轻确认。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `20f` | `0.67s` | 纸页翻动/档案抽出 | `paper_rustle` | `0.54` (rate `0.96`) | 第 1 张纵深卡翻飞退场换位 |
-| `44f` | `1.47s` | 纸页翻动/档案抽出 | `paper_rustle` | `0.56` (rate `1.02`) | 第 2 张纵深卡翻飞退场换位 |
-| `68f` | `2.27s` | 纸页翻动/档案抽出 | `paper_rustle` | `0.58` (rate `1.08`) | 第 3 张纵深卡翻飞退场换位 |
-| `86f` | `2.87s` | 校验打勾完成音 | `check_ok` | `0.62` | 终卡向前推近定格聚焦 |
+| `20f` | `0.67s` | 真实纸页翻动抽出 | `paper_rustle` | `0.48` (rate `0.96`) | 第 1 张纵深卡翻飞退场换位 |
+| `44f` | `1.47s` | 真实纸页翻动抽出 | `paper_rustle` | `0.5` (rate `1.02`) | 第 2 张纵深卡翻飞退场换位 |
+| `68f` | `2.27s` | 真实纸页翻动抽出 | `paper_rustle` | `0.52` (rate `1.08`) | 第 3 张纵深卡翻飞退场换位 |
+| `86f` | `2.87s` | 柔和完成确认音 | `check_ok` | `0.54` | 终卡向前推近定格聚焦 |
 
 ## 已知坑与避雷
 

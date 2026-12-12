@@ -10,7 +10,7 @@ name: pip-corner-commentary
 代码: template/cards/pip-corner-commentary.tsx
 demo: demos/pip-corner-commentary/index.html
 一句话: 主界面缓推展示全局，中途右下角平滑弹出高对比画中画特写窗并引出牵引连线，双视窗同步呈现因果关联
-音效: 飞线/数据脉冲汇聚 + 清脆通知提示音
+音效: 现代轻通知提示
 ---
 
 ## 意图与适用场景
@@ -36,19 +36,18 @@ demo: demos/pip-corner-commentary/index.html
 | `pipSrc` | `string` | `''` | 可选画中画窗口真实截图路径 |
 | `pipBadge` | `string` | `'实时同步回调'` | 画中画角标 |
 | `pipValue` | `string` | `'0.4 秒到账'` | 画中画高亮结果 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.6` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.52` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.6`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：画中画特写小窗弹出与牵引连线保持清爽克制，轻提示音点到为止。
+- **默认推荐混音音量（`sfxVolume`）**：`0.52`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：只在右下角高对比画中画小窗弹出瞬间给一记轻提示。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `28f` | `0.93s` | 飞线/数据脉冲汇聚 | `data_flow` | `0.42` | 牵引连线从主窗伸向右下角 |
-| `34f` | `1.13s` | 清脆通知提示音 | `toast_notify` | `0.58` | 高对比画中画特写小窗弹出 |
+| `34f` | `1.13s` | 现代轻通知提示 | `toast_notify` | `0.52` | 高对比画中画特写小窗弹出 |
 
 ## 已知坑与避雷
 

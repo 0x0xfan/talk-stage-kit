@@ -1,349 +1,106 @@
 #!/usr/bin/env node
 /**
- * Generate lossless 16-bit PCM WAV situational SFX library into assets/sfx/.
- * Zero external dependencies, 100% deterministic, normalized headroom (-3 dBFS).
+ * Build 31-preset 44.1kHz situational SFX library:
+ * - 30 real Foley WAVs from Mixkit Free Commercial License library (trimmed onset, voiceover-friendly EQ, normalized -3 dBFS)
+ * - 1 warm 44.1kHz dual-pulse caution alert (alert_warn)
+ * Outputs:
+ * - assets/sfx/*.wav + assets/sfx/manifest.json + assets/sfx/bank.json
+ * - demos/_lib/sfx.js (self-contained offline Web Audio + decoded MP3 Foley player)
+ * - template/motion-systems/sfx-engine.tsx (Remotion TypeScript Foley engine)
  */
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
 const OUT_DIR = path.join(ROOT, 'assets', 'sfx');
+const FOLEY_DIR = 'G:/视频素材整理/public/audio-lib/sfx';
+const FOLEY_MANIFEST_PATH = 'G:/视频素材整理/public/audio-lib/manifest.json';
 
-const SAMPLE_RATE = 22050;
+const SAMPLE_RATE = 44100;
 
 export const SFX_SPECS = {
-  key_mech: {
-    label: '机械键盘敲击',
-    family: '键入打印',
-    dur: 0.048,
-    f0: 620, f1: 190, wave: 'triangle', toneVol: 0.34, toneDecay: 58,
-    noiseF0: 2800, noiseF1: 1400, noiseQ: 1.5, noiseVol: 0.48, noiseDecay: 72,
-    gain: 0.72,
-  },
-  key_enter: {
-    label: '回车确认重键',
-    family: '键入打印',
-    dur: 0.088,
-    f0: 380, f1: 110, wave: 'triangle', toneVol: 0.48, toneDecay: 34,
-    noiseF0: 2100, noiseF1: 800, noiseQ: 1.3, noiseVol: 0.38, noiseDecay: 44,
-    f2: 960, f2Vol: 0.18, f2Delay: 0.014, f2Decay: 55,
-    gain: 0.78,
-  },
-  type_backspace: {
-    label: '退格删改轻敲',
-    family: '键入打印',
-    dur: 0.042,
-    f0: 460, f1: 150, wave: 'sine', toneVol: 0.32, toneDecay: 65,
-    noiseF0: 1800, noiseF1: 900, noiseQ: 1.8, noiseVol: 0.34, noiseDecay: 80,
-    gain: 0.65,
-  },
-  receipt_feed: {
-    label: '热敏出纸步进',
-    family: '键入打印',
-    dur: 0.075,
-    f0: 950, f1: 320, wave: 'triangle', toneVol: 0.24, toneDecay: 46,
-    noiseF0: 3200, noiseF1: 1800, noiseQ: 1.6, noiseVol: 0.45, noiseDecay: 38,
-    gain: 0.68,
-  },
-  num_tick: {
-    label: '数字跳动计数',
-    family: '数字金融',
-    dur: 0.036,
-    f0: 1320, f1: 880, wave: 'sine', toneVol: 0.42, toneDecay: 72,
-    noiseF0: 3400, noiseF1: 2200, noiseQ: 2.0, noiseVol: 0.18, noiseDecay: 95,
-    gain: 0.62,
-  },
-  reel_stop: {
-    label: '滚轮急停卡锁',
-    family: '数字金融',
-    dur: 0.095,
-    f0: 320, f1: 92, wave: 'triangle', toneVol: 0.56, toneDecay: 30,
-    f2: 1480, f2End: 740, f2Vol: 0.26, f2Decay: 48,
-    noiseF0: 1900, noiseF1: 700, noiseQ: 1.4, noiseVol: 0.28, noiseDecay: 52,
-    gain: 0.80,
-  },
-  coin_cash: {
-    label: '到账/金币结算鸣响',
-    family: '数字金融',
-    dur: 0.28,
-    f0: 1318.5, f1: 1318.5, wave: 'sine', toneVol: 0.38, toneDecay: 12,
-    f2: 1760, f2Vol: 0.42, f2Delay: 0.055, f2Decay: 10,
-    f3: 3520, f3Vol: 0.14, f3Delay: 0.055, f3Decay: 18,
-    gain: 0.72,
-  },
-  calc_press: {
-    label: '计算器物理按键',
-    family: '数字金融',
-    dur: 0.055,
-    f0: 760, f1: 240, wave: 'sine', toneVol: 0.46, toneDecay: 52,
-    noiseF0: 1500, noiseF1: 850, noiseQ: 1.4, noiseVol: 0.26, noiseDecay: 68,
-    gain: 0.70,
-  },
-  msg_bubble: {
-    label: '气泡消息弹出',
-    family: '界面交互',
-    dur: 0.13,
-    f0: 523.25, f1: 784, wave: 'sine', toneVol: 0.48, toneDecay: 22,
-    f2: 1046.5, f2Vol: 0.16, f2Delay: 0.015, f2Decay: 28,
-    gain: 0.68,
-  },
-  toast_notify: {
-    label: '清脆通知提示音',
-    family: '界面交互',
-    dur: 0.22,
-    f0: 880, f1: 880, wave: 'sine', toneVol: 0.38, toneDecay: 14,
-    f2: 1318.5, f2Vol: 0.34, f2Delay: 0.032, f2Decay: 12,
-    gain: 0.68,
-  },
-  mouse_click: {
-    label: '鼠标微动点选',
-    family: '界面交互',
-    dur: 0.038,
-    f0: 1100, f1: 340, wave: 'triangle', toneVol: 0.32, toneDecay: 74,
-    noiseF0: 2500, noiseF1: 1100, noiseQ: 1.7, noiseVol: 0.44, noiseDecay: 86,
-    gain: 0.68,
-  },
-  check_ok: {
-    label: '校验打勾完成音',
-    family: '界面交互',
-    dur: 0.20,
-    f0: 659.25, f1: 659.25, wave: 'sine', toneVol: 0.38, toneDecay: 18,
-    f2: 987.77, f2Vol: 0.40, f2Delay: 0.055, f2Decay: 13,
-    gain: 0.70,
-  },
-  stamp_thud: {
-    label: '实体印章重砸落印',
-    family: '重击警报',
-    dur: 0.22,
-    f0: 175, f1: 46, wave: 'triangle', toneVol: 0.72, toneDecay: 16,
-    noiseF0: 950, noiseF1: 210, noiseQ: 0.9, noiseVol: 0.46, noiseDecay: 24,
-    gain: 0.88,
-  },
-  alert_warn: {
-    label: '高危警示双脉冲',
-    family: '重击警报',
-    dur: 0.26,
-    f0: 620, f1: 520, wave: 'triangle', toneVol: 0.44, toneDecay: 12,
-    f2: 310, f2Vol: 0.22, f2Delay: 0.0, f2Decay: 14,
-    pulseHz: 11,
-    gain: 0.74,
-  },
-  spark_zap: {
-    label: '电路熔断电弧噼啪',
-    family: '重击警报',
-    dur: 0.16,
-    f0: 980, f1: 140, wave: 'sawtooth', toneVol: 0.28, toneDecay: 24,
-    noiseF0: 4200, noiseF1: 900, noiseQ: 1.6, noiseVol: 0.56, noiseDecay: 22,
-    gain: 0.76,
-  },
-  glass_shatter: {
-    label: '晶裂碎屏反转冲击',
-    family: '重击警报',
-    dur: 0.26,
-    f0: 3100, f1: 1800, wave: 'sine', toneVol: 0.22, toneDecay: 18,
-    f2: 4700, f2Vol: 0.18, f2Delay: 0.012, f2Decay: 20,
-    noiseF0: 4800, noiseF1: 1700, noiseQ: 1.2, noiseVol: 0.58, noiseDecay: 16,
-    gain: 0.78,
-  },
-  heavy_press: {
-    label: '液压/重磅大字砸落',
-    family: '重击警报',
-    dur: 0.28,
-    f0: 120, f1: 36, wave: 'sine', toneVol: 0.78, toneDecay: 12,
-    noiseF0: 620, noiseF1: 140, noiseQ: 0.85, noiseVol: 0.44, noiseDecay: 18,
-    gain: 0.90,
-  },
-  scan_laser: {
-    label: 'X光/激光透视扫描',
-    family: '科技扫描',
-    dur: 0.28,
-    f0: 540, f1: 1280, wave: 'sine', toneVol: 0.28, toneDecay: 8,
-    noiseF0: 520, noiseF1: 2600, noiseQ: 3.2, noiseVol: 0.42, noiseDecay: 9,
-    gain: 0.66,
-  },
-  radar_ping: {
-    label: '雷达/地理定位声呐',
-    family: '科技扫描',
-    dur: 0.34,
-    f0: 1046.5, f1: 1040, wave: 'sine', toneVol: 0.46, toneDecay: 8,
-    f2: 2093, f2Vol: 0.14, f2Delay: 0.0, f2Decay: 12,
-    gain: 0.68,
-  },
-  data_flow: {
-    label: '飞线/数据脉冲汇聚',
-    family: '科技扫描',
-    dur: 0.24,
-    f0: 420, f1: 880, wave: 'sine', toneVol: 0.26, toneDecay: 11,
-    noiseF0: 420, noiseF1: 1750, noiseQ: 2.0, noiseVol: 0.38, noiseDecay: 12,
-    gain: 0.66,
-  },
-  meter_rise: {
-    label: '曲线/仪表飙升滑音',
-    family: '科技扫描',
-    dur: 0.26,
-    f0: 280, f1: 920, wave: 'triangle', toneVol: 0.34, toneDecay: 10,
-    noiseF0: 700, noiseF1: 2100, noiseQ: 1.8, noiseVol: 0.22, noiseDecay: 13,
-    gain: 0.64,
-  },
-  paper_rustle: {
-    label: '纸页翻动/档案抽出',
-    family: '纸媒机械',
-    dur: 0.16,
-    f0: 0, f1: 0, wave: 'sine', toneVol: 0, toneDecay: 10,
-    noiseF0: 1500, noiseF1: 3100, noiseQ: 0.9, noiseVol: 0.52, noiseDecay: 18,
-    gain: 0.66,
-  },
-  paper_tear: {
-    label: '锯齿撕纸/揭条拉响',
-    family: '纸媒机械',
-    dur: 0.22,
-    f0: 240, f1: 120, wave: 'triangle', toneVol: 0.15, toneDecay: 20,
-    noiseF0: 1100, noiseF1: 2900, noiseQ: 1.5, noiseVol: 0.58, noiseDecay: 15,
-    pulseHz: 26,
-    gain: 0.74,
-  },
-  pen_scribble: {
-    label: '马克笔/荧光涂抹运笔',
-    family: '纸媒机械',
-    dur: 0.17,
-    f0: 0, f1: 0, wave: 'sine', toneVol: 0, toneDecay: 10,
-    noiseF0: 1400, noiseF1: 2400, noiseQ: 2.2, noiseVol: 0.46, noiseDecay: 16,
-    gain: 0.60,
-  },
-  gear_ratchet: {
-    label: '齿轮棘轮/钢珠机械卡扣',
-    family: '纸媒机械',
-    dur: 0.068,
-    f0: 1450, f1: 480, wave: 'triangle', toneVol: 0.42, toneDecay: 44,
-    noiseF0: 2600, noiseF1: 1100, noiseQ: 1.7, noiseVol: 0.36, noiseDecay: 55,
-    gain: 0.72,
-  },
-  shutter_snap: {
-    label: '相机快门/光圈咔嚓',
-    family: '电影光学',
-    dur: 0.11,
-    f0: 920, f1: 280, wave: 'triangle', toneVol: 0.32, toneDecay: 45,
-    noiseF0: 2800, noiseF1: 950, noiseQ: 1.4, noiseVol: 0.48, noiseDecay: 48,
-    f2: 1250, f2End: 420, f2Vol: 0.28, f2Delay: 0.042, f2Decay: 52,
-    gain: 0.76,
-  },
-  tape_rewind: {
-    label: '磁带/胶片倒带声',
-    family: '电影光学',
-    dur: 0.30,
-    f0: 920, f1: 340, wave: 'sawtooth', toneVol: 0.22, toneDecay: 7,
-    noiseF0: 2200, noiseF1: 950, noiseQ: 1.5, noiseVol: 0.38, noiseDecay: 9,
-    gain: 0.68,
-  },
-  tv_poweroff: {
-    label: 'CRT 电视关机闪灭',
-    family: '电影光学',
-    dur: 0.28,
-    f0: 3200, f1: 140, wave: 'sine', toneVol: 0.38, toneDecay: 12,
-    f2: 110, f2End: 45, f2Vol: 0.48, f2Delay: 0.04, f2Decay: 16,
-    gain: 0.74,
-  },
-  curtain_whoosh: {
-    label: '幕门滑开/甩镜气浪',
-    family: '电影光学',
-    dur: 0.26,
-    f0: 140, f1: 72, wave: 'sine', toneVol: 0.30, toneDecay: 12,
-    noiseF0: 260, noiseF1: 1550, noiseQ: 1.1, noiseVol: 0.56, noiseDecay: 11,
-    gain: 0.74,
-  },
+  key_mech: { label: '机械键盘敲击', family: '键入打印', foley: 'ld-key-soft.wav', maxDur: 0.095, fadeOut: 0.025, gain: 0.72 },
+  key_enter: { label: '回车确认重键', family: '键入打印', foley: 'ld-key-hard.wav', maxDur: 0.12, fadeOut: 0.03, gain: 0.78 },
+  type_backspace: { label: '退格删改轻敲', family: '键入打印', foley: 'sw-key-warm.wav', maxDur: 0.12, fadeOut: 0.03, gain: 0.68 },
+  receipt_feed: { label: '热敏出纸/机械翻牌', family: '键入打印', foley: 'by2-clock-retract.wav', maxDur: 0.18, fadeOut: 0.04, gain: 0.70 },
+
+  num_tick: { label: '数字跳动微点', family: '数字金融', foley: 'ld-click-classic.wav', maxDur: 0.065, fadeOut: 0.018, gain: 0.65 },
+  reel_stop: { label: '滚轮急停卡锁', family: '数字金融', foley: 'by2-lock-clack.wav', maxDur: 0.125, fadeOut: 0.03, gain: 0.80 },
+  coin_cash: { label: '真币碰撞/到账鸣响', family: '数字金融', foley: 'ld-coin-clink.wav', maxDur: 0.48, fadeOut: 0.08, gain: 0.75 },
+  calc_press: { label: '计算器物理按键', family: '数字金融', foley: 'by2-switch-light.wav', maxDur: 0.115, fadeOut: 0.03, gain: 0.72 },
+
+  msg_bubble: { label: '温润气泡消息弹出', family: '界面交互', foley: 'lc-water-bubble.wav', maxDur: 0.22, fadeOut: 0.045, gain: 0.72 },
+  toast_notify: { label: '现代轻通知提示', family: '界面交互', foley: 'lc-popup-dry.wav', maxDur: 0.24, fadeOut: 0.05, gain: 0.72 },
+  mouse_click: { label: '鼠标点击勾选', family: '界面交互', foley: 'ld-box-check.wav', maxDur: 0.09, fadeOut: 0.025, gain: 0.70 },
+  check_ok: { label: '柔和完成确认音', family: '界面交互', foley: 'sw-tone-melodic.wav', maxDur: 0.28, fadeOut: 0.06, gain: 0.72 },
+  reveal_chime: { label: '水晶通透高光揭晓', family: '界面交互', foley: 'lc-chime-crystal.wav', maxDur: 0.52, fadeOut: 0.10, gain: 0.72 },
+
+  stamp_thud: { label: '实体印章/订书重砸', family: '重击警报', foley: 'ld-stapler.wav', maxDur: 0.17, fadeOut: 0.035, gain: 0.86 },
+  heavy_press: { label: '电影沉重落定重击', family: '重击警报', foley: 'by2-hit-blow.wav', maxDur: 0.36, fadeOut: 0.08, gain: 0.88 },
+  heartbeat_pulse: { label: '真实心电脉搏跳动', family: '重击警报', foley: 'sw-heartbeat.wav', maxDur: 0.38, fadeOut: 0.08, gain: 0.82 },
+  alert_warn: { label: '温润双脉冲警示', family: '重击警报', foley: null, maxDur: 0.28, fadeOut: 0.03, gain: 0.74 },
+  spark_zap: { label: '金属电弧熔断瞬态', family: '重击警报', foley: 'bp-metal-drop.wav', maxDur: 0.32, fadeOut: 0.06, gain: 0.78 },
+  glass_shatter: { label: '晶裂爆发反转揭幕', family: '重击警报', foley: 'lc-sparkle-poof.wav', maxDur: 0.42, fadeOut: 0.09, gain: 0.80 },
+
+  scan_laser: { label: 'X光/数据扫描仪', family: '科技扫描', foley: 'bp-scan.wav', maxDur: 0.52, fadeOut: 0.09, gain: 0.70 },
+  radar_ping: { label: '温润雷达声呐回响', family: '科技扫描', foley: 'bp-bleep-water.wav', maxDur: 0.46, fadeOut: 0.09, gain: 0.70 },
+  data_flow: { label: '科技滑流脉冲', family: '科技扫描', foley: 'bp-slide-tech.wav', maxDur: 0.42, fadeOut: 0.08, gain: 0.70 },
+  meter_rise: { label: '科技上扬蓄能提示', family: '科技扫描', foley: 'bp-affirm.wav', maxDur: 0.48, fadeOut: 0.09, gain: 0.68 },
+
+  paper_rustle: { label: '真实纸页翻动抽出', family: '纸媒机械', foley: 'by2-paper-flip.wav', maxDur: 0.28, fadeOut: 0.05, gain: 0.74 },
+  paper_tear: { label: '锐利锯齿撕纸声', family: '纸媒机械', foley: 'by2-slice-quick.wav', maxDur: 0.26, fadeOut: 0.05, gain: 0.78 },
+  pen_scribble: { label: '马克笔/粉笔运笔摩擦', family: '纸媒机械', foley: 'bp-chalk-line.wav', maxDur: 0.26, fadeOut: 0.05, gain: 0.68 },
+  gear_ratchet: { label: '金属齿轮棘轮卡锁', family: '纸媒机械', foley: 'by2-gear-lock.wav', maxDur: 0.28, fadeOut: 0.06, gain: 0.76 },
+
+  shutter_snap: { label: '机械快门/光圈咔嚓', family: '电影光学', foley: 'by2-switch-click.wav', maxDur: 0.14, fadeOut: 0.03, gain: 0.78 },
+  tape_rewind: { label: '胶片/磁带倒带声', family: '电影光学', foley: 'by2-rise-tape.wav', maxDur: 0.58, fadeOut: 0.10, gain: 0.74 },
+  tv_poweroff: { label: '电子锁断/CRT关机', family: '电影光学', foley: 'bp-lock-digital.wav', maxDur: 0.36, fadeOut: 0.07, gain: 0.76 },
+  curtain_whoosh: { label: '干脆电影风切/甩镜', family: '电影光学', foley: 'by2-snap-swipe.wav', maxDur: 0.24, fadeOut: 0.05, gain: 0.76 },
 };
 
-export function synthSamples(spec, sampleRate = SAMPLE_RATE) {
-  const n = Math.max(1, Math.floor(sampleRate * spec.dur));
-  const out = new Float32Array(n);
-  let seed = 1337;
-
-  // Two-pole biquad state for bandpass filtering white noise
-  let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
-  let phase1 = 0, phase2 = 0, phase3 = 0;
-
-  for (let i = 0; i < n; i++) {
-    const t = i / sampleRate;
-    const p = t / spec.dur;
-    const attack = Math.min(1, t / 0.003);
-    const tail = Math.min(1, (spec.dur - t) / 0.008);
-    const gate = spec.pulseHz ? (0.45 + 0.55 * Math.max(0, Math.sin(2 * Math.PI * spec.pulseHz * t))) : 1;
-
-    let s = 0;
-
-    // Primary oscillator
-    if (spec.f0 > 0 && spec.toneVol > 0) {
-      const freq = spec.f1 && spec.f1 !== spec.f0
-        ? spec.f0 * Math.pow(spec.f1 / spec.f0, Math.min(1, p * 1.35))
-        : spec.f0;
-      phase1 += (2 * Math.PI * freq) / sampleRate;
-      const env1 = Math.exp(-t * (spec.toneDecay || 18));
-      let oscVal = 0;
-      if (spec.wave === 'triangle') {
-        oscVal = (2 / Math.PI) * Math.asin(Math.sin(phase1));
-      } else if (spec.wave === 'sawtooth') {
-        oscVal = ((phase1 / Math.PI) % 2) - 1;
-      } else {
-        oscVal = Math.sin(phase1);
-      }
-      s += oscVal * spec.toneVol * env1 * gate;
+function detectOnsetSec(wavPath) {
+  const buf = fs.readFileSync(wavPath);
+  let off = 12;
+  let sr = 48000, ch = 1, bits = 16, dataOff = 44, dataSize = buf.length - 44;
+  while (off < buf.length - 8) {
+    const tag = buf.toString('ascii', off, off + 4);
+    const sz = buf.readUInt32LE(off + 4);
+    if (tag === 'fmt ') {
+      ch = buf.readUInt16LE(off + 10);
+      sr = buf.readUInt32LE(off + 12);
+      bits = buf.readUInt16LE(off + 22);
+    } else if (tag === 'data') {
+      dataOff = off + 8;
+      dataSize = sz;
+      break;
     }
-
-    // Secondary harmonic / chime partial
-    if (spec.f2 && t >= (spec.f2Delay || 0)) {
-      const dt2 = t - (spec.f2Delay || 0);
-      const p2 = dt2 / Math.max(0.01, spec.dur - (spec.f2Delay || 0));
-      const f2Now = spec.f2End ? spec.f2 * Math.pow(spec.f2End / spec.f2, p2) : spec.f2;
-      phase2 += (2 * Math.PI * f2Now) / sampleRate;
-      const env2 = Math.exp(-dt2 * (spec.f2Decay || 16));
-      s += Math.sin(phase2) * (spec.f2Vol || 0.2) * env2;
-    }
-
-    // Tertiary metallic shimmer
-    if (spec.f3 && t >= (spec.f3Delay || 0)) {
-      const dt3 = t - (spec.f3Delay || 0);
-      phase3 += (2 * Math.PI * spec.f3) / sampleRate;
-      const env3 = Math.exp(-dt3 * (spec.f3Decay || 20));
-      s += Math.sin(phase3) * (spec.f3Vol || 0.12) * env3;
-    }
-
-    // Bandpass-filtered deterministic noise layer
-    if (spec.noiseVol > 0) {
-      seed = (seed * 1664525 + 1013904223) >>> 0;
-      const white = (seed / 4294967296) * 2 - 1;
-      const nf = spec.noiseF0 * Math.pow(spec.noiseF1 / spec.noiseF0, p);
-      const w0 = (2 * Math.PI * Math.min(nf, sampleRate * 0.42)) / sampleRate;
-      const alpha = Math.sin(w0) / (2 * (spec.noiseQ || 1.4));
-      const b0 = alpha, b1 = 0, b2 = -alpha;
-      const a0 = 1 + alpha, a1 = -2 * Math.cos(w0), a2 = 1 - alpha;
-      const yn = (b0 * white + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2) / a0;
-      x2 = x1; x1 = white; y2 = y1; y1 = yn;
-      const nEnv = Math.exp(-t * (spec.noiseDecay || 20));
-      s += yn * spec.noiseVol * nEnv * gate;
-    }
-
-    // Soft saturation + headroom scaling
-    out[i] = Math.tanh(s * 1.15) * attack * tail * (spec.gain || 0.72);
+    off += 8 + sz;
   }
-
-  // Peak normalize to -3 dBFS (0.707)
+  const bytesPerSample = bits / 8;
+  const frames = Math.floor(dataSize / (ch * bytesPerSample));
   let peak = 0;
-  for (let i = 0; i < n; i++) {
-    const a = Math.abs(out[i]);
-    if (a > peak) peak = a;
+  for (let i = 0; i < frames; i++) {
+    const s = Math.abs(buf.readInt16LE(dataOff + i * ch * 2)) / 32768;
+    if (s > peak) peak = s;
   }
-  const targetPeak = 0.707 * (spec.gain || 0.75);
-  if (peak > 0.001) {
-    const scale = Math.min(2.2, targetPeak / peak);
-    for (let i = 0; i < n; i++) out[i] *= scale;
+  let onset = 0;
+  for (let i = 0; i < frames; i++) {
+    const s = Math.abs(buf.readInt16LE(dataOff + i * ch * 2)) / 32768;
+    if (s > peak * 0.08) {
+      onset = i;
+      break;
+    }
   }
-  return out;
+  // Keep 2ms natural pre-roll
+  return Math.max(0, onset / sr - 0.002);
 }
 
-export function encodeWavBuffer(samples, sampleRate = SAMPLE_RATE) {
+function encodeWavBuffer(samples, sampleRate = SAMPLE_RATE) {
   const n = samples.length;
   const buf = Buffer.alloc(44 + n * 2);
   buf.write('RIFF', 0);
@@ -366,23 +123,373 @@ export function encodeWavBuffer(samples, sampleRate = SAMPLE_RATE) {
   return buf;
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+function synthAlertWarnWav(outWavPath, gain = 0.74) {
+  const dur = 0.28;
+  const n = Math.floor(SAMPLE_RATE * dur);
+  const out = new Float32Array(n);
+  let p1 = 0, p2 = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / SAMPLE_RATE;
+    // Two warm rounded pulses (0..105ms and 130..270ms) with smooth S-curve envelopes
+    let env = 0;
+    let freq = 440;
+    if (t < 0.105) {
+      const u = t / 0.105;
+      env = Math.sin(Math.PI * u) * 0.88;
+      freq = 490 - 40 * u;
+    } else if (t >= 0.13 && t < 0.275) {
+      const u = (t - 0.13) / 0.145;
+      env = Math.sin(Math.PI * u) * Math.exp(-u * 1.4);
+      freq = 392 - 42 * u;
+    }
+    p1 += (2 * Math.PI * freq) / SAMPLE_RATE;
+    p2 += (2 * Math.PI * freq * 0.5) / SAMPLE_RATE;
+    const tone = Math.sin(p1) * 0.72 + Math.sin(p2) * 0.28;
+    out[i] = Math.tanh(tone * 1.1) * env * 0.707 * gain;
+  }
+  fs.writeFileSync(outWavPath, encodeWavBuffer(out, SAMPLE_RATE));
+}
+
+function normalizeWavFile(wavPath, gain) {
+  const buf = fs.readFileSync(wavPath);
+  let off = 12;
+  let sr = SAMPLE_RATE, ch = 1, dataOff = 44, dataSize = buf.length - 44;
+  while (off < buf.length - 8) {
+    const tag = buf.toString('ascii', off, off + 4);
+    const sz = buf.readUInt32LE(off + 4);
+    if (tag === 'fmt ') {
+      ch = buf.readUInt16LE(off + 10);
+      sr = buf.readUInt32LE(off + 12);
+    } else if (tag === 'data') {
+      dataOff = off + 8;
+      dataSize = sz;
+      break;
+    }
+    off += 8 + sz;
+  }
+  const frames = Math.floor(dataSize / (ch * 2));
+  const samples = new Float32Array(frames);
+  let peak = 0;
+  for (let i = 0; i < frames; i++) {
+    const s = buf.readInt16LE(dataOff + i * ch * 2) / 32768;
+    samples[i] = s;
+    if (Math.abs(s) > peak) peak = Math.abs(s);
+  }
+  const targetPeak = 0.707 * gain;
+  if (peak > 0.001) {
+    const scale = targetPeak / peak;
+    for (let i = 0; i < frames; i++) samples[i] *= scale;
+  }
+  fs.writeFileSync(wavPath, encodeWavBuffer(samples, sr));
+  return { durationMs: Math.round((frames / sr) * 1000), sampleRate: sr };
+}
+
+function buildSfxJs(bank) {
+  const bankSlim = {};
+  for (const [k, v] of Object.entries(bank)) {
+    bankSlim[k] = v.dataUri;
+  }
+  return `(function () {
+  'use strict';
+
+  var AudioCtx = window.AudioContext || window.webkitAudioContext;
+  var ctx = null;
+  var muted = true;
+  var masterVolume = 1.0;
+  var bufferCache = {};
+  var decodingCache = {};
+
+  var SFX_BANK = ${JSON.stringify(bankSlim)};
+
+  var ALIASES = {
+    pop: 'msg_bubble',
+    click: 'mouse_click',
+    tick: 'num_tick',
+    stamp: 'stamp_thud',
+    ding: 'check_ok',
+    chime: 'reveal_chime',
+    swipe: 'paper_rustle',
+    whoosh: 'curtain_whoosh'
+  };
+
+  function resolvePresetName(name) {
+    if (SFX_BANK[name]) return name;
+    if (ALIASES[name]) return ALIASES[name];
+    return 'toast_notify';
+  }
+
+  function base64ToArrayBuffer(dataUri) {
+    var b64 = dataUri.split(',')[1] || '';
+    var bin = atob(b64);
+    var len = bin.length;
+    var bytes = new Uint8Array(len);
+    for (var i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes.buffer;
+  }
+
+  function ensureCtx() {
+    if (muted || !AudioCtx) return null;
+    if (!ctx) {
+      try {
+        ctx = new AudioCtx();
+      } catch (e) {
+        return null;
+      }
+    }
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(function () {});
+    }
+    return ctx;
+  }
+
+  function decodePreset(ac, name) {
+    if (bufferCache[name]) return Promise.resolve(bufferCache[name]);
+    if (decodingCache[name]) return decodingCache[name];
+    var uri = SFX_BANK[name];
+    if (!uri) return Promise.resolve(null);
+    var ab = base64ToArrayBuffer(uri);
+    var p = ac.decodeAudioData(ab).then(function (decoded) {
+      bufferCache[name] = decoded;
+      delete decodingCache[name];
+      return decoded;
+    }).catch(function () {
+      delete decodingCache[name];
+      return null;
+    });
+    decodingCache[name] = p;
+    return p;
+  }
+
+  function warmAll(ac) {
+    if (!ac) return;
+    var keys = Object.keys(SFX_BANK);
+    for (var i = 0; i < keys.length; i++) decodePreset(ac, keys[i]);
+  }
+
+  function playBuffer(ac, buf, opts) {
+    if (!buf || muted || masterVolume <= 0) return;
+    var src = ac.createBufferSource();
+    src.buffer = buf;
+    var rate = opts && typeof opts.rate === 'number' ? opts.rate : 1;
+    src.playbackRate.setValueAtTime(Math.max(0.5, Math.min(2.0, rate)), ac.currentTime);
+    var gain = ac.createGain();
+    var volScale = opts && typeof opts.vol === 'number' ? opts.vol : 1;
+    var finalGain = Math.max(0, Math.min(1.2, volScale * masterVolume));
+    gain.gain.setValueAtTime(finalGain, ac.currentTime);
+    src.connect(gain);
+    gain.connect(ac.destination);
+    src.start(ac.currentTime);
+  }
+
+  var SFX = {
+    PRESETS: SFX_BANK,
+    isMuted: function () { return muted; },
+    getVolume: function () { return masterVolume; },
+    setVolume: function (v) {
+      if (typeof v === 'number' && !isNaN(v)) {
+        masterVolume = Math.max(0, Math.min(1.5, v));
+      }
+    },
+    isSuspended: function () {
+      return Boolean(ctx && ctx.state === 'suspended');
+    },
+    setMuted: function (v) {
+      muted = Boolean(v);
+      if (!muted) {
+        var ac = ensureCtx();
+        warmAll(ac);
+      }
+    },
+    unlock: function () {
+      var ac = ensureCtx();
+      warmAll(ac);
+      return ac;
+    },
+    play: function (name, opts) {
+      if (muted || masterVolume <= 0) return;
+      var ac = ensureCtx();
+      if (!ac) return;
+      var presetName = resolvePresetName(name);
+      if (bufferCache[presetName]) {
+        playBuffer(ac, bufferCache[presetName], opts);
+      } else {
+        decodePreset(ac, presetName).then(function (buf) {
+          if (buf) playBuffer(ac, buf, opts);
+        });
+      }
+    }
+  };
+
+  window.SFX = SFX;
+})();
+`;
+}
+
+function buildMotionSystemsTsx(bank) {
+  const uris = {};
+  const durs = {};
+  const specs = {};
+  for (const [k, v] of Object.entries(bank)) {
+    uris[k] = v.dataUri;
+    durs[k] = Number((v.durationMs / 1000).toFixed(3));
+    specs[k] = { label: v.label, family: v.family, dur: durs[k], source: v.source };
+  }
+  return `import React, { useMemo } from 'react';
+import { Audio, Sequence, useVideoConfig } from 'remotion';
+
+export const SFX_SPECS = ${JSON.stringify(specs, null, 2)} as const;
+
+export type SfxCueName = keyof typeof SFX_SPECS;
+
+export const SFX_DATA_URIS: Record<SfxCueName, string> = ${JSON.stringify(uris, null, 2)};
+
+export type SfxCue = {
+  name: SfxCueName;
+  frame: number;
+  vol: number;
+  rate?: number;
+};
+
+export function buildSfxDataUri(name: SfxCueName): string {
+  return SFX_DATA_URIS[name];
+}
+
+export const StageSfxTrack: React.FC<{
+  cues: SfxCue[];
+  muted?: boolean;
+  sfxVolume?: number;
+  totalFrames?: number;
+  overrides?: Partial<Record<SfxCueName, string>>;
+}> = ({ cues, muted = false, sfxVolume = 1, totalFrames, overrides }) => {
+  const { fps, durationInFrames } = useVideoConfig();
+  const maxFrames = totalFrames ?? durationInFrames;
+
+  const resolved = useMemo(
+    () =>
+      cues.map((cue) => ({
+        ...cue,
+        src: overrides?.[cue.name] ?? SFX_DATA_URIS[cue.name],
+        durFrames: Math.min(
+          Math.max(4, Math.ceil(((SFX_SPECS[cue.name].dur ?? 0.25) + 0.08) * fps)),
+          Math.max(1, maxFrames - cue.frame),
+        ),
+      })),
+    [cues, fps, maxFrames, overrides],
+  );
+
+  if (muted || sfxVolume <= 0 || resolved.length === 0) return null;
+
+  return (
+    <>
+      {resolved.map((cue, idx) => (
+        <Sequence key={\`\${cue.name}-\${cue.frame}-\${idx}\`} from={cue.frame} durationInFrames={cue.durFrames} layout="none">
+          <Audio
+            src={cue.src}
+            volume={Math.max(0, Math.min(1, cue.vol * sfxVolume))}
+            playbackRate={cue.rate ?? 1}
+          />
+        </Sequence>
+      ))}
+    </>
+  );
+};
+`;
+}
+
+function main() {
   fs.mkdirSync(OUT_DIR, { recursive: true });
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tsk-sfx-'));
+  const foleyMeta = fs.existsSync(FOLEY_MANIFEST_PATH)
+    ? Object.fromEntries(JSON.parse(fs.readFileSync(FOLEY_MANIFEST_PATH, 'utf8')).sfx.map((s) => [`${s.id}.wav`, s]))
+    : {};
+
   const manifest = [];
+  const bank = {};
+
   for (const [name, spec] of Object.entries(SFX_SPECS)) {
-    const samples = synthSamples(spec);
-    const wav = encodeWavBuffer(samples);
-    const outPath = path.join(OUT_DIR, `${name}.wav`);
-    fs.writeFileSync(outPath, wav);
+    const outWav = path.join(OUT_DIR, `${name}.wav`);
+    const outMp3 = path.join(tmpDir, `${name}.mp3`);
+    let sourceDesc = '44.1kHz procedural warm pulse';
+
+    if (spec.foley) {
+      const srcWav = path.join(FOLEY_DIR, spec.foley);
+      if (!fs.existsSync(srcWav)) {
+        throw new Error(`Missing Foley WAV: ${srcWav}`);
+      }
+      const onsetSec = detectOnsetSec(srcWav);
+      const fadeStart = Math.max(0.01, spec.maxDur - spec.fadeOut);
+      const af = [
+        `atrim=start=${onsetSec.toFixed(4)}:duration=${spec.maxDur.toFixed(4)}`,
+        'asetpts=PTS-STARTPTS',
+        'highpass=f=45',
+        'treble=g=-3:f=6500',
+        'lowpass=f=11500',
+        `afade=t=in:st=0:d=0.002`,
+        `afade=t=out:st=${fadeStart.toFixed(4)}:d=${spec.fadeOut.toFixed(4)}`,
+      ].join(',');
+
+      execFileSync('ffmpeg', [
+        '-y', '-v', 'error',
+        '-i', srcWav,
+        '-af', af,
+        '-ar', String(SAMPLE_RATE),
+        '-ac', '1',
+        '-c:a', 'pcm_s16le',
+        outWav,
+      ]);
+      const meta = foleyMeta[spec.foley];
+      sourceDesc = meta?.source?.originalName ? `Mixkit Foley (${meta.source.originalName})` : `Mixkit Foley (${spec.foley})`;
+    } else {
+      synthAlertWarnWav(outWav, spec.gain);
+    }
+
+    const stats = normalizeWavFile(outWav, spec.gain);
+    execFileSync('ffmpeg', [
+      '-y', '-v', 'error',
+      '-i', outWav,
+      '-ar', String(SAMPLE_RATE),
+      '-ac', '1',
+      '-c:a', 'libmp3lame',
+      '-b:a', '48k',
+      outMp3,
+    ]);
+    const mp3B64 = fs.readFileSync(outMp3).toString('base64');
+    const wavBytes = fs.statSync(outWav).size;
+
     manifest.push({
       name,
       label: spec.label,
       family: spec.family,
-      durationMs: Math.round(spec.dur * 1000),
-      bytes: wav.length,
+      durationMs: stats.durationMs,
+      bytes: wavBytes,
+      source: sourceDesc,
       file: `assets/sfx/${name}.wav`,
     });
+
+    bank[name] = {
+      label: spec.label,
+      family: spec.family,
+      durationMs: stats.durationMs,
+      source: sourceDesc,
+      dataUri: `data:audio/mpeg;base64,${mp3B64}`,
+    };
   }
-  fs.writeFileSync(path.join(OUT_DIR, 'manifest.json'), JSON.stringify({ sampleRate: SAMPLE_RATE, count: manifest.length, items: manifest }, null, 2));
-  console.log(`[build-sfx] Generated ${manifest.length} lossless WAV files in assets/sfx/`);
+
+  fs.rmSync(tmpDir, { recursive: true, force: true });
+
+  fs.writeFileSync(
+    path.join(OUT_DIR, 'manifest.json'),
+    JSON.stringify({ sampleRate: SAMPLE_RATE, count: manifest.length, items: manifest }, null, 2),
+    'utf8',
+  );
+  fs.writeFileSync(path.join(OUT_DIR, 'bank.json'), JSON.stringify(bank, null, 2), 'utf8');
+  fs.writeFileSync(path.join(ROOT, 'demos', '_lib', 'sfx.js'), buildSfxJs(bank), 'utf8');
+  fs.writeFileSync(path.join(ROOT, 'template', 'motion-systems', 'sfx-engine.tsx'), buildMotionSystemsTsx(bank), 'utf8');
+
+  const bankSizeKB = Math.round(Buffer.byteLength(JSON.stringify(bank), 'utf8') / 1024);
+  console.log(`[build-sfx] Built ${manifest.length} 44.1kHz Foley WAVs + MP3 bank (${bankSizeKB} KB) -> assets/sfx/, demos/_lib/sfx.js, sfx-engine.tsx`);
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  main();
 }

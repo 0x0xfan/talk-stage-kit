@@ -10,7 +10,7 @@ name: mask-reveal-headline
 代码: template/cards/mask-reveal-headline.tsx
 demo: demos/mask-reveal-headline/index.html
 一句话: 暗房呼吸微颗粒底床上，三行重磅观点大字从隐形行高遮罩中破土升起并错峰落定，核心词琥珀金点缀
-音效: 马克笔/荧光涂抹运笔
+音效: 克制留白（无主动音效）
 ---
 
 ## 意图与适用场景
@@ -37,18 +37,15 @@ demo: demos/mask-reveal-headline/index.html
 | `grainOpacity` | `number` | `0.04` | 胶片微颗粒透明度（建议 `0.03 ~ 0.05`） |
 | `vignetteStrength` | `number` | `0.38` | 暗房四角呼吸暗角浓度 |
 | `accent` | `string` | `'#F59E0B'` | 引导线与核心观点词琥珀金强调色 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.6` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.6`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：编辑部破土标题保持极高克制感，仅在核心金字/底线落定处轻微定音。
-
-| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
-| :---: | :---: | :--- | :--- | :---: | :--- |
-| `42f` | `1.40s` | 马克笔/荧光涂抹运笔 | `pen_scribble` | `0.46` | 核心词琥珀金下划线轻扫点题 |
+- **策略定位**：**克制留白（零主动音效）**
+- **混音建议**：克制留白（零主动音效）：极简遮罩破土标题，让主口播句首字重音直接托起大字。
+- **Props 控制**：保留 `muted` 与 `sfxVolume`（默认 `0`）标准接口，保持接口全库一致。
 
 ## 已知坑与避雷
 

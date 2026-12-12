@@ -10,7 +10,7 @@ name: fluted-glass-reveal
 代码: template/cards/fluted-glass-reveal.tsx
 demo: demos/fluted-glass-reveal/index.html
 一句话: 竖向长虹压花玻璃棱镜幕布遮罩在画面前方形成光学折射模糊，随后棱镜幕向右滑移褪去，背后高清真相锐利显影
-音效: X光/激光透视扫描 + 校验打勾完成音
+音效: X光/数据扫描仪 + 柔和完成确认音
 ---
 
 ## 意图与适用场景
@@ -35,19 +35,19 @@ demo: demos/fluted-glass-reveal/index.html
 | `headline` | `string` | `'表面门槛极高，实际只需三步脚本'` | 揭晓大字 |
 | `metric` | `string` | `'毛利 72% · 10 分钟部署'` | 核心数字结论 |
 | `subNote` | `string` | `'90% 的所谓高门槛，只是没人把流程拆成白话给你看'` | 底部注解 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.64` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.56` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.64`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：长虹压花玻璃幕布滑移褪去配光学折射扫光，高清真相显影给确认。
+- **默认推荐混音音量（`sfxVolume`）**：`0.56`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：长虹玻璃幕滑移折射配科技扫光，高清真相显影确认。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `20f` | `0.67s` | X光/激光透视扫描 | `scan_laser` | `0.52` | 长虹玻璃棱镜幕向右滑移折射 |
-| `64f` | `2.13s` | 校验打勾完成音 | `check_ok` | `0.62` | 背后高清商业真相锐利显影 |
+| `20f` | `0.67s` | X光/数据扫描仪 | `scan_laser` | `0.48` | 长虹玻璃棱镜幕向右滑移折射 |
+| `64f` | `2.13s` | 柔和完成确认音 | `check_ok` | `0.54` | 背后高清商业真相锐利显影 |
 
 ## 已知坑与避雷
 

@@ -10,7 +10,7 @@ name: poll-bar-vote
 代码: template/cards/poll-bar-vote.tsx
 demo: demos/poll-bar-vote/index.html
 一句话: 居中共鸣投票白卡弹出二选一争议问题，两条百分比进度条实时竞速涨开 `18% vs 82%` 并点亮胜出选项
-音效: 鼠标微动点选 + 数字跳动计数 + 校验打勾完成音
+音效: 鼠标点击勾选 + 柔和完成确认音
 ---
 
 ## 意图与适用场景
@@ -35,20 +35,19 @@ demo: demos/poll-bar-vote/index.html
 | `optionA` | `{ label: string; pct: number }` | `'A · 拼低价薄利走量（18%）'` | 选项 A |
 | `optionB` | `{ label: string; pct: number }` | `'B · 锁死高频高毛利复购（82%）'` | 选项 B |
 | `totalVotes` | `number` | `2840` | 参与投票总人数 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.64` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.56` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.64`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：光标投票点击触发两条百分比条实时竞速涨条，胜出选项高亮点亮。
+- **默认推荐混音音量（`sfxVolume`）**：`0.56`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：光标点击投票选项触发竞速，62f 82% 胜出选项高亮锁定。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `22f` | `0.73s` | 鼠标微动点选 | `mouse_click` | `0.64` | 光标点击投票选项触发进度条竞速 |
-| `42f` | `1.40s` | 数字跳动计数 | `num_tick` | `0.36` | 投票百分比实时涨条跳数 |
-| `62f` | `2.07s` | 校验打勾完成音 | `check_ok` | `0.64` | 82% 胜出选项高亮锁定 |
+| `22f` | `0.73s` | 鼠标点击勾选 | `mouse_click` | `0.56` | 光标点击投票选项触发进度条竞速 |
+| `62f` | `2.07s` | 柔和完成确认音 | `check_ok` | `0.56` | 82% 胜出选项高亮锁定 |
 
 ## 已知坑与避雷
 

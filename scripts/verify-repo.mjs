@@ -388,6 +388,7 @@ for (const slug of EXPECTED_SLUGS) {
 
 // 1b. 离线 WAV 音效库完整性校验
 const sfxManifestPath = path.join(ROOT, 'assets', 'sfx', 'manifest.json');
+const sfxBankPath = path.join(ROOT, 'assets', 'sfx', 'bank.json');
 if (!fs.existsSync(sfxManifestPath)) {
   errors.push('[SFX-LIB] 缺少 assets/sfx/manifest.json，请运行 node scripts/build-sfx.mjs');
 } else {
@@ -398,6 +399,9 @@ if (!fs.existsSync(sfxManifestPath)) {
       errors.push(`[SFX-LIB] 缺少音效资源 ${item.file}`);
     }
   }
+}
+if (!fs.existsSync(sfxBankPath)) {
+  errors.push('[SFX-LIB] 缺少 assets/sfx/bank.json，请运行 node scripts/build-sfx.mjs');
 }
 
 // 2. 全仓脱敏扫描（跳过 scripts/verify-repo.mjs 自身词表）

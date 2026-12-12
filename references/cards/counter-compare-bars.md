@@ -10,7 +10,7 @@ name: counter-compare-bars
 代码: template/cards/counter-compare-bars.tsx
 demo: demos/counter-compare-bars/index.html
 一句话: 左右双栏标题过冲滑入，等宽数字滚轮与柱状高度同步拉升对比，收尾敲章定音差距倍数
-音效: 数字跳动计数 + 实体印章重砸落印
+音效: 数字跳动微点 + 实体印章/订书重砸
 ---
 
 ## 意图与适用场景
@@ -42,23 +42,19 @@ demo: demos/counter-compare-bars/index.html
 | `rollStartFrame` | `number` | `10` | 滚轮与柱条开始同步爬升的帧号 |
 | `rollDuration` | `number` | `40` | 滚轮与柱条爬升持续帧数 |
 | `verdictFrame` | `number` | `52` | 底部结论敲章落定帧号 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.72` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.62` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.72`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：数字滚轮爬坡期间配高频轻计数滴答，最终差距倍数干脆敲章。
+- **默认推荐混音音量（`sfxVolume`）**：`0.62`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：滚轮拉升中点轻点 1 下，柱高定格敲章定音差距倍数。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `12f` | `0.40s` | 数字跳动计数 | `num_tick` | `0.36` (rate `0.94`) | 双栏数字滚轮跳涨计数 #1 |
-| `20f` | `0.67s` | 数字跳动计数 | `num_tick` | `0.36` (rate `0.98`) | 双栏数字滚轮跳涨计数 #2 |
-| `28f` | `0.93s` | 数字跳动计数 | `num_tick` | `0.36` (rate `1.02`) | 双栏数字滚轮跳涨计数 #3 |
-| `36f` | `1.20s` | 数字跳动计数 | `num_tick` | `0.36` (rate `1.06`) | 双栏数字滚轮跳涨计数 #4 |
-| `44f` | `1.47s` | 数字跳动计数 | `num_tick` | `0.36` (rate `1.1`) | 双栏数字滚轮跳涨计数 #5 |
-| `54f` | `1.80s` | 实体印章重砸落印 | `stamp_thud` | `0.76` | 柱高定格敲章定音差距倍数 |
+| `24f` | `0.80s` | 数字跳动微点 | `num_tick` | `0.4` | 双栏数字滚轮同步飙升 |
+| `54f` | `1.80s` | 实体印章/订书重砸 | `stamp_thud` | `0.68` | 柱高定格敲章定音差距倍数 |
 
 ## 已知坑与避雷
 

@@ -10,7 +10,7 @@ name: bezier-converge
 代码: template/cards/bezier-converge.tsx
 demo: demos/bezier-converge/index.html
 一句话: 左侧三到五个渠道或流量来源沿着发光 SVG 三次贝塞尔曲线发射脉冲光球，汇聚撞击右侧核心利润池点亮总收益大数
-音效: 飞线/数据脉冲汇聚 + 液压/重磅大字砸落 + 到账/金币结算鸣响
+音效: 科技滑流脉冲 + 电影沉重落定重击 + 真币碰撞/到账鸣响
 ---
 
 ## 意图与适用场景
@@ -35,20 +35,20 @@ demo: demos/bezier-converge/index.html
 | `sources` | `BezierSourceNode[]` | 4 条渠道节点 | `3~5` 个来源（`label`、`detail`、`color`） |
 | `hubTitle` / `hubValue` / `hubSubtext` | `string` | `'爆单利润核心池'` / `'¥18,400'` | 右侧核心池标题、大数与底注 |
 | `accentColor` | `string` | `'#D9481E'` | 核心池边框、光晕与发光强调色 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.72` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.64` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.72`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：多源光球沿贝塞尔飞线发射配数据脉冲，撞击利润池瞬间给重击汇聚与金币鸣响。
+- **默认推荐混音音量（`sfxVolume`）**：`0.64`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：飞线光球发射、撞击利润池重击与总收益点亮三拍。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `16f` | `0.53s` | 飞线/数据脉冲汇聚 | `data_flow` | `0.48` | 多渠道流量光球沿贝塞尔曲线发射 |
-| `48f` | `1.60s` | 液压/重磅大字砸落 | `heavy_press` | `0.7` | 光球汇聚撞击右侧核心利润池 |
-| `54f` | `1.80s` | 到账/金币结算鸣响 | `coin_cash` | `0.72` | 点亮总收益大数与冲击波 |
+| `16f` | `0.53s` | 科技滑流脉冲 | `data_flow` | `0.44` | 多渠道流量光球沿贝塞尔曲线发射 |
+| `48f` | `1.60s` | 电影沉重落定重击 | `heavy_press` | `0.64` | 光球汇聚撞击右侧核心利润池 |
+| `54f` | `1.80s` | 真币碰撞/到账鸣响 | `coin_cash` | `0.64` | 点亮总收益大数与冲击波 |
 
 ## 已知坑与避雷
 

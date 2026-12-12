@@ -10,7 +10,7 @@ name: dumbbell-before-after
 代码: template/cards/dumbbell-before-after.tsx
 demo: demos/dumbbell-before-after/index.html
 一句话: 左侧旧状态圆点落定后，连线向右猛然拉长拽出高亮新状态圆点与差值徽章，把前后跨度直接量化在轴线上
-音效: 计算器物理按键 + 曲线/仪表飙升滑音 + 校验打勾完成音
+音效: 科技上扬蓄能提示 + 柔和完成确认音
 ---
 
 ## 意图与适用场景
@@ -34,22 +34,19 @@ demo: demos/dumbbell-before-after/index.html
 | `title` | `string` | `'上线自动脚本后，四项指标的真实跨度'` | 顶部标题 |
 | `rows` | `DumbbellRow[]` | 4 行对比数据 | 含 `label`、`before`、`after`、`beforeText`、`afterText`、`deltaTag` |
 | `accentColor` | `string` | `'#10B981'` | 终点高光色 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.64` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.56` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.64`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：哑铃连杆向右拉长拽出高亮终点圆，差值徽章依次落地。
+- **默认推荐混音音量（`sfxVolume`）**：`0.56`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：精简为连杆拉长与差值徽章最终落定 2 拍。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `14f` | `0.47s` | 计算器物理按键 | `calc_press` | `0.42` | 左侧旧状态圆点落位 |
-| `28f` | `0.93s` | 曲线/仪表飙升滑音 | `meter_rise` | `0.48` | 哑铃连杆向右拉长扩张 |
-| `48f` | `1.60s` | 校验打勾完成音 | `check_ok` | `0.52` (rate `0.96`) | 第 1 行差值量化徽章弹出 |
-| `56f` | `1.87s` | 校验打勾完成音 | `check_ok` | `0.52` (rate `1.02`) | 第 2 行差值量化徽章弹出 |
-| `64f` | `2.13s` | 校验打勾完成音 | `check_ok` | `0.52` (rate `1.08`) | 第 3 行差值量化徽章弹出 |
+| `28f` | `0.93s` | 科技上扬蓄能提示 | `meter_rise` | `0.44` | 哑铃连杆向右拉长扩张 |
+| `64f` | `2.13s` | 柔和完成确认音 | `check_ok` | `0.54` | 全组差值量化徽章落定 |
 
 ## 已知坑与避雷
 

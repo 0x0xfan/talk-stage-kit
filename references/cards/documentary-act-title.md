@@ -35,7 +35,7 @@ demo: demos/documentary-act-title/index.html
 | `actTag` | `string` | `'ACT II · 第二幕'` | 顶部细小幕次眉题 |
 | `headline` | `string` | `'为什么越努力的人，反而越难赚到大钱？'` | 居中衬线核心命题 |
 | `epigraph` | `string` | `'—— 拆开表层勤奋，看见系统杠杆的真实分量'` | 底部沉稳副注 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
 | `sfxVolume` | `number` | `0` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 

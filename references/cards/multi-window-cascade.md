@@ -10,7 +10,7 @@ name: multi-window-cascade
 代码: template/cards/multi-window-cascade.tsx
 demo: demos/multi-window-cascade/index.html
 一句话: 三个 macOS 质感工作窗口斜向层叠铺开，前窗退居暗层让位，后排核心查价/回执窗口带景深丝滑抽至最前放大聚焦
-音效: 纸页翻动/档案抽出 + 清脆通知提示音
+音效: 真实纸页翻动抽出 + 现代轻通知提示
 ---
 
 ## 意图与适用场景
@@ -33,20 +33,20 @@ demo: demos/multi-window-cascade/index.html
 | :--- | :--- | :--- | :--- |
 | `title` | `string` | `'三个桌面窗口协同，把手工活变成全自动'` | 顶部主标题 |
 | `windows` | `CascadeWindow[]` | 3 个工作窗口 | 含 `title`、`badge`、`metric`、`note`、`accent` |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.62` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.54` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.62`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：macOS 窗口层叠抽至前景聚焦配轻滑纸/窗口抽调声，落位给轻提示。
+- **默认推荐混音音量（`sfxVolume`）**：`0.54`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：两轮窗口抽调配真抽纸声，终段焦点定格亮起轻提示。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `32f` | `1.07s` | 纸页翻动/档案抽出 | `paper_rustle` | `0.5` | 中排窗口抽至前景放大聚焦 |
-| `74f` | `2.47s` | 纸页翻动/档案抽出 | `paper_rustle` | `0.54` (rate `1.06`) | 后排核心回执窗口抽至最前聚焦 |
-| `92f` | `3.07s` | 清脆通知提示音 | `toast_notify` | `0.58` | 核验焦点框定格亮起 |
+| `32f` | `1.07s` | 真实纸页翻动抽出 | `paper_rustle` | `0.46` | 中排窗口抽至前景放大聚焦 |
+| `74f` | `2.47s` | 真实纸页翻动抽出 | `paper_rustle` | `0.5` (rate `1.06`) | 后排核心回执窗口抽至最前聚焦 |
+| `92f` | `3.07s` | 现代轻通知提示 | `toast_notify` | `0.5` | 核验焦点框定格亮起 |
 
 ## 已知坑与避雷
 

@@ -36,7 +36,7 @@ demo: demos/flashback-vignette-quote/index.html
 | `quoteLine1` | `string` | `'“那天凌晨对完账我才发现，'` | 引述前半句 |
 | `quoteHighlight` | `string` | `'辛苦忙了一整月，净利润居然还倒贴运费。”'` | 金色加粗高亮核心句 |
 | `speakerNote` | `string` | `'一位日发 800 单低价货老板的转型前自述'` | 底部黄字纪录片旁白条 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
 | `sfxVolume` | `number` | `0` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 

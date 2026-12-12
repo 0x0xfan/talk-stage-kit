@@ -10,7 +10,7 @@ name: bookmark-folder-save
 代码: template/cards/bookmark-folder-save.tsx
 demo: demos/bookmark-folder-save/index.html
 一句话: 干货清单大卡微缩收拢成精致文档缩略图，沿抛物弧线精准飞入底部收藏夹触发文件夹弹跳与 +1 金徽章
-音效: 飞线/数据脉冲汇聚 + 清脆通知提示音
+音效: 科技滑流脉冲 + 现代轻通知提示
 ---
 
 ## 意图与适用场景
@@ -35,19 +35,19 @@ demo: demos/bookmark-folder-save/index.html
 | `docTitle` | `string` | `'高毛利自动履约 · 三步落地清单'` | 被收藏的干货文档标题 |
 | `items` | `string[]` | 3 条清单要点 | 文档核心条目 |
 | `folderLabel` | `string` | `'我的实战干货收藏夹'` | 底部文件夹名称 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.64` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.56` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.64`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：干货清单微缩飞入底部收藏夹配轻快抛物滑音，落袋触发 +1 弹跳提示。
+- **默认推荐混音音量（`sfxVolume`）**：`0.56`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：干货文档飞入收藏夹，落袋触发 +1 金徽章提示。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `34f` | `1.13s` | 飞线/数据脉冲汇聚 | `data_flow` | `0.48` | 干货文档缩略图沿抛物线飞向收藏夹 |
-| `64f` | `2.13s` | 清脆通知提示音 | `toast_notify` | `0.66` | 精准落入收藏夹触发弹跳与 +1 金徽章 |
+| `34f` | `1.13s` | 科技滑流脉冲 | `data_flow` | `0.42` | 干货文档缩略图沿抛物线飞向收藏夹 |
+| `64f` | `2.13s` | 现代轻通知提示 | `toast_notify` | `0.56` | 精准落入收藏夹触发弹跳与 +1 金徽章 |
 
 ## 已知坑与避雷
 

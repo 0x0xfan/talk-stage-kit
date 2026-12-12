@@ -10,7 +10,7 @@ name: break-even-cross-chart
 代码: template/cards/break-even-cross-chart.tsx
 demo: demos/break-even-cross-chart/index.html
 一句话: 总成本斜线与总营收斜线从左向右交叉推进，交点前铺红示亏损回本期，穿点后翠绿扇区爆发纯利
-音效: 曲线/仪表飙升滑音 + 校验打勾完成音 + 到账/金币结算鸣响
+音效: 柔和完成确认音 + 真币碰撞/到账鸣响
 ---
 
 ## 意图与适用场景
@@ -35,20 +35,19 @@ demo: demos/break-even-cross-chart/index.html
 | `breakEvenLabel` | `string` | `'第 24 单 · 盈亏平衡点'` | 交叉点核心标签 |
 | `costLabel` | `string` | `'总投入成本线（固定 + 单笔）'` | 成本线图例 |
 | `revLabel` | `string` | `'累计总营收线'` | 营收线图例 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.66` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.58` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.66`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：成本营收斜线交叉推进，穿过盈亏平衡拐点瞬间给清亮突破提示。
+- **默认推荐混音音量（`sfxVolume`）**：`0.58`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：穿过盈亏平衡交叉拐点给确认音，翠绿纯利扇区展开给到账音。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `16f` | `0.53s` | 曲线/仪表飙升滑音 | `meter_rise` | `0.44` | 成本线与营收线双线推进 |
-| `42f` | `1.40s` | 校验打勾完成音 | `check_ok` | `0.62` | 穿过盈亏平衡交叉拐点 |
-| `78f` | `2.60s` | 到账/金币结算鸣响 | `coin_cash` | `0.68` | 翠绿纯利扇区展开定格 |
+| `42f` | `1.40s` | 柔和完成确认音 | `check_ok` | `0.54` | 穿过盈亏平衡交叉拐点 |
+| `78f` | `2.60s` | 真币碰撞/到账鸣响 | `coin_cash` | `0.6` | 翠绿纯利扇区展开定格 |
 
 ## 已知坑与避雷
 

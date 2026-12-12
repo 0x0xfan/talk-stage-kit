@@ -38,7 +38,7 @@ demo: demos/parallax-layer-stack/index.html
 | `rotateXRange` | `[number, number]` | `[2.5, -1.8]` | 舞台整体俯仰微摆角（deg） |
 | `bg` | `string` | `'#EEF2F7'` | 浅色编辑部工作室底色 |
 | `accentBlue` | `string` | `'#2563EB'` | 坐标点阵与趋势曲线主色 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
 | `sfxVolume` | `number` | `0` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 

@@ -11,7 +11,7 @@ name: newspaper-frontpage-zoom
 代码: template/cards/newspaper-frontpage-zoom.tsx
 demo: demos/newspaper-frontpage-zoom/index.html
 一句话: 复古三栏报纸头版入场，镜头顺滑推近主稿段落并依次扫出荧光黄高亮与手绘红笔椭圆圈定核心证据
-音效: 纸页翻动/档案抽出 + 马克笔/荧光涂抹运笔
+音效: 真实纸页翻动抽出 + 马克笔/粉笔运笔摩擦
 ---
 
 ## 意图与适用场景
@@ -36,20 +36,20 @@ demo: demos/newspaper-frontpage-zoom/index.html
 | `paperTitle` | `string` | `'商业观察周刊 · 头版深度调查'` | 顶部刊名 |
 | `headline` | `string` | `'流量红利见顶后，八成中小玩家正在重回精细复购'` | 头版大标题 |
 | `highlightText` | `string` | `'单客复购三次以上的团队，毛利稳定在行业均值 2.8 倍'` | 荧光高亮加红圈重点句 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.64` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.56` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.64`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：老式报纸摊开推近，随后荧光高亮与手绘红笔椭圆圈定核心证据。
+- **默认推荐混音音量（`sfxVolume`）**：`0.56`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：复古报纸摊开真纸声 + 荧光高亮 + 红笔椭圆圈定，纸媒触感拉满。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `18f` | `0.60s` | 纸页翻动/档案抽出 | `paper_rustle` | `0.52` | 复古三栏报纸头版推近铺开 |
-| `56f` | `1.87s` | 马克笔/荧光涂抹运笔 | `pen_scribble` | `0.54` | 主稿段落扫出荧光黄高亮 |
-| `82f` | `2.73s` | 马克笔/荧光涂抹运笔 | `pen_scribble` | `0.58` (rate `1.06`) | 手绘红笔椭圆圈定头版核心证据 |
+| `18f` | `0.60s` | 真实纸页翻动抽出 | `paper_rustle` | `0.46` | 复古三栏报纸头版推近铺开 |
+| `56f` | `1.87s` | 马克笔/粉笔运笔摩擦 | `pen_scribble` | `0.48` | 主稿段落扫出荧光黄高亮 |
+| `82f` | `2.73s` | 马克笔/粉笔运笔摩擦 | `pen_scribble` | `0.52` (rate `1.06`) | 手绘红笔椭圆圈定头版核心证据 |
 
 ## 已知坑与避雷
 

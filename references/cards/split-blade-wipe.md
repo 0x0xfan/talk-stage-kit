@@ -10,7 +10,7 @@ name: split-blade-wipe
 代码: template/cards/split-blade-wipe.tsx
 demo: demos/split-blade-wipe/index.html
 一句话: 暗调旧现状被 14 度斜切光刃从左向右丝滑揭开，揭示浅色编辑部新场景与新结论
-音效: 幕门滑开/甩镜气浪 + 校验打勾完成音
+音效: 干脆电影风切/甩镜 + 柔和完成确认音
 ---
 
 ## 意图与适用场景
@@ -37,19 +37,19 @@ demo: demos/split-blade-wipe/index.html
 | `wipeEndFrame` | `number` | `63` | 斜刀完成揭示帧（`2.1s`） |
 | `bladeGlowColor` | `string` | `'#60A5FA'` | 切刃边缘光学辉光色 |
 | `oldBg` / `newBg` | `string` | `'#121318'` / `'#EEF2F7'` | 旧暗幕与新亮幕底色，强明暗反差效果最佳 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.74` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.64` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.74`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：14° 斜切光刃利落揭开新旧场景，切完给轻收束即可。
+- **默认推荐混音音量（`sfxVolume`）**：`0.64`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：14° 斜切光刃劈开旧场景 + 浅色新舞台落定确认。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `27f` | `0.90s` | 幕门滑开/甩镜气浪 | `curtain_whoosh` | `0.74` | 14° 斜切光刃丝滑劈开旧场景 |
-| `58f` | `1.93s` | 校验打勾完成音 | `check_ok` | `0.58` | 浅色编辑部新结论舞台落定 |
+| `27f` | `0.90s` | 干脆电影风切/甩镜 | `curtain_whoosh` | `0.64` | 14° 斜切光刃丝滑劈开旧场景 |
+| `58f` | `1.93s` | 柔和完成确认音 | `check_ok` | `0.5` | 浅色编辑部新结论舞台落定 |
 
 ## 已知坑与避雷
 

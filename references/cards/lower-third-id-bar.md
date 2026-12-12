@@ -36,7 +36,7 @@ demo: demos/lower-third-id-bar/index.html
 | `primary` | `string` | `'自动化垂直工具月度营收复盘'` | 主标题 |
 | `secondary` | `string` | `'单店实操数据 · 真实流水核对'` | 副标题说明 |
 | `accentColor` | `string` | `'#D9481E'` | 左侧竖锚柱颜色 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
 | `sfxVolume` | `number` | `0` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 

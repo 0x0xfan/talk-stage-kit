@@ -10,7 +10,7 @@ name: wireframe-to-live-ui
 代码: template/cards/wireframe-to-live-ui.tsx
 demo: demos/wireframe-to-live-ui/index.html
 一句话: 蓝图线框草图先带着尺寸辅助线入场，发光竖直扫描光刃自左向右扫过，光刃所过之处实时蜕变为高质感成品界面
-音效: X光/激光透视扫描 + 校验打勾完成音
+音效: X光/数据扫描仪 + 柔和完成确认音
 ---
 
 ## 意图与适用场景
@@ -35,19 +35,19 @@ demo: demos/wireframe-to-live-ui/index.html
 | `beforeTag` | `string` | `'改造前 · 杂乱线框草稿'` | 线框态标尺标签 |
 | `afterTag` | `string` | `'改造后 · 高转化成品页'` | 成品态标签 |
 | `metricLift` | `string` | `'转化率 1.2% → 4.6%'` | 底部结果签 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.68` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.58` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.68`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：发光扫描光刃自左向右镀金蜕变为成品页面，扫描音贯穿中段。
+- **默认推荐混音音量（`sfxVolume`）**：`0.58`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：发光扫描光刃横扫蜕变配真数据扫描仪音，78f 成品完成打勾。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `20f` | `0.67s` | X光/激光透视扫描 | `scan_laser` | `0.62` | 竖直发光扫描光刃扫过蓝图线框 |
-| `78f` | `2.60s` | 校验打勾完成音 | `check_ok` | `0.66` | 高质感成品 UI 界面蜕变完成 |
+| `20f` | `0.67s` | X光/数据扫描仪 | `scan_laser` | `0.54` | 竖直发光扫描光刃扫过蓝图线框 |
+| `78f` | `2.60s` | 柔和完成确认音 | `check_ok` | `0.58` | 高质感成品 UI 界面蜕变完成 |
 
 ## 已知坑与避雷
 

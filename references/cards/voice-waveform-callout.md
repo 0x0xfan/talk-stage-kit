@@ -35,7 +35,7 @@ demo: demos/voice-waveform-callout/index.html
 | `quotePre` | `string` | `'真正省心之后你才发现，'` | 金句前半段 |
 | `quoteHighlight` | `string` | `'选对高频复购品类，比每天死磕新客轻松十倍'` | 金句高光核心段 |
 | `durationLabel` | `string` | `'00:14'` | 播放器显示时长 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
 | `sfxVolume` | `number` | `0` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 

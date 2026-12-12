@@ -10,7 +10,7 @@ name: whip-pan-transition
 代码: template/cards/whip-pan-transition.tsx
 demo: demos/whip-pan-transition/index.html
 一句话: 两幕画面之间通过横向甩镜加速推入与结尾微缩出无缝衔接，彻底消除传统 PPT 硬切停顿感
-音效: 幕门滑开/甩镜气浪
+音效: 干脆电影风切/甩镜
 ---
 
 ## 意图与适用场景
@@ -36,20 +36,20 @@ demo: demos/whip-pan-transition/index.html
 | `enterFrames` | `number` | `8` | 入场甩镜推入时长（帧），固定 `8` 帧保持清脆甩动惯性 |
 | `exitFrames` | `number` | `6` | 退场预加速时长（帧），与下一幕重叠 `2~3` 帧无缝咬合 |
 | `disableEnter` | `boolean` | `false` | 整片第 1 幕设为 `true`，避免开场第 0 帧画面偏移 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.76` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.66` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.76`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：高速甩镜横切专卡：甩镜切入/切出用疾风气浪声，定格锚定给轻定音。
+- **默认推荐混音音量（`sfxVolume`）**：`0.66`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：甩镜横切专卡：三段甩镜切风干脆利落。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `4f` | `0.13s` | 幕门滑开/甩镜气浪 | `curtain_whoosh` | `0.7` | 高速横向甩镜推入第 1 幕 |
-| `44f` | `1.47s` | 幕门滑开/甩镜气浪 | `curtain_whoosh` | `0.68` (rate `1.08`) | 中段无停顿甩镜横切第 2 幕 |
-| `88f` | `2.93s` | 幕门滑开/甩镜气浪 | `curtain_whoosh` | `0.64` (rate `0.94`) | 尾段甩镜衔接切出 |
+| `4f` | `0.13s` | 干脆电影风切/甩镜 | `curtain_whoosh` | `0.62` | 高速横向甩镜推入第 1 幕 |
+| `44f` | `1.47s` | 干脆电影风切/甩镜 | `curtain_whoosh` | `0.6` (rate `1.08`) | 中段无停顿甩镜横切第 2 幕 |
+| `88f` | `2.93s` | 干脆电影风切/甩镜 | `curtain_whoosh` | `0.56` (rate `0.94`) | 尾段甩镜衔接切出 |
 
 ## 已知坑与避雷
 

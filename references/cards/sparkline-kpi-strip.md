@@ -10,7 +10,7 @@ name: sparkline-kpi-strip
 代码: template/cards/sparkline-kpi-strip.tsx
 demo: demos/sparkline-kpi-strip/index.html
 一句话: 四块高对比 KPI 卡片同步滚动出核心数值，卡底内嵌 SVG 微型趋势折线与光点实时描边抵达最新峰值
-音效: 数字跳动计数 + 校验打勾完成音
+音效: 柔和完成确认音
 ---
 
 ## 意图与适用场景
@@ -33,22 +33,18 @@ demo: demos/sparkline-kpi-strip/index.html
 | :--- | :--- | :--- | :--- |
 | `title` | `string` | `'跑通自动化 30 天，四项经营指标的真实变化'` | 顶部主标题 |
 | `kpis` | `KpiSparkItem[]` | 4 项 KPI 数据 | 含 `label`、`value`、`delta`、`up`、`points` |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.6` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.52` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.6`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：四块 KPI 同步滚数配轻数字脉冲，末尾峰值光点收束。
+- **默认推荐混音音量（`sfxVolume`）**：`0.52`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：只保留末尾四条微趋势折线全部抵达峰值时的确认音，清爽耐听。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `12f` | `0.40s` | 数字跳动计数 | `num_tick` | `0.34` (rate `0.95`) | KPI 面板 #1 数值滚动 |
-| `20f` | `0.67s` | 数字跳动计数 | `num_tick` | `0.34` (rate `0.99`) | KPI 面板 #2 数值滚动 |
-| `28f` | `0.93s` | 数字跳动计数 | `num_tick` | `0.34` (rate `1.03`) | KPI 面板 #3 数值滚动 |
-| `36f` | `1.20s` | 数字跳动计数 | `num_tick` | `0.34` (rate `1.07`) | KPI 面板 #4 数值滚动 |
-| `68f` | `2.27s` | 校验打勾完成音 | `check_ok` | `0.58` | 四条微趋势折线全部抵达最新峰值 |
+| `68f` | `2.27s` | 柔和完成确认音 | `check_ok` | `0.54` | 四条微趋势折线全部抵达最新峰值 |
 
 ## 已知坑与避雷
 

@@ -10,7 +10,7 @@ name: order-bubble-stream
 代码: template/cards/order-bubble-stream.tsx
 demo: demos/order-bubble-stream/index.html
 一句话: 左侧微信风客服对话气泡自动应答并抛出拍单链接，右侧实时同步涌出下单、付款、自动发码三连订单通知流
-音效: 气泡消息弹出 + 清脆通知提示音 + 到账/金币结算鸣响
+音效: 温润气泡消息弹出 + 现代轻通知提示 + 真币碰撞/到账鸣响
 ---
 
 ## 意图与适用场景
@@ -34,22 +34,21 @@ demo: demos/order-bubble-stream/index.html
 | `title` | `string` | `'顾客刚发一句咨询，后台 3 秒直接把钱收进袋'` | 顶部主标题 |
 | `messages` | `BubbleMsg[]` | 3 条左右对话气泡 | 含 `side`、`text`、`time` |
 | `orders` | `OrderEvent[]` | 3 条右侧订单状态卡 | 含 `title`、`detail`、`amount`、`badge` |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.68` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.58` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.68`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：左侧客服对话气泡配温润气泡音，右侧连环下单入账配金币提示！
+- **默认推荐混音音量（`sfxVolume`）**：`0.58`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：左侧真水滴气泡问候后，右侧直接收敛到最终入账收款三连流真币鸣响。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `14f` | `0.47s` | 气泡消息弹出 | `msg_bubble` | `0.56` (rate `0.96`) | 顾客发起私聊咨询气泡弹出 |
-| `36f` | `1.20s` | 气泡消息弹出 | `msg_bubble` | `0.58` (rate `1.04`) | 自动秒回并抛出拍单链接 |
-| `44f` | `1.47s` | 清脆通知提示音 | `toast_notify` | `0.52` | 右侧下单通知弹出 |
-| `58f` | `1.93s` | 清脆通知提示音 | `toast_notify` | `0.54` (rate `1.06`) | 自动发码凭证送达 |
-| `82f` | `2.73s` | 到账/金币结算鸣响 | `coin_cash` | `0.7` | 入账收款三连流达成印章 |
+| `14f` | `0.47s` | 温润气泡消息弹出 | `msg_bubble` | `0.48` (rate `0.96`) | 顾客发起私聊咨询气泡弹出 |
+| `36f` | `1.20s` | 温润气泡消息弹出 | `msg_bubble` | `0.5` (rate `1.04`) | 自动秒回并抛出拍单链接 |
+| `58f` | `1.93s` | 现代轻通知提示 | `toast_notify` | `0.46` | 自动发码凭证送达 |
+| `82f` | `2.73s` | 真币碰撞/到账鸣响 | `coin_cash` | `0.62` | 入账收款三连流达成 |
 
 ## 已知坑与避雷
 

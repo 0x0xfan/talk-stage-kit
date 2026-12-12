@@ -37,7 +37,7 @@ demo: demos/echo-blur-bed/index.html
 | `layout` | `'side' \| 'bottom'` | `'side'` | `side` 左文右图 / `bottom` 上图下文 |
 | `theme` | `'darkroom' \| 'paper'` | `'darkroom'` | 暗房深底或纸质浅底主题 |
 | `accentColor` | `string` | `'#FACC15'` | 强调色短杠与暗房高亮 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
 | `sfxVolume` | `number` | `0` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 

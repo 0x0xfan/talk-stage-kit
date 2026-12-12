@@ -10,7 +10,7 @@ name: hazard-redline-board
 代码: template/cards/hazard-redline-board.tsx
 demo: demos/hazard-redline-board/index.html
 一句话: 黄黑斜纹警戒牌重锤压阵，下方 01/02/03 无框大字铁律逐行硬核弹出
-音效: 高危警示双脉冲 + 液压/重磅大字砸落
+音效: 温润双脉冲警示 + 电影沉重落定重击
 ---
 
 ## 意图与适用场景
@@ -39,21 +39,21 @@ demo: demos/hazard-redline-board/index.html
 | `stripeColors` | `["#FACC15", "#18181B"]` | 45° 斜纹警戒框双色（工业黄 + 炭黑） | 锁定高警示辨识度 |
 | `triggerFrames` | `[12, 34, 56]` | 三条红线依次弹出帧号 | 可随口播节奏调整 |
 | `hazardSpring` | `{ damping: 15, stiffness: 185, mass: 0.85 }` | 顶部警戒牌弹入弹簧参数 | 锁定运动命门 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.8` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.7` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.8`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：黄黑警戒牌压阵先出警示脉冲，三条红线铁律逐行硬核砸出。
+- **默认推荐混音音量（`sfxVolume`）**：`0.7`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：警戒牌压阵温润双脉冲告警，三条红线铁律逐行硬核砸出。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `4f` | `0.13s` | 高危警示双脉冲 | `alert_warn` | `0.72` | 黄黑斜纹警戒牌压阵告警 |
-| `14f` | `0.47s` | 液压/重磅大字砸落 | `heavy_press` | `0.68` (rate `0.95`) | 红线铁律 01 硬核弹出 |
-| `36f` | `1.20s` | 液压/重磅大字砸落 | `heavy_press` | `0.68` | 红线铁律 02 硬核弹出 |
-| `58f` | `1.93s` | 液压/重磅大字砸落 | `heavy_press` | `0.68` (rate `1.06`) | 红线铁律 03 硬核弹出 |
+| `4f` | `0.13s` | 温润双脉冲警示 | `alert_warn` | `0.64` | 黄黑斜纹警戒牌压阵告警 |
+| `14f` | `0.47s` | 电影沉重落定重击 | `heavy_press` | `0.6` (rate `0.95`) | 红线铁律 01 硬核弹出 |
+| `36f` | `1.20s` | 电影沉重落定重击 | `heavy_press` | `0.6` | 红线铁律 02 硬核弹出 |
+| `58f` | `1.93s` | 电影沉重落定重击 | `heavy_press` | `0.6` (rate `1.06`) | 红线铁律 03 硬核弹出 |
 
 ## 已知坑与避雷
 

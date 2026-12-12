@@ -11,7 +11,7 @@
 [![License](https://img.shields.io/badge/License-MIT-15803D?style=for-the-badge)](LICENSE)
 
 **面向无人出镜与口播商业拆解视频的全屏舞台组件库 & Agent Skill**  
-**11 大品类 · 6 种画风材质 · 200 张实战动效配方卡 · 29 种情境音效帧级同步（含克制留白）· 离线可试听交互画廊 + 自包含 Remotion TSX**
+**11 大品类 · 6 种画风材质 · 200 张实战动效配方卡 · 31 种实录 Foley 情境音效帧级同步（含 12 套克制留白）· 离线可试听交互画廊 + 自包含 Remotion TSX**
 
 🚀 **[点击在线体验 200 张动效交互画廊（GitHub Pages）→](https://0x0xfan.github.io/talk-stage-kit/)**
 
@@ -94,7 +94,7 @@
   - **暗房光学流（Darkroom Cinema）**：微颗粒暗角 + 3D 透视平面 + 金属光学放大镜 + 斜切光刃转场，适合强情绪、强视觉冲击的商业观察与开场钩子。
 - **零构建离线交互画廊（[`gallery/index.html`](gallery/index.html)）**
   - 已部署至 [GitHub Pages 在线画廊](https://0x0xfan.github.io/talk-stage-kit/)，也支持本地双击 HTML（`file://` 协议零跨域报错）。
-  - 按 **11 大品类 × 6 种画风材质**（科技界面 / 数据图表 / 实体纸媒 / 人物群像 / 工业原理 / 电影叙事）交叉过滤、关键词/音效检索、实时调节倍速、**点击卡片即可开启情境拟音试听**（29 种高质感程序化无损拟音 + `assets/sfx/*.wav` 离线资源包，支持弹窗音量滑块与重播对轴）、一键查看并复制对应 Remotion TSX 源码（支持 `muted` / `sfxVolume` / `sfxOverrides` 一键控音）。
+  - 按 **11 大品类 × 6 种画风材质**（科技界面 / 数据图表 / 实体纸媒 / 人物群像 / 工业原理 / 电影叙事）交叉过滤、关键词/音效检索、实时调节倍速、**点击卡片即可开启情境拟音试听**（31 种 44.1kHz 实录 Foley + 物理建模无损拟音 + `assets/sfx/*.wav` 离线资源包，支持弹窗音量滑块与重播对轴）、一键查看并复制对应 Remotion TSX 源码（支持 `muted` / `sfxVolume` / `sfxOverrides` 一键控音）。
 - **专治无人出镜（Faceless）长视频审美疲劳**：
   - 除了全套科技 UI 与数据算账舞台，新增 **纸媒桌面 / 人物博弈 / 机械原理 / 地理版图 / 电影叙事** 五大破圈赛道，让无真人出镜的长片实现“上一秒侦探软木板、下一秒工程蓝图与地理航线、关键转折切换 2.39:1 电影黑幕”的纪录片级视觉调度。
 - **即插即用的 AI Agent Skill（[`SKILL.md`](SKILL.md)）**

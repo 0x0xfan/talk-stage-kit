@@ -10,7 +10,7 @@ name: phone-stack-showcase
 代码: template/cards/phone-stack-showcase.tsx
 demo: demos/phone-stack-showcase/index.html
 一句话: 三部竖屏真机框以 3D 透视错落叠放排开，依次推至正中放大高亮并配框外短注，专门对照买家端、卖家端与货源端差价
-音效: 清脆通知提示音 + 幕门滑开/甩镜气浪 + 到账/金币结算鸣响
+音效: 干脆电影风切/甩镜 + 真币碰撞/到账鸣响
 ---
 
 ## 意图与适用场景
@@ -35,20 +35,19 @@ demo: demos/phone-stack-showcase/index.html
 | `phones` | `PhoneStackItem[]` | 买家/卖家/货源三端 | 3 端配置（`role`、`caption`、`src`、`fallbackPrice`） |
 | `theme` | `'paper' \| 'darkroom'` | `'paper'` | 纸质感或暗房深底 |
 | `accentColor` | `string` | `'#C83E2B'` | 居中真机边框与角标强调色 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.68` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.6` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.68`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：三部手机 3D 切换推中聚焦时配干脆滑风与提示音，呼应三端差价对比。
+- **默认推荐混音音量（`sfxVolume`）**：`0.6`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：去掉 6f 过早开场音，精准在 50f、100f 两台真机推中切换时配风切与差价揭示音。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `6f` | `0.20s` | 清脆通知提示音 | `toast_notify` | `0.48` | 买家端手机推至前景聚焦 |
-| `50f` | `1.67s` | 幕门滑开/甩镜气浪 | `curtain_whoosh` | `0.54` | 3D 轮切至卖家端手机聚焦 |
-| `100f` | `3.33s` | 到账/金币结算鸣响 | `coin_cash` | `0.68` | 轮切至货源端手机亮出底价差 |
+| `50f` | `1.67s` | 干脆电影风切/甩镜 | `curtain_whoosh` | `0.48` | 3D 轮切至卖家端手机聚焦 |
+| `100f` | `3.33s` | 真币碰撞/到账鸣响 | `coin_cash` | `0.6` | 轮切至货源端手机亮出底价差 |
 
 ## 已知坑与避雷
 

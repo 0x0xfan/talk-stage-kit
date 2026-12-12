@@ -10,7 +10,7 @@ name: card-fan-spread
 代码: template/cards/card-fan-spread.tsx
 demo: demos/card-fan-spread/index.html
 一句话: 叠成一沓的案例卡片像扑克一样扇形弹开，随后目标卡片上浮居中高亮给出短结论
-音效: 纸页翻动/档案抽出 + 清脆通知提示音
+音效: 真实纸页翻动抽出 + 现代轻通知提示
 ---
 
 ## 意图与适用场景
@@ -36,19 +36,19 @@ demo: demos/card-fan-spread/index.html
 | `highlightIndex` | `number` | `2` | 扇开后重点抽出高亮的卡片索引 |
 | `theme` | `'paper' \| 'darkroom'` | `'paper'` | 暖纸感或暗房深底 |
 | `accentColor` | `string` | `'#C83E2B'` | 高亮描边与标签色 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.64` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.56` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.64`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：扑克叠放卡片扇形摊开配干脆纸牌摊开声，目标卡抽出高亮轻提示。
+- **默认推荐混音音量（`sfxVolume`）**：`0.56`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：叠放卡片扇形摊开配真纸牌滑开声，目标卡抽出高亮轻提示（对齐 4.5s Demo）。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `22f` | `0.73s` | 纸页翻动/档案抽出 | `paper_rustle` | `0.6` | 叠放案例卡片扑克般扇形弹开 |
-| `65f` | `2.17s` | 清脆通知提示音 | `toast_notify` | `0.6` | 目标案例卡片上浮居中高亮 |
+| `22f` | `0.73s` | 真实纸页翻动抽出 | `paper_rustle` | `0.54` | 叠放案例卡片扑克般扇形弹开 |
+| `65f` | `2.17s` | 现代轻通知提示 | `toast_notify` | `0.54` | 目标案例卡片上浮居中高亮 |
 
 ## 已知坑与避雷
 

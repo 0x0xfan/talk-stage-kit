@@ -10,7 +10,7 @@ name: neon-marquee-ribbon
 代码: template/cards/neon-marquee-ribbon.tsx
 demo: demos/neon-marquee-ribbon/index.html
 一句话: 上下两条微倾高对比跑马灯文字带反向匀速滚过，正中独立黑金主卡片猛然弹出定格核心金句
-音效: 幕门滑开/甩镜气浪 + 液压/重磅大字砸落
+音效: 干脆电影风切/甩镜 + 电影沉重落定重击
 ---
 
 ## 意图与适用场景
@@ -35,19 +35,19 @@ demo: demos/neon-marquee-ribbon/index.html
 | `ribbonBottom` | `string` | `'不做低价内卷 · 拒绝重资产 · 放大结构优势'` | 下跑马灯循环串 |
 | `heroTitle` | `string` | `'用系统代替人力，才是唯一解法'` | 中央主卡大字 |
 | `heroSub` | `string` | `'标准化程度越高，你的时间越值钱'` | 中央副标 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.74` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.66` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.74`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：双轨跑马灯滑出铺垫气场，正中黑金主卡片猛然弹出砸下定音！
+- **默认推荐混音音量（`sfxVolume`）**：`0.66`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：双轨跑马灯滑入铺势，正中黑金主卡片猛然弹出砸下定音！
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `4f` | `0.13s` | 幕门滑开/甩镜气浪 | `curtain_whoosh` | `0.56` | 上下双轨跑马灯斜角高速滑入 |
-| `15f` | `0.50s` | 液压/重磅大字砸落 | `heavy_press` | `0.8` | 正中黑金主卡片猛然弹出定格金句 |
+| `4f` | `0.13s` | 干脆电影风切/甩镜 | `curtain_whoosh` | `0.5` | 上下双轨跑马灯斜角高速滑入 |
+| `15f` | `0.50s` | 电影沉重落定重击 | `heavy_press` | `0.72` | 正中黑金主卡片猛然弹出定格金句 |
 
 ## 已知坑与避雷
 

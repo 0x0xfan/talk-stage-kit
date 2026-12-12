@@ -10,7 +10,7 @@ name: compound-snowball-curve
 代码: template/cards/compound-snowball-curve.tsx
 demo: demos/compound-snowball-curve/index.html
 一句话: 灰线苦力线性收入与橙金复利指数曲线同框赛跑，第 3 月交叉拐点后指数线一飞冲天拉出 6.4 倍剪刀差
-音效: 曲线/仪表飙升滑音 + 清脆通知提示音 + 到账/金币结算鸣响
+音效: 现代轻通知提示 + 真币碰撞/到账鸣响
 ---
 
 ## 意图与适用场景
@@ -35,20 +35,19 @@ demo: demos/compound-snowball-curve/index.html
 | `linearLabel` | `string` | `'线性体力模式（无复购）'` | 灰色直线图例 |
 | `compoundLabel` | `string` | `'复利滚雪球模式（45% 复购）'` | 金色指数图例 |
 | `gapBadge` | `string` | `'第 12 月差距 6.4×'` | 右侧倍数差标签 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.7` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.6` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.7`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：指数曲线上升配滑升音效，交叉反超拐点与 6.4 倍剪刀差重点点亮。
+- **默认推荐混音音量（`sfxVolume`）**：`0.6`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：指数曲线反超拐点给轻提示，末尾 6.4 倍剪刀差重磅亮出。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `16f` | `0.53s` | 曲线/仪表飙升滑音 | `meter_rise` | `0.46` | 线性与复利曲线同步起跑 |
-| `42f` | `1.40s` | 清脆通知提示音 | `toast_notify` | `0.56` | 第 3 月交叉拐点反超瞬间 |
-| `78f` | `2.60s` | 到账/金币结算鸣响 | `coin_cash` | `0.72` | 指数一飞冲天拉出 6.4 倍剪刀差 |
+| `42f` | `1.40s` | 现代轻通知提示 | `toast_notify` | `0.48` | 第 3 月交叉拐点反超瞬间 |
+| `78f` | `2.60s` | 真币碰撞/到账鸣响 | `coin_cash` | `0.64` | 指数一飞冲天拉出 6.4 倍剪刀差 |
 
 ## 已知坑与避雷
 

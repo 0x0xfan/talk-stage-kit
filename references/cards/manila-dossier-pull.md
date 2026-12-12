@@ -11,7 +11,7 @@ name: manila-dossier-pull
 代码: template/cards/manila-dossier-pull.tsx
 demo: demos/manila-dossier-pull/index.html
 一句话: 牛皮纸档案袋绕线绳扣解开并掀盖，内部打印报告平稳抽出，高亮红框与机密印章定格核实真相
-音效: 纸页翻动/档案抽出 + 马克笔/荧光涂抹运笔 + 实体印章重砸落印
+音效: 真实纸页翻动抽出 + 马克笔/粉笔运笔摩擦 + 实体印章/订书重砸
 ---
 
 ## 意图与适用场景
@@ -37,20 +37,20 @@ demo: demos/manila-dossier-pull/index.html
 | `docTitle` | `string` | `'行业毛利真实流向核查单'` | 抽出纸页标题 |
 | `rows` | `DossierRow[]` | 3 行核心数据条目 | `highlight: true` 行自动荧光亮底 |
 | `stampText` | `string` | `'内部底牌'` | 红色印章文字 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.74` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.64` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.74`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：牛皮纸档案袋抽页滑出配纸张摩擦，荧光划重与红色机密章重砸收尾！
+- **默认推荐混音音量（`sfxVolume`）**：`0.64`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：牛皮纸档案袋抽页真纸声 + 荧光划重粉笔运笔 + 机密红章重砸！
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `26f` | `0.87s` | 纸页翻动/档案抽出 | `paper_rustle` | `0.66` | 牛皮纸档案袋解扣平稳抽出打印报告 |
-| `66f` | `2.20s` | 马克笔/荧光涂抹运笔 | `pen_scribble` | `0.54` | 高亮红框荧光扫出关键数据 |
-| `84f` | `2.80s` | 实体印章重砸落印 | `stamp_thud` | `0.84` | 机密核实印章重砸报告定格 |
+| `26f` | `0.87s` | 真实纸页翻动抽出 | `paper_rustle` | `0.58` | 牛皮纸档案袋解扣平稳抽出打印报告 |
+| `66f` | `2.20s` | 马克笔/粉笔运笔摩擦 | `pen_scribble` | `0.48` | 高亮红框荧光扫出关键数据 |
+| `84f` | `2.80s` | 实体印章/订书重砸 | `stamp_thud` | `0.74` | 机密核实印章重砸报告定格 |
 
 ## 已知坑与避雷
 

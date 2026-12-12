@@ -10,7 +10,7 @@ name: cashflow-ledger-loop
 代码: template/cards/cashflow-ledger-loop.tsx
 demo: demos/cashflow-ledger-loop/index.html
 一句话: 买家实付入池后按真实比例流向成本与抽佣并沉淀出高亮净现金流，底部虚线回流箭形成完整商业资金闭环
-音效: 飞线/数据脉冲汇聚 + 数字跳动计数 + 到账/金币结算鸣响
+音效: 科技滑流脉冲 + 真币碰撞/到账鸣响
 ---
 
 ## 意图与适用场景
@@ -35,22 +35,20 @@ demo: demos/cashflow-ledger-loop/index.html
 | `inflow` | `{ label: string; amount: string }` | 左侧入账池 | 总收款额 |
 | `outflows` | `CashOutflow[]` | 3 条右侧分账通道 | 含 `label`、`amount`、`pct`、`isNet` |
 | `loopNote` | `string` | `'30% 净利自动回流再投 · 账期 1.2 天'` | 底部闭环回流说明 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.66` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.58` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.66`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：入池分账与现金流回流闭环配数字流动感与清晰到账音。
+- **默认推荐混音音量（`sfxVolume`）**：`0.58`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：聚焦分账入池流动与底部回流闭环到账鸣响，去冗余碎点。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `18f` | `0.60s` | 飞线/数据脉冲汇聚 | `data_flow` | `0.48` | 买家实付总流水入分账池 |
-| `40f` | `1.33s` | 数字跳动计数 | `num_tick` | `0.42` (rate `0.96`) | 成本与抽佣分流拆解 |
-| `52f` | `1.73s` | 数字跳动计数 | `num_tick` | `0.44` (rate `1.04`) | 净现金流通道分流落定 |
-| `76f` | `2.53s` | 飞线/数据脉冲汇聚 | `data_flow` | `0.5` (rate `1.08`) | 底部回流箭启动闭环 |
-| `88f` | `2.93s` | 到账/金币结算鸣响 | `coin_cash` | `0.68` | 净现金流闭环徽章亮起 |
+| `18f` | `0.60s` | 科技滑流脉冲 | `data_flow` | `0.44` | 买家实付总流水入分账池 |
+| `76f` | `2.53s` | 科技滑流脉冲 | `data_flow` | `0.46` (rate `1.06`) | 底部回流箭启动闭环 |
+| `88f` | `2.93s` | 真币碰撞/到账鸣响 | `coin_cash` | `0.62` | 净现金流闭环徽章亮起 |
 
 ## 已知坑与避雷
 

@@ -10,7 +10,7 @@ name: stamp-verdict-seal
 代码: template/cards/stamp-verdict-seal.tsx
 demo: demos/stamp-verdict-seal/index.html
 一句话: 简练审查结论单据铺开逐行读完后，一枚带双线边框与轻微压痕的巨大实体印章从高空 Z 轴重砸落印一锤定音
-音效: 纸页翻动/档案抽出 + 实体印章重砸落印
+音效: 真实纸页翻动抽出 + 实体印章/订书重砸
 ---
 
 ## 意图与适用场景
@@ -35,21 +35,19 @@ demo: demos/stamp-verdict-seal/index.html
 | `evidence` | `string[]` | 3 条评估依据 | 支撑最终结论的短句 |
 | `verdict` | `'pass' \| 'reject'` | `'reject'` | 绿色「实测可行」或朱红「直接避雷」 |
 | `stampText` | `string` | `'直接避雷'` | 实体印章核心大字（4字最佳） |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.84` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.74` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.84`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：审查单据逐条轻点核对后，巨大红蓝实体印章高空重砸震纸一锤定音！
+- **默认推荐混音音量（`sfxVolume`）**：`0.74`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：简化依据行杂音仅留 1 声展纸，59f 巨大实体印章高空重砸纸面一锤定音！
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `16f` | `0.53s` | 纸页翻动/档案抽出 | `paper_rustle` | `0.34` (rate `0.96`) | 审查依据第 1 行铺开审阅 |
-| `27f` | `0.90s` | 纸页翻动/档案抽出 | `paper_rustle` | `0.34` | 审查依据第 2 行铺开审阅 |
-| `38f` | `1.27s` | 纸页翻动/档案抽出 | `paper_rustle` | `0.34` (rate `1.04`) | 审查依据第 3 行铺开审阅 |
-| `59f` | `1.97s` | 实体印章重砸落印 | `stamp_thud` | `0.92` | 巨大实体印章重砸纸面一锤定音 |
+| `16f` | `0.53s` | 真实纸页翻动抽出 | `paper_rustle` | `0.36` | 审查评估单铺开就位 |
+| `59f` | `1.97s` | 实体印章/订书重砸 | `stamp_thud` | `0.84` | 巨大实体印章重砸纸面一锤定音 |
 
 ## 已知坑与避雷
 

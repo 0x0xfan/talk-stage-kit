@@ -10,7 +10,7 @@ name: battery-drain-meter
 代码: template/cards/battery-drain-meter.tsx
 demo: demos/battery-drain-meter/index.html
 一句话: 左右两枚拟真电池格同步动态充放电，人工苦力模式电量狂掉至 12% 泛红告急，自动化模式稳留 92% 满格绿电
-音效: 数字跳动计数 + 高危警示双脉冲 + 校验打勾完成音
+音效: 温润双脉冲警示 + 柔和完成确认音
 ---
 
 ## 意图与适用场景
@@ -34,20 +34,19 @@ demo: demos/battery-drain-meter/index.html
 | `title` | `string` | `'同样干副业，为什么有人三天放弃，有人稳跑一整年？'` | 顶部主标题 |
 | `leftMode` | `BatteryMode` | `{ label: '纯人工手动模式', pct: 12, note: '半夜盯消息 · 精力耗光' }` | 左侧高耗模式 |
 | `rightMode` | `BatteryMode` | `{ label: 'API 自动履约模式', pct: 92, note: '日均仅看 10 分钟' }` | 右侧省力模式 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.68` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.6` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.68`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：左侧苦力电量跌破 12% 泛红触发低电警报，右侧稳留 92% 绿电确认。
+- **默认推荐混音音量（`sfxVolume`）**：`0.6`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：砍掉电量数字碎响，保留 12% 泛红告急与 92% 满格绿电两处核心状态对比。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `22f` | `0.73s` | 数字跳动计数 | `num_tick` | `0.36` | 双电池动态充放电数值跳动 |
-| `52f` | `1.73s` | 高危警示双脉冲 | `alert_warn` | `0.66` | 人工模式电量跌至 12% 泛红告急 |
-| `72f` | `2.40s` | 校验打勾完成音 | `check_ok` | `0.64` | 自动化模式稳留 92% 满格绿电结论 |
+| `52f` | `1.73s` | 温润双脉冲警示 | `alert_warn` | `0.58` | 人工模式电量跌至 12% 泛红告急 |
+| `72f` | `2.40s` | 柔和完成确认音 | `check_ok` | `0.56` | 自动化模式稳留 92% 满格绿电结论 |
 
 ## 已知坑与避雷
 

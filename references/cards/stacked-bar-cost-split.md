@@ -10,7 +10,7 @@ name: stacked-bar-cost-split
 代码: template/cards/stacked-bar-cost-split.tsx
 demo: demos/stacked-bar-cost-split/index.html
 一句话: 传统实体店、常规铺货、轻量自动化三根 100% 堆叠柱分层长出，顶部纯利润色块一目了然拉开 4 倍差距
-音效: 数字跳动计数 + 到账/金币结算鸣响
+音效: 真币碰撞/到账鸣响
 ---
 
 ## 意图与适用场景
@@ -33,21 +33,18 @@ demo: demos/stacked-bar-cost-split/index.html
 | :--- | :--- | :--- | :--- |
 | `title` | `string` | `'同样卖 100 块，三种模式真正装进口袋剩多少？'` | 顶部主标题 |
 | `columns` | `StackedCol[]` | 3 根堆叠柱配置 | 含 `name`、`segments`、`hero` |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.64` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.56` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.64`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：三根 100% 堆叠柱依次长出，顶部纯利色块封顶亮起。
+- **默认推荐混音音量（`sfxVolume`）**：`0.56`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：仅保留顶部纯利色块高光封顶对比这一声金钱提示，保持数据读取清爽。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `16f` | `0.53s` | 数字跳动计数 | `num_tick` | `0.42` (rate `0.92`) | 传统实体店成本堆叠柱生长 |
-| `28f` | `0.93s` | 数字跳动计数 | `num_tick` | `0.44` | 常规铺货成本堆叠柱生长 |
-| `40f` | `1.33s` | 数字跳动计数 | `num_tick` | `0.48` (rate `1.08`) | 轻量自动化堆叠柱生长 |
-| `72f` | `2.40s` | 到账/金币结算鸣响 | `coin_cash` | `0.66` | 顶部纯利色块高光封顶对比 |
+| `72f` | `2.40s` | 真币碰撞/到账鸣响 | `coin_cash` | `0.6` | 顶部纯利色块高光封顶对比 |
 
 ## 已知坑与避雷
 

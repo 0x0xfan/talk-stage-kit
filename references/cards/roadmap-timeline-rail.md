@@ -10,7 +10,7 @@ name: roadmap-timeline-rail
 代码: template/cards/roadmap-timeline-rail.tsx
 demo: demos/roadmap-timeline-rail/index.html
 一句话: 水平时间轨道从左向右推进发光进度条，依次点亮上下错落的 4 个里程碑节点与核心产物签
-音效: 飞线/数据脉冲汇聚 + 校验打勾完成音
+音效: 科技滑流脉冲 + 柔和完成确认音
 ---
 
 ## 意图与适用场景
@@ -34,22 +34,19 @@ demo: demos/roadmap-timeline-rail/index.html
 | `title` | `string` | `'从冷启动到稳定盈利的四步时间轴'` | 顶部标题 |
 | `milestones` | `RoadmapMilestone[]` | 4 个里程碑 | 含 `time`、`title`、`detail`、`highlight` |
 | `accentColor` | `string` | `'#2563EB'` | 轨道推进色 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.64` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.54` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.64`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：轨道推进平滑无噪，四个里程碑按时间点轻点亮起。
+- **默认推荐混音音量（`sfxVolume`）**：`0.54`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：仅在轨道推进与终点里程碑落定时给轻量确认，避免一路滴答。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `16f` | `0.53s` | 飞线/数据脉冲汇聚 | `data_flow` | `0.44` | 水平发光进度条启动推进 |
-| `26f` | `0.87s` | 校验打勾完成音 | `check_ok` | `0.48` (rate `0.94`) | 第 1 阶段里程碑节点点亮 |
-| `44f` | `1.47s` | 校验打勾完成音 | `check_ok` | `0.48` (rate `0.98`) | 第 2 阶段里程碑节点点亮 |
-| `62f` | `2.07s` | 校验打勾完成音 | `check_ok` | `0.48` (rate `1.03`) | 第 3 阶段里程碑节点点亮 |
-| `80f` | `2.67s` | 校验打勾完成音 | `check_ok` | `0.48` (rate `1.08`) | 第 4 阶段里程碑节点点亮 |
+| `16f` | `0.53s` | 科技滑流脉冲 | `data_flow` | `0.42` | 水平发光进度条启动推进 |
+| `80f` | `2.67s` | 柔和完成确认音 | `check_ok` | `0.56` | 第 4 阶段核心里程碑落地收束 |
 
 ## 已知坑与避雷
 

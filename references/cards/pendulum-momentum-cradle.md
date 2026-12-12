@@ -11,7 +11,7 @@ name: pendulum-momentum-cradle
 代码: template/cards/pendulum-momentum-cradle.tsx
 demo: demos/pendulum-momentum-cradle/index.html
 一句话: 金属架下五颗钢球物理摆动碰撞，左侧拉起「首因动作」一撞穿透静止中球把末端结果球高高撞飞
-音效: 幕门滑开/甩镜气浪 + 齿轮棘轮/钢珠机械卡扣 + 校验打勾完成音
+音效: 金属齿轮棘轮卡锁 + 柔和完成确认音
 ---
 
 ## 意图与适用场景
@@ -36,20 +36,19 @@ demo: demos/pendulum-momentum-cradle/index.html
 | `title` | `string` | `'做对第一推力，势能会无损传导到最后一个增长结果'` | 顶部标题 |
 | `leftTag` | `string` | `'前置关键动作（改写开头 3 秒）'` | 左侧拉起球标注 |
 | `rightTag` | `string` | `'末端爆发结果（完播率跳涨 3 倍）'` | 右侧飞起球标注 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.74` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.66` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.74`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：牛顿摆钢球在中心撞击帧（f59）配清脆刚性钢球撞击声，末端弹起传导势能！
+- **默认推荐混音音量（`sfxVolume`）**：`0.66`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：聚焦 59f 钢球刚性碰撞穿透中球这一记核心金属撞击与末端定格！
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `40f` | `1.33s` | 幕门滑开/甩镜气浪 | `curtain_whoosh` | `0.36` | 左侧首因钢球释放下摆 |
-| `59f` | `1.97s` | 齿轮棘轮/钢珠机械卡扣 | `gear_ratchet` | `0.86` (rate `0.88`) | 钢球刚性碰撞穿透中球传导势能 |
-| `86f` | `2.87s` | 校验打勾完成音 | `check_ok` | `0.62` | 末端结果球高高撞飞结论定格 |
+| `59f` | `1.97s` | 金属齿轮棘轮卡锁 | `gear_ratchet` | `0.78` (rate `0.88`) | 钢球刚性碰撞穿透中球传导势能 |
+| `86f` | `2.87s` | 柔和完成确认音 | `check_ok` | `0.54` | 末端结果球高高撞飞结论定格 |
 
 ## 已知坑与避雷
 

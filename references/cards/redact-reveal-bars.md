@@ -10,7 +10,7 @@ name: redact-reveal-bars
 代码: template/cards/redact-reveal-bars.tsx
 demo: demos/redact-reveal-bars/index.html
 一句话: 档案卡片上两到五条黑色机密遮挡条依次向右唰地收缩拉开，逐句露底价、复购率或行业内幕词
-音效: 锯齿撕纸/揭条拉响 + 到账/金币结算鸣响
+音效: 锐利锯齿撕纸声 + 真币碰撞/到账鸣响
 ---
 
 ## 意图与适用场景
@@ -35,20 +35,20 @@ demo: demos/redact-reveal-bars/index.html
 | `headline` | `string` | `'撕开行业隐瞒的三条…'` | 卡片顶部小标题 |
 | `theme` | `'paper' \| 'darkroom'` | `'paper'` | 纸质档案或暗房深底主题 |
 | `accentColor` | `string` | `'#C83E2B'` | 解密关键词强调色与高亮底色 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.68` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.6` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.68`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：黑色机密遮挡条依次向右拉开解密，使用干脆纸条撕拉声！
+- **默认推荐混音音量（`sfxVolume`）**：`0.6`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：机密黑条向右拉开配锐利撕纸声，末条底价机密揭晓。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `24f` | `0.80s` | 锯齿撕纸/揭条拉响 | `paper_tear` | `0.56` (rate `0.96`) | 第 1 条机密黑条拉开解密 |
-| `52f` | `1.73s` | 锯齿撕纸/揭条拉响 | `paper_tear` | `0.6` (rate `1.03`) | 第 2 条机密黑条拉开解密 |
-| `80f` | `2.67s` | 到账/金币结算鸣响 | `coin_cash` | `0.68` | 末条底价机密全面揭晓 |
+| `24f` | `0.80s` | 锐利锯齿撕纸声 | `paper_tear` | `0.48` (rate `0.96`) | 第 1 条机密黑条拉开解密 |
+| `52f` | `1.73s` | 锐利锯齿撕纸声 | `paper_tear` | `0.52` (rate `1.03`) | 第 2 条机密黑条拉开解密 |
+| `80f` | `2.67s` | 真币碰撞/到账鸣响 | `coin_cash` | `0.58` | 末条底价机密全面揭晓 |
 
 ## 已知坑与避雷
 

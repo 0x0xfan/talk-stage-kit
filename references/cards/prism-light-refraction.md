@@ -11,7 +11,7 @@ name: prism-light-refraction
 代码: template/cards/prism-light-refraction.tsx
 demo: demos/prism-light-refraction/index.html
 一句话: 左侧纯白宽光束射入半透明光学三棱镜，经物理折射精准色散为四道独立光谱丝带各自匹配变现产品层
-音效: X光/激光透视扫描 + 飞线/数据脉冲汇聚 + 校验打勾完成音
+音效: 科技滑流脉冲 + 水晶通透高光揭晓
 ---
 
 ## 意图与适用场景
@@ -36,20 +36,19 @@ demo: demos/prism-light-refraction/index.html
 | `title` | `string` | `'一束光进三棱镜能分出七色，同一波流量也能拆出四层利润'` | 顶部标题 |
 | `inputBeamLabel` | `string` | `'同源初始流量池'` | 左侧入射光线标签 |
 | `outputs` | 4 个折射变现层 | 引流/日常/高毛利/定制层 | 右侧光谱接驳卡 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.66` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.58` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.66`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：白光射入三棱镜经物理色散为四道光谱丝带，充满透明光学流动质感。
+- **默认推荐混音音量（`sfxVolume`）**：`0.58`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：白光射入三棱镜与折射色散成四道光谱丝带，干净通透两拍。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `14f` | `0.47s` | X光/激光透视扫描 | `scan_laser` | `0.46` | 纯白宽光束射入光学三棱镜 |
-| `42f` | `1.40s` | 飞线/数据脉冲汇聚 | `data_flow` | `0.58` | 经三棱镜折射色散为四道独立光谱 |
-| `78f` | `2.60s` | 校验打勾完成音 | `check_ok` | `0.6` | 四道变现产品层匹配落定 |
+| `42f` | `1.40s` | 科技滑流脉冲 | `data_flow` | `0.5` | 经三棱镜折射色散为四道独立光谱 |
+| `78f` | `2.60s` | 水晶通透高光揭晓 | `reveal_chime` | `0.54` | 四道变现产品层匹配落定 |
 
 ## 已知坑与避雷
 

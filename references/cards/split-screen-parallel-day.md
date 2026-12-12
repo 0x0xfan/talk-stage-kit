@@ -11,7 +11,7 @@ name: split-screen-parallel-day
 代码: template/cards/split-screen-parallel-day.tsx
 demo: demos/split-screen-parallel-day/index.html
 一句话: 屏幕中央垂直时间滑块同步走过早中晚三大时刻，左右双屏平行上演「人工苦熬」与「自动化复利」的截然命运
-音效: 数字跳动计数 + 校验打勾完成音
+音效: 数字跳动微点 + 柔和完成确认音
 ---
 
 ## 意图与适用场景
@@ -35,20 +35,19 @@ demo: demos/split-screen-parallel-day/index.html
 | `title` | `string` | `'同样的 24 小时：左屏越干越累，右屏自动滚大收益'` | 顶部标题 |
 | `leftEvents` | 3 幕平行对比 | 早/中/晚苦干状态 | 左栏状态序列 |
 | `rightEvents` | 3 幕平行对比 | 早/中/晚自动运转状态 | 右栏状态序列 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.62` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.54` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.62`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：早中晚三大时刻垂直时间滑块推进，轻快刻度报时区分左右截然命运。
+- **默认推荐混音音量（`sfxVolume`）**：`0.54`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：早中晚三大时刻推进，仅保留关键早午分化点与晚间平行结局定格。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `18f` | `0.60s` | 数字跳动计数 | `num_tick` | `0.46` (rate `0.95`) | 清晨时刻双屏对比展开 |
-| `46f` | `1.53s` | 数字跳动计数 | `num_tick` | `0.5` (rate `1.02`) | 午间时刻平行分化加大 |
-| `74f` | `2.47s` | 校验打勾完成音 | `check_ok` | `0.62` | 晚间复利收网平行结局定格 |
+| `18f` | `0.60s` | 数字跳动微点 | `num_tick` | `0.4` (rate `0.95`) | 清晨时刻双屏对比展开 |
+| `74f` | `2.47s` | 柔和完成确认音 | `check_ok` | `0.54` | 晚间复利收网平行结局定格 |
 
 ## 已知坑与避雷
 

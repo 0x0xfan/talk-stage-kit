@@ -10,7 +10,7 @@ name: paper-tear-split
 代码: template/cards/paper-tear-split.tsx
 demo: demos/paper-tear-split/index.html
 一句话: 上层包装话术纸面先蓄力微震，随锯齿撕裂线从顶到底劈开并向两侧 3D 翻卷飞出，露出底层真相
-音效: 锯齿撕纸/揭条拉响 + 到账/金币结算鸣响
+音效: 锐利锯齿撕纸声 + 真币碰撞/到账鸣响
 ---
 
 ## 意图与适用场景
@@ -36,19 +36,19 @@ demo: demos/paper-tear-split/index.html
 | `roughness` | `number` | `0.58` | 锯齿撕裂纤维粗糙度（`0..1`） |
 | `theme` | `'paper' \| 'darkroom'` | `'paper'` | 表层默认纸质白底 |
 | `accentColor` | `string` | `'#C83E2B'` | 表层强调色与底牌描边 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.8` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.72` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.8`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：表层纸面锯齿撕裂瞬间释放真实撕纸声，露出底层真相可配轻定音。
+- **默认推荐混音音量（`sfxVolume`）**：`0.72`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：表层纸面锯齿撕裂瞬间释放真实锐利撕纸声，露出底层底价给真币揭示音。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `47f` | `1.57s` | 锯齿撕纸/揭条拉响 | `paper_tear` | `0.86` | 表层话术纸面沿锯齿劈开翻卷撕裂 |
-| `68f` | `2.27s` | 到账/金币结算鸣响 | `coin_cash` | `0.64` | 底层真实底牌彻底露出定格 |
+| `47f` | `1.57s` | 锐利锯齿撕纸声 | `paper_tear` | `0.78` | 表层话术纸面沿锯齿劈开翻卷撕裂 |
+| `68f` | `2.27s` | 真币碰撞/到账鸣响 | `coin_cash` | `0.58` | 底层真实底价彻底露出定格 |
 
 ## 已知坑与避雷
 

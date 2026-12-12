@@ -10,7 +10,7 @@ name: depth-blur-rack-shelf
 代码: template/cards/depth-blur-rack-shelf.tsx
 demo: demos/depth-blur-rack-shelf/index.html
 一句话: 前中远三层空间展架沿 Z 轴纵向排开，虚拟镜头推穿前层虚化表面卖点，定格中景锐利核心系统卡
-音效: 幕门滑开/甩镜气浪 + 相机快门/光圈咔嚓
+音效: 干脆电影风切/甩镜 + 机械快门/光圈咔嚓
 ---
 
 ## 意图与适用场景
@@ -32,19 +32,19 @@ demo: demos/depth-blur-rack-shelf/index.html
 | 参数名 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
 | `layers` | `DepthLayer[]` | 3 个纵深层级卡 | 含 `depthLabel`、`title`、`metric`、`note`、`color` |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.64` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.56` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.64`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：三层纵深展架穿层推镜，每次穿层用柔顺换焦声，定格中景锐利核心卡。
+- **默认推荐混音音量（`sfxVolume`）**：`0.56`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：穿层推镜柔顺风切 + 58f 锁定中景核心系统卡快门。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `26f` | `0.87s` | 幕门滑开/甩镜气浪 | `curtain_whoosh` | `0.48` | 镜头推穿第 1 层虚化表面卖点 |
-| `58f` | `1.93s` | 相机快门/光圈咔嚓 | `shutter_snap` | `0.6` | 镜头定格中景锐利核心系统卡 |
+| `26f` | `0.87s` | 干脆电影风切/甩镜 | `curtain_whoosh` | `0.44` | 镜头推穿第 1 层虚化表面卖点 |
+| `58f` | `1.93s` | 机械快门/光圈咔嚓 | `shutter_snap` | `0.54` | 镜头定格中景锐利核心系统卡 |
 
 ## 已知坑与避雷
 

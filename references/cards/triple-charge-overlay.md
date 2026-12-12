@@ -10,7 +10,7 @@ name: triple-charge-overlay
 代码: template/cards/triple-charge-overlay.tsx
 demo: demos/triple-charge-overlay/index.html
 一句话: 保留底层微网格/内容连续性的柔焦暗底之上弹出居中磨砂白卡，拟真光标依次点亮三连并长按蓄力爆散粒子
-音效: 鼠标微动点选 + 曲线/仪表飙升滑音 + 到账/金币结算鸣响
+音效: 鼠标点击勾选 + 真币碰撞/到账鸣响 + 科技上扬蓄能提示
 ---
 
 ## 意图与适用场景
@@ -45,21 +45,21 @@ demo: demos/triple-charge-overlay/index.html
 | `tripleFrame` | `number` | `58` | 开始长按「一键三连」的局部帧号 |
 | `chargeEndFrame` | `number` | `88` | 蓄力环满格爆散粒子的局部帧号 |
 | `fadeOutTail` | `boolean` | `true` | 末尾最后 10 帧是否平滑淡出收场 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.66` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.58` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.66`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：还原经典三连手感：光标依次点亮点赞/投币/收藏三键，长按蓄力爆散粒子！
+- **默认推荐混音音量（`sfxVolume`）**：`0.58`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：还原经典三连：点亮、投币（coin_cash）、蓄力满格三连粒子爆散（reveal_chime）！
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `12f` | `0.40s` | 鼠标微动点选 | `mouse_click` | `0.56` (rate `0.96`) | 光标点击点赞圆钮亮起 |
-| `34f` | `1.13s` | 鼠标微动点选 | `mouse_click` | `0.6` (rate `1.02`) | 光标点击投币圆钮亮起 |
-| `58f` | `1.93s` | 曲线/仪表飙升滑音 | `meter_rise` | `0.56` | 长按三连蓄力条充能 |
-| `87f` | `2.90s` | 到账/金币结算鸣响 | `coin_cash` | `0.74` | 蓄力满格三连粒子爆散 |
+| `12f` | `0.40s` | 鼠标点击勾选 | `mouse_click` | `0.48` (rate `0.96`) | 光标点击点赞圆钮亮起 |
+| `34f` | `1.13s` | 真币碰撞/到账鸣响 | `coin_cash` | `0.52` | 光标点击投币圆钮亮起 |
+| `58f` | `1.93s` | 科技上扬蓄能提示 | `meter_rise` | `0.46` | 长按三连蓄力条充能 |
+| `87f` | `2.90s` | 水晶通透高光揭晓 | `reveal_chime` | `0.62` | 蓄力满格三连粒子爆散 |
 
 ## 已知坑与避雷
 

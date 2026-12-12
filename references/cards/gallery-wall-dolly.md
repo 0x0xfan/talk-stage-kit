@@ -10,7 +10,7 @@ name: gallery-wall-dolly
 代码: template/cards/gallery-wall-dolly.tsx
 demo: demos/gallery-wall-dolly/index.html
 一句话: 三到五张实证截图排成微弧形 3D 展墙，镜头匀速横扫后弹簧锁定高亮关键卡片
-音效: 幕门滑开/甩镜气浪 + 相机快门/光圈咔嚓
+音效: 干脆电影风切/甩镜 + 机械快门/光圈咔嚓
 ---
 
 ## 意图与适用场景
@@ -36,19 +36,19 @@ demo: demos/gallery-wall-dolly/index.html
 | `focusIndex` | `number` | `2` | 最终镜头锁定的卡片索引 |
 | `theme` | `'darkroom' \| 'paper'` | `'darkroom'` | 暗房或纸感舞台 |
 | `accentColor` | `string` | `'#FACC15'` | 目标卡描边与结论条强调色 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.68` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.6` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.68`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：3D 照片墙镜头横扫切焦点，最终弹簧锁定关键实证卡。
+- **默认推荐混音音量（`sfxVolume`）**：`0.6`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：3D 照片墙镜头横扫切焦点，94f 弹簧锁死核心实证卡（对齐 5.0s Demo）。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `45f` | `1.50s` | 幕门滑开/甩镜气浪 | `curtain_whoosh` | `0.48` | 3D 展墙镜头横扫滑移 |
-| `94f` | `3.13s` | 相机快门/光圈咔嚓 | `shutter_snap` | `0.62` | 镜头弹簧锁死目标核心实证卡 |
+| `45f` | `1.50s` | 干脆电影风切/甩镜 | `curtain_whoosh` | `0.46` | 3D 展墙镜头横扫滑移 |
+| `94f` | `3.13s` | 机械快门/光圈咔嚓 | `shutter_snap` | `0.58` | 镜头弹簧锁死目标核心实证卡 |
 
 ## 已知坑与避雷
 

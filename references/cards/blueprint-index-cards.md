@@ -11,7 +11,7 @@ name: blueprint-index-cards
 代码: template/cards/blueprint-index-cards.tsx
 demo: demos/blueprint-index-cards/index.html
 一句话: 复古档案卡盒内五张带错落耳标的横线索引卡逐一弹起翻检，命中卡抽出居中放大亮红边定格
-音效: 纸页翻动/档案抽出 + 实体印章重砸落印
+音效: 真实纸页翻动抽出 + 实体印章/订书重砸
 ---
 
 ## 意图与适用场景
@@ -36,22 +36,20 @@ demo: demos/blueprint-index-cards/index.html
 | `title` | `string` | `'五套方案翻到底，能稳定跑出正现金流的只有这一张'` | 顶部标题 |
 | `tabs` | `string[]` | 5 个卡耳标签 | 前后错落的索引标签名 |
 | `heroCard` | `{ tag, headline, bullets }` | 抽出的目标索引卡内容 | 含 3 条清晰结论 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.66` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.58` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.66`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：索引卡盒逐张弹起翻检配清脆纸卡拨动声，命中卡抽出居中放大落定。
+- **默认推荐混音音量（`sfxVolume`）**：`0.58`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：精简索引卡翻检为 2 次拨纸声，68f 命中卡抽出居中砸章定格。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `18f` | `0.60s` | 纸页翻动/档案抽出 | `paper_rustle` | `0.44` (rate `0.95`) | 索引卡盒第 1 张耳标翻检 |
-| `28f` | `0.93s` | 纸页翻动/档案抽出 | `paper_rustle` | `0.44` | 索引卡盒第 2 张耳标翻检 |
-| `38f` | `1.27s` | 纸页翻动/档案抽出 | `paper_rustle` | `0.44` (rate `1.05`) | 索引卡盒第 3 张耳标翻检 |
-| `48f` | `1.60s` | 纸页翻动/档案抽出 | `paper_rustle` | `0.44` (rate `1.1`) | 索引卡盒第 4 张耳标翻检 |
-| `68f` | `2.27s` | 实体印章重砸落印 | `stamp_thud` | `0.72` | 命中档案卡抽出居中放大红边定格 |
+| `22f` | `0.73s` | 真实纸页翻动抽出 | `paper_rustle` | `0.42` (rate `0.96`) | 索引卡盒耳标翻检拨动 |
+| `44f` | `1.47s` | 真实纸页翻动抽出 | `paper_rustle` | `0.44` (rate `1.05`) | 锁定目标耳标抽出 |
+| `68f` | `2.27s` | 实体印章/订书重砸 | `stamp_thud` | `0.64` | 命中档案卡抽出居中放大红边定格 |
 
 ## 已知坑与避雷
 

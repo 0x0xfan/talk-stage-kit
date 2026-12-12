@@ -10,7 +10,7 @@ name: scatter-quadrant-bubbles
 代码: template/cards/scatter-quadrant-bubbles.tsx
 demo: demos/scatter-quadrant-bubbles/index.html
 一句话: 竞争烈度与客单毛利二维象限散点气泡陆续弹开，左上角低竞争高毛利蓝海甜区亮出脉冲光环定格
-音效: 气泡消息弹出 + 雷达/地理定位声呐
+音效: 温润雷达声呐回响
 ---
 
 ## 意图与适用场景
@@ -35,23 +35,18 @@ demo: demos/scatter-quadrant-bubbles/index.html
 | `xAxisLabel` | `string` | `'同行内卷程度 →'` | 横轴说明 |
 | `yAxisLabel` | `string` | `'↑ 单笔毛利率'` | 纵轴说明 |
 | `bubbles` | `ScatterBubble[]` | 7 个散点气泡 | 含 `x`、`y`、`r`、`label`、`hero` |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.64` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.56` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.64`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：散点气泡陆续弹开用轻气泡音，左上角甜区脉冲锁定时给声呐定标音。
+- **默认推荐混音音量（`sfxVolume`）**：`0.56`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：砍掉 5 颗气泡碎响，专留左上角低卷高利蓝海甜区声呐锁定 1 声！
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `14f` | `0.47s` | 气泡消息弹出 | `msg_bubble` | `0.36` (rate `0.92`) | 散点气泡 #1 弹入象限 |
-| `22f` | `0.73s` | 气泡消息弹出 | `msg_bubble` | `0.36` (rate `0.97`) | 散点气泡 #2 弹入象限 |
-| `30f` | `1.00s` | 气泡消息弹出 | `msg_bubble` | `0.36` (rate `1.02`) | 散点气泡 #3 弹入象限 |
-| `38f` | `1.27s` | 气泡消息弹出 | `msg_bubble` | `0.36` (rate `1.06`) | 散点气泡 #4 弹入象限 |
-| `46f` | `1.53s` | 气泡消息弹出 | `msg_bubble` | `0.36` (rate `1.1`) | 散点气泡 #5 弹入象限 |
-| `74f` | `2.47s` | 雷达/地理定位声呐 | `radar_ping` | `0.66` | 低卷高利蓝海甜区脉冲锁定 |
+| `74f` | `2.47s` | 温润雷达声呐回响 | `radar_ping` | `0.6` | 低卷高利蓝海甜区脉冲锁定 |
 
 ## 已知坑与避雷
 

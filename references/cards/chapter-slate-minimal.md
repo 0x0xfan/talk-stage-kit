@@ -40,7 +40,7 @@ demo: demos/chapter-slate-minimal/index.html
 | `title` | `'成本结构拆解'` | `string` | 核心章节主标题（建议 `<= 8` 字，单行不折行） |
 | `subtitle` | `'看清显性报价背后的三项隐性损耗'` | `string` | 主标题下方 1 行精炼辅助说明 |
 | `progressLabel` | `'02 / 04'` | `string` | 底部细线右侧篇章进度标记 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
 | `sfxVolume` | `number` | `0` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 

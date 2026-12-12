@@ -10,7 +10,7 @@ name: mosaic-grid-reframe
 代码: template/cards/mosaic-grid-reframe.tsx
 demo: demos/mosaic-grid-reframe/index.html
 一句话: 四到六张实测截图排成整齐矩阵，随后镜头带 3D 纵深推近锁定唯一核心图，其余画面去色退后
-音效: 相机快门/光圈咔嚓 + 清脆通知提示音
+音效: 机械快门/光圈咔嚓
 ---
 
 ## 意图与适用场景
@@ -36,19 +36,18 @@ demo: demos/mosaic-grid-reframe/index.html
 | `focusIndex` | `number` | `2` | 镜头推近锁定的格子索引 |
 | `focusStartFrame` | `number` | `32` | 镜头开始推近聚焦的帧号 |
 | `columns` | `2 \| 3` | 自动 (`<=4` 用 `2`) | 网格列数 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.66` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.56` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.66`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：多图网格推近锁定唯一核心图时给快门锁焦声，保持其余静谧退后。
+- **默认推荐混音音量（`sfxVolume`）**：`0.56`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：多图网格 3D 推近锁定唯一核心图这一刻给真快门锁焦声。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `32f` | `1.07s` | 相机快门/光圈咔嚓 | `shutter_snap` | `0.64` | 镜头 3D 纵深推近锁定唯一核心图 |
-| `48f` | `1.60s` | 清脆通知提示音 | `toast_notify` | `0.56` | 其余画面去色退后、焦点结论亮出 |
+| `32f` | `1.07s` | 机械快门/光圈咔嚓 | `shutter_snap` | `0.58` | 镜头 3D 纵深推近锁定唯一核心图 |
 
 ## 已知坑与避雷
 

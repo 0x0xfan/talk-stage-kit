@@ -10,7 +10,7 @@ name: bracket-reticle-callout
 代码: template/cards/bracket-reticle-callout.tsx
 demo: demos/bracket-reticle-callout/index.html
 一句话: 四枚 L 型高亮取景角标从外扩位置向中心目标文字精准收缩咬合，配细激光扫描线确认锁定核心条款
-音效: 相机快门/光圈咔嚓 + X光/激光透视扫描 + 校验打勾完成音
+音效: 机械快门/光圈咔嚓 + X光/数据扫描仪
 ---
 
 ## 意图与适用场景
@@ -35,20 +35,19 @@ demo: demos/bracket-reticle-callout/index.html
 | `headline` | `string` | `'毛利不过 50%，绝不碰重人工交付'` | 中央锁定核心条款 |
 | `subNote` | `string` | `'低毛利叠加高售后，越爆单反而越亏钱'` | 底部注解 |
 | `accentColor` | `string` | `'#FACC15'` | 角标框与激光线高亮色 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.66` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.58` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.66`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：L 型取景框收缩咬合配快门扣合，细激光扫线确认锁定条款。
+- **默认推荐混音音量（`sfxVolume`）**：`0.58`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：四角取景框线收缩咬合配快门扣合，细激光扫过核验。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `16f` | `0.53s` | 相机快门/光圈咔嚓 | `shutter_snap` | `0.62` | 四角取景框线向中心收缩咬合 |
-| `26f` | `0.87s` | X光/激光透视扫描 | `scan_laser` | `0.52` | 细激光扫描线扫过核验锁定 |
-| `38f` | `1.27s` | 校验打勾完成音 | `check_ok` | `0.58` | 核心条款确认标签亮起 |
+| `16f` | `0.53s` | 机械快门/光圈咔嚓 | `shutter_snap` | `0.54` | 四角取景框线向中心收缩咬合 |
+| `26f` | `0.87s` | X光/数据扫描仪 | `scan_laser` | `0.44` | 细激光扫描线扫过核验锁定 |
 
 ## 已知坑与避雷
 

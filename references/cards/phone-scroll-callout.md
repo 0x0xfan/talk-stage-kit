@@ -10,7 +10,7 @@ name: phone-scroll-callout
 代码: template/cards/phone-scroll-callout.tsx
 demo: demos/phone-scroll-callout/index.html
 一句话: 居中钛金属手机视窗平滑向上滚动长清单，依次在 3 个关键条目停靠并在左右两侧牵引出指示线与大字气泡标注
-音效: 鼠标微动点选 + 校验打勾完成音
+音效: 鼠标点击勾选 + 柔和完成确认音
 ---
 
 ## 意图与适用场景
@@ -39,20 +39,20 @@ demo: demos/phone-scroll-callout/index.html
 | `stops` | 3 个滚动停靠点 | `ScrollStop[]` | 每项包含 `atFrame`、`scrollY`、`targetY`、`targetH`、`side`（`'left' \| 'right'`）、`tone`、`calloutTitle`、`calloutSub` |
 | `shellBreathZoom` | `true` | `boolean` | 手机外框是否随停靠切换产生微幅呼吸起伏 |
 | `toneColors` | 红 / 蓝 / 绿 | `Record<string, string>` | 对应停靠点框选、牵引虚线与序号卡左竖条的主题色 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.62` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.54` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.62`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：长清单滑动停靠关键条目时用鼠标微动/牵引提示音，滑动过程安静不加杂音。
+- **默认推荐混音音量（`sfxVolume`）**：`0.54`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：长清单滑动过程安静，只在 3 个停靠点牵引大字标注时轻点微动。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `22f` | `0.73s` | 鼠标微动点选 | `mouse_click` | `0.48` (rate `0.96`) | 第 1 处长表条目停靠标亮 |
-| `74f` | `2.47s` | 鼠标微动点选 | `mouse_click` | `0.52` (rate `1.02`) | 第 2 处长表条目停靠牵引气泡 |
-| `135f` | `4.50s` | 校验打勾完成音 | `check_ok` | `0.6` | 第 3 处关键条目停靠收束 |
+| `22f` | `0.73s` | 鼠标点击勾选 | `mouse_click` | `0.42` (rate `0.96`) | 第 1 处长表条目停靠标亮 |
+| `74f` | `2.47s` | 鼠标点击勾选 | `mouse_click` | `0.44` (rate `1.02`) | 第 2 处长表条目停靠牵引气泡 |
+| `135f` | `4.50s` | 柔和完成确认音 | `check_ok` | `0.52` | 第 3 处关键条目停靠收束 |
 
 ## 已知坑与避雷
 

@@ -10,7 +10,7 @@ name: optical-loupe-inspect
 代码: template/cards/optical-loupe-inspect.tsx
 demo: demos/optical-loupe-inspect/index.html
 一句话: 桌面平铺高密度服务协议明细单，黄铜实体光学放大镜带手柄平滑巡游，镜片内实现真 2.3x 像素级折射放大与玻璃高光
-音效: 相机快门/光圈咔嚓
+音效: 机械快门/光圈咔嚓
 ---
 
 ## 意图与适用场景
@@ -40,19 +40,19 @@ demo: demos/optical-loupe-inspect/index.html
 | `diameter` | `184` | `number` | 镜面玻璃直径（`960×540` 舞台基准） |
 | `handleAngleDeg` | `38` | `number` | 金属手柄右下角延伸角度 |
 | `waypoints` | 2 个重点巡检坐标 | `LoupeWaypoint[]` | 每个巡检点含 `atFrame`、`x`、`y`、`tag` 与 `tone` |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.64` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.56` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.64`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：金属放大镜机械质感，移入与每次锁定高密度协议细节配相机快门微响。
+- **默认推荐混音音量（`sfxVolume`）**：`0.56`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：实体放大镜每次在条款细节上定焦时配清脆机械快门微响。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `22f` | `0.73s` | 相机快门/光圈咔嚓 | `shutter_snap` | `0.52` (rate `0.96`) | 光学放大镜锁定第 1 处条款细节 |
-| `78f` | `2.60s` | 相机快门/光圈咔嚓 | `shutter_snap` | `0.56` (rate `1.04`) | 光学放大镜巡游锁定关键真相数据 |
+| `22f` | `0.73s` | 机械快门/光圈咔嚓 | `shutter_snap` | `0.48` (rate `0.96`) | 光学放大镜锁定第 1 处条款细节 |
+| `78f` | `2.60s` | 机械快门/光圈咔嚓 | `shutter_snap` | `0.52` (rate `1.04`) | 光学放大镜巡游锁定关键真相数据 |
 
 ## 已知坑与避雷
 

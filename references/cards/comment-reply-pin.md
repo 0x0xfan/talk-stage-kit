@@ -10,7 +10,7 @@ name: comment-reply-pin
 代码: template/cards/comment-reply-pin.tsx
 demo: demos/comment-reply-pin/index.html
 一句话: 拟真评论区高赞质疑留言先弹出并点亮赞数，随即下方滑出带「置顶作者回复」红标的硬核解答与自取提示
-音效: 气泡消息弹出 + 鼠标微动点选
+音效: 温润气泡消息弹出 + 鼠标点击勾选
 ---
 
 ## 意图与适用场景
@@ -34,20 +34,20 @@ demo: demos/comment-reply-pin/index.html
 | `title` | `string` | `'评论区问得最多的一个顾虑，直接置顶回答'` | 顶部主标题 |
 | `userComment` | `{ name: string; text: string; likes: number }` | 粉丝高赞质疑留言 | 上方评论内容 |
 | `authorReply` | `{ name: string; badge: string; text: string; linkText: string }` | 作者置顶回复内容 | 下方回复内容 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.64` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.56` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.64`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：高赞质疑气泡先出，置顶作者回复滑出并扣上置顶标。
+- **默认推荐混音音量（`sfxVolume`）**：`0.56`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：质疑评论与作者回复用温润气泡音，64f 置顶标扣上点击。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `12f` | `0.40s` | 气泡消息弹出 | `msg_bubble` | `0.54` | 高赞质疑评论气泡弹出 |
-| `36f` | `1.20s` | 气泡消息弹出 | `msg_bubble` | `0.56` (rate `1.06`) | 作者硬核解答回复滑出 |
-| `64f` | `2.13s` | 鼠标微动点选 | `mouse_click` | `0.62` | 点亮「置顶作者回复」红标锁定 |
+| `12f` | `0.40s` | 温润气泡消息弹出 | `msg_bubble` | `0.46` | 高赞质疑评论气泡弹出 |
+| `36f` | `1.20s` | 温润气泡消息弹出 | `msg_bubble` | `0.48` (rate `1.06`) | 作者硬核解答回复滑出 |
+| `64f` | `2.13s` | 鼠标点击勾选 | `mouse_click` | `0.54` | 点亮「置顶作者回复」红标锁定 |
 
 ## 已知坑与避雷
 

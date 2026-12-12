@@ -10,7 +10,7 @@ name: carousel-3d-ring
 代码: template/cards/carousel-3d-ring.tsx
 demo: demos/carousel-3d-ring/index.html
 一句话: 多张证据卡片沿 3D 圆环排成立体展架匀速飞转，随纵深远近渐隐后弹簧锁死目标核心卡并弹出短结论
-音效: 幕门滑开/甩镜气浪 + 相机快门/光圈咔嚓
+音效: 干脆电影风切/甩镜 + 机械快门/光圈咔嚓
 ---
 
 ## 意图与适用场景
@@ -36,19 +36,19 @@ demo: demos/carousel-3d-ring/index.html
 | `focusIndex` | `number` | `3` | 最终正面锁定的卡片索引 |
 | `radius` | `number` | `520` | 3D 圆环半径（px） |
 | `accentColor` | `string` | `'#D9481E'` | 锁定卡高亮边框与结论胶囊左线颜色 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.7` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.6` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.7`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：3D 旋转木马展架飞转带出空间风声，弹簧锁死核心卡时配快门锁定。
+- **默认推荐混音音量（`sfxVolume`）**：`0.6`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：3D 旋转木马展架飞转切风 + 弹簧锁死核心卡快门。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `10f` | `0.33s` | 幕门滑开/甩镜气浪 | `curtain_whoosh` | `0.6` | 3D 环形展架开始飞转掠过 |
-| `54f` | `1.80s` | 相机快门/光圈咔嚓 | `shutter_snap` | `0.7` | 展架弹簧锁死目标核心证据卡 |
+| `12f` | `0.40s` | 干脆电影风切/甩镜 | `curtain_whoosh` | `0.52` | 3D 环形展架开始飞转掠过 |
+| `54f` | `1.80s` | 机械快门/光圈咔嚓 | `shutter_snap` | `0.62` | 展架弹簧锁死目标核心证据卡 |
 
 ## 已知坑与避雷
 

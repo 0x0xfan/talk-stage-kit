@@ -10,7 +10,7 @@ name: left-verdict-rows
 代码: template/cards/left-verdict-rows.tsx
 demo: demos/left-verdict-rows/index.html
 一句话: 左侧竖线定调一句硬核论断，右侧三条横向实证卡片逐行右滑点亮支撑
-音效: 清脆通知提示音 + 校验打勾完成音
+音效: 现代轻通知提示 + 柔和完成确认音
 ---
 
 ## 意图与适用场景
@@ -39,20 +39,20 @@ demo: demos/left-verdict-rows/index.html
 | `rows` | 3 项数组（`title`, `subtitle`, `icon`） | 右侧 3 条横向论据卡片文案与图标 | 可改（内容层） |
 | `accentColor` | `"#D9481E"` | 左侧竖线与眉标强调色 | 可改（皮肤层） |
 | `triggerFrames` | `[18, 48, 78]` | 右侧三行依次点亮帧号 | 可随口播微调 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.62` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.52` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.62`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：左侧定调竖线无冗余重响，右侧三条论据逐行轻快点亮。
+- **默认推荐混音音量（`sfxVolume`）**：`0.52`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：左侧竖线定调不响，右侧三条实证逐行轻快点亮。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `18f` | `0.60s` | 清脆通知提示音 | `toast_notify` | `0.46` (rate `0.95`) | 第 1 条右侧实证卡片点亮 |
-| `48f` | `1.60s` | 清脆通知提示音 | `toast_notify` | `0.5` | 第 2 条右侧实证卡片点亮 |
-| `78f` | `2.60s` | 校验打勾完成音 | `check_ok` | `0.58` | 第 3 条实证点亮收束论断 |
+| `18f` | `0.60s` | 现代轻通知提示 | `toast_notify` | `0.42` (rate `0.95`) | 第 1 条右侧实证卡片点亮 |
+| `48f` | `1.60s` | 现代轻通知提示 | `toast_notify` | `0.45` | 第 2 条右侧实证卡片点亮 |
+| `78f` | `2.60s` | 柔和完成确认音 | `check_ok` | `0.52` | 第 3 条实证点亮收束论断 |
 
 ## 已知坑与避雷
 

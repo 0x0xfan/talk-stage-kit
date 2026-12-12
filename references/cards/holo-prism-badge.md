@@ -10,7 +10,7 @@ name: holo-prism-badge
 代码: template/cards/holo-prism-badge.tsx
 demo: demos/holo-prism-badge/index.html
 一句话: 暗房中央一枚 3D 全息棱镜盾徽缓缓偏转折射流光边线，四周放射弹出四大硬核壁垒铭牌定调核心信任
-音效: X光/激光透视扫描 + 校验打勾完成音
+音效: X光/数据扫描仪 + 水晶通透高光揭晓
 ---
 
 ## 意图与适用场景
@@ -35,22 +35,19 @@ demo: demos/holo-prism-badge/index.html
 | `badgeMain` | `string` | `'99.9%'` | 中央徽章大字 |
 | `badgeSub` | `string` | `'官方直连壁垒'` | 徽章副标题 |
 | `pillars` | `PrismPillar[]` | 4 个四周壁垒卡片 | 含 `title`、`note`、`color` |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.7` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.58` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.7`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：全息棱镜盾徽折射高光，四大硬核壁垒铭牌依次轻扣定调信任。
+- **默认推荐混音音量（`sfxVolume`）**：`0.58`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：砍掉逐块铭牌碎点，保留全息盾徽折射流光与壁垒定调揭晓两拍。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `20f` | `0.67s` | X光/激光透视扫描 | `scan_laser` | `0.46` | 3D 全息棱镜盾徽折射流光 |
-| `24f` | `0.80s` | 校验打勾完成音 | `check_ok` | `0.48` (rate `0.95`) | 第 1 块硬核壁垒铭牌放射弹出 |
-| `31f` | `1.03s` | 校验打勾完成音 | `check_ok` | `0.48` | 第 2 块硬核壁垒铭牌放射弹出 |
-| `38f` | `1.27s` | 校验打勾完成音 | `check_ok` | `0.48` (rate `1.05`) | 第 3 块硬核壁垒铭牌放射弹出 |
-| `45f` | `1.50s` | 校验打勾完成音 | `check_ok` | `0.48` (rate `1.1`) | 第 4 块硬核壁垒铭牌放射弹出 |
+| `20f` | `0.67s` | X光/数据扫描仪 | `scan_laser` | `0.44` | 3D 全息棱镜盾徽折射流光 |
+| `45f` | `1.50s` | 水晶通透高光揭晓 | `reveal_chime` | `0.58` | 四大硬核壁垒铭牌放射定调 |
 
 ## 已知坑与避雷
 

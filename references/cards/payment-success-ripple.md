@@ -10,7 +10,7 @@ name: payment-success-ripple
 代码: template/cards/payment-success-ripple.tsx
 demo: demos/payment-success-ripple/index.html
 一句话: 翠绿大勾伴随三圈同心扩散波纹在中央收银台卡片弹出，单笔到账金额滚升落定并同步累加今日到账笔数
-音效: 到账/金币结算鸣响 + 校验打勾完成音
+音效: 真币碰撞/到账鸣响 + 柔和完成确认音
 ---
 
 ## 意图与适用场景
@@ -35,19 +35,19 @@ demo: demos/payment-success-ripple/index.html
 | `amount` | `number` | `168` | 到账金额数值 |
 | `todayCount` | `number` | `37` | 今日累计入账笔数 |
 | `todayTotal` | `string` | `'¥2,890.00'` | 今日累计净赚金额 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.72` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.62` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.72`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：翠绿大勾与同心波纹扩散瞬时给清亮收款到账鸣响，尾部累计笔数微跳确认。
+- **默认推荐混音音量（`sfxVolume`）**：`0.62`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：翠绿大勾与波纹扩散瞬时给真币到账鸣响，尾部累计落定轻确认。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `15f` | `0.50s` | 到账/金币结算鸣响 | `coin_cash` | `0.78` | 翠绿大勾弹出伴随同心波纹收款到账 |
-| `54f` | `1.80s` | 校验打勾完成音 | `check_ok` | `0.58` | 今日累计到账笔数同步落定 |
+| `15f` | `0.50s` | 真币碰撞/到账鸣响 | `coin_cash` | `0.68` | 翠绿大勾弹出伴随同心波纹收款到账 |
+| `54f` | `1.80s` | 柔和完成确认音 | `check_ok` | `0.48` | 今日累计到账笔数同步落定 |
 
 ## 已知坑与避雷
 

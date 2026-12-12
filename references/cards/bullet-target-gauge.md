@@ -10,7 +10,7 @@ name: bullet-target-gauge
 代码: template/cards/bullet-target-gauge.tsx
 demo: demos/bullet-target-gauge/index.html
 一句话: 四条水平商业子弹图带及格/良好/优秀灰阶底带，实绩深色主条急速拉升冲破红色目标竖线
-音效: 数字跳动计数 + 校验打勾完成音
+音效: 柔和完成确认音
 ---
 
 ## 意图与适用场景
@@ -33,22 +33,18 @@ demo: demos/bullet-target-gauge/index.html
 | :--- | :--- | :--- | :--- |
 | `title` | `string` | `'上线第 30 天，四项核心指标全线跑赢基准线'` | 顶部主标题 |
 | `items` | `BulletItem[]` | 4 条子弹指标 | 含 `label`、`actual`、`target`、`max`、`display`、`delta` |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.66` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.56` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.66`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：四条实绩主条急速冲破红色目标线，按达标时刻逐行给紧凑反馈。
+- **默认推荐混音音量（`sfxVolume`）**：`0.56`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：砍掉四条轨碎滴答，四项指标全部冲破红线后统一落定确认。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `22f` | `0.73s` | 数字跳动计数 | `num_tick` | `0.44` (rate `0.95`) | 第 1 项指标实绩条冲刺 |
-| `34f` | `1.13s` | 数字跳动计数 | `num_tick` | `0.44` | 第 2 项指标实绩条冲刺 |
-| `46f` | `1.53s` | 数字跳动计数 | `num_tick` | `0.44` (rate `1.05`) | 第 3 项指标实绩条冲刺 |
-| `58f` | `1.93s` | 数字跳动计数 | `num_tick` | `0.44` (rate `1.1`) | 第 4 项指标实绩条冲刺 |
-| `68f` | `2.27s` | 校验打勾完成音 | `check_ok` | `0.64` | 四项指标全部冲破红色目标线 |
+| `68f` | `2.27s` | 柔和完成确认音 | `check_ok` | `0.56` | 四项指标全部冲破红色目标线 |
 
 ## 已知坑与避雷
 

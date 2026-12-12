@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import {
   AbsoluteFill,
   Easing,
@@ -32,7 +32,7 @@ export const CONFIG = {
   monoFontFamily: SYSTEM_MONO,
 
   muted: false,
-  sfxVolume: 0.72,
+  sfxVolume: 0.64,
   sfxOverrides: {} as Record<string, string>,
 };
 
@@ -88,114 +88,45 @@ function SpoolWheel({ rot }: { rot: number }) {
 
 
 // === TALK-STAGE-KIT SFX ENGINE ===
-type _SfxSpec = {
-  dur: number; f0: number; f1: number; wave: string; toneVol: number; toneDecay: number;
-  f2?: number; f2End?: number; f2Vol?: number; f2Delay?: number; f2Decay?: number;
-  f3?: number; f3Vol?: number; f3Delay?: number; f3Decay?: number;
-  noiseF0?: number; noiseF1?: number; noiseQ?: number; noiseVol?: number; noiseDecay?: number;
-  pulseHz?: number; gain?: number;
+const CARD_SFX_URIS: Record<string, string> = {
+  tape_rewind: 'data:audio/mpeg;base64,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lyRgANScIQ9EGjA1BIkUjXZCIhYuFIjpxJwLAa2ZeIf/Ysn/+zDEUwAHoItWbCRugQkL7jT1Gc6G+PW+mXajMd66QRQQfryhkE6da136/Vu/sBObAB6W5LkTDL5L6WCVRDmw8uACG7bT5bnZX1ai0BbplOb/D2PfWtA2OqIZT41Ihc1W2ZCfdNhz+5YH8XDiG301B7AFHy+KRpmEKAAJmGDv0yXOUOMNhcj/Py2okqx/R04xL5LI7iUUFzE06+H/+zLEVoAH8I9pRgRUOQOSKk2EClAWOjlIz4NmT4sqLP88DrGtfC6AZJsAEicAQwA5AB45gvAXakZVCEfErc1RgfFLQ4oE2VqqlByHtqVpJABVjSbg8Rih+1AssD+W6qla1oAISW8AchlL1wVqrwedfbVnnfshOx10GXg4UKtqGSLA2utLm2atLNx2tATXZBymCpkyHWaofLs32fpV//syxFoCB7xXTkw9LIDsCyrc9ImYgMHsAuhaPVAMQ/lem5U6sgzTxY02SvTgvJponGFeuKX52mDplKQZ84bH/9rjZG7UsOs/bPP4GinS7aqAUokpHGACGa4QA+QT8xWilIVRtyltYVSwErW4bl0UH1s6eU+VtcBQR9ESdv03nK2+9eZGmb2Z8Ta0drWlUAApkA7SeCLBileXUqECi//7MMRhgAdcZVjsJE0A6o8rWPSNn0PVQthLVQIsTTFSqZipmAf/882k95zRz6DGAB1PUSFCAlJq9QBOulWMPkuvTYBAKyAAcetBlMIHqvKlUDZgxSFwwDhvddaDNPyZI22ptAYPtWmEeixuPNS1ClNQreeCK8ba98Ri63NqNwpMlolp2UABMD8oTlVKZaT6JNA5pBhEIQMSF8RN0//7MsRqAAesr2VGGE9w8Q0qmPYNnrC11mME0ZMZXeMHmZlf0E2Uxjmsc7UfL6NI7C/ZqcKRWUlkAAXCV5VCHQLE4nIQlLDPoTVbTlLZ3K2vLyK3vPORP6iJqgi5axE4hTWOVzcGcFfEihLpek+8BhpLBUZTdMmI1dMVcoESDjIMmI5uqBsrlLkoqoOlmLCrWW5yogNUS5lpdhVr2tf/+zLEcQAHfHNM7CRuoPCOrDT0lV/9qsbgCi1Cy+Ed/UQBMinDfH4TceIYQQEO4mBppwVignHSa6eTrUkROFFmJqWZipEz///FsWFxX9Quz/4sxUxBTUUzLjEwMSAoYmV0YSAzKVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//syxHkAR2B9V0YZDzjoC6TJh43ZVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7MMSCg8ZQQtAnpMpgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==',
+  reel_stop: 'data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYyLjE5LjEwMAAAAAAAAAAAAAAA//tAwAAAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAAGAAAEYgBNTU1NTU1NTU1NTU1NTU1NcHBwcHBwcHBwcHBwcHBwcHCUlJSUlJSUlJSUlJSUlJSUuLi4uLi4uLi4uLi4uLi4uLjc3Nzc3Nzc3Nzc3Nzc3Nzc3P////////////////////8AAAAATGF2YzYyLjM1AAAAAAAAAAAAAAAAJAO+AAAAAAAABGIcIJXYAAAAAAD/+zDEAAAHBEE4VYSAASAQ7fcyoAIAYANI1vAhByweKGwSvHTa/FMX3Yeu9nb935QAcAYGwTFaPVEArFaNvRACAPnxACDogDGo50YIdDaAP2oGHwHA4GAAAAABgBGmI6IMulZK8EAVxYmqinUNtwxyBJ+MC206F6BN4RCsAt2MURYihFDP/BucYiKK/+PTiElkP6AmCKoBxTjAABf/+zLEAwIIMDM2/cMAKPkF446yIAC5I1LkKhQxyZjWMoPd8I5yujOpQMPBNCGCGvX4zDtmVAEJw4klsU6KTCjkw3FQNFUBXCmILsU4a3ftf8AAAJgLYvwkM+4hSAUZ6YkkAk+QgooKifmGpdGpdlMGAhQdEoNB0qCobeCoKxKCsRAziJlKaujMfosss+3/ov+MQaIwoxQF/3HpSIiM//syxAcACLyXTBm5AAEejKu3MvACxVv+efg8y2MoEcQYXwPNBvblwnEw/MTaLM9A0XFbk2RAg//lstFcvF3+/pF4xETfygjDBr/mStsiKAIllsttggAAAAAAByGkgSLbYZF8EiJ5KkyfP2IMYaPeoaOq8J8XMJKBowanMQw4EbBg4/ZT1iL6dfPn28byuaLuK8JeLrq1/K4YBmDEX//7MsQEAAgYu0oZuYABHY+ogzjQAP2XmRBBpEh/1OHZSRowBmjADgC1f3C94guL7/FKDKEaOP/ybKROGBj/+T51I0Uj//m4mCAD/5M4ZMOBsaBrO3ZaFswuKDGqkKoIcC4iCePgZhMNGh14JI8wIAWWAFEAPwDmE6MWBPRwiUki5jxjE4liayLJedLpkpKr/Owkn9qlVQBRww7jhKb/+zDEA4EGuD8WXZGAASCiH9jwjQEs+ru2dVqarS2dZv7O3cIxhgJxNE+4mg9USOkTsFeeOuMPDSlcZ3+v7rda3FavoBAAGBORyMyVYpZZWGiXWFhekdhwM2zqqxp+3GhsepSa0tSX61JjwoCrVVgrnV9m6vsx+TRyZmMmh7cZm+NyoKaplPcMN8FJKgDYS0BdQCLE1EhsMiECeFT/+zLECAAJJFDwDD0gSMsL1uTzDGF1EqoKsTJUtwifisGrSautW3FliqGUklpKopkqliUWlL5uMnXTHY+w8Z8LhXxuWuHWFRf6aK+KyblIQiRdYAK6USLUA8YtEkDFwtVLLY5GUoIFUMjstjkassBOJRA1cNVFVTKqSrttWqmyrFdMQU1FMy4xMDEgKGJldGEgMylVVVVVVVVVVVVV',
+  toast_notify: 'data:audio/mpeg;base64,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',
 };
 
-const CARD_SFX_PRESETS: Record<string, _SfxSpec> = {
-  tape_rewind: {"dur":0.3,"f0":920,"f1":340,"wave":"sawtooth","toneVol":0.22,"toneDecay":7,"noiseF0":2200,"noiseF1":950,"noiseQ":1.5,"noiseVol":0.38,"noiseDecay":9,"gain":0.68},
-  reel_stop: {"dur":0.095,"f0":320,"f1":92,"wave":"triangle","toneVol":0.56,"toneDecay":30,"f2":1480,"f2End":740,"f2Vol":0.26,"f2Decay":48,"noiseF0":1900,"noiseF1":700,"noiseQ":1.4,"noiseVol":0.28,"noiseDecay":52,"gain":0.8},
-  toast_notify: {"dur":0.22,"f0":880,"f1":880,"wave":"sine","toneVol":0.38,"toneDecay":14,"f2":1318.5,"f2Vol":0.34,"f2Delay":0.032,"f2Decay":12,"gain":0.68},
+const CARD_SFX_DURATIONS: Record<string, number> = {
+  tape_rewind: 0.58,
+  reel_stop: 0.122,
+  toast_notify: 0.24,
 };
 
 const CARD_SFX_CUES: Array<{ name: string; frame: number; vol: number; rate?: number }> = [
-  { name: 'tape_rewind', frame: 16, vol: 0.7 }, // 复古磁带双齿卷轴高速逆向倒带
-  { name: 'reel_stop', frame: 78, vol: 0.72 }, // 机械计数器归零卡锁停止
-  { name: 'toast_notify', frame: 84, vol: 0.58 }, // 弹出当年关键抉择标牌
+  { name: 'tape_rewind', frame: 16, vol: 0.62 }, // 复古磁带双齿卷轴高速逆向倒带
+  { name: 'reel_stop', frame: 78, vol: 0.64 }, // 机械计数器归零卡锁停止
+  { name: 'toast_notify', frame: 84, vol: 0.5 }, // 弹出当年关键抉择标牌
 ];
-
-const _CARD_SFX_URI_CACHE: Record<string, string> = {};
-
-function _buildCardSfxUri(name: string): string {
-  if (_CARD_SFX_URI_CACHE[name]) return _CARD_SFX_URI_CACHE[name];
-  const spec = CARD_SFX_PRESETS[name];
-  if (!spec) return '';
-  const sr = 22050;
-  const n = Math.max(1, Math.floor(sr * spec.dur));
-  const pcm = new Float32Array(n);
-  let seed = 1337, x1 = 0, x2 = 0, y1 = 0, y2 = 0, p1 = 0, p2 = 0, p3 = 0;
-  for (let i = 0; i < n; i++) {
-    const t = i / sr, prog = t / spec.dur;
-    const attack = Math.min(1, t / 0.003), tail = Math.min(1, (spec.dur - t) / 0.008);
-    const gate = spec.pulseHz ? 0.45 + 0.55 * Math.max(0, Math.sin(2 * Math.PI * spec.pulseHz * t)) : 1;
-    let s = 0;
-    if (spec.f0 > 0 && spec.toneVol > 0) {
-      const freq = spec.f1 && spec.f1 !== spec.f0 ? spec.f0 * Math.pow(spec.f1 / spec.f0, Math.min(1, prog * 1.35)) : spec.f0;
-      p1 += (2 * Math.PI * freq) / sr;
-      const osc = spec.wave === 'triangle' ? (2 / Math.PI) * Math.asin(Math.sin(p1)) : spec.wave === 'sawtooth' ? ((p1 / Math.PI) % 2) - 1 : Math.sin(p1);
-      s += osc * spec.toneVol * Math.exp(-t * (spec.toneDecay || 18)) * gate;
-    }
-    if (spec.f2 && t >= (spec.f2Delay ?? 0)) {
-      const dt2 = t - (spec.f2Delay ?? 0);
-      const f2Now = spec.f2End ? spec.f2 * Math.pow(spec.f2End / spec.f2, dt2 / Math.max(0.01, spec.dur - (spec.f2Delay ?? 0))) : spec.f2;
-      p2 += (2 * Math.PI * f2Now) / sr;
-      s += Math.sin(p2) * (spec.f2Vol ?? 0.2) * Math.exp(-dt2 * (spec.f2Decay ?? 16));
-    }
-    if (spec.f3 && t >= (spec.f3Delay ?? 0)) {
-      const dt3 = t - (spec.f3Delay ?? 0);
-      p3 += (2 * Math.PI * spec.f3) / sr;
-      s += Math.sin(p3) * (spec.f3Vol ?? 0.12) * Math.exp(-dt3 * (spec.f3Decay ?? 20));
-    }
-    if (spec.noiseVol && spec.noiseVol > 0 && spec.noiseF0 && spec.noiseF1) {
-      seed = (seed * 1664525 + 1013904223) >>> 0;
-      const white = (seed / 4294967296) * 2 - 1;
-      const nf = spec.noiseF0 * Math.pow(spec.noiseF1 / spec.noiseF0, prog);
-      const w0 = (2 * Math.PI * Math.min(nf, sr * 0.42)) / sr;
-      const alpha = Math.sin(w0) / (2 * (spec.noiseQ ?? 1.4));
-      const yn = (alpha * white - alpha * x2 + 2 * Math.cos(w0) * y1 - (1 - alpha) * y2) / (1 + alpha);
-      x2 = x1; x1 = white; y2 = y1; y1 = yn;
-      s += yn * spec.noiseVol * Math.exp(-t * (spec.noiseDecay ?? 20)) * gate;
-    }
-    pcm[i] = Math.tanh(s * 1.15) * attack * tail * (spec.gain ?? 0.72);
-  }
-  let peak = 0;
-  for (let i = 0; i < n; i++) { const a = Math.abs(pcm[i]); if (a > peak) peak = a; }
-  const targetPeak = 0.707 * (spec.gain ?? 0.75);
-  if (peak > 0.001) { const sc = Math.min(2.2, targetPeak / peak); for (let i = 0; i < n; i++) pcm[i] *= sc; }
-  const bytes = new Uint8Array(44 + n * 2);
-  const view = new DataView(bytes.buffer);
-  const ws = (o: number, str: string) => { for (let i = 0; i < str.length; i++) bytes[o + i] = str.charCodeAt(i); };
-  ws(0, 'RIFF'); view.setUint32(4, 36 + n * 2, true); ws(8, 'WAVE'); ws(12, 'fmt ');
-  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
-  view.setUint32(24, sr, true); view.setUint32(28, sr * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
-  ws(36, 'data'); view.setUint32(40, n * 2, true);
-  for (let i = 0; i < n; i++) view.setInt16(44 + i * 2, Math.round(Math.max(-1, Math.min(1, pcm[i])) * 32767), true);
-  let bin = '';
-  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  const uri = 'data:audio/wav;base64,' + btoa(bin);
-  _CARD_SFX_URI_CACHE[name] = uri;
-  return uri;
-}
 
 const StageSfxLayer: React.FC<{
   volume?: number;
   overrides?: Record<string, string>;
-}> = ({ volume = 0.72, overrides }) => {
+}> = ({ volume = 0.64, overrides }) => {
   const { fps, durationInFrames } = useVideoConfig();
-  const items = useMemo(
-    () =>
-      CARD_SFX_CUES.map((c) => ({
-        ...c,
-        src: overrides?.[c.name] ?? _buildCardSfxUri(c.name),
-        durFrames: Math.min(
-          Math.max(4, Math.ceil(((CARD_SFX_PRESETS[c.name]?.dur ?? 0.25) + 0.08) * fps)),
-          Math.max(1, durationInFrames - c.frame),
-        ),
-      })),
-    [fps, durationInFrames, overrides],
-  );
-  if (volume <= 0 || items.length === 0) return null;
+  if (volume <= 0 || CARD_SFX_CUES.length === 0) return null;
   return (
     <>
-      {items.map((c, idx) => (
-        <Sequence key={`${c.name}-${c.frame}-${idx}`} from={c.frame} durationInFrames={c.durFrames} layout="none">
-          <Audio src={c.src} volume={Math.max(0, Math.min(1, c.vol * volume))} playbackRate={c.rate ?? 1} />
-        </Sequence>
-      ))}
+      {CARD_SFX_CUES.map((c, idx) => {
+        const src = overrides?.[c.name] ?? CARD_SFX_URIS[c.name];
+        if (!src) return null;
+        const durFrames = Math.min(
+          Math.max(4, Math.ceil(((CARD_SFX_DURATIONS[c.name] ?? 0.25) + 0.08) * fps)),
+          Math.max(1, durationInFrames - c.frame),
+        );
+        return (
+          <Sequence key={`${c.name}-${c.frame}-${idx}`} from={c.frame} durationInFrames={durFrames} layout="none">
+            <Audio src={src} volume={Math.max(0, Math.min(1, c.vol * volume))} playbackRate={c.rate ?? 1} />
+          </Sequence>
+        );
+      })}
     </>
   );
 };

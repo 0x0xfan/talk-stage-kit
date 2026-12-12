@@ -10,7 +10,7 @@ name: rack-focus-pair
 代码: template/cards/rack-focus-pair.tsx
 demo: demos/rack-focus-pair/index.html
 一句话: 左右两张证据卡通过电影机变焦感景深虚实切换，先看表面说法，再切焦锁定真相
-音效: 相机快门/光圈咔嚓 + 清脆通知提示音
+音效: 机械快门/光圈咔嚓 + 现代轻通知提示
 ---
 
 ## 意图与适用场景
@@ -36,19 +36,19 @@ demo: demos/rack-focus-pair/index.html
 | `headline` | `string` | `'镜头从表面话术切到…'` | 顶部标题 |
 | `switchAtFrame` | `number` | 约 `38%` 帧处 | 触发左右变焦切换的帧号 |
 | `theme` | `'darkroom' \| 'paper'` | `'darkroom'` | 暗房对比最强 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.64` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.56` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.64`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：电影机变焦换焦时用极短光学快门/换焦提示，避免生硬切声。
+- **默认推荐混音音量（`sfxVolume`）**：`0.56`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：电影变焦切焦瞬间给真快门切焦声，右卡锐化完成轻提示（对齐 4.5s Demo）。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `50f` | `1.67s` | 相机快门/光圈咔嚓 | `shutter_snap` | `0.58` | 电影变焦从左卡虚化切换锁定右卡真相 |
-| `70f` | `2.33s` | 清脆通知提示音 | `toast_notify` | `0.56` | 右卡核心真相焦点锐化完成 |
+| `50f` | `1.67s` | 机械快门/光圈咔嚓 | `shutter_snap` | `0.54` | 电影变焦从左卡虚化切换锁定右卡真相 |
+| `70f` | `2.33s` | 现代轻通知提示 | `toast_notify` | `0.5` | 右卡核心真相焦点锐化完成 |
 
 ## 已知坑与避雷
 

@@ -10,7 +10,7 @@ name: pricing-tier-anchor
 代码: template/cards/pricing-tier-anchor.tsx
 demo: demos/pricing-tier-anchor/index.html
 一句话: 基础版、旗舰推荐版、尊享版三档报价同台列阵，中间主推档位升起锚点光环划掉高价并高亮勾选
-音效: 纸页翻动/档案抽出 + 马克笔/荧光涂抹运笔 + 校验打勾完成音
+音效: 马克笔/粉笔运笔摩擦 + 柔和完成确认音
 ---
 
 ## 意图与适用场景
@@ -33,22 +33,19 @@ demo: demos/pricing-tier-anchor/index.html
 | :--- | :--- | :--- | :--- |
 | `title` | `string` | `'为什么所有聪明商家都要设三档报价？'` | 顶部主标题 |
 | `tiers` | `PricingTier[]` | 3 档报价数组 | 含 `name`、`price`、`origPrice`、`features`、`recommended` |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.68` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.58` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.68`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：划掉高价原价时加干脆划笔声，锚定推荐档位时给清脆打勾。
+- **默认推荐混音音量（`sfxVolume`）**：`0.58`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：聚焦最关键的“划掉高价 + 主推档位打勾锁定”两拍，去掉开场卡片碎响。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `11f` | `0.37s` | 纸页翻动/档案抽出 | `paper_rustle` | `0.4` (rate `0.96`) | 第 1 档报价卡列阵展开 |
-| `19f` | `0.63s` | 纸页翻动/档案抽出 | `paper_rustle` | `0.4` | 第 2 档报价卡列阵展开 |
-| `27f` | `0.90s` | 纸页翻动/档案抽出 | `paper_rustle` | `0.4` (rate `1.05`) | 第 3 档报价卡列阵展开 |
-| `56f` | `1.87s` | 马克笔/荧光涂抹运笔 | `pen_scribble` | `0.54` | 红线划除高价锚点 |
-| `68f` | `2.27s` | 校验打勾完成音 | `check_ok` | `0.66` | 中间旗舰推荐档位光环打勾锁定 |
+| `56f` | `1.87s` | 马克笔/粉笔运笔摩擦 | `pen_scribble` | `0.5` | 红线划除高价锚点 |
+| `68f` | `2.27s` | 柔和完成确认音 | `check_ok` | `0.58` | 中间旗舰推荐档位光环打勾锁定 |
 
 ## 已知坑与避雷
 

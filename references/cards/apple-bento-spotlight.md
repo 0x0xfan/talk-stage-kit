@@ -10,7 +10,7 @@ name: apple-bento-spotlight
 代码: template/cards/apple-bento-spotlight.tsx
 demo: demos/apple-bento-spotlight/index.html
 一句话: Apple 发布会质感 6 格钛金 Bento 面板内置微图表与芯片光晕，金属扫光巡游点亮核心卖点
-音效: 数字跳动计数 + X光/激光透视扫描 + 清脆通知提示音
+音效: X光/数据扫描仪 + 水晶通透高光揭晓
 ---
 
 ## 意图与适用场景
@@ -34,25 +34,19 @@ demo: demos/apple-bento-spotlight/index.html
 | `title` | `string` | `'全新自动化中枢 · 六项核心升级'` | 顶部发布会主标 |
 | `subtitle` | `string` | `'KEYNOTE OVERVIEW'` | 极简副眉题 |
 | `tiles` | `AppleBentoTile[]` | 6 块面板配置 | 含 `label`、`value`、`sub`、`hero` |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.65` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.55` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.65`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：六格微响轻点带过，金属扫光巡游命中核心格时用清亮通知音收束。
+- **默认推荐混音音量（`sfxVolume`）**：`0.55`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：砍掉逐格碎响，仅在金属扫光巡游与核心卖点亮灯处保留 2 声高级交互音。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `11f` | `0.37s` | 数字跳动计数 | `num_tick` | `0.3` (rate `0.94`) | Bento 第 1 格钛金面板落位 |
-| `17f` | `0.57s` | 数字跳动计数 | `num_tick` | `0.3` (rate `0.98`) | Bento 第 2 格钛金面板落位 |
-| `23f` | `0.77s` | 数字跳动计数 | `num_tick` | `0.3` (rate `1.01`) | Bento 第 3 格钛金面板落位 |
-| `29f` | `0.97s` | 数字跳动计数 | `num_tick` | `0.3` (rate `1.04`) | Bento 第 4 格钛金面板落位 |
-| `35f` | `1.17s` | 数字跳动计数 | `num_tick` | `0.3` (rate `1.07`) | Bento 第 5 格钛金面板落位 |
-| `41f` | `1.37s` | 数字跳动计数 | `num_tick` | `0.3` (rate `1.1`) | Bento 第 6 格钛金面板落位 |
-| `64f` | `2.13s` | X光/激光透视扫描 | `scan_laser` | `0.48` | 金属扫光掠过聚焦核心卖点 |
-| `90f` | `3.00s` | 清脆通知提示音 | `toast_notify` | `0.62` | 核心亮点格发光锁死 |
+| `64f` | `2.13s` | X光/数据扫描仪 | `scan_laser` | `0.44` | 金属扫光掠过聚焦核心卖点 |
+| `90f` | `3.00s` | 水晶通透高光揭晓 | `reveal_chime` | `0.56` | 核心亮点格发光锁死 |
 
 ## 已知坑与避雷
 

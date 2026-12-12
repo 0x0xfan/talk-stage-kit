@@ -10,7 +10,7 @@ name: file-tree-reveal
 代码: template/cards/file-tree-reveal.tsx
 demo: demos/file-tree-reveal/index.html
 一句话: 左侧 IDE 文件目录树逐层折叠展开并高亮锁定核心配置文件，右侧随即切出该文件的可读摘要与一键复用提示
-音效: 鼠标微动点选 + 清脆通知提示音
+音效: 鼠标点击勾选 + 现代轻通知提示
 ---
 
 ## 意图与适用场景
@@ -34,22 +34,19 @@ demo: demos/file-tree-reveal/index.html
 | `title` | `string` | `'整套自动化工具包，真正核心的就这几个文件'` | 顶部主标题 |
 | `tree` | `TreeNode[]` | 7 行目录树节点 | 含 `depth`、`name`、`kind`、`target` |
 | `previewTitle` | `string` | `'auto-pricing.yaml · 智能定价核心规则'` | 右侧文件预览标题 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.6` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.52` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.6`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：IDE 目录树逐层折叠展开配极轻点选，右侧文件摘要切出给轻提示。
+- **默认推荐混音音量（`sfxVolume`）**：`0.52`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：精简目录折叠碎点，只留定位关键规则文件时的鼠标点击与切出摘要提示。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `14f` | `0.47s` | 鼠标微动点选 | `mouse_click` | `0.36` (rate `0.94`) | IDE 目录节点 #1 展开 |
-| `22f` | `0.73s` | 鼠标微动点选 | `mouse_click` | `0.36` (rate `0.99`) | IDE 目录节点 #2 展开 |
-| `30f` | `1.00s` | 鼠标微动点选 | `mouse_click` | `0.36` (rate `1.04`) | IDE 目录节点 #3 展开 |
-| `38f` | `1.27s` | 鼠标微动点选 | `mouse_click` | `0.36` (rate `1.09`) | IDE 目录节点 #4 展开 |
-| `56f` | `1.87s` | 清脆通知提示音 | `toast_notify` | `0.58` | 锁定核心配置文件并切出右侧摘要 |
+| `28f` | `0.93s` | 鼠标点击勾选 | `mouse_click` | `0.44` | IDE 目录展开点选核心配置文件 |
+| `56f` | `1.87s` | 现代轻通知提示 | `toast_notify` | `0.52` | 右侧切出文件可读摘要 |
 
 ## 已知坑与避雷
 

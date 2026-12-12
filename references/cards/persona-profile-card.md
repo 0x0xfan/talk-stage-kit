@@ -11,7 +11,7 @@ name: persona-profile-card
 代码: template/cards/persona-profile-card.tsx
 demo: demos/persona-profile-card/index.html
 一句话: 左侧几何人物档案卡亮出典型角色身份与属性标签，右侧逐条展开三大真实卡点与敏感度仪
-音效: 鼠标微动点选 + 校验打勾完成音
+音效: 鼠标点击勾选 + 柔和完成确认音
 ---
 
 ## 意图与适用场景
@@ -37,21 +37,19 @@ demo: demos/persona-profile-card/index.html
 | `tags` | `string[]` | `['时间稀缺', '怕踩坑', '复购稳定']` | 角色属性胶囊 |
 | `painPoints` | `string[]` | 3 条核心卡点 | 右上痛点列表 |
 | `hookLine` | `string` | `'只要帮他把流程缩到 1 分钟，价格几乎不是障碍'` | 底部核心打法总结 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.6` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.54` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.6`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：人物档案卡与三大真实卡点逐条展开，使用轻快点击核对声。
+- **默认推荐混音音量（`sfxVolume`）**：`0.54`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：精简卡点展开碎声，留中段展开提示与 82f 破局抓手钩子亮出。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `24f` | `0.80s` | 鼠标微动点选 | `mouse_click` | `0.44` (rate `0.96`) | 用户第 1 大真实卡点展开 |
-| `36f` | `1.20s` | 鼠标微动点选 | `mouse_click` | `0.44` | 用户第 2 大真实卡点展开 |
-| `48f` | `1.60s` | 鼠标微动点选 | `mouse_click` | `0.44` (rate `1.05`) | 用户第 3 大真实卡点展开 |
-| `82f` | `2.73s` | 校验打勾完成音 | `check_ok` | `0.58` | 破局抓手钩子总结亮出 |
+| `36f` | `1.20s` | 鼠标点击勾选 | `mouse_click` | `0.44` | 用户真实卡点与敏感度仪展开 |
+| `82f` | `2.73s` | 柔和完成确认音 | `check_ok` | `0.54` | 破局抓手钩子总结亮出 |
 
 ## 已知坑与避雷
 

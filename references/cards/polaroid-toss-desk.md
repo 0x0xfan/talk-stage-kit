@@ -10,7 +10,7 @@ name: polaroid-toss-desk
 代码: template/cards/polaroid-toss-desk.tsx
 demo: demos/polaroid-toss-desk/index.html
 一句话: 三到四张带白色相框与底栏手写短注的实拍证据图，带着斜向惯性与倾角依次甩落桌面摊开
-音效: 纸页翻动/档案抽出
+音效: 真实纸页翻动抽出
 ---
 
 ## 意图与适用场景
@@ -34,20 +34,20 @@ demo: demos/polaroid-toss-desk/index.html
 | `items` | `PolaroidItem[]` | 3 张实拍样例卡 | `3~4` 张相纸（`src`、`caption`、`angleDeg`） |
 | `headline` | `string` | `'三张后台实拍，看清…'` | 顶部居中总括短句 |
 | `theme` | `'paper' \| 'darkroom'` | `'paper'` | 桌面暖纸或暗房背景 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.68` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.62` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.68`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：三张拍立得相纸依次甩落桌面，配真实纸片甩落摩擦拍桌声！
+- **默认推荐混音音量（`sfxVolume`）**：`0.62`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：三张拍立得相纸依次甩落桌面，配真实纸片翻甩拍桌声！
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `6f` | `0.20s` | 纸页翻动/档案抽出 | `paper_rustle` | `0.62` (rate `0.95`) | 第 1 张拍立得相纸甩落桌面 |
-| `34f` | `1.13s` | 纸页翻动/档案抽出 | `paper_rustle` | `0.64` (rate `1.01`) | 第 2 张拍立得相纸甩落桌面 |
-| `62f` | `2.07s` | 纸页翻动/档案抽出 | `paper_rustle` | `0.68` (rate `1.07`) | 第 3 张拍立得相纸甩落桌面 |
+| `8f` | `0.27s` | 真实纸页翻动抽出 | `paper_rustle` | `0.56` (rate `0.95`) | 第 1 张拍立得相纸甩落桌面 |
+| `34f` | `1.13s` | 真实纸页翻动抽出 | `paper_rustle` | `0.58` (rate `1.01`) | 第 2 张拍立得相纸甩落桌面 |
+| `62f` | `2.07s` | 真实纸页翻动抽出 | `paper_rustle` | `0.6` (rate `1.07`) | 第 3 张拍立得相纸甩落桌面 |
 
 ## 已知坑与避雷
 

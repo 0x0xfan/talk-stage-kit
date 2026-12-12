@@ -10,7 +10,7 @@ name: rolodex-flip-cards
 代码: template/cards/rolodex-flip-cards.tsx
 demo: demos/rolodex-flip-cards/index.html
 一句话: 复古机械名片滚轮槽带左右轴孔与中缝折痕，将三到四条核心红线与结论像翻卡一样依次 3D 上下翻出
-音效: 纸页翻动/档案抽出 + 齿轮棘轮/钢珠机械卡扣
+音效: 金属齿轮棘轮卡锁 + 真实纸页翻动抽出
 ---
 
 ## 意图与适用场景
@@ -35,22 +35,21 @@ demo: demos/rolodex-flip-cards/index.html
 | `headline` | `string` | `'实操必须守住的三条…'` | 顶部克制小主题句 |
 | `theme` | `'paper' \| 'darkroom'` | `'paper'` | 纸质感或暗房深色卡片 |
 | `accentColor` | `string` | `'#C83E2B'` | 强调卡描边与文字颜色 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.7` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.62` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.7`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：机械名片滚轮每次翻页都带干脆纸页/棘轮机械声，绝不用电子提示音。
+- **默认推荐混音音量（`sfxVolume`）**：`0.62`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：聚焦两次机械翻页与翻平落位，展现真实金属滚轮名片质感。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `8f` | `0.27s` | 纸页翻动/档案抽出 | `paper_rustle` | `0.54` | 名片滚轮第 1 页翻起 |
-| `44f` | `1.47s` | 齿轮棘轮/钢珠机械卡扣 | `gear_ratchet` | `0.58` (rate `0.98`) | 滚轮轴卡扣翻入第 2 条红线 |
-| `48f` | `1.60s` | 纸页翻动/档案抽出 | `paper_rustle` | `0.48` | 第 2 张名片翻平落位 |
-| `86f` | `2.87s` | 齿轮棘轮/钢珠机械卡扣 | `gear_ratchet` | `0.62` (rate `1.04`) | 滚轮轴卡扣翻入第 3 条核心结论 |
-| `90f` | `3.00s` | 纸页翻动/档案抽出 | `paper_rustle` | `0.5` | 终页卡片定格落位 |
+| `44f` | `1.47s` | 金属齿轮棘轮卡锁 | `gear_ratchet` | `0.54` (rate `0.98`) | 滚轮轴卡扣翻入第 2 条红线 |
+| `48f` | `1.60s` | 真实纸页翻动抽出 | `paper_rustle` | `0.44` | 第 2 张名片翻平落位 |
+| `86f` | `2.87s` | 金属齿轮棘轮卡锁 | `gear_ratchet` | `0.58` (rate `1.04`) | 滚轮轴卡扣翻入第 3 条核心结论 |
+| `90f` | `3.00s` | 真实纸页翻动抽出 | `paper_rustle` | `0.46` | 终页卡片定格落位 |
 
 ## 已知坑与避雷
 

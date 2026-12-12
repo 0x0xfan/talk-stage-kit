@@ -10,7 +10,7 @@ name: origami-fold-reveal
 代码: template/cards/origami-fold-reveal.tsx
 demo: demos/origami-fold-reveal/index.html
 一句话: 折叠封面卡沿垂直与水平中缝铰链逐次 3D 翻开摊平，从一张表面小卡翻折展开为完整三栏对比大白板
-音效: 纸页翻动/档案抽出 + 校验打勾完成音
+音效: 真实纸页翻动抽出 + 柔和完成确认音
 ---
 
 ## 意图与适用场景
@@ -33,20 +33,20 @@ demo: demos/origami-fold-reveal/index.html
 | :--- | :--- | :--- | :--- |
 | `title` | `string` | `'打开这张三折页，看懂一整条变现逻辑'` | 顶部主标题 |
 | `panels` | `OrigamiPanel[]` | 左、中、右三联面板 | 含 `tag`、`title`、`metric`、`note` |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.66` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.58` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.66`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：折纸封面沿中缝铰链逐次翻开摊平，使用纸页折痕翻开声！
+- **默认推荐混音音量（`sfxVolume`）**：`0.58`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：两次 3D 折纸对折翻开配真实翻纸声，白板摊平确认。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `20f` | `0.67s` | 纸页翻动/档案抽出 | `paper_rustle` | `0.58` | 左侧折页沿中缝铰链 3D 翻开 |
-| `36f` | `1.20s` | 纸页翻动/档案抽出 | `paper_rustle` | `0.6` (rate `1.06`) | 右侧折页沿中缝铰链翻开摊平 |
-| `68f` | `2.27s` | 校验打勾完成音 | `check_ok` | `0.6` | 完整三栏对比白板摊平定格 |
+| `20f` | `0.67s` | 真实纸页翻动抽出 | `paper_rustle` | `0.52` | 左侧折页沿中缝铰链 3D 翻开 |
+| `36f` | `1.20s` | 真实纸页翻动抽出 | `paper_rustle` | `0.54` (rate `1.06`) | 右侧折页沿中缝铰链翻开摊平 |
+| `68f` | `2.27s` | 柔和完成确认音 | `check_ok` | `0.52` | 完整三栏对比白板摊平定格 |
 
 ## 已知坑与避雷
 

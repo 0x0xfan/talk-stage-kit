@@ -11,7 +11,7 @@ name: elevation-contour-peak
 代码: template/cards/elevation-contour-peak.tsx
 demo: demos/elevation-contour-peak/index.html
 一句话: 层叠地形等高线铺出红海沼泽低谷与稀缺价值高地，亮橙路径沿山脊突破等高线登顶并插下高毛利标旗
-音效: 曲线/仪表飙升滑音 + 雷达/地理定位声呐 + 实体印章重砸落印
+音效: 科技上扬蓄能提示 + 实体印章/订书重砸
 ---
 
 ## 意图与适用场景
@@ -35,20 +35,19 @@ demo: demos/elevation-contour-peak/index.html
 | `title` | `string` | `'脱离价格战泥潭：沿三条等高线爬上高利润制高点'` | 顶部标题 |
 | `valleyLabel` | `string` | `'低毛利同质化盆地'` | 左下低谷标注 |
 | `peakLabel` | `string` | `'高毛利定规则峰顶'` | 右上高地标旗 |
-| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
-| `sfxVolume` | `number` | `0.66` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载任何音频轨） |
+| `sfxVolume` | `number` | `0.58` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
 
 
 ## 音效设计与混音建议
 
-- **默认推荐混音音量（`sfxVolume`）**：`0.66`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
-- **混音建议**：亮橙路径沿山脊突破等高线攀登至峰值高地，登顶插下高毛利标旗。
+- **默认推荐混音音量（`sfxVolume`）**：`0.58`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：路径沿山脊攀登蓄能 + 84f 登顶峰值高地插旗定论。
 
 | 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| `22f` | `0.73s` | 曲线/仪表飙升滑音 | `meter_rise` | `0.5` | 路径沿地形等高线突破低谷攀登 |
-| `54f` | `1.80s` | 雷达/地理定位声呐 | `radar_ping` | `0.5` | 经过半山腰关键等高线坐标点 |
-| `84f` | `2.80s` | 实体印章重砸落印 | `stamp_thud` | `0.72` | 登顶峰值高地插下高毛利标旗 |
+| `22f` | `0.73s` | 科技上扬蓄能提示 | `meter_rise` | `0.44` | 路径沿地形等高线突破低谷攀登 |
+| `84f` | `2.80s` | 实体印章/订书重砸 | `stamp_thud` | `0.64` | 登顶峰值高地插下高毛利标旗 |
 
 ## 已知坑与避雷
 

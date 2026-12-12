@@ -47,7 +47,7 @@ demo: demos/funnel-tiers/index.html
    - `export const meta = { width: 960, height: 540, fps: 30, durationInFrames: <N> };`
    - `export const CONFIG = { ..., muted: false, sfxVolume: <mix>, sfxOverrides: {} };`（置顶可配置文案、颜色、节奏与控音参数；支持通过 `props.muted` 一键静音、`props.sfxVolume` 调音、`props.sfxOverrides` 传入外部 `staticFile()`）
    - `export default function <ComponentName>(props?: ...) { ... }`
-3. **100% 确定性**：所有状态从 `useCurrentFrame()` 与 `useVideoConfig()` 推导；严禁 `Math.random()`、`Date.now()`、`new Date()`、CSS `transition` 或 `animation`。内置情境音效引擎通过确定性 PCM WAV `data:audio/wav;base64,...` + `<Sequence layout="none"><Audio /></Sequence>` 实现帧级精准发声（克制留白卡 `sfxVolume: 0`）。
+3. **100% 确定性**：所有状态从 `useCurrentFrame()` 与 `useVideoConfig()` 推导；严禁 `Math.random()`、`Date.now()`、`new Date()`、CSS `transition` 或 `animation`。内置情境音效引擎通过 44.1kHz 实录 Foley `data:audio/mpeg;base64,...` + `<Sequence layout="none"><Audio /></Sequence>` 实现帧级精准发声（12 张克制留白卡 `sfxVolume: 0`）。
 4. **TypeScript 严格过检**：必须通过 `tsc -p tsconfig.json --noEmit`（`strict: true`）。
 
 ---
@@ -56,7 +56,7 @@ demo: demos/funnel-tiers/index.html
 
 1. **零外网依赖**：只允许引入 `../_lib/demo-shell.css`、`../_lib/demo-shell.js`、`../_lib/sfx.js`；**严禁**任何 `http://` 或 `https://` 外链（字体/CDN/图片）。
 2. **统一 960×540 舞台**：全部画面画在 `<div id="stage">`（宽 `960px`、高 `540px`）内，由 `demo-shell.js` 自动做响应式等比缩放；支持画廊 `?embed=1` 嵌入模式、`?sound=1&vol=...` 试听模式与 `?t=<sec>` / `?poster=1` 定格截图模式。
-3. **与 TSX 视觉/声学同步**：配色、文字排版、核心动画曲线与关键时间点与对应的 `template/cards/<slug>.tsx` 保持一致，并使用标准 `{ t, name, vol, rate }` `cues` 触发 `sfx.js` 29 种情境拟音（克制留白镜头置 `cues: []`）。
+3. **与 TSX 视觉/声学同步**：配色、文字排版、核心动画曲线与关键时间点与对应的 `template/cards/<slug>.tsx` 保持一致，并使用标准 `{ t, name, vol, rate }` `cues` 触发 `sfx.js` 31 种 44.1kHz 实录 Foley 情境拟音（克制留白镜头置 `cues: []`）。
 
 ---
 
