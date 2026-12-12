@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>跨区信息差价格落差桥 · border-arbitrage-bridge</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse at 50% 55%, #0d263c 0%, #050e17 100%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .ba-land {
+      position: absolute; top: 157px; width: 220px; padding: 19px 18px;
+      border-radius: 12px; box-sizing: border-box;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var hdrEl, lLand, rLand, lCard, rCard, twL, twR, cableEl, deckEl, pulEl, badgeEl, footEl, hEls = [];
+
+      DemoShell.register({
+        duration: 4.6,
+        fps: 30,
+        cues: [
+          { t: 0.4, name: 'pop', vol: 0.65 },
+          { t: 1.35, name: 'whoosh', vol: 0.75 },
+          { t: 2.55, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var hangers = [770,845,920,995,1070,1145].map(function (hx, i) {
+            return '<line id="bah-' + i + '" x1="' + hx + '" y1="455" x2="' + hx + '" y2="595" stroke="rgba(251,191,36,0.6)" stroke-width="3"/>';
+          }).join('');
+          stage.innerHTML =
+            '<div id="bahdr" style="position:absolute;top:27px;left:55px;right:55px;text-align:center;font-size:22.5px;font-weight:900;color:#f8fafc">赚钱最直接的公式：找到两个板块之间的信息差并架起通道</div>' +
+            '<svg width="960" height="540" viewBox="0 0 1920 1080" style="position:absolute;inset:0">' +
+              '<line x1="600" y1="680" x2="1320" y2="680" stroke="rgba(56,189,248,0.14)" stroke-width="2.5" stroke-dasharray="18 14"/>' +
+              '<line x1="600" y1="740" x2="1320" y2="740" stroke="rgba(56,189,248,0.14)" stroke-width="2.5" stroke-dasharray="18 14"/>' +
+              '<line x1="600" y1="800" x2="1320" y2="800" stroke="rgba(56,189,248,0.14)" stroke-width="2.5" stroke-dasharray="18 14"/>' +
+              '<path id="bal" d="M 80 260 L 650 280 L 725 480 L 675 840 L 80 860 Z" fill="#1e293b" stroke="#475569" stroke-width="4"/>' +
+              '<path id="bar" d="M 1240 280 L 1840 260 L 1840 860 L 1220 840 L 1195 480 Z" fill="#142923" stroke="#34d399" stroke-width="4"/>' +
+              '<line id="batl" x1="695" y1="360" x2="695" y2="595" stroke="#cbd5e1" stroke-width="14" stroke-linecap="round"/>' +
+              '<line id="batr" x1="1225" y1="360" x2="1225" y2="595" stroke="#cbd5e1" stroke-width="14" stroke-linecap="round"/>' +
+              '<path id="bacbl" d="M 590 595 Q 650 420 695 360 Q 960 545 1225 360 Q 1270 420 1330 595" fill="none" stroke="#fbbf24" stroke-width="6"/>' +
+              hangers +
+              '<line id="badk" x1="560" y1="595" x2="560" y2="595" stroke="#34d399" stroke-width="16" stroke-linecap="round"/>' +
+              '<circle id="bapul" cx="580" cy="595" r="11" fill="#fef08a" opacity="0"/>' +
+            '</svg>' +
+            '<div class="ba-land" id="balc" style="left:65px;background:rgba(15,23,42,0.92);border:1px solid #64748b">' +
+              '<div style="font-size:11px;font-weight:800;color:#94a3b8;margin-bottom:4px">A 地 · 源头供给板块</div>' +
+              '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:54px;font-weight:900;color:#cbd5e1;line-height:1;margin-bottom:9px">¥14</div>' +
+              '<div style="font-size:13px;font-weight:700;color:#94a3b8">产能过剩 · 同质化低价</div></div>' +
+            '<div class="ba-land" id="barc" style="right:65px;background:rgba(6,78,59,0.92);border:1.5px solid #34d399;box-shadow:0 11px 27px rgba(16,185,129,0.28)">' +
+              '<div style="font-size:11px;font-weight:800;color:#a7f3d0;margin-bottom:4px">B 地 · 高需消费板块</div>' +
+              '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:54px;font-weight:900;color:#34d399;line-height:1;margin-bottom:9px">¥58</div>' +
+              '<div style="font-size:13px;font-weight:800;color:#ecfdf5">急需省事 · 愿付确定溢价</div></div>' +
+            '<div id="bab" style="position:absolute;left:50%;top:127px;padding:9px 20px;border-radius:9px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#111827;font-size:16px;font-weight:900;box-shadow:0 9px 23px rgba(245,158,11,0.36);white-space:nowrap">★ 跨区直连套利 · 毛利净差 4.1 倍</div>' +
+            '<div id="baf" style="position:absolute;left:100px;right:100px;bottom:31px;padding:10px 22px;border-radius:9px;background:rgba(15,23,42,0.9);border:1px solid rgba(52,211,153,0.48);text-align:center;font-size:14.5px;font-weight:900;color:#e2e8f0">不用自己发明创造 · 仅仅打通供需两边的信息墙，就足以吃透稳定差价</div>';
+
+          hdrEl = document.getElementById('bahdr');
+          lLand = document.getElementById('bal'); rLand = document.getElementById('bar');
+          lCard = document.getElementById('balc'); rCard = document.getElementById('barc');
+          twL = document.getElementById('batl'); twR = document.getElementById('batr');
+          cableEl = document.getElementById('bacbl'); deckEl = document.getElementById('badk');
+          pulEl = document.getElementById('bapul'); badgeEl = document.getElementById('bab');
+          footEl = document.getElementById('baf');
+          hEls = [0,1,2,3,4,5].map(function (i) { return document.getElementById('bah-' + i); });
+        },
+        render: function (t) {
+          var hp = E.spring(t, 0.13, 165, 18);
+          hdrEl.style.opacity = hp; hdrEl.style.transform = 'translateY(' + ((1 - hp) * 8) + 'px)';
+
+          var lp = E.spring(t, 0.33, 155, 18);
+          lLand.setAttribute('opacity', lp); rLand.setAttribute('opacity', lp);
+          lCard.style.opacity = lp; rCard.style.opacity = lp;
+
+          var bp = E.tw(t, 0.93, 1.46, E.inOutCubic);
+          twL.setAttribute('opacity', bp); twR.setAttribute('opacity', bp);
+          cableEl.style.strokeDasharray = 1300;
+          cableEl.style.strokeDashoffset = (1 - bp) * 1300;
+          for (var i = 0; i < 6; i++) hEls[i].setAttribute('opacity', bp);
+          deckEl.setAttribute('x2', E.lerp(560, 1360, bp).toFixed(1));
+
+          if (bp > 0.9) {
+            pulEl.setAttribute('opacity', '1');
+            pulEl.setAttribute('cx', E.lerp(580, 1340, (t % 1.4) / 1.4).toFixed(1));
+          } else {
+            pulEl.setAttribute('opacity', '0');
+          }
+
+          var bgp = E.spring(t, 2.46, 175, 15);
+          badgeEl.style.opacity = bgp;
+          badgeEl.style.transform = 'translateX(-50%) scale(' + (0.86 + bgp * 0.14) + ')';
+          footEl.style.opacity = bgp;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

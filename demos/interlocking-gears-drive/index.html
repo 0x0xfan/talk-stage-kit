@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>三联咬合齿轮杠杆引擎 · interlocking-gears-drive</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse at 50% 45%, #19263c 0%, #090d15 100%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .ig-box {
+      position: absolute; right: 55px; top: 170px; width: 195px; padding: 22px 18px;
+      border-radius: 13px; background: rgba(15,23,42,0.9); border: 1.5px solid #34d399;
+      box-shadow: 0 12px 30px rgba(16,185,129,0.25); text-align: center; box-sizing: border-box;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      function buildGearPath(teeth, outerR, rootR) {
+        var step = (Math.PI * 2) / teeth, pts = [];
+        for (var i = 0; i < teeth; i++) {
+          var a0 = i * step, a1 = a0 + step*0.22, a2 = a0 + step*0.34, a3 = a0 + step*0.66, a4 = a0 + step*0.78;
+          var arr = [
+            [Math.cos(a0)*rootR, Math.sin(a0)*rootR],
+            [Math.cos(a1)*rootR, Math.sin(a1)*rootR],
+            [Math.cos(a2)*outerR, Math.sin(a2)*outerR],
+            [Math.cos(a3)*outerR, Math.sin(a3)*outerR],
+            [Math.cos(a4)*rootR, Math.sin(a4)*rootR]
+          ];
+          for (var j = 0; j < arr.length; j++) {
+            pts.push((pts.length === 0 ? 'M ' : 'L ') + arr[j][0].toFixed(2) + ' ' + arr[j][1].toFixed(2));
+          }
+        }
+        return pts.join(' ') + ' Z';
+      }
+      var hdrEl, g1El, g2El, g3El, multEl, footEl;
+
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { t: 0.4, name: 'pop', vol: 0.65 },
+          { t: 1.4, name: 'tick', vol: 0.6 },
+          { t: 2.75, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div id="igh" style="position:absolute;top:28px;left:55px;right:55px;text-align:center;font-size:22.5px;font-weight:900;color:#f8fafc">单点努力只是内耗，三枚齿轮咬合才是商业倍增引擎</div>' +
+            '<svg width="960" height="540" viewBox="0 0 1920 1080" style="position:absolute;inset:0">' +
+              '<line x1="200" y1="535" x2="1720" y2="535" stroke="rgba(148,163,184,0.16)" stroke-width="3" stroke-dasharray="12 10"/>' +
+              '<g transform="translate(470,540)"><g id="igg1"><path d="' + buildGearPath(10,132,102) + '" fill="#1e293b" stroke="#f59e0b" stroke-width="6"/><circle r="76" fill="#0f172a" stroke="#fbbf24" stroke-width="4"/></g>' +
+                '<text y="-8" text-anchor="middle" fill="#fde047" font-size="24" font-weight="900">01 · 钩子引流</text><text y="26" text-anchor="middle" fill="#cbd5e1" font-size="19" font-weight="700">小输入轮</text></g>' +
+              '<g transform="translate(748,540)"><g id="igg2"><path d="' + buildGearPath(14,178,148) + '" fill="#1e293b" stroke="#38bdf8" stroke-width="6"/><circle r="114" fill="#0f172a" stroke="#7dd3fc" stroke-width="4"/></g>' +
+                '<text y="-10" text-anchor="middle" fill="#7dd3fc" font-size="28" font-weight="900">02 · 自动交付</text><text y="28" text-anchor="middle" fill="#cbd5e1" font-size="20" font-weight="700">传动中枢</text></g>' +
+              '<g transform="translate(1118,540)"><g id="igg3"><path d="' + buildGearPath(18,224,194) + '" fill="#064e3b" stroke="#34d399" stroke-width="7"/><circle r="154" fill="#022c22" stroke="#6ee7b7" stroke-width="4"/></g>' +
+                '<text y="-12" text-anchor="middle" fill="#ecfdf5" font-size="32" font-weight="900">03 · 复购放大</text><text y="32" text-anchor="middle" fill="#a7f3d0" font-size="22" font-weight="800">产出巨轮</text></g>' +
+            '</svg>' +
+            '<div class="ig-box">' +
+              '<div style="font-size:12.5px;font-weight:800;color:#a7f3d0;margin-bottom:7px">系统咬合后净收益放大</div>' +
+              '<div id="igm" style="font-family:JetBrains Mono,Consolas,monospace;font-size:58px;font-weight:900;color:#34d399;line-height:1">1.0×</div>' +
+              '<div style="font-size:11px;font-weight:700;color:#94a3b8;margin-top:9px">任一环卡死，收益瞬间停转</div>' +
+            '</div>' +
+            '<div id="igf" style="position:absolute;left:130px;right:130px;bottom:32px;padding:10px 22px;border-radius:9px;background:rgba(56,189,248,0.14);border:1px solid #38bdf8;text-align:center;font-size:15px;font-weight:900;color:#e0f2fe">前端轻拨 1 下，通过自动交付齿轮传导，末端复购轮放大 5 倍输出</div>';
+
+          hdrEl = document.getElementById('igh');
+          g1El = document.getElementById('igg1');
+          g2El = document.getElementById('igg2');
+          g3El = document.getElementById('igg3');
+          multEl = document.getElementById('igm');
+          footEl = document.getElementById('igf');
+        },
+        render: function (t) {
+          var hp = E.spring(t, 0.13, 165, 18);
+          hdrEl.style.opacity = hp; hdrEl.style.transform = 'translateY(' + ((1 - hp) * 8) + 'px)';
+
+          var drv = E.tw(t, 0.53, 3.96, E.inOutCubic) * 320;
+          g1El.setAttribute('transform', 'rotate(' + drv.toFixed(2) + ')');
+          g2El.setAttribute('transform', 'rotate(' + (-drv * (10 / 14) + 12.8).toFixed(2) + ')');
+          g3El.setAttribute('transform', 'rotate(' + (drv * (10 / 18) + 2).toFixed(2) + ')');
+
+          var mp = E.lerp(1.0, 5.4, E.tw(t, 0.93, 2.4, E.outCubic));
+          multEl.textContent = mp.toFixed(1) + '×';
+
+          var fp = E.spring(t, 2.73, 170, 16);
+          footEl.style.opacity = fp;
+          footEl.style.transform = 'translateY(' + ((1 - fp) * 9) + 'px)';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>全球跨时区 24H 接力带 · timezone-global-relay</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse at 50% 45%, #121f3a 0%, #060a12 100%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .tz-strip {
+      position: absolute; left: 55px; right: 55px; top: 85px; height: 345px;
+      border-radius: 14px; background: #0a1221; border: 1px solid rgba(56,189,248,0.25); overflow: hidden;
+    }
+    .tz-card {
+      position: absolute; top: 147px; width: 235px; padding: 15px 16px; border-radius: 11px;
+      background: rgba(15,23,42,0.94); box-shadow: 0 10px 24px rgba(0,0,0,0.5); box-sizing: border-box;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var zones = [
+        { name: '美洲活跃窗口', tz: 'UTC -5', hours: '00:00 ~ 08:00', task: '夜间自动接单 142 笔', x: 390, trig: 0.66, color: '#38bdf8' },
+        { name: '欧洲黄金时段', tz: 'UTC +1', hours: '08:00 ~ 16:00', task: '日间自动校验 218 笔', x: 960, trig: 1.6, color: '#fbbf24' },
+        { name: '亚太峰值爆发', tz: 'UTC +8', hours: '16:00 ~ 24:00', task: '晚高峰自动回款 365 笔', x: 1530, trig: 2.53, color: '#34d399' }
+      ];
+      var hdrEl, beamEl, arc0, arc1, footEl, zEls = [];
+
+      DemoShell.register({
+        duration: 4.6,
+        fps: 30,
+        cues: [
+          { t: 0.66, name: 'pop', vol: 0.65 },
+          { t: 1.6, name: 'pop', vol: 0.7 },
+          { t: 2.53, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var mer = '';
+          for (var i = 0; i <= 12; i++) {
+            mer += '<line x1="' + (100 + i * 125) + '" y1="40" x2="' + (100 + i * 125) + '" y2="600" stroke="rgba(148,163,184,0.14)" stroke-width="2" stroke-dasharray="8 8"/>';
+          }
+          var hrs = ['00:00','04:00','08:00','12:00','16:00','20:00','24:00'].map(function (h, i) {
+            return '<line x1="' + (100 + i*250) + '" y1="605" x2="' + (100 + i*250) + '" y2="625" stroke="#94a3b8" stroke-width="3"/>' +
+              '<text x="' + (100 + i*250) + '" y="658" text-anchor="middle" fill="#94a3b8" font-size="21" font-weight="800">' + h + '</text>';
+          }).join('');
+          var zHtml = zones.map(function (z, i) {
+            var left = (z.x - 110) / 2 - 117.5;
+            return '<div class="tz-card" id="tzc-' + i + '" style="left:' + left + 'px;border:1.5px solid ' + z.color + '">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
+                '<span style="font-size:15px;font-weight:900;color:#f8fafc">' + z.name + '</span>' +
+                '<span style="padding:2.5px 7px;border-radius:4px;background:' + z.color + '28;color:' + z.color + ';font-family:JetBrains Mono,Consolas,monospace;font-size:10px;font-weight:900">' + z.tz + '</span>' +
+              '</div>' +
+              '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:6px">接力窗口：' + z.hours + '</div>' +
+              '<div style="font-size:14px;font-weight:900;color:' + z.color + '">● ' + z.task + '</div></div>';
+          }).join('');
+
+          stage.innerHTML =
+            '<div id="tzh" style="position:absolute;top:26px;left:55px;right:55px;text-align:center;font-size:22.5px;font-weight:900;color:#f8fafc">人可以休息关灯，但自动化服务系统 24 小时跨时区接力运转</div>' +
+            '<div class="tz-strip">' +
+              '<div id="tzbm" style="position:absolute;top:0;width:240px;height:100%;background:linear-gradient(90deg,transparent,rgba(251,191,36,0.22) 50%,transparent);pointer-events:none"></div>' +
+              '<svg width="850" height="345" viewBox="0 0 1700 690" style="position:absolute;inset:0">' + mer +
+                '<path d="M 100 320 Q 460 120 850 320 T 1600 320" fill="none" stroke="rgba(251,191,36,0.45)" stroke-width="4" stroke-dasharray="12 10"/>' +
+                '<path id="tza0" d="M 280 280 Q 565 130 850 280" fill="none" stroke="#38bdf8" stroke-width="5" opacity="0.2"/>' +
+                '<path id="tza1" d="M 850 280 Q 1135 130 1420 280" fill="none" stroke="#34d399" stroke-width="5" opacity="0.2"/>' +
+                '<line x1="100" y1="615" x2="1600" y2="615" stroke="#475569" stroke-width="3"/>' + hrs +
+              '</svg>' + zHtml +
+            '</div>' +
+            '<div id="tzf" style="position:absolute;left:110px;right:110px;bottom:27px;padding:10px 22px;border-radius:9px;background:rgba(251,191,36,0.16);border:1px solid #fbbf24;text-align:center;font-size:15px;font-weight:900;color:#fefce8">三班时区无缝交棒 · 725 笔全自动结算 · 零值守人工盯盘成本</div>';
+
+          hdrEl = document.getElementById('tzh');
+          beamEl = document.getElementById('tzbm');
+          arc0 = document.getElementById('tza0');
+          arc1 = document.getElementById('tza1');
+          footEl = document.getElementById('tzf');
+          zEls = [0,1,2].map(function (i) { return document.getElementById('tzc-' + i); });
+        },
+        render: function (t) {
+          var hp = E.spring(t, 0.13, 165, 18);
+          hdrEl.style.opacity = hp; hdrEl.style.transform = 'translateY(' + ((1 - hp) * 8) + 'px)';
+
+          var bx = E.lerp(110, 850, E.tw(t, 0.46, 2.93, E.inOutCubic));
+          beamEl.style.left = (bx - 55 - 120) + 'px';
+
+          arc0.setAttribute('opacity', t >= 1.53 ? '0.85' : '0.2');
+          arc1.setAttribute('opacity', t >= 2.53 ? '0.85' : '0.2');
+
+          for (var i = 0; i < 3; i++) {
+            var p = E.spring(t, zones[i].trig, 170, 16);
+            zEls[i].style.opacity = 0.35 + p * 0.65;
+            zEls[i].style.transform = 'translateY(' + ((1 - p) * 9) + 'px)';
+          }
+
+          var fp = E.spring(t, 3.06, 170, 16);
+          footEl.style.opacity = fp; footEl.style.transform = 'translateY(' + ((1 - fp) * 9) + 'px)';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

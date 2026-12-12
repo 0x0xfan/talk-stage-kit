@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>牛顿摆势能传导连锁器 · pendulum-momentum-cradle</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse at 50% 42%, #182235 0%, #090d14 100%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var pivotY = 250, ropeL = 360, r = 52, cxStart = 960 - 2 * (2 * r);
+      var hdrEl, b0Rope, b0Cir, b4Rope, b4Cir, shockEl, rBadgeEl, footEl;
+
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { t: 0.45, name: 'whoosh', vol: 0.55 },
+          { t: 2.0, name: 'stamp', vol: 0.9 },
+          { t: 2.35, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var midBalls = [1,2,3].map(function (bi) {
+            var px = cxStart + bi * (2 * r);
+            return '<line x1="' + px + '" y1="' + pivotY + '" x2="' + px + '" y2="' + (pivotY + ropeL) + '" stroke="#cbd5e1" stroke-width="4"/>' +
+              '<circle cx="' + px + '" cy="' + pivotY + '" r="7" fill="#e2e8f0"/>' +
+              '<circle cx="' + px + '" cy="' + (pivotY + ropeL) + '" r="' + r + '" fill="url(#steel)" stroke="#cbd5e1" stroke-width="3"/>';
+          }).join('');
+
+          stage.innerHTML =
+            '<div id="pmh" style="position:absolute;top:28px;left:55px;right:55px;text-align:center;font-size:22.5px;font-weight:900;color:#f8fafc">找准前置核心杠杆，一个动作直接撞飞末端结果</div>' +
+            '<svg width="960" height="540" viewBox="0 0 1920 1080" style="position:absolute;inset:0">' +
+              '<defs><radialGradient id="steel" cx="35%" cy="30%" r="68%"><stop offset="0%" stop-color="#f8fafc"/><stop offset="45%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#1e293b"/></radialGradient>' +
+              '<radialGradient id="goldBall" cx="35%" cy="30%" r="68%"><stop offset="0%" stop-color="#fef08a"/><stop offset="45%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#78350f"/></radialGradient></defs>' +
+              '<path d="M 520 790 L 580 250 L 1340 250 L 1400 790" fill="none" stroke="#475569" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>' +
+              '<line x1="460" y1="790" x2="1460" y2="790" stroke="#334155" stroke-width="18" stroke-linecap="round"/>' +
+              '<line x1="560" y1="250" x2="1360" y2="250" stroke="#94a3b8" stroke-width="14" stroke-linecap="round"/>' +
+              '<line id="pmr0" x1="' + cxStart + '" y1="' + pivotY + '" stroke="#cbd5e1" stroke-width="4"/>' +
+              '<circle cx="' + cxStart + '" cy="' + pivotY + '" r="7" fill="#e2e8f0"/>' +
+              '<circle id="pmb0" r="' + r + '" fill="#38bdf8" stroke="#bae6fd" stroke-width="3"/>' +
+              midBalls +
+              '<line id="pmr4" x1="' + (cxStart + 4*2*r) + '" y1="' + pivotY + '" stroke="#cbd5e1" stroke-width="4"/>' +
+              '<circle cx="' + (cxStart + 4*2*r) + '" cy="' + pivotY + '" r="7" fill="#e2e8f0"/>' +
+              '<circle id="pmb4" r="' + r + '" fill="url(#steel)" stroke="#cbd5e1" stroke-width="3"/>' +
+              '<circle id="pmshk" cx="' + (cxStart + r) + '" cy="' + (pivotY + ropeL) + '" r="30" fill="none" stroke="#38bdf8" stroke-width="6" opacity="0"/>' +
+            '</svg>' +
+            '<div style="position:absolute;left:55px;top:195px;width:195px;padding:11px 14px;border-radius:9px;background:rgba(14,165,233,0.16);border:1px solid #38bdf8;font-size:14px;font-weight:900;color:#e0f2fe;text-align:center;box-sizing:border-box">前置推力：重构首单体验</div>' +
+            '<div style="position:absolute;left:50%;top:353px;transform:translateX(-50%);padding:4px 13px;border-radius:999px;background:rgba(30,41,59,0.92);border:1px solid #64748b;font-size:11.5px;font-weight:800;color:#cbd5e1">自动流程无损传导</div>' +
+            '<div id="pmrb" style="position:absolute;right:50px;top:182px;width:205px;padding:12px 15px;border-radius:10px;background:rgba(245,158,11,0.2);border:1.5px solid #fbbf24;box-shadow:0 9px 23px rgba(245,158,11,0.3);font-size:15px;font-weight:900;color:#fefce8;text-align:center;box-sizing:border-box">★ 末端爆发：复购率翻 3.2 倍</div>' +
+            '<div id="pmf" style="position:absolute;left:120px;right:120px;bottom:31px;padding:10px 20px;border-radius:9px;background:rgba(15,23,42,0.88);border:1px solid rgba(148,163,184,0.3);text-align:center;font-size:14.5px;font-weight:900;color:#f1f5f9">别死磕中间细枝末节 · 抓住前端第一推力，势能自然穿透全链路</div>';
+
+          hdrEl = document.getElementById('pmh');
+          b0Rope = document.getElementById('pmr0'); b0Cir = document.getElementById('pmb0');
+          b4Rope = document.getElementById('pmr4'); b4Cir = document.getElementById('pmb4');
+          shockEl = document.getElementById('pmshk');
+          rBadgeEl = document.getElementById('pmrb');
+          footEl = document.getElementById('pmf');
+        },
+        render: function (t) {
+          var hp = E.spring(t, 0.13, 165, 18);
+          hdrEl.style.opacity = hp; hdrEl.style.transform = 'translateY(' + ((1 - hp) * 8) + 'px)';
+
+          var pullL = E.tw(t, 0.4, 0.93, E.outCubic) * 44;
+          var dropL = E.tw(t, 1.33, 0.67, function (x) { return x * x * x; }) * 44;
+          var lDeg = pullL - dropL;
+
+          var launchR = -E.tw(t, 2.0, 0.86, E.outCubic) * 44;
+          var settleR = E.tw(t, 2.86, 1.63, E.inOutCubic) * 12;
+          var rDeg = launchR + settleR;
+
+          var rad0 = (lDeg * Math.PI) / 180;
+          var x0 = cxStart - Math.sin(rad0) * ropeL, y0 = pivotY + Math.cos(rad0) * ropeL;
+          b0Rope.setAttribute('x2', x0.toFixed(1)); b0Rope.setAttribute('y2', y0.toFixed(1));
+          b0Cir.setAttribute('cx', x0.toFixed(1)); b0Cir.setAttribute('cy', y0.toFixed(1));
+
+          var p4 = cxStart + 4 * 2 * r;
+          var rad4 = (rDeg * Math.PI) / 180;
+          var x4 = p4 - Math.sin(rad4) * ropeL, y4 = pivotY + Math.cos(rad4) * ropeL;
+          b4Rope.setAttribute('x2', x4.toFixed(1)); b4Rope.setAttribute('y2', y4.toFixed(1));
+          b4Cir.setAttribute('cx', x4.toFixed(1)); b4Cir.setAttribute('cy', y4.toFixed(1));
+          b4Cir.setAttribute('fill', t >= 2.0 ? 'url(#goldBall)' : 'url(#steel)');
+          b4Cir.setAttribute('stroke', t >= 2.0 ? '#fef08a' : '#cbd5e1');
+
+          var shk = t >= 1.9 && t <= 2.46 ? Math.sin(E.clamp01((t - 1.9) / 0.56) * Math.PI) : 0;
+          shockEl.setAttribute('r', (30 + shk * 85).toFixed(1));
+          shockEl.setAttribute('opacity', shk.toFixed(3));
+
+          var rbp = E.spring(t, 2.26, 175, 16);
+          rBadgeEl.style.opacity = rbp;
+          rBadgeEl.style.transform = 'translateX(' + ((1 - rbp) * 14) + 'px)';
+
+          var fp = E.spring(t, 2.93, 170, 16);
+          footEl.style.opacity = fp;
+          footEl.style.transform = 'translateY(' + ((1 - fp) * 9) + 'px)';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

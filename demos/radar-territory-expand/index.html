@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>同心圆商圈下沉扩张雷达 · radar-territory-expand</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse at 32% 52%, #0e2b2e 0%, #050c0e 100%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .rt-col { position: absolute; left: 505px; right: 55px; top: 112px; display: flex; flex-direction: column; gap: 18px; }
+    .rt-card {
+      padding: 16px 18px; border-radius: 11px; box-shadow: 0 9px 21px rgba(0,0,0,0.38);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var cx = 560, cy = 560;
+      var rings = [
+        { tag: '第 1 圈 · 核心试跑区', title: '单点打穿前 50 个样本', stat: '验证利润 1×', color: '#fbbf24', r: 105 },
+        { tag: '第 2 圈 · 同城辐射带', title: '标准化复制周边同业', stat: '规模放大 4.5×', color: '#38bdf8', r: 215 },
+        { tag: '第 3 圈 · 下沉广域蓝海', title: '空缺市场低成本通吃', stat: '盘子扩至 18×', color: '#34d399', r: 325 }
+      ];
+      var blips = [
+        { r: 65, deg: -35, ring: 0 }, { r: 80, deg: 120, ring: 0 },
+        { r: 165, deg: 28, ring: 1 }, { r: 175, deg: -115, ring: 1 }, { r: 185, deg: 155, ring: 1 },
+        { r: 270, deg: -65, ring: 2 }, { r: 285, deg: 55, ring: 2 }, { r: 265, deg: 135, ring: 2 }, { r: 295, deg: -150, ring: 2 }
+      ];
+      var hdrEl, sweepEl, ringEls = [], blipEls = [], cardEls = [];
+
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { t: 0.6, name: 'pop', vol: 0.65 },
+          { t: 1.35, name: 'pop', vol: 0.7 },
+          { t: 2.1, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var rSvg = rings.map(function (rg, i) {
+            return '<circle id="rtr-' + i + '" cx="' + cx + '" cy="' + cy + '" r="0" fill="' + rg.color + '12" stroke="' + rg.color + '" stroke-width="' + (i === 2 ? 4 : 3) + '"' + (i === 1 ? ' stroke-dasharray="10 8"' : '') + '/>';
+          }).join('');
+          var bSvg = blips.map(function (b, i) {
+            var rad = (b.deg * Math.PI) / 180;
+            var bx = cx + Math.cos(rad) * b.r, by = cy + Math.sin(rad) * b.r;
+            var col = rings[b.ring].color;
+            return '<g id="rtb-' + i + '" opacity="0"><circle cx="' + bx.toFixed(1) + '" cy="' + by.toFixed(1) + '" r="16" fill="' + col + '33"/><circle cx="' + bx.toFixed(1) + '" cy="' + by.toFixed(1) + '" r="8" fill="' + col + '" stroke="#fff" stroke-width="2.5"/></g>';
+          }).join('');
+          var cHtml = rings.map(function (rg, i) {
+            var bg = i === 2 ? 'linear-gradient(135deg,rgba(16,185,129,0.2),rgba(15,23,42,0.94))' : 'rgba(15,23,42,0.88)';
+            return '<div class="rt-card" id="rtc-' + i + '" style="background:' + bg + ';border:1.5px solid ' + rg.color + '">' +
+              '<div><div style="font-size:11px;font-weight:900;color:' + rg.color + ';margin-bottom:4px">' + rg.tag + '</div><div style="font-size:16.5px;font-weight:900;color:#f8fafc">' + rg.title + '</div></div>' +
+              '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:15px;font-weight:900;color:' + rg.color + ';padding:5px 11px;border-radius:6px;background:' + rg.color + '22;white-space:nowrap">' + rg.stat + '</div></div>';
+          }).join('');
+
+          stage.innerHTML =
+            '<div id="rth" style="position:absolute;top:28px;left:55px;right:55px;text-align:center;font-size:22.5px;font-weight:900;color:#f8fafc">别挤在中心红海原地内卷：把半径扩出去，蓝海大十倍</div>' +
+            '<svg width="960" height="540" viewBox="0 0 1920 1080" style="position:absolute;inset:0">' +
+              '<defs><linearGradient id="rs" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="rgba(52,211,153,0.36)"/><stop offset="100%" stop-color="rgba(52,211,153,0)"/></linearGradient></defs>' +
+              '<line x1="' + (cx - 360) + '" y1="' + cy + '" x2="' + (cx + 360) + '" y2="' + cy + '" stroke="rgba(148,163,184,0.18)" stroke-width="2"/>' +
+              '<line x1="' + cx + '" y1="' + (cy - 360) + '" x2="' + cx + '" y2="' + (cy + 360) + '" stroke="rgba(148,163,184,0.18)" stroke-width="2"/>' +
+              rSvg +
+              '<g id="rtsw" transform="translate(' + cx + ',' + cy + ')"><path d="M 0 0 L 325 0 A 325 325 0 0 1 230 230 Z" fill="url(#rs)"/><line x1="0" y1="0" x2="325" y2="0" stroke="#34d399" stroke-width="3.5"/></g>' +
+              bSvg +
+              '<circle cx="' + cx + '" cy="' + cy + '" r="14" fill="#fbbf24" stroke="#fff" stroke-width="3"/>' +
+            '</svg><div class="rt-col">' + cHtml + '</div>';
+
+          hdrEl = document.getElementById('rth');
+          sweepEl = document.getElementById('rtsw');
+          ringEls = [0,1,2].map(function (i) { return document.getElementById('rtr-' + i); });
+          cardEls = [0,1,2].map(function (i) { return document.getElementById('rtc-' + i); });
+          blipEls = blips.map(function (_, i) { return document.getElementById('rtb-' + i); });
+        },
+        render: function (t) {
+          var hp = E.spring(t, 0.13, 165, 18);
+          hdrEl.style.opacity = hp; hdrEl.style.transform = 'translateY(' + ((1 - hp) * 8) + 'px)';
+
+          var deg = E.tw(t, 0.33, 4.16, E.linear) * 360;
+          sweepEl.setAttribute('transform', 'translate(' + cx + ',' + cy + ') rotate(' + deg.toFixed(1) + ')');
+
+          for (var i = 0; i < 3; i++) {
+            var rp = E.spring(t, 0.53 + i * 0.73, 140, 16);
+            ringEls[i].setAttribute('r', (rings[i].r * rp).toFixed(1));
+            ringEls[i].setAttribute('opacity', rp.toFixed(3));
+
+            var cp = E.spring(t, 0.66 + i * 0.73, 165, 16);
+            cardEls[i].style.opacity = cp;
+            cardEls[i].style.transform = 'translateX(' + ((1 - cp) * 15) + 'px)';
+          }
+          for (var j = 0; j < blips.length; j++) {
+            var bp = E.spring(t, 0.73 + blips[j].ring * 0.73, 185, 14);
+            blipEls[j].setAttribute('opacity', bp.toFixed(3));
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

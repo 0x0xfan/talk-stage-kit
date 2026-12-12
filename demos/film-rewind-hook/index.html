@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>开头三秒胶片倒带悬念钩 · film-rewind-hook</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(circle at 50% 50%, #1f171a 0%, #060608 100%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .fr-strip {
+      position: absolute; left: 0; right: 0; height: 60px; background: #0c0c0e;
+      overflow: hidden; display: flex; align-items: center;
+    }
+    .fr-holes { display: flex; gap: 22px; }
+    .fr-hole { width: 25px; height: 18px; border-radius: 3.5px; background: #27272a; border: 1px solid #3f3f46; flex-shrink: 0; }
+    .fr-ret { position: absolute; width: 27px; height: 27px; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      function fmtTC(rem) {
+        var total = Math.round(rem * 13518);
+        var h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60, f = Math.round((rem * 999) % 30);
+        return ('00'+h).slice(-2) + ':' + ('00'+m).slice(-2) + ':' + ('00'+s).slice(-2) + ':' + ('00'+f).slice(-2);
+      }
+      var hTop, hBot, hudStatus, hudTc, rewCenter, rewBigTc, hookCenter, flashEl;
+
+      DemoShell.register({
+        duration: 4.2,
+        fps: 30,
+        cues: [
+          { t: 0.25, name: 'whoosh', vol: 0.8 },
+          { t: 1.86, name: 'stamp', vol: 0.95 },
+          { t: 2.15, name: 'ding', vol: 0.85 }
+        ],
+        setup: function (stage) {
+          var holes = '';
+          for (var i = 0; i < 24; i++) holes += '<div class="fr-hole"></div>';
+          stage.innerHTML =
+            '<div class="fr-strip" style="top:0;border-bottom:1.5px solid #27272a"><div class="fr-holes" id="frht">' + holes + '</div></div>' +
+            '<div class="fr-strip" style="bottom:0;border-top:1.5px solid #27272a"><div class="fr-holes" id="frhb">' + holes + '</div></div>' +
+            '<div class="fr-ret" style="left:48px;top:85px;border-top:2px solid #71717a;border-left:2px solid #71717a"></div>' +
+            '<div class="fr-ret" style="right:48px;top:85px;border-top:2px solid #71717a;border-right:2px solid #71717a"></div>' +
+            '<div class="fr-ret" style="left:48px;bottom:85px;border-bottom:2px solid #71717a;border-left:2px solid #71717a"></div>' +
+            '<div class="fr-ret" style="right:48px;bottom:85px;border-bottom:2px solid #71717a;border-right:2px solid #71717a"></div>' +
+            '<div style="position:absolute;left:70px;right:70px;top:98px;display:flex;justify-content:space-between;align-items:center">' +
+              '<div id="frst" style="padding:6px 14px;border-radius:5px;background:rgba(220,38,38,0.24);border:1px solid #ef4444;color:#fca5a5;font-family:JetBrains Mono,Consolas,monospace;font-size:14px;font-weight:900;letter-spacing:0.08em">◀◀ 倒带回溯 · REWIND</div>' +
+              '<div id="frtc" style="font-family:JetBrains Mono,Consolas,monospace;font-size:21px;font-weight:900;color:#f8fafc;letter-spacing:0.12em">03:45:18:00</div>' +
+            '</div>' +
+            '<div id="frrw" style="position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center">' +
+              '<div id="frbtc" style="font-family:JetBrains Mono,Consolas,monospace;font-size:82px;font-weight:900;color:#ef4444;letter-spacing:0.08em;opacity:0.9">03:45:18:00</div>' +
+              '<div style="font-size:17px;font-weight:800;color:#a1a1aa;margin-top:7px">正在回溯关键决策现场…</div>' +
+            '</div>' +
+            '<div id="frhk" style="position:absolute;left:75px;right:75px;top:51%;text-align:center;display:none">' +
+              '<div style="font-size:39px;font-weight:900;color:#fefce8;line-height:1.24;letter-spacing:-0.02em;margin-bottom:17px;text-shadow:0 7px 20px rgba(0,0,0,0.65)">半年净赚 35 万的转折点<br/>竟始于最初那次彻底重来</div>' +
+              '<div style="display:inline-block;padding:8px 19px;border-radius:6px;background:rgba(255,255,255,0.08);border-left:3px solid #facc15;font-size:16px;font-weight:700;color:#e4e4e7">所有后来者居上的逆袭，都藏在第一天的那三个反常识动作里</div>' +
+            '</div>' +
+            '<div id="frfl" style="position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none"></div>';
+
+          hTop = document.getElementById('frht'); hBot = document.getElementById('frhb');
+          hudStatus = document.getElementById('frst'); hudTc = document.getElementById('frtc');
+          rewCenter = document.getElementById('frrw'); rewBigTc = document.getElementById('frbtc');
+          hookCenter = document.getElementById('frhk'); flashEl = document.getElementById('frfl');
+        },
+        render: function (t) {
+          var rp = E.tw(t, 0.26, 1.6, E.outCubic);
+          var stopped = t >= 1.86;
+          var shift = ((E.tw(t, 0, 1.86, E.outCubic) * 360) % 47) - 47;
+          hTop.style.transform = 'translateX(' + shift.toFixed(1) + 'px)';
+          hBot.style.transform = 'translateX(' + shift.toFixed(1) + 'px)';
+
+          var tc = stopped ? '00:00:00:00' : fmtTC(1 - rp);
+          hudTc.textContent = tc;
+          hudTc.style.color = stopped ? '#facc15' : '#f8fafc';
+          hudStatus.textContent = stopped ? '▶ 定格起点 · 揭秘时刻' : '◀◀ 倒带回溯 · REWIND';
+          hudStatus.style.background = stopped ? 'rgba(250,204,21,0.16)' : 'rgba(220,38,38,0.24)';
+          hudStatus.style.borderColor = stopped ? '#facc15' : '#ef4444';
+          hudStatus.style.color = stopped ? '#fef08a' : '#fca5a5';
+
+          if (!stopped) {
+            rewCenter.style.display = 'block';
+            hookCenter.style.display = 'none';
+            rewBigTc.textContent = tc;
+          } else {
+            rewCenter.style.display = 'none';
+            hookCenter.style.display = 'block';
+            var tp = E.spring(t, 2.0, 175, 16);
+            hookCenter.style.opacity = tp;
+            hookCenter.style.transform = 'translateY(-50%) scale(' + (0.92 + tp * 0.08) + ')';
+          }
+
+          var fl = 0;
+          if (t >= 1.8 && t <= 2.26) {
+            fl = t < 1.93 ? ((t - 1.8) / 0.13) * 0.42 : (1 - (t - 1.93) / 0.33) * 0.42;
+          }
+          flashEl.style.opacity = Math.max(0, fl).toFixed(3);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -18,7 +18,51 @@ const CATEGORY_ORDER = [
   '空间光学',
   '标题标注',
   '警示互动',
+  '纸媒桌面',
+  '人物博弈',
+  '机械原理',
+  '地理版图',
+  '电影叙事',
 ];
+
+const STYLE_ORDER = [
+  '科技界面',
+  '数据图表',
+  '实体纸媒',
+  '人物群像',
+  '工业原理',
+  '电影叙事',
+];
+
+function inferStyle(slug, category, explicitStyle) {
+  if (explicitStyle && STYLE_ORDER.includes(explicitStyle)) return explicitStyle;
+  if (
+    category === '纸媒桌面' ||
+    /paper|polaroid|crumple|receipt|editorial|stamp|hand-drawn|vox-paper|redact/.test(slug)
+  ) {
+    return '实体纸媒';
+  }
+  if (
+    category === '人物博弈' ||
+    /chat-flow|danmu|comment-reply|poll-bar|triple-charge/.test(slug)
+  ) {
+    return '人物群像';
+  }
+  if (
+    category === '机械原理' ||
+    category === '地理版图' ||
+    /exploded|orbit|bezier|flywheel|balance-scale|domino|dual-beam|xray|optical-loupe|iris-aperture/.test(slug)
+  ) {
+    return '工业原理';
+  }
+  if (category === '电影叙事' || category === '标题标注' || category === '空间光学') {
+    return '电影叙事';
+  }
+  if (category === '数据算账') {
+    return '数据图表';
+  }
+  return '科技界面';
+}
 
 function parseFrontmatter(raw) {
   const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
@@ -65,11 +109,14 @@ function main() {
       .map((s) => s.trim())
       .filter(Boolean);
 
+    const itemSlug = meta.name || slug;
+    const itemCat = meta['类别'] || '逻辑版式';
     items.push({
-      slug: meta.name || slug,
+      slug: itemSlug,
       title: meta['标题'] || slug,
       priority: meta['优先级'] || 'P1',
-      category: meta['类别'] || '逻辑版式',
+      category: itemCat,
+      style: inferStyle(itemSlug, itemCat, meta['画风']),
       semantics,
       input: meta['输入'] || '文',
       duration: meta['时长'] || '4.0s',
@@ -95,6 +142,7 @@ function main() {
     generatedAt: 'static-build',
     total: items.length,
     categories: CATEGORY_ORDER,
+    styles: STYLE_ORDER,
     cards: items,
   };
 

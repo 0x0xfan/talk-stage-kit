@@ -27,7 +27,9 @@ demo: demos/funnel-tiers/index.html
 ---
 ```
 
-**合法 `类别` 枚举（严格 6 类）**：`逻辑版式` / `数据算账` / `证据推拉` / `空间光学` / `标题标注` / `警示互动`。
+**合法 `类别` 枚举（11 大类）**：`逻辑版式` / `数据算账` / `证据推拉` / `空间光学` / `标题标注` / `警示互动` / `纸媒桌面` / `人物博弈` / `机械原理` / `地理版图` / `电影叙事`。
+
+**推荐 `画风` 枚举（6 种材质流派）**：`科技界面` / `数据图表` / `实体纸媒` / `人物群像` / `工业原理` / `电影叙事`（未显式声明时由 `build-gallery.mjs` 按语义自动归类）。
 
 正文固定包含四节：
 - `## 意图与适用场景`
@@ -63,6 +65,6 @@ demo: demos/funnel-tiers/index.html
 
 ```bash
 npm run build:gallery   # 重新生成 gallery/catalog.js 与 gallery/catalog.json
-npm run verify          # 检查 150 卡三件套齐全、TSX/HTML 合约与全仓脱敏扫描
+npm run verify          # 检查 200 卡三件套齐全、TSX/HTML 合约与全仓脱敏扫描
 npm run typecheck       # 对所有 template/**/*.ts(x) 跑 tsc --strict
 ```

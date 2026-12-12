@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>多方利益关系蜘蛛网 · stakeholder-web-graph</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(circle at 50% 52%, #19243b 0%, #090d16 100%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .sw-node {
+      position: absolute; width: 220px; height: 85px; border-radius: 10px;
+      background: rgba(15,23,42,0.92); box-shadow: 0 9px 21px rgba(0,0,0,0.45);
+      padding: 12px 15px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .sw-center {
+      position: absolute; left: 50%; top: 270px; width: 280px; padding: 16px 19px; border-radius: 12px;
+      background: linear-gradient(145deg,#064e3b,#022c22); border: 1.5px solid #34d399;
+      box-shadow: 0 13px 32px rgba(16,185,129,0.35); text-align: center; z-index: 5; box-sizing: border-box;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var nodes = [
+        { role: '终端买家', sub: '实付 ¥100', x: 55, y: 227, color: '#38bdf8', badge: '资金源头' },
+        { role: '公域平台', sub: '抽走 ¥28 投流/佣金', x: 370, y: 89, color: '#f87171', badge: '刚性抽水' },
+        { role: '多层中间商', sub: '加价剥掉 ¥38', x: 370, y: 402, color: '#fb923c', badge: '信息摩擦' },
+        { role: '直连操盘方', sub: '传统仅剩 ¥14', x: 685, y: 227, color: '#34d399', badge: '整合破局点' }
+      ];
+      var hdrEl, nodeEls = [], pathEls = [], dirEl, pulseEl, ctrEl;
+
+      DemoShell.register({
+        duration: 4.8,
+        fps: 30,
+        cues: [
+          { t: 0.4, name: 'pop', vol: 0.65 },
+          { t: 1.1, name: 'whoosh', vol: 0.65 },
+          { t: 2.35, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var paths = [
+            '<path id="swp-0" d="M 330 455 Q 480 250 740 258" fill="none" stroke="#ef4444" stroke-width="4"/>',
+            '<path id="swp-1" d="M 330 625 Q 480 865 740 875" fill="none" stroke="#f97316" stroke-width="4"/>',
+            '<path id="swp-2" d="M 1180 258 Q 1420 265 1560 455" fill="none" stroke="#ef4444" stroke-width="4"/>',
+            '<path id="swp-3" d="M 1180 875 Q 1420 865 1560 625" fill="none" stroke="#f97316" stroke-width="4"/>',
+            '<path id="swdir" d="M 550 540 L 1370 540" fill="none" stroke="#10b981" stroke-width="6" stroke-dasharray="16 10"/>',
+            '<circle id="swpul" cx="560" cy="540" r="10" fill="#34d399"/>'
+          ].join('');
+
+          var nodesHtml = nodes.map(function (n, i) {
+            return '<div class="sw-node" id="swn-' + i + '" style="left:' + n.x + 'px;top:' + n.y + 'px;border:1.5px solid ' + n.color + '">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center">' +
+                '<span style="font-size:17px;font-weight:900;color:#f8fafc">' + n.role + '</span>' +
+                '<span style="padding:2px 7px;border-radius:999px;background:' + n.color + '28;color:' + n.color + ';font-size:9.5px;font-weight:900">' + n.badge + '</span>' +
+              '</div>' +
+              '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:15px;font-weight:900;color:' + n.color + '">' + n.sub + '</div>' +
+            '</div>';
+          }).join('');
+
+          stage.innerHTML = '<div id="swh" style="position:absolute;top:26px;left:55px;right:55px;text-align:center;font-size:22px;font-weight:900;color:#f8fafc">一笔 ¥100 成交背后，四方利益链条怎么切分这块蛋糕？</div>' +
+            '<svg width="960" height="540" viewBox="0 0 1920 1080" style="position:absolute;inset:0;pointer-events:none">' + paths + '</svg>' +
+            nodesHtml +
+            '<div class="sw-center" id="swc">' +
+              '<div style="display:inline-block;padding:3px 9px;border-radius:999px;background:#10b981;color:#022c22;font-size:11px;font-weight:900;margin-bottom:7px">砍掉中间摩擦</div>' +
+              '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:25px;font-weight:900;color:#ecfdf5;margin-bottom:5px">净利 ¥14 → ¥58</div>' +
+              '<div style="font-size:13px;font-weight:700;color:#a7f3d0">直接掌控直连通道，利润翻 4 倍</div>' +
+            '</div>';
+
+          hdrEl = document.getElementById('swh');
+          nodeEls = nodes.map(function (_, i) { return document.getElementById('swn-' + i); });
+          pathEls = [0,1,2,3].map(function (i) { return document.getElementById('swp-' + i); });
+          dirEl = document.getElementById('swdir');
+          pulseEl = document.getElementById('swpul');
+          ctrEl = document.getElementById('swc');
+        },
+        render: function (t) {
+          var hp = E.spring(t, 0.13, 165, 18);
+          hdrEl.style.opacity = hp;
+          hdrEl.style.transform = 'translateY(' + ((1 - hp) * 8) + 'px)';
+
+          for (var i = 0; i < nodes.length; i++) {
+            var np = E.spring(t, 0.33 + i * 0.2, 165, 16);
+            nodeEls[i].style.opacity = np;
+            nodeEls[i].style.transform = 'scale(' + (0.88 + np * 0.12) + ')';
+          }
+
+          var lp = E.tw(t, 1.0, 1.26, E.outCubic);
+          for (var j = 0; j < 4; j++) {
+            pathEls[j].style.strokeDasharray = 600;
+            pathEls[j].style.strokeDashoffset = (1 - lp) * 600;
+          }
+
+          var cp = E.spring(t, 2.33, 170, 16);
+          ctrEl.style.opacity = cp;
+          ctrEl.style.transform = 'translate(-50%, -50%) scale(' + (0.84 + cp * 0.16) + ')';
+          dirEl.style.opacity = cp;
+          pulseEl.style.opacity = cp > 0.5 ? 1 : 0;
+          var pul = (t % 1.5) / 1.5;
+          pulseEl.setAttribute('cx', E.lerp(560, 1360, pul));
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

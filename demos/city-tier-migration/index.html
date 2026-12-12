@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>一线至下沉城市梯度迁徙 · city-tier-migration</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse at 75% 48%, #0f2b28 0%, #080d15 100%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .ct-col {
+      position: absolute; bottom: 84px; width: 170px; height: 275px; border-radius: 12px;
+      padding: 15px 14px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var tiers = [
+        { name: '一线城市', tag: '过饱和红海', growth: '+4%', barH: 90, color: '#ef4444', x: 105 },
+        { name: '新一线城市', tag: '激烈拉锯', growth: '+11%', barH: 155, color: '#f97316', x: 295 },
+        { name: '二三线城市', tag: '承接外溢', growth: '+26%', barH: 255, color: '#38bdf8', x: 485 },
+        { name: '四五线 / 县域', tag: '高利大蓝海', growth: '+48%', barH: 370, color: '#10b981', x: 675, hero: true }
+      ];
+      var offsets = [0, 0.12, 0.24, 0.36, 0.48, 0.6, 0.72, 0.84];
+      var hdrEl, arcEl, arrEl, migTag, footEl, colEls = [], barEls = [], dotEls = [];
+
+      DemoShell.register({
+        duration: 4.6,
+        fps: 30,
+        cues: [
+          { t: 0.45, name: 'pop', vol: 0.6 },
+          { t: 1.0, name: 'whoosh', vol: 0.75 },
+          { t: 2.0, name: 'pop', vol: 0.7 },
+          { t: 2.95, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var dots = offsets.map(function (_, i) {
+            return '<circle id="ctd-' + i + '" r="10" fill="#fde047" opacity="0"/>';
+          }).join('');
+          var cols = tiers.map(function (t, i) {
+            var bg = t.hero ? 'linear-gradient(180deg,rgba(16,185,129,0.22),rgba(15,23,42,0.94))' : 'rgba(15,23,42,0.85)';
+            var bd = (t.hero ? 1.5 : 1) + 'px solid ' + t.color;
+            var sh = t.hero ? 'box-shadow:0 12px 30px rgba(16,185,129,0.3);' : '';
+            return '<div class="ct-col" id="ctc-' + i + '" style="left:' + t.x + 'px;background:' + bg + ';border:' + bd + ';' + sh + '">' +
+              '<div><div style="display:inline-block;padding:3px 8px;border-radius:999px;background:' + t.color + '26;color:' + t.color + ';font-size:10px;font-weight:900;margin-bottom:6px">' + t.tag + '</div>' +
+              '<div style="font-size:17px;font-weight:900;color:#f8fafc">' + t.name + '</div></div>' +
+              '<div style="display:flex;flex-direction:column;align-items:center;gap:7px">' +
+                '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:26px;font-weight:900;color:' + t.color + '">' + t.growth + '</div>' +
+                '<div style="width:100%;height:150px;display:flex;align-items:flex-end;background:rgba(255,255,255,0.04);border-radius:8px;padding:6px;box-sizing:border-box">' +
+                  '<div id="ctb-' + i + '" style="width:100%;height:0;border-radius:6px;background:linear-gradient(180deg,' + t.color + ',' + t.color + '88)"></div>' +
+                '</div></div></div>';
+          }).join('');
+
+          stage.innerHTML =
+            '<div id="cth" style="position:absolute;top:26px;left:55px;right:55px;text-align:center;font-size:22.5px;font-weight:900;color:#f8fafc">一二线红海卷到负毛利，真正的高增量正在向三四线县域迁徙</div>' +
+            '<svg width="960" height="540" viewBox="0 0 1920 1080" style="position:absolute;inset:0">' +
+              '<path id="ctarc" d="M 390 365 Q 960 115 1530 280" fill="none" stroke="#34d399" stroke-width="8" stroke-linecap="round"/>' +
+              '<polygon id="ctarr" points="1535,286 1505,264 1518,298" fill="#34d399" opacity="0"/>' + dots +
+            '</svg>' +
+            '<div id="ctmig" style="position:absolute;left:50%;top:85px;transform:translateX(-50%);padding:5px 15px;border-radius:999px;background:#0b221d;border:1px solid #34d399;color:#6ee7b7;font-size:12.5px;font-weight:900;box-shadow:0 4px 12px rgba(0,0,0,0.55)">购买力与增量红利大迁徙 ➔</div>' +
+            cols +
+            '<div id="ctf" style="position:absolute;left:100px;right:100px;bottom:26px;padding:10px 22px;border-radius:9px;background:#10b981;color:#022c22;text-align:center;font-size:15px;font-weight:900">获客成本降低 64% · 竞争密度降 80% · 县域复购粘性反高 2 倍</div>';
+
+          hdrEl = document.getElementById('cth');
+          arcEl = document.getElementById('ctarc');
+          arrEl = document.getElementById('ctarr');
+          migTag = document.getElementById('ctmig');
+          footEl = document.getElementById('ctf');
+          colEls = [0,1,2,3].map(function (i) { return document.getElementById('ctc-' + i); });
+          barEls = [0,1,2,3].map(function (i) { return document.getElementById('ctb-' + i); });
+          dotEls = offsets.map(function (_, i) { return document.getElementById('ctd-' + i); });
+        },
+        render: function (t) {
+          var hp = E.spring(t, 0.13, 165, 18);
+          hdrEl.style.opacity = hp; hdrEl.style.transform = 'translateY(' + ((1 - hp) * 8) + 'px)';
+
+          var mp = E.tw(t, 0.8, 2.26, E.inOutCubic);
+          arcEl.style.strokeDasharray = 1500;
+          arcEl.style.strokeDashoffset = (1 - mp) * 1500;
+          arrEl.setAttribute('opacity', mp > 0.85 ? '1' : '0');
+          migTag.style.opacity = mp;
+
+          for (var d = 0; d < offsets.length; d++) {
+            var u = Math.max(0, Math.min(1, mp - offsets[d] * 0.45));
+            var px = (1-u)*(1-u)*390 + 2*(1-u)*u*960 + u*u*1530;
+            var py = (1-u)*(1-u)*365 + 2*(1-u)*u*115 + u*u*280;
+            dotEls[d].setAttribute('cx', px.toFixed(1));
+            dotEls[d].setAttribute('cy', py.toFixed(1));
+            dotEls[d].setAttribute('opacity', mp > 0.05 ? '0.92' : '0');
+          }
+
+          for (var i = 0; i < 4; i++) {
+            var cp = E.spring(t, 0.4 + i * 0.46, 165, 16);
+            colEls[i].style.opacity = cp;
+            barEls[i].style.height = (tiers[i].barH * 0.36 * cp) + 'px';
+          }
+
+          var fp = E.spring(t, 3.0, 170, 16);
+          footEl.style.opacity = fp;
+          footEl.style.transform = 'translateY(' + ((1 - fp) * 9) + 'px)';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

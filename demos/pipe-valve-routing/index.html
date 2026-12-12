@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>多闸门管道流量分流器 · pipe-valve-routing</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse at 50% 45%, #162334 0%, #090d14 100%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .pv-tank-l {
+      position: absolute; left: 50px; top: 212px; width: 120px; height: 125px; border-radius: 12px;
+      background: #0f172a; border: 1.5px solid #38bdf8; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center; padding: 10px; box-sizing: border-box;
+    }
+    .pv-tank-r {
+      position: absolute; right: 50px; top: 195px; width: 165px; height: 160px; border-radius: 13px;
+      background: linear-gradient(160deg,#064e3b,#022c22); border: 1.5px solid #34d399;
+      box-shadow: 0 12px 30px rgba(16,185,129,0.35); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 14px; box-sizing: border-box; text-align: center;
+    }
+    .pv-br {
+      position: absolute; left: 467px; width: 235px; height: 46px; border-radius: 8px;
+      padding: 0 13px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var branches = [
+        { name: '低价杂牌内卷管道', y: 310, active: false, status: '已拧死止损' },
+        { name: '高复购自动主管道', y: 550, active: true, status: '全开 3× 增压' },
+        { name: '纯人工接单耗损管', y: 790, active: false, status: '已拧死止损' }
+      ];
+      var hdrEl, trunkEl, bFlow0, bFlow1, mainBase, mainFlow, outEl, brEls = [], whEls = [];
+
+      DemoShell.register({
+        duration: 4.6,
+        fps: 30,
+        cues: [
+          { t: 0.4, name: 'pop', vol: 0.6 },
+          { t: 0.9, name: 'click', vol: 0.75 },
+          { t: 1.5, name: 'click', vol: 0.8 },
+          { t: 2.8, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var vHtml = branches.map(function (b, i) {
+            var rc = b.active ? '#10b981' : '#ef4444';
+            return '<g transform="translate(850,' + b.y + ')"><circle r="44" fill="#0f172a" stroke="' + rc + '" stroke-width="7"/>' +
+              '<g id="pvwh-' + i + '"><line x1="-30" y1="0" x2="30" y2="0" stroke="' + rc + '" stroke-width="8" stroke-linecap="round"/>' +
+              '<line x1="0" y1="-30" x2="0" y2="30" stroke="' + rc + '" stroke-width="8" stroke-linecap="round"/></g><circle r="11" fill="#f8fafc"/></g>';
+          }).join('');
+          var brHtml = branches.map(function (b, i) {
+            var bg = b.active ? 'rgba(6,78,59,0.9)' : 'rgba(30,41,59,0.85)';
+            var bd = b.active ? '#34d399' : '#ef4444';
+            var sb = b.active ? '#10b981' : '#dc2626';
+            var sc = b.active ? '#022c22' : '#fff';
+            return '<div class="pv-br" id="pvbr-' + i + '" style="top:' + (b.y / 2 - 23) + 'px;background:' + bg + ';border:1px solid ' + bd + '">' +
+              '<span style="font-size:13.5px;font-weight:900;color:' + (b.active ? '#ecfdf5' : '#cbd5e1') + '">' + b.name + '</span>' +
+              '<span style="padding:3px 7px;border-radius:4px;background:' + sb + ';color:' + sc + ';font-size:9.5px;font-weight:900">' + b.status + '</span></div>';
+          }).join('');
+
+          stage.innerHTML =
+            '<div id="pvh" style="position:absolute;top:28px;left:55px;right:55px;text-align:center;font-size:22.5px;font-weight:900;color:#f8fafc">精力与预算分散在三条管道里，永远跑不出规模收益</div>' +
+            '<svg width="960" height="540" viewBox="0 0 1920 1080" style="position:absolute;inset:0">' +
+              '<path d="M 320 550 L 520 550" fill="none" stroke="#334155" stroke-width="44" stroke-linecap="round"/>' +
+              '<path id="pvtr" d="M 320 550 L 520 550" fill="none" stroke="#38bdf8" stroke-width="14" stroke-dasharray="24 24"/>' +
+              '<path d="M 520 550 C 610 550, 610 310, 720 310 L 1380 310" fill="none" stroke="#1e293b" stroke-width="36" stroke-linecap="round"/>' +
+              '<path d="M 520 550 C 610 550, 610 790, 720 790 L 1380 790" fill="none" stroke="#1e293b" stroke-width="36" stroke-linecap="round"/>' +
+              '<path id="pvbf0" d="M 520 550 C 610 550, 610 310, 720 310 L 850 310" fill="none" stroke="#ef4444" stroke-width="10"/>' +
+              '<path id="pvbf1" d="M 520 550 C 610 550, 610 790, 720 790 L 850 790" fill="none" stroke="#ef4444" stroke-width="10"/>' +
+              '<path id="pvmb" d="M 520 550 L 1480 550" fill="none" stroke="#064e3b" stroke-width="38" stroke-linecap="round"/>' +
+              '<path id="pvmf" d="M 520 550 L 1480 550" fill="none" stroke="#34d399" stroke-width="12" stroke-dasharray="26 22"/>' +
+              vHtml +
+            '</svg>' +
+            '<div class="pv-tank-l"><div style="font-size:11px;font-weight:800;color:#7dd3fc;margin-bottom:5px">总投入池</div><div style="font-size:17px;font-weight:900;color:#fff;line-height:1.3">100%<br/>每日精力</div></div>' +
+            brHtml +
+            '<div class="pv-tank-r"><div style="font-size:12px;font-weight:800;color:#a7f3d0;margin-bottom:6px">净利产出聚流效率</div><div id="pvout" style="font-family:JetBrains Mono,Consolas,monospace;font-size:48px;font-weight:900;color:#34d399;line-height:1">32%</div><div style="font-size:12px;font-weight:900;color:#ecfdf5;margin-top:7px">单管集中跑穿满载收益</div></div>';
+
+          hdrEl = document.getElementById('pvh');
+          trunkEl = document.getElementById('pvtr');
+          bFlow0 = document.getElementById('pvbf0');
+          bFlow1 = document.getElementById('pvbf1');
+          mainBase = document.getElementById('pvmb');
+          mainFlow = document.getElementById('pvmf');
+          outEl = document.getElementById('pvout');
+          brEls = [0,1,2].map(function (i) { return document.getElementById('pvbr-' + i); });
+          whEls = [0,1,2].map(function (i) { return document.getElementById('pvwh-' + i); });
+        },
+        render: function (t) {
+          var hp = E.spring(t, 0.13, 165, 18);
+          hdrEl.style.opacity = hp; hdrEl.style.transform = 'translateY(' + ((1 - hp) * 8) + 'px)';
+
+          var vp = E.tw(t, 0.86, 1.2, E.inOutCubic);
+          var sp = E.tw(t, 1.86, 1.53, E.outCubic);
+          var fl = (t * 240) % 48;
+
+          trunkEl.setAttribute('stroke-dashoffset', -fl);
+          bFlow0.setAttribute('stroke-opacity', (1 - vp * 0.72).toFixed(3));
+          bFlow1.setAttribute('stroke-opacity', (1 - vp * 0.72).toFixed(3));
+          mainBase.setAttribute('stroke-width', (38 + sp * 14).toFixed(1));
+          mainFlow.setAttribute('stroke-width', (12 + sp * 10).toFixed(1));
+          mainFlow.setAttribute('stroke-dashoffset', (-fl * 1.4).toFixed(1));
+          outEl.textContent = Math.round(E.lerp(32, 100, sp)) + '%';
+
+          for (var i = 0; i < 3; i++) {
+            var br = branches[i];
+            var rot = br.active ? vp * 180 : -vp * 90;
+            whEls[i].setAttribute('transform', 'rotate(' + rot.toFixed(1) + ')');
+            brEls[i].style.opacity = br.active ? 1 : (1 - vp * 0.45);
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>心电监护张力脉动反转 · heartbeat-tension-flatline</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse at 35% 50%, #260b0e 0%, #050809 100%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .hb-grid {
+      position: absolute; inset: 0; opacity: 0.14; pointer-events: none;
+      background-image: linear-gradient(#34d399 1px, transparent 1px), linear-gradient(90deg, #34d399 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var FLAT = 'M 150 560 L 230 560 L 250 515 L 270 590 L 290 545 L 310 560 L 460 560 L 475 548 L 490 565 L 505 560 L 900 560';
+      var PULSE = 'M 900 560 L 960 560 L 990 360 L 1030 710 L 1065 440 L 1100 560 L 1220 560 L 1250 320 L 1290 730 L 1325 420 L 1360 560 L 1480 560 L 1510 340 L 1550 710 L 1585 430 L 1620 560 L 1760 560';
+      var stageEl, hdrEl, hudEl, bpmEl, vline, flatEl, pulGlow, pulLine, revEl, rBox;
+
+      DemoShell.register({
+        duration: 4.6,
+        fps: 30,
+        cues: [
+          { t: 0.4, name: 'tick', vol: 0.55 },
+          { t: 1.8, name: 'stamp', vol: 0.9 },
+          { t: 2.3, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          stageEl = stage;
+          stage.innerHTML = '<div class="hb-grid"></div>' +
+            '<div id="hbh" style="position:absolute;top:27px;left:55px;right:55px;text-align:center;font-size:22.5px;font-weight:900;color:#f8fafc">账号与现金流几乎快死掉时，换对这一个动作直接原地重启</div>' +
+            '<div id="hbhud" style="position:absolute;right:57px;top:82px;padding:9px 17px;border-radius:9px;background:rgba(15,23,42,0.92);border:1.5px solid #ef4444;display:flex;align-items:baseline;gap:8px">' +
+              '<span style="font-size:11px;font-weight:900;color:#94a3b8">现金流活力指数</span>' +
+              '<span id="hbbpm" style="font-family:JetBrains Mono,Consolas,monospace;font-size:32px;font-weight:900;color:#ef4444;line-height:1">54</span></div>' +
+            '<svg width="960" height="540" viewBox="0 0 1920 1080" style="position:absolute;inset:0">' +
+              '<line id="hbvl" x1="900" y1="250" x2="900" y2="820" stroke="#fbbf24" stroke-width="4" stroke-dasharray="10 10" opacity="0"/>' +
+              '<path id="hbfl" d="' + FLAT + '" fill="none" stroke="#ef4444" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>' +
+              '<path id="hbpg" d="' + PULSE + '" fill="none" stroke="#10b981" stroke-width="18" stroke-opacity="0.22" stroke-linecap="round" stroke-linejoin="round"/>' +
+              '<path id="hbpl" d="' + PULSE + '" fill="none" stroke="#34d399" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '</svg>' +
+            '<div style="position:absolute;left:60px;bottom:67px;padding:9px 16px;border-radius:8px;background:rgba(127,29,29,0.78);border:1px solid #ef4444;font-size:13.5px;font-weight:900;color:#fecaca">⚠ 旧打法濒临拉平 · 日单暴跌至谷底</div>' +
+            '<div id="hbrev" style="position:absolute;left:450px;top:110px;padding:7px 16px;border-radius:999px;background:#f59e0b;color:#111827;font-size:13px;font-weight:900;box-shadow:0 7px 18px rgba(245,158,11,0.45);white-space:nowrap">⚡ 注入重启动作：切换刚需复购结构</div>' +
+            '<div id="hbrb" style="position:absolute;right:60px;bottom:67px;padding:9px 16px;border-radius:8px;background:rgba(6,78,59,0.85);border:1.5px solid #34d399;font-size:13.5px;font-weight:900;color:#ecfdf5">✓ 强劲脉搏恢复 · 月现金流重回峰值</div>';
+
+          hdrEl = document.getElementById('hbh');
+          hudEl = document.getElementById('hbhud');
+          bpmEl = document.getElementById('hbbpm');
+          vline = document.getElementById('hbvl');
+          flatEl = document.getElementById('hbfl');
+          pulGlow = document.getElementById('hbpg');
+          pulLine = document.getElementById('hbpl');
+          revEl = document.getElementById('hbrev');
+          rBox = document.getElementById('hbrb');
+        },
+        render: function (t) {
+          var hp = E.spring(t, 0.13, 165, 18);
+          hdrEl.style.opacity = hp; hdrEl.style.transform = 'translateY(' + ((1 - hp) * 8) + 'px)';
+
+          var lp = E.tw(t, 0.33, 1.4, E.linear);
+          var rvp = E.spring(t, 1.8, 175, 15);
+          var rp = E.tw(t, 2.06, 1.53, E.outCubic);
+          var healthy = t >= 2.2;
+
+          stageEl.style.background = healthy
+            ? 'radial-gradient(ellipse at 65% 50%, #092620 0%, #040908 100%)'
+            : 'radial-gradient(ellipse at 35% 50%, #260b0e 0%, #050809 100%)';
+          hudEl.style.borderColor = healthy ? '#34d399' : '#ef4444';
+          bpmEl.style.color = healthy ? '#34d399' : '#ef4444';
+          bpmEl.textContent = Math.round(healthy ? E.lerp(14, 96, rp) : E.lerp(54, 12, lp));
+
+          flatEl.style.strokeDasharray = 950; flatEl.style.strokeDashoffset = (1 - lp) * 950;
+          vline.setAttribute('opacity', rvp.toFixed(3));
+          revEl.style.opacity = rvp;
+          revEl.style.transform = 'translateX(-50%) scale(' + (0.86 + rvp * 0.14) + ')';
+
+          pulGlow.style.strokeDasharray = 2200; pulGlow.style.strokeDashoffset = (1 - rp) * 2200;
+          pulLine.style.strokeDasharray = 2200; pulLine.style.strokeDashoffset = (1 - rp) * 2200;
+
+          rBox.style.opacity = rp;
+          rBox.style.transform = 'translateY(' + ((1 - rp) * 7) + 'px)';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

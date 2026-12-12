@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>等高线地形攀登突围图 · elevation-contour-peak</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse at 68% 36%, #1c2e21 0%, #0a100c 100%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .ec-wp {
+      position: absolute; padding: 6px 11px; border-radius: 6px;
+      background: rgba(15,23,42,0.92); border: 1px solid #fb923c;
+      font-size: 11.5px; font-weight: 900; color: #ffedd5; white-space: nowrap;
+    }
+    .ec-peak {
+      position: absolute; right: 38px; top: 115px; width: 232px; padding: 16px 17px; border-radius: 11px;
+      background: linear-gradient(155deg,rgba(245,158,11,0.24),rgba(15,23,42,0.95));
+      border: 1.5px solid #fbbf24; box-shadow: 0 12px 28px rgba(245,158,11,0.3); box-sizing: border-box;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var wps = [
+        { x: 500, y: 740, title: '海拔 200m · 跳出单纯卖货', trig: 0.93 },
+        { x: 860, y: 565, title: '海拔 500m · 叠加省心工具链', trig: 1.66 },
+        { x: 1210, y: 405, title: '海拔 800m · 占领复购制高点', trig: 2.4 }
+      ];
+      var hdrEl, pathEl, flagEl, peakEl, dotEls = [], wpEls = [];
+
+      DemoShell.register({
+        duration: 4.6,
+        fps: 30,
+        cues: [
+          { t: 0.9, name: 'pop', vol: 0.65 },
+          { t: 1.65, name: 'pop', vol: 0.7 },
+          { t: 2.8, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var wpDots = wps.map(function (w, i) {
+            return '<circle id="ecd-' + i + '" cx="' + w.x + '" cy="' + w.y + '" r="' + (i === 2 ? 18 : 13) + '" fill="' + (i === 2 ? '#fbbf24' : '#fb923c') + '" stroke="#fff" stroke-width="4" opacity="0"/>';
+          }).join('');
+          var wpTags = wps.slice(0, 2).map(function (w, i) {
+            return '<div class="ec-wp" id="ecw-' + i + '" style="left:' + (w.x/2 - 80) + 'px;top:' + (w.y/2 + 14) + 'px">' + w.title + '</div>';
+          }).join('');
+
+          stage.innerHTML =
+            '<div id="ech" style="position:absolute;top:26px;left:55px;right:55px;text-align:center;font-size:22.5px;font-weight:900;color:#f8fafc">脱离低价内卷泥潭：沿着差异化山脊线爬上高利润制高点</div>' +
+            '<svg width="960" height="540" viewBox="0 0 1920 1080" style="position:absolute;inset:0">' +
+              '<ellipse cx="1160" cy="480" rx="720" ry="380" transform="rotate(-14 1160 480)" fill="rgba(52,211,153,0.04)" stroke="rgba(110,231,183,0.16)" stroke-width="2.5"/>' +
+              '<ellipse cx="1210" cy="450" rx="560" ry="300" transform="rotate(-14 1210 450)" fill="rgba(52,211,153,0.05)" stroke="rgba(110,231,183,0.22)" stroke-width="2.5"/>' +
+              '<ellipse cx="1250" cy="425" rx="410" ry="225" transform="rotate(-14 1250 425)" fill="rgba(52,211,153,0.06)" stroke="rgba(110,231,183,0.28)" stroke-width="2.5"/>' +
+              '<ellipse cx="1280" cy="405" rx="270" ry="150" transform="rotate(-14 1280 405)" fill="rgba(245,158,11,0.08)" stroke="rgba(251,191,36,0.42)" stroke-width="3"/>' +
+              '<ellipse cx="1305" cy="390" rx="145" ry="82" transform="rotate(-14 1305 390)" fill="rgba(245,158,11,0.16)" stroke="#fbbf24" stroke-width="3.5"/>' +
+              '<ellipse cx="360" cy="790" rx="240" ry="110" fill="rgba(239,68,68,0.1)" stroke="rgba(248,113,113,0.4)" stroke-width="2.5" stroke-dasharray="10 8"/>' +
+              '<path id="ecp" d="M 320 790 Q 410 780 500 740 Q 680 660 860 565 Q 1040 475 1210 405" fill="none" stroke="#f97316" stroke-width="9" stroke-linecap="round"/>' +
+              '<circle cx="320" cy="790" r="14" fill="#ef4444" stroke="#fff" stroke-width="3"/>' +
+              wpDots +
+              '<g id="ecfl" transform="translate(1210,405) scale(0)"><line x1="0" y1="0" x2="0" y2="-115" stroke="#fef08a" stroke-width="6" stroke-linecap="round"/><polygon points="0,-115 96,-88 0,-60" fill="#f59e0b"/></g>' +
+            '</svg>' +
+            '<div style="position:absolute;left:55px;bottom:42px;padding:8px 14px;border-radius:7px;background:rgba(127,29,29,0.85);border:1px solid #ef4444;font-size:12.5px;font-weight:900;color:#fecaca">▼ 底层盆地：同质化拼低价（毛利 &lt; 10%）</div>' +
+            wpTags +
+            '<div class="ec-peak" id="ecpk">' +
+              '<div style="display:inline-block;padding:3px 8px;border-radius:999px;background:#f59e0b;color:#111827;font-family:JetBrains Mono,Consolas,monospace;font-size:10px;font-weight:900;margin-bottom:7px">海拔 800m · 利润制高点</div>' +
+              '<div style="font-size:17px;font-weight:900;color:#fefce8;line-height:1.35">独家自动服务体系 · 享 70% 定价权</div>' +
+            '</div>';
+
+          hdrEl = document.getElementById('ech');
+          pathEl = document.getElementById('ecp');
+          flagEl = document.getElementById('ecfl');
+          peakEl = document.getElementById('ecpk');
+          dotEls = [0,1,2].map(function (i) { return document.getElementById('ecd-' + i); });
+          wpEls = [0,1].map(function (i) { return document.getElementById('ecw-' + i); });
+        },
+        render: function (t) {
+          var hp = E.spring(t, 0.13, 165, 18);
+          hdrEl.style.opacity = hp; hdrEl.style.transform = 'translateY(' + ((1 - hp) * 8) + 'px)';
+
+          var cp = E.tw(t, 0.66, 2.26, E.inOutCubic);
+          pathEl.style.strokeDasharray = 1300;
+          pathEl.style.strokeDashoffset = (1 - cp) * 1300;
+
+          for (var i = 0; i < 3; i++) {
+            var p = E.spring(t, wps[i].trig, 180, 14);
+            dotEls[i].setAttribute('opacity', p.toFixed(3));
+            if (i < 2) {
+              wpEls[i].style.opacity = p;
+              wpEls[i].style.transform = 'translateY(' + ((1 - p) * 5) + 'px)';
+            }
+          }
+
+          var fp = E.spring(t, 2.8, 175, 15);
+          flagEl.setAttribute('transform', 'translate(1210,405) scale(' + fp.toFixed(3) + ')');
+          peakEl.style.opacity = fp;
+          peakEl.style.transform = 'translateY(' + ((1 - fp) * 9) + 'px)';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

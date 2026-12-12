@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>区域网点图钉批量落位 · map-pin-cluster-drop</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse at 50% 45%, #f6f1e7 0%, #e6ddd0 100%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .mp-hud {
+      position: absolute; right: 55px; top: 115px; width: 280px; padding: 22px 21px;
+      border-radius: 13px; background: #1c1917; border: 1.5px solid #d97706;
+      box-shadow: 0 14px 32px rgba(28,25,23,0.35); box-sizing: border-box;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var pins = [
+        { x: 430, y: 415, name: '成渝圈', hero: false },
+        { x: 640, y: 310, name: '京津冀', hero: true },
+        { x: 860, y: 495, name: '长三角', hero: true },
+        { x: 710, y: 690, name: '珠三角', hero: true },
+        { x: 560, y: 530, name: '华中枢纽', hero: false },
+        { x: 930, y: 310, name: '东北区', hero: false },
+        { x: 320, y: 605, name: '西南区', hero: false },
+        { x: 825, y: 615, name: '海峡带', hero: false },
+        { x: 495, y: 315, name: '西北圈', hero: false },
+        { x: 695, y: 435, name: '中原带', hero: false },
+        { x: 960, y: 585, name: '沿海港', hero: false },
+        { x: 585, y: 745, name: '南疆线', hero: false }
+      ];
+      var hdrEl, netEl, cntEl, footEl, pinEls = [];
+
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { t: 0.6, name: 'pop', vol: 0.6 },
+          { t: 1.1, name: 'pop', vol: 0.6 },
+          { t: 1.6, name: 'pop', vol: 0.65 },
+          { t: 2.1, name: 'pop', vol: 0.7 },
+          { t: 2.85, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var grids = [240,400,560,720,880].map(function (y) {
+            return '<line x1="120" y1="' + y + '" x2="1220" y2="' + y + '" stroke="rgba(120,113,108,0.16)" stroke-width="2"/>';
+          }).join('') + [220,440,660,880,1100].map(function (x) {
+            return '<line x1="' + x + '" y1="180" x2="' + x + '" y2="900" stroke="rgba(120,113,108,0.16)" stroke-width="2"/>';
+          }).join('');
+          var pSvg = pins.map(function (pin, i) {
+            var col = pin.hero ? '#dc2626' : '#ea580c';
+            var s = pin.hero ? 1.18 : 0.92;
+            var tag = pin.hero ? '<rect x="-56" y="-112" width="112" height="32" rx="8" fill="#1c1917"/><text x="0" y="-89" text-anchor="middle" fill="#fef3c7" font-size="20" font-weight="900">' + pin.name + '</text>' : '';
+            return '<g id="mpp-' + i + '" opacity="0"><ellipse cx="' + pin.x + '" cy="' + (pin.y + 4) + '" rx="16" ry="6" fill="rgba(28,25,23,0.28)"/>' +
+              '<g id="mpg-' + i + '" transform="translate(' + pin.x + ',' + pin.y + ') scale(' + s + ')">' +
+              '<path d="M 0 0 C -18 -22, -26 -38, -26 -50 C -26 -64, -14 -76, 0 -76 C 14 -76, 26 -64, 26 -50 C 26 -38, 18 -22, 0 0 Z" fill="' + col + '" stroke="#fffdf9" stroke-width="4"/>' +
+              '<circle cx="0" cy="-50" r="9" fill="#fffdf9"/>' + tag + '</g></g>';
+          }).join('');
+
+          stage.innerHTML =
+            '<div id="mph" style="position:absolute;top:27px;left:55px;right:55px;text-align:center;font-size:22.5px;font-weight:900;color:#1c1917">这套模型一旦在一个点跑通，就能迅速复制铺满全国版图</div>' +
+            '<svg width="960" height="540" viewBox="0 0 1920 1080" style="position:absolute;inset:0">' + grids +
+              '<path d="M 250 510 L 340 270 L 570 250 L 760 220 L 1060 230 L 1110 380 L 980 460 L 1045 615 L 870 760 L 660 805 L 480 765 L 265 675 Z" fill="#ded3c0" stroke="#a89f91" stroke-width="4" stroke-linejoin="round"/>' +
+              '<path d="M 330 500 L 420 330 L 740 290 L 930 340 L 950 560 L 755 720 L 470 690 Z" fill="#d4c7b2" stroke="rgba(120,113,108,0.3)" stroke-width="2.5" stroke-dasharray="10 8"/>' +
+              '<polyline id="mpnet" points="640,310 560,530 860,495 710,690 560,530 430,415" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-opacity="0" stroke-dasharray="10 8"/>' +
+              pSvg +
+            '</svg>' +
+            '<div class="mp-hud">' +
+              '<div style="font-size:12.5px;font-weight:800;color:#fcd34d;margin-bottom:6px">已完成标准化铺设网点</div>' +
+              '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:64px;font-weight:900;color:#fff;line-height:1;margin-bottom:9px"><span id="mpcnt">0</span><span style="font-size:19px;color:#f59e0b;margin-left:6px">座城市</span></div>' +
+              '<div style="border-top:1px solid #44403c;padding-top:11px;display:flex;flex-direction:column;gap:7px">' +
+                '<div style="font-size:13px;font-weight:700;color:#e7e5e4">• 核心城市群已连点成网</div>' +
+                '<div style="font-size:13px;font-weight:700;color:#a7f3d0">• 新落城直接复用总部成熟剧本</div>' +
+              '</div>' +
+            '</div>' +
+            '<div id="mpf" style="position:absolute;left:110px;right:110px;bottom:27px;padding:10px 21px;border-radius:8px;background:#dc2626;color:#fff;text-align:center;font-size:15px;font-weight:900;box-shadow:0 7px 16px rgba(220,38,38,0.3)">单城标准模型已验证 → 无差别横向复制，边际落地成本递减 70%</div>';
+
+          hdrEl = document.getElementById('mph');
+          netEl = document.getElementById('mpnet');
+          cntEl = document.getElementById('mpcnt');
+          footEl = document.getElementById('mpf');
+          pinEls = pins.map(function (_, i) { return { wrap: document.getElementById('mpp-' + i), body: document.getElementById('mpg-' + i) }; });
+        },
+        render: function (t) {
+          var hp = E.spring(t, 0.13, 165, 18);
+          hdrEl.style.opacity = hp; hdrEl.style.transform = 'translateY(' + ((1 - hp) * 8) + 'px)';
+
+          var dropped = 0;
+          for (var i = 0; i < pins.length; i++) {
+            var trig = 0.53 + i * 0.166;
+            if (t >= trig + 0.13) dropped++;
+            if (t < trig) { pinEls[i].wrap.setAttribute('opacity', '0'); continue; }
+            var p = E.spring(t, trig, 210, 12);
+            var dy = E.lerp(-120, 0, p);
+            var s = pins[i].hero ? 1.18 : 0.92;
+            pinEls[i].wrap.setAttribute('opacity', '1');
+            pinEls[i].body.setAttribute('transform', 'translate(' + pins[i].x + ',' + (pins[i].y + dy).toFixed(1) + ') scale(' + s + ')');
+          }
+          cntEl.textContent = Math.round((dropped / pins.length) * 328);
+          netEl.setAttribute('stroke-opacity', dropped > 6 ? '0.55' : '0');
+
+          var fp = E.spring(t, 2.86, 170, 16);
+          footEl.style.opacity = fp;
+          footEl.style.transform = 'translateY(' + ((1 - fp) * 9) + 'px)';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

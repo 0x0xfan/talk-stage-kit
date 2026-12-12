@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>千人漏斗淘汰筛人动效 · crowd-funnel-filter</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse at 50% 40%, #162238 0%, #090e16 100%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .cf-ltag {
+      position: absolute; left: 55px; width: 187px; padding: 6px 10px; border-radius: 6px;
+      background: rgba(15,23,42,0.88); color: #e2e8f0; font-size: 11px; font-weight: 800; text-align: right; box-sizing: border-box;
+    }
+    .cf-rtag {
+      position: absolute; right: 55px; width: 180px; padding: 6px 11px; border-radius: 6px;
+      font-size: 11.5px; font-weight: 900; box-sizing: border-box;
+    }
+    .cf-pool {
+      position: absolute; left: 120px; right: 120px; bottom: 31px; padding: 12px 22px; border-radius: 10px;
+      background: linear-gradient(90deg, rgba(245,158,11,0.24), rgba(15,23,42,0.95) 55%);
+      border: 1.5px solid #fbbf24; box-shadow: 0 9px 23px rgba(245,158,11,0.28);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var gates = [
+        { y: 315, title: '第一筛：过滤爱占便宜的白嫖流量', sideNote: '淘汰 60% 泛粉' },
+        { y: 515, title: '第二筛：过滤只问不下的犹豫过客', sideNote: '再筛掉 25% 杂音' },
+        { y: 715, title: '第三筛：沉淀高认同高复购客', sideNote: '留存高价值铁粉' }
+      ];
+      var parts = [];
+      for (var i = 0; i < 24; i++) {
+        var eg = i % 5 === 0 ? 2 : (i % 2 === 0 ? 0 : 1);
+        var es = i % 2 === 0 ? 1 : -1;
+        var sx = 620 + ((i * 61) % 680);
+        var endX = eg === 2 ? 850 + (i % 5) * 55 : (es === -1 ? 300 - ((i * 23) % 120) : 1620 + ((i * 23) % 120));
+        parts.push({ sx: sx, delay: 0.46 + (i % 8) * 0.16, exitGate: eg, endX: endX });
+      }
+      var hdrEl, poolEl, pGs = [];
+
+      DemoShell.register({
+        duration: 4.6,
+        fps: 30,
+        cues: [
+          { t: 0.5, name: 'pop', vol: 0.6 },
+          { t: 1.4, name: 'whoosh', vol: 0.7 },
+          { t: 2.95, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var gLines = gates.map(function (g, gi) {
+            var wh = 420 - gi * 85;
+            return '<line x1="' + (960 - wh) + '" y1="' + g.y + '" x2="' + (960 + wh) + '" y2="' + g.y + '" stroke="' + (gi === 2 ? '#f59e0b' : '#38bdf8') + '" stroke-width="5" stroke-dasharray="16 10"/>';
+          }).join('');
+          var pSvg = parts.map(function (_, i) {
+            return '<g id="cfp-' + i + '" opacity="0"><circle r="8" fill="#60a5fa"/><path fill="#60a5fa"/></g>';
+          }).join('');
+          var lTags = gates.map(function (g, gi) {
+            return '<div class="cf-ltag" style="top:' + (g.y / 2 - 15) + 'px;border:1px solid ' + (gi === 2 ? '#f59e0b' : 'rgba(56,189,248,0.45)') + '">' + g.title + '</div>';
+          }).join('');
+          var rTags = gates.map(function (g, gi) {
+            return '<div class="cf-rtag" style="top:' + (g.y / 2 - 14) + 'px;background:' + (gi === 2 ? 'rgba(245,158,11,0.16)' : 'rgba(30,41,59,0.78)') + ';border:1px solid ' + (gi === 2 ? '#f59e0b' : 'rgba(148,163,184,0.25)') + ';color:' + (gi === 2 ? '#fde047' : '#94a3b8') + '">' + g.sideNote + '</div>';
+          }).join('');
+
+          stage.innerHTML =
+            '<div id="cfh" style="position:absolute;top:26px;left:55px;right:55px;text-align:center;font-size:22.5px;font-weight:900;color:#f8fafc">赚钱从不是讨好所有人，而是用三道筛网把对的人留下来</div>' +
+            '<svg width="960" height="540" viewBox="0 0 1920 1080" style="position:absolute;inset:0">' +
+              '<polygon points="520,210 1400,210 1160,790 760,790" fill="rgba(30,41,59,0.42)" stroke="#334155" stroke-width="4"/>' +
+              gLines + pSvg +
+            '</svg>' + lTags + rTags +
+            '<div class="cf-pool" id="cfpl">' +
+              '<span style="padding:4px 10px;border-radius:5px;background:#f59e0b;color:#111827;font-size:11px;font-weight:900">精准筛选结果 · 高复购蓄水池</span>' +
+              '<span style="font-size:16px;font-weight:900;color:#fefce8">1,000 名路人 → 精准留存 48 名贡献 80% 利润的铁客</span>' +
+            '</div>';
+
+          hdrEl = document.getElementById('cfh');
+          poolEl = document.getElementById('cfpl');
+          pGs = parts.map(function (_, i) { return document.getElementById('cfp-' + i); });
+        },
+        render: function (t) {
+          var hp = E.spring(t, 0.13, 165, 18);
+          hdrEl.style.opacity = hp; hdrEl.style.transform = 'translateY(' + ((1 - hp) * 8) + 'px)';
+
+          for (var i = 0; i < parts.length; i++) {
+            var pt = parts[i];
+            var p = E.tw(t, pt.delay, 1.86, E.inOutCubic);
+            var g = pGs[i];
+            if (p <= 0) { g.setAttribute('opacity', '0'); continue; }
+            var px = pt.sx, py = E.lerp(175, 835, p), col = '#60a5fa', op = 1;
+            if (pt.exitGate === 0) {
+              var sp0 = E.clamp01((p - 0.24) / 0.48);
+              px = E.lerp(pt.sx, pt.endX, sp0);
+              py = p < 0.24 ? E.lerp(175, 305, p / 0.24) : E.lerp(305, 420, (p - 0.24) / 0.76);
+              col = sp0 > 0.1 ? '#64748b' : '#60a5fa';
+              op = E.lerp(0.95, 0.25, E.clamp01((sp0 - 0.55) / 0.45));
+            } else if (pt.exitGate === 1) {
+              var sp1 = E.clamp01((p - 0.52) / 0.4);
+              var midX = E.lerp(pt.sx, 960 + (pt.sx - 960) * 0.5, Math.min(1, p / 0.52));
+              px = E.lerp(midX, pt.endX, sp1);
+              py = p < 0.52 ? E.lerp(175, 505, p / 0.52) : E.lerp(505, 620, (p - 0.52) / 0.48);
+              col = sp1 > 0.1 ? '#64748b' : '#38bdf8';
+              op = E.lerp(0.95, 0.25, E.clamp01((sp1 - 0.55) / 0.45));
+            } else {
+              px = E.lerp(pt.sx, pt.endX, p);
+              py = E.lerp(175, 845, p);
+              col = p > 0.65 ? '#facc15' : '#38bdf8';
+            }
+            g.setAttribute('opacity', op.toFixed(3));
+            g.children[0].setAttribute('cx', px.toFixed(1));
+            g.children[0].setAttribute('cy', (py - 10).toFixed(1));
+            g.children[0].setAttribute('fill', col);
+            g.children[1].setAttribute('d', 'M ' + (px - 10).toFixed(1) + ' ' + (py + 12).toFixed(1) + ' C ' + (px - 10).toFixed(1) + ' ' + py.toFixed(1) + ', ' + (px + 10).toFixed(1) + ' ' + py.toFixed(1) + ', ' + (px + 10).toFixed(1) + ' ' + (py + 12).toFixed(1) + ' Z');
+            g.children[1].setAttribute('fill', col);
+          }
+
+          var pp = E.spring(t, 2.93, 170, 16);
+          poolEl.style.opacity = pp; poolEl.style.transform = 'translateY(' + ((1 - pp) * 10) + 'px)';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

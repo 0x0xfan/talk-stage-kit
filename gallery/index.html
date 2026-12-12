@@ -184,6 +184,39 @@
     }
     .tab-count { opacity: 0.78; margin-left: 4px; font-size: 11.5px; }
 
+    .style-bar {
+      max-width: 1440px;
+      margin: 10px auto 0;
+      padding: 0 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+    .style-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--dim);
+      margin-right: 4px;
+    }
+    .style-pill {
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--panel2);
+      color: var(--txt2);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .style-pill.active {
+      background: rgba(249, 115, 22, 0.16);
+      border-color: var(--warn);
+      color: var(--txt);
+    }
+
     /* 卡片网格 */
     .grid {
       max-width: 1440px;
@@ -434,10 +467,10 @@
     <a class="brand" href="#">
       <img src="../assets/logo.svg" alt="talk-stage-kit" />
       <h1>talk-stage-kit</h1>
-      <span class="badge-count" id="totalBadge">100 张实战动效卡</span>
+      <span class="badge-count" id="totalBadge">200 张实战动效卡</span>
     </a>
     <div class="search-box">
-      <input id="searchInput" type="search" placeholder="搜索卡名、语义（如：漏斗、算账、推拉、三连、字幕）..." />
+      <input id="searchInput" type="search" placeholder="搜索卡名、画风、语义（如：软木板、人群、齿轮、地图、倒带、漏斗）..." />
     </div>
     <button class="tbtn" id="themeBtn">☀️ 切换主题</button>
     <a class="tbtn primary" href="../SKILL.md" target="_blank">📖 SKILL.md 指南</a>
@@ -446,7 +479,7 @@
   <section class="hero-strip">
     <div class="hero-banner">
       <p>
-        <strong>口播与商业拆解舞台组件库</strong>：按口播语义防撞脸轮换（模式 A 80/20）· 词级「开口即亮」锚点 · 每张卡均附 <strong>离线 HTML 演示</strong> 与 <strong>单文件 Remotion TSX</strong>。
+        <strong>全屏无人出镜 / 口播舞台组件库 · 11 大品类 · 6 种画风材质</strong>：按语义与材质混剪防撞脸 · 词级「开口即亮」锚点 · 每张卡均附 <strong>离线 HTML 演示</strong> 与 <strong>单文件 Remotion TSX</strong>。
       </p>
       <div class="hero-pills">
         <span class="pill">零外部 CDN 离线即播</span>
@@ -457,6 +490,7 @@
   </section>
 
   <nav class="tabs-bar" id="tabsBar"></nav>
+  <div class="style-bar" id="styleBar"></div>
 
   <main class="grid" id="cardGrid"></main>
 
@@ -497,15 +531,17 @@
   <script src="catalog.js"></script>
   <script>
     (function () {
-      var catalog = window.TALK_STAGE_CATALOG || { categories: [], cards: [] };
+      var catalog = window.TALK_STAGE_CATALOG || { categories: [], styles: [], cards: [] };
       var cards = catalog.cards || [];
       var activeCat = '全部';
+      var activeStyle = '全部画风';
       var query = '';
       var currentCard = null;
       var activePane = 'recipe';
 
       var totalBadge = document.getElementById('totalBadge');
       var tabsBar = document.getElementById('tabsBar');
+      var styleBar = document.getElementById('styleBar');
       var cardGrid = document.getElementById('cardGrid');
       var searchInput = document.getElementById('searchInput');
       var themeBtn = document.getElementById('themeBtn');
@@ -586,6 +622,38 @@
         return html.join('\n');
       }
 
+      function renderStyleBar() {
+        var styles = catalog.styles || [];
+        if (!styles.length) {
+          styleBar.style.display = 'none';
+          return;
+        }
+        styleBar.style.display = 'flex';
+        var sCounts = { '全部画风': cards.length };
+        styles.forEach(function (s) { sCounts[s] = 0; });
+        cards.forEach(function (c) {
+          if (activeCat === '全部' || c.category === activeCat) {
+            if (c.style) sCounts[c.style] = (sCounts[c.style] || 0) + 1;
+          }
+        });
+        if (activeCat !== '全部') {
+          sCounts['全部画风'] = cards.filter(function (c) { return c.category === activeCat; }).length;
+        }
+        var sList = ['全部画风'].concat(styles);
+        styleBar.innerHTML = '<span class="style-label">画风材质：</span>' + sList.map(function (st) {
+          var active = st === activeStyle ? ' active' : '';
+          return '<button class="style-pill' + active + '" data-style="' + st + '">' + st +
+            '<span class="tab-count">(' + (sCounts[st] || 0) + ')</span></button>';
+        }).join('');
+        styleBar.querySelectorAll('.style-pill').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            activeStyle = btn.getAttribute('data-style');
+            renderStyleBar();
+            renderGrid();
+          });
+        });
+      }
+
       function renderTabs() {
         var counts = { '全部': cards.length };
         (catalog.categories || []).forEach(function (c) { counts[c] = 0; });
@@ -602,6 +670,7 @@
           btn.addEventListener('click', function () {
             activeCat = btn.getAttribute('data-cat');
             renderTabs();
+            renderStyleBar();
             renderGrid();
           });
         });
@@ -622,8 +691,9 @@
         var q = query.trim().toLowerCase();
         var filtered = cards.filter(function (c) {
           if (activeCat !== '全部' && c.category !== activeCat) return false;
+          if (activeStyle !== '全部画风' && c.style !== activeStyle) return false;
           if (!q) return true;
-          var hay = [c.slug, c.title, c.category, c.summary].concat(c.semantics || []).join(' ').toLowerCase();
+          var hay = [c.slug, c.title, c.category, c.style || '', c.summary].concat(c.semantics || []).join(' ').toLowerCase();
           return hay.indexOf(q) !== -1;
         });
 
@@ -645,7 +715,7 @@
                 '</div>' +
                 '<p class="card-summary">' + c.summary + '</p>' +
                 '<div class="card-foot">' +
-                  '<span>' + c.slug + ' · ' + c.duration + '</span>' +
+                  '<span>' + c.slug + (c.style ? ' · ' + c.style : '') + ' · ' + c.duration + '</span>' +
                   '<div class="card-actions">' +
                     '<button class="mini-btn" data-open="' + c.slug + '">源码 / 配方</button>' +
                     '<a class="mini-btn" href="../' + c.demoPath + '" target="_blank">全屏</a>' +
@@ -686,7 +756,7 @@
         currentCard = cards.find(function (c) { return c.slug === slug; });
         if (!currentCard) return;
         modalTitle.textContent = currentCard.title;
-        modalSub.textContent = currentCard.slug + ' · ' + currentCard.category + ' · ' + currentCard.duration;
+        modalSub.textContent = currentCard.slug + ' · ' + currentCard.category + (currentCard.style ? ' · ' + currentCard.style : '') + ' · ' + currentCard.duration;
         modalIframe.src = '../' + currentCard.demoPath;
         openStandaloneBtn.href = '../' + currentCard.demoPath;
         activePane = 'recipe';
@@ -734,6 +804,7 @@
       });
 
       renderTabs();
+      renderStyleBar();
       renderGrid();
     })();
   </script>

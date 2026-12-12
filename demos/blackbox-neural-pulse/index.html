@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 黑盒内部推理脉冲网 · blackbox-neural-pulse</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(circle at 50% 50%, #151e34 0%, #060910 100%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .bn-inp {
+      position: absolute; left: 48px; width: 160px; height: 40px; border-radius: 8px;
+      background: rgba(15,23,42,0.9); border: 1px solid #38bdf8;
+      display: flex; align-items: center; justify-content: center; font-size: 13.5px; font-weight: 900; color: #e0f2fe;
+    }
+    .bn-core {
+      position: absolute; left: 240px; top: 102px; width: 410px; height: 345px; border-radius: 14px;
+      background: #090f1b; border: 1.5px solid rgba(99,102,241,0.5);
+      box-shadow: 0 13px 34px rgba(79,70,229,0.25); overflow: hidden;
+    }
+    .bn-door {
+      position: absolute; top: 0; width: 50%; height: 100%; background: #18181b;
+      display: flex; align-items: center; font-size: 17px; font-weight: 900; color: #94a3b8;
+    }
+    .bn-out {
+      position: absolute; right: 48px; top: 170px; width: 212px; padding: 22px 18px; border-radius: 13px;
+      background: linear-gradient(155deg,#064e3b,#09131f); border: 1.5px solid #34d399;
+      box-shadow: 0 13px 34px rgba(16,185,129,0.3); box-sizing: border-box;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var L1 = [340, 540, 740], L2 = [285, 455, 625, 795], L3 = [430, 650];
+      var hp1Pairs = [[L1[0],L2[1]],[L1[1],L2[1]],[L1[1],L2[2]],[L1[2],L2[2]]];
+      var hp2Pairs = [[L2[1],L3[0]],[L2[2],L3[0]],[L2[2],L3[1]]];
+      var hdrEl, dL, dR, outEl, outLine, hp1Els = [], hp2Els = [], n1Els = [], n2Els = [], n3Els = [];
+
+      DemoShell.register({
+        duration: 4.6,
+        fps: 30,
+        cues: [
+          { t: 0.45, name: 'swipe', vol: 0.7 },
+          { t: 1.35, name: 'pop', vol: 0.65 },
+          { t: 2.0, name: 'pop', vol: 0.7 },
+          { t: 2.75, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var inHtml = ['买家自然提问', '历史复购记录', '实时库存成本'].map(function (txt, i) {
+            return '<div class="bn-inp" style="top:' + (L1[i] / 2 - 20) + 'px">' + txt + '</div>';
+          }).join('');
+          var amb = '';
+          L1.forEach(function (y1) { L2.forEach(function (y2) {
+            amb += '<line x1="130" y1="' + (y1 - 205) + '" x2="410" y2="' + (y2 - 205) + '" stroke="rgba(148,163,184,0.16)" stroke-width="2.5"/>';
+          }); });
+          L2.forEach(function (y2) { L3.forEach(function (y3) {
+            amb += '<line x1="410" y1="' + (y2 - 205) + '" x2="690" y2="' + (y3 - 205) + '" stroke="rgba(148,163,184,0.16)" stroke-width="2.5"/>';
+          }); });
+          var hp1Html = hp1Pairs.map(function (p, i) {
+            return '<line id="bnh1-' + i + '" x1="130" y1="' + (p[0]-205) + '" x2="410" y2="' + (p[1]-205) + '" stroke="#38bdf8" stroke-width="5"/>';
+          }).join('');
+          var hp2Html = hp2Pairs.map(function (p, i) {
+            return '<line id="bnh2-' + i + '" x1="410" y1="' + (p[0]-205) + '" x2="690" y2="' + (p[1]-205) + '" stroke="#a855f7" stroke-width="5.5"/>';
+          }).join('');
+          var n1Html = L1.map(function (y, i) { return '<circle id="bnn1-' + i + '" cx="130" cy="' + (y-205) + '" r="26" fill="#1e293b" stroke="#7dd3fc" stroke-width="4"/>'; }).join('');
+          var n2Html = L2.map(function (y, i) { return '<circle id="bnn2-' + i + '" cx="410" cy="' + (y-205) + '" r="22" fill="#1e293b" stroke="#475569" stroke-width="4"/>'; }).join('');
+          var n3Html = L3.map(function (y, i) { return '<circle id="bnn3-' + i + '" cx="690" cy="' + (y-205) + '" r="24" fill="#1e293b" stroke="#475569" stroke-width="4"/>'; }).join('');
+
+          stage.innerHTML =
+            '<div id="bnh" style="position:absolute;top:28px;left:55px;right:55px;text-align:center;font-size:22.5px;font-weight:900;color:#f8fafc">掀开智能引擎的「黑盒」外壳：0.4 秒内到底发生了什么？</div>' +
+            inHtml +
+            '<div class="bn-core">' +
+              '<svg width="410" height="345" viewBox="0 0 820 690">' + amb + hp1Html + hp2Html + n1Html + n2Html + n3Html + '</svg>' +
+              '<div class="bn-door" id="bndl" style="left:0;border-right:1.5px solid #6366f1;justify-content:flex-end;padding-right:14px">黑盒</div>' +
+              '<div class="bn-door" id="bndr" style="right:0;border-left:1.5px solid #6366f1;padding-left:14px">引擎</div>' +
+            '</div>' +
+            '<svg width="960" height="540" viewBox="0 0 1920 1080" style="position:absolute;inset:0;pointer-events:none">' +
+              L1.map(function (y) { return '<line x1="416" y1="' + y + '" x2="480" y2="' + y + '" stroke="#38bdf8" stroke-width="4"/>'; }).join('') +
+              '<line id="bnol" x1="1300" y1="540" x2="1400" y2="540" stroke="#34d399" stroke-width="6"/>' +
+            '</svg>' +
+            '<div class="bn-out" id="bno">' +
+              '<div style="display:inline-block;padding:3.5px 9px;border-radius:999px;background:#10b981;color:#022c22;font-family:JetBrains Mono,Consolas,monospace;font-size:10.5px;font-weight:900;margin-bottom:11px">决策准确率 99.4%</div>' +
+              '<div style="font-size:22px;font-weight:900;color:#ecfdf5;line-height:1.28;margin-bottom:9px">精准触发<br/>自动化最优交付</div>' +
+              '<div style="font-size:12px;font-weight:700;color:#a7f3d0;line-height:1.45">替代人工 8 轮来回翻表核对</div>' +
+            '</div>';
+
+          hdrEl = document.getElementById('bnh');
+          dL = document.getElementById('bndl');
+          dR = document.getElementById('bndr');
+          outEl = document.getElementById('bno');
+          outLine = document.getElementById('bnol');
+          hp1Els = [0,1,2,3].map(function (i) { return document.getElementById('bnh1-' + i); });
+          hp2Els = [0,1,2].map(function (i) { return document.getElementById('bnh2-' + i); });
+          n1Els = [0,1,2].map(function (i) { return document.getElementById('bnn1-' + i); });
+          n2Els = [0,1,2,3].map(function (i) { return document.getElementById('bnn2-' + i); });
+          n3Els = [0,1].map(function (i) { return document.getElementById('bnn3-' + i); });
+        },
+        render: function (t) {
+          var hp = E.spring(t, 0.13, 165, 18);
+          hdrEl.style.opacity = hp; hdrEl.style.transform = 'translateY(' + ((1 - hp) * 8) + 'px)';
+
+          var op = E.tw(t, 0.4, 0.86, E.inOutCubic);
+          dL.style.left = (-op * 52) + '%';
+          dR.style.right = (-op * 52) + '%';
+
+          var p1 = E.tw(t, 1.26, 0.73, E.outCubic);
+          var p2 = E.tw(t, 1.86, 0.8, E.outCubic);
+          for (var i = 0; i < 4; i++) { hp1Els[i].style.strokeDasharray = 360; hp1Els[i].style.strokeDashoffset = (1 - p1) * 360; }
+          for (var j = 0; j < 3; j++) { hp2Els[j].style.strokeDasharray = 360; hp2Els[j].style.strokeDashoffset = (1 - p2) * 360; }
+          for (var k = 0; k < 3; k++) n1Els[k].setAttribute('fill', p1 > 0.1 ? '#0ea5e9' : '#1e293b');
+          for (var m = 0; m < 4; m++) {
+            var h2 = (m === 1 || m === 2) && p1 > 0.8;
+            n2Els[m].setAttribute('r', h2 ? '30' : '22');
+            n2Els[m].setAttribute('fill', h2 ? '#8b5cf6' : '#1e293b');
+            n2Els[m].setAttribute('stroke', h2 ? '#e9d5ff' : '#475569');
+          }
+          var h3 = p2 > 0.75;
+          n3Els[0].setAttribute('r', h3 ? '34' : '24');
+          n3Els[0].setAttribute('fill', h3 ? '#10b981' : '#1e293b');
+          n3Els[0].setAttribute('stroke', h3 ? '#6ee7b7' : '#475569');
+
+          var opOut = E.spring(t, 2.73, 170, 16);
+          outLine.setAttribute('opacity', opOut);
+          outEl.style.opacity = opOut;
+          outEl.style.transform = 'translateX(' + ((1 - opOut) * 14) + 'px)';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

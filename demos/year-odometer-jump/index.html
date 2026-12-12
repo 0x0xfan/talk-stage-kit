@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>时代年份机械巨轮大跨越 · year-odometer-jump</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse at 50% 42%, #1e242e 0%, #09090b 72%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .yo-box {
+      display: flex; align-items: center; gap: 12px; padding: 14px 28px;
+      border-radius: 15px; background: #111318; border: 2px solid #3f3f46;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.6); position: relative;
+    }
+    .yo-win {
+      width: 155px; height: 130px; overflow: hidden; position: relative;
+      background: #09090b; border-radius: 10px; border: 1px solid #27272a;
+    }
+    .yo-digit {
+      height: 130px; display: flex; align-items: center; justify-content: center;
+      font-family: JetBrains Mono, Consolas, monospace; font-size: 115px; font-weight: 900; line-height: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var years = [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026];
+      var stageEl, preEl, headEl, boxEl, fixEl, stripEl, pillsEl;
+
+      DemoShell.register({
+        duration: 4.4,
+        fps: 30,
+        cues: [
+          { t: 0.7, name: 'tick', vol: 0.6 },
+          { t: 1.2, name: 'tick', vol: 0.65 },
+          { t: 1.7, name: 'tick', vol: 0.7 },
+          { t: 2.2, name: 'tick', vol: 0.75 },
+          { t: 2.5, name: 'stamp', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          stageEl = stage;
+          var yHtml = years.map(function (yr, i) {
+            return '<div class="yo-digit" style="color:' + (i === years.length - 1 ? '#f59e0b' : '#a1a1aa') + '">' + String(yr).slice(2) + '</div>';
+          }).join('');
+          stage.innerHTML =
+            '<div id="yopre" style="font-family:JetBrains Mono,Consolas,monospace;font-size:11px;font-weight:900;color:#71717a;letter-spacing:0.24em;margin-bottom:13px">ERA TRANSITION // 时代分水岭</div>' +
+            '<div id="yohd" style="font-size:22px;font-weight:900;color:#a1a1aa;margin-bottom:21px;text-align:center">旧时代：砸广告铺渠道就能野蛮生长</div>' +
+            '<div class="yo-box" id="yobox">' +
+              '<div id="yofix" style="height:130px;display:flex;align-items:center;font-family:JetBrains Mono,Consolas,monospace;font-size:115px;font-weight:900;color:#e4e4e7;line-height:1">20</div>' +
+              '<div class="yo-win"><div id="yost">' + yHtml + '</div><div style="position:absolute;left:0;right:0;top:50%;height:1.5px;background:rgba(0,0,0,0.55);pointer-events:none"></div></div>' +
+            '</div>' +
+            '<div id="yopl" style="margin-top:25px;display:flex;gap:14px">' +
+              '<div style="padding:9px 17px;border-radius:8px;background:rgba(245,158,11,0.14);border:1px solid rgba(251,191,36,0.5);font-size:14px;font-weight:800;color:#fef3c7">▸ 流量获客成本翻了 4 倍</div>' +
+              '<div style="padding:9px 17px;border-radius:8px;background:rgba(245,158,11,0.14);border:1px solid rgba(251,191,36,0.5);font-size:14px;font-weight:800;color:#fef3c7">▸ 粗放一次性卖货已彻底失灵</div>' +
+            '</div>';
+
+          preEl = document.getElementById('yopre');
+          headEl = document.getElementById('yohd');
+          boxEl = document.getElementById('yobox');
+          fixEl = document.getElementById('yofix');
+          stripEl = document.getElementById('yost');
+          pillsEl = document.getElementById('yopl');
+        },
+        render: function (t) {
+          var rp = E.tw(t, 0.66, 1.8, E.inOutCubic) * (years.length - 1);
+          var isNew = rp >= years.length - 1.05;
+
+          stageEl.style.background = isNew
+            ? 'radial-gradient(ellipse at 50% 42%, rgba(245,158,11,0.24) 0%, #09090b 68%)'
+            : 'radial-gradient(ellipse at 50% 42%, #1e242e 0%, #09090b 72%)';
+          preEl.style.color = isNew ? '#fbbf24' : '#71717a';
+          headEl.textContent = isNew ? '新时代：唯有「高频复购 + 自动化降本」才能活下来' : '旧时代：砸广告铺渠道就能野蛮生长';
+          headEl.style.color = isNew ? '#fefce8' : '#a1a1aa';
+          boxEl.style.borderColor = isNew ? '#f59e0b' : '#3f3f46';
+          boxEl.style.boxShadow = isNew ? '0 16px 42px rgba(245,158,11,0.35)' : '0 12px 30px rgba(0,0,0,0.6)';
+          fixEl.style.color = isNew ? '#fef08a' : '#e4e4e7';
+          stripEl.style.transform = 'translateY(' + (-rp * 130).toFixed(1) + 'px)';
+
+          var cp = E.spring(t, 2.46, 170, 16);
+          pillsEl.style.opacity = cp;
+          pillsEl.style.transform = 'translateY(' + ((1 - cp) * 10) + 'px)';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

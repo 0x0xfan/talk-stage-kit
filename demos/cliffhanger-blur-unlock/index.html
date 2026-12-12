@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>悬念毛玻璃渐清揭秘幕 · cliffhanger-blur-unlock</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse at 50% 50%, #172033 0%, #060a10 74%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .cb-card {
+      position: absolute; left: 50%; top: 280px; width: 590px; padding: 31px 36px; border-radius: 16px;
+      background: linear-gradient(155deg,#0e2924,#0f172a); text-align: center; box-sizing: border-box;
+    }
+    .cb-lock {
+      position: absolute; left: 50%; top: 280px; padding: 22px 33px; border-radius: 14px;
+      background: rgba(15,23,42,0.88); border: 1.5px solid #38bdf8; box-shadow: 0 12px 30px rgba(0,0,0,0.65);
+      display: flex; flex-direction: column; align-items: center; gap: 11px; z-index: 6;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var stageEl, hdrEl, cardEl, lockEl, barEl;
+
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { t: 0.35, name: 'pop', vol: 0.6 },
+          { t: 1.73, name: 'swipe', vol: 0.75 },
+          { t: 2.0, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          stageEl = stage;
+          stage.innerHTML =
+            '<div id="cbhdr" style="position:absolute;top:31px;left:55px;right:55px;text-align:center;font-size:23px;font-weight:900;color:#f8fafc">拉高利润十倍的真正底牌，外行从来没留意过这一行</div>' +
+            '<div class="cb-card" id="cbcrd">' +
+              '<div style="display:inline-block;padding:4px 12px;border-radius:999px;background:#10b981;color:#022c22;font-size:11.5px;font-weight:900;margin-bottom:12px">核心底层底牌 · 已解锁</div>' +
+              '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:54px;font-weight:900;color:#34d399;line-height:1.08;margin-bottom:10px;text-shadow:0 5px 16px rgba(16,185,129,0.35)">78.4% 净利留存</div>' +
+              '<div style="font-size:21px;font-weight:900;color:#f8fafc;margin-bottom:17px">锁定高频消耗刚需 + 自动化复购唤醒闭环</div>' +
+              '<div style="display:flex;justify-content:center;gap:13px">' +
+                '<div style="padding:9px 16px;border-radius:8px;background:rgba(16,185,129,0.14);border:1px solid rgba(52,211,153,0.45);font-size:13.5px;font-weight:800;color:#d1fae5">✓ 首单几乎零人工客服介入</div>' +
+                '<div style="padding:9px 16px;border-radius:8px;background:rgba(16,185,129,0.14);border:1px solid rgba(52,211,153,0.45);font-size:13.5px;font-weight:800;color:#d1fae5">✓ 90 天内自然复购率高达 3.6 次</div>' +
+              '</div></div>' +
+            '<div class="cb-lock" id="cblk">' +
+              '<svg width="43" height="43" viewBox="0 0 86 86"><path d="M 25 38 V 26 A 18 18 0 0 1 61 26 V 38" fill="none" stroke="#38bdf8" stroke-width="7" stroke-linecap="round"/><rect x="16" y="38" width="54" height="38" rx="10" fill="#0ea5e9"/><circle cx="43" cy="57" r="6" fill="#0f172a"/></svg>' +
+              '<div style="font-size:16px;font-weight:900;color:#e0f2fe">正在解密核心底牌…</div>' +
+              '<div style="width:210px;height:8px;border-radius:999px;background:#1e293b;overflow:hidden"><div id="cbbar" style="height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#38bdf8,#34d399)"></div></div>' +
+            '</div>';
+
+          hdrEl = document.getElementById('cbhdr');
+          cardEl = document.getElementById('cbcrd');
+          lockEl = document.getElementById('cblk');
+          barEl = document.getElementById('cbbar');
+        },
+        render: function (t) {
+          var hp = E.spring(t, 0.13, 165, 18);
+          hdrEl.style.opacity = hp; hdrEl.style.transform = 'translateY(' + ((1 - hp) * 8) + 'px)';
+
+          var loadP = E.tw(t, 0.33, 1.33, E.inOutCubic);
+          var unlockP = E.tw(t, 1.73, 0.8, E.outCubic);
+          var lockHide = 1 - E.tw(t, 1.66, 0.53, E.outCubic);
+
+          stageEl.style.background = unlockP > 0.5
+            ? 'radial-gradient(ellipse at 50% 50%, rgba(16,185,129,0.16) 0%, #060a10 70%)'
+            : 'radial-gradient(ellipse at 50% 50%, #172033 0%, #060a10 74%)';
+
+          cardEl.style.filter = 'blur(' + E.lerp(12, 0, unlockP).toFixed(2) + 'px)';
+          cardEl.style.transform = 'translate(-50%,-50%) scale(' + E.lerp(0.96, 1.02, unlockP).toFixed(3) + ')';
+          cardEl.style.border = '2px solid ' + (unlockP > 0.6 ? '#34d399' : '#334155');
+          cardEl.style.boxShadow = unlockP > 0.6 ? '0 17px 44px rgba(16,185,129,0.35)' : '0 12px 30px rgba(0,0,0,0.6)';
+
+          barEl.style.width = (loadP * 100) + '%';
+          if (lockHide > 0.02) {
+            lockEl.style.display = 'flex';
+            lockEl.style.opacity = lockHide;
+            lockEl.style.transform = 'translate(-50%,-50%) scale(' + (1 + (1 - lockHide) * 0.2) + ')';
+          } else {
+            lockEl.style.display = 'none';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

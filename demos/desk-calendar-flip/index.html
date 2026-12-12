@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台历金属环狂翻岁月轴 · desk-calendar-flip</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse at 35% 45%, #3e2d22 0%, #1e1510 100%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      display: flex; align-items: center; justify-content: center; gap: 42px; padding: 0 65px; box-sizing: border-box;
+    }
+    .dc-wrap { position: relative; width: 340px; height: 350px; flex-shrink: 0; }
+    .dc-cal {
+      width: 100%; height: 100%; background: #fdfcf8; border-radius: 12px; border: 1.5px solid #e5dec9;
+      box-shadow: 0 14px 30px rgba(0,0,0,0.52); overflow: hidden; display: flex; flex-direction: column; position: relative;
+    }
+    .dc-head {
+      height: 88px; background: #1e293b; display: flex; flex-direction: column;
+      justify-content: flex-end; align-items: center; padding-bottom: 9px; position: relative;
+    }
+    .dc-rings {
+      position: absolute; top: -6px; left: 36px; right: 36px; display: flex; justify-content: space-between;
+    }
+    .dc-ring { width: 12px; height: 27px; border-radius: 6px; border: 3px solid #cbd5e1; background: #334155; }
+    .dc-body {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative;
+      background-image: linear-gradient(#f1efe9 1px, transparent 1px), linear-gradient(90deg, #f1efe9 1px, transparent 1px);
+      background-size: 34px 34px;
+    }
+    .dc-pt {
+      padding: 11px 13px; border-radius: 7px; font-size: 14px; font-weight: 700; margin-bottom: 9px;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var months = ['01 月', '03 月', '05 月', '07 月', '09 月', '12 月'];
+      var days = ['04', '11', '19', '08', '23', '18'];
+      var subs = ['起步试水', '打磨模型', '验证复购', '放大投放', '结构优化', '利润跨线爆发'];
+      var wrapEl, headEl, monthEl, dayEl, subEl, flipEl, ringEl, rightEl, ptEls = [];
+
+      DemoShell.register({
+        duration: 4.4,
+        fps: 30,
+        cues: [
+          { t: 0.5, name: 'tick', vol: 0.65 },
+          { t: 0.9, name: 'tick', vol: 0.65 },
+          { t: 1.4, name: 'tick', vol: 0.65 },
+          { t: 2.0, name: 'tick', vol: 0.7 },
+          { t: 2.6, name: 'stamp', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var rings = [0,1,2,3,4,5,6].map(function () { return '<div class="dc-ring"></div>'; }).join('');
+          stage.innerHTML =
+            '<div class="dc-wrap" id="dcw"><div class="dc-cal">' +
+              '<div class="dc-head" id="dch"><div class="dc-rings">' + rings + '</div>' +
+                '<div style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.8);margin-bottom:2px">实操跟踪日历 · 全年周期</div>' +
+                '<div id="dcm" style="font-size:22px;font-weight:900;color:#fff;letter-spacing:0.06em">01 月</div>' +
+              '</div>' +
+              '<div class="dc-body">' +
+                '<div id="dcd" style="font-family:JetBrains Mono,Consolas,monospace;font-size:110px;font-weight:900;color:#334155;line-height:1;letter-spacing:-0.04em">04</div>' +
+                '<div id="dcs" style="margin-top:11px;padding:5px 14px;border-radius:999px;background:#f1f5f9;color:#475569;font-size:14px;font-weight:800">起步试水</div>' +
+                '<svg width="180" height="160" viewBox="0 0 360 320" style="position:absolute;top:34px;pointer-events:none"><path id="dcr" d="M 180 28 C 296 28, 336 100, 332 162 C 328 242, 272 292, 174 290 C 66 288, 26 226, 30 156 C 34 84, 96 34, 198 32" fill="none" stroke="#dc2626" stroke-width="9" stroke-linecap="round"/></svg>' +
+                '<div id="dcflip" style="position:absolute;inset:0;background:rgba(255,255,255,0.88);border-top:1px solid #cbd5e1;transform-origin:top center"></div>' +
+              '</div>' +
+            '</div></div>' +
+            '<div id="dcrp" style="flex:1;display:flex;flex-direction:column;gap:14px">' +
+              '<div style="align-self:flex-start;padding:4px 11px;border-radius:999px;background:rgba(239,68,68,0.22);border:1px solid #ef4444;color:#fca5a5;font-size:12px;font-weight:900">拐点日期锁定</div>' +
+              '<div style="font-size:27px;font-weight:900;color:#faf6f0;line-height:1.28">熬过前 9 个月平缓期<br/>第 12 个月复利才开始爆发</div>' +
+              '<div style="margin-top:5px">' +
+                '<div class="dc-pt" id="dcpt-0" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:#e7e5e4">前 3 个月：持续积累真实老客档案与标签</div>' +
+                '<div class="dc-pt" id="dcpt-1" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:#e7e5e4">第 6 个月：老带新占比首次突破 35%</div>' +
+                '<div class="dc-pt" id="dcpt-2" style="background:rgba(220,38,38,0.18);border:1px solid #ef4444;color:#fef2f2">第 12 个月：净现金流达成单月翻倍收官</div>' +
+              '</div></div>';
+
+          wrapEl = document.getElementById('dcw');
+          headEl = document.getElementById('dch');
+          monthEl = document.getElementById('dcm');
+          dayEl = document.getElementById('dcd');
+          subEl = document.getElementById('dcs');
+          flipEl = document.getElementById('dcflip');
+          ringEl = document.getElementById('dcr');
+          rightEl = document.getElementById('dcrp');
+          ptEls = [0,1,2].map(function (i) { return document.getElementById('dcpt-' + i); });
+        },
+        render: function (t) {
+          var calP = E.spring(t, 0.13, 155, 18);
+          wrapEl.style.opacity = calP;
+          wrapEl.style.transform = 'translateY(' + ((1 - calP) * 35) + 'px) scale(' + (0.92 + calP * 0.08) + ')';
+
+          var flipTotal = E.tw(t, 0.53, 2.06, E.outCubic) * 5;
+          var idx = Math.min(5, Math.floor(flipTotal));
+          var frac = flipTotal - Math.floor(flipTotal);
+          var isFinal = flipTotal >= 4.98;
+
+          monthEl.textContent = months[idx];
+          dayEl.textContent = days[idx];
+          subEl.textContent = subs[idx];
+          headEl.style.background = isFinal ? '#b91c1c' : '#1e293b';
+          dayEl.style.color = isFinal ? '#111827' : '#334155';
+          subEl.style.background = isFinal ? '#fee2e2' : '#f1f5f9';
+          subEl.style.color = isFinal ? '#b91c1c' : '#475569';
+
+          if (!isFinal) {
+            flipEl.style.display = 'block';
+            flipEl.style.opacity = 1 - frac * 0.85;
+            flipEl.style.transform = 'perspective(600px) rotateX(' + (-frac * 86) + 'deg)';
+          } else {
+            flipEl.style.display = 'none';
+          }
+
+          var cp = E.tw(t, 2.66, 0.66, E.outCubic);
+          ringEl.style.opacity = isFinal ? 1 : 0;
+          ringEl.style.strokeDasharray = 1100;
+          ringEl.style.strokeDashoffset = (1 - cp) * 1100;
+
+          var rp = E.spring(t, 2.53, 165, 18);
+          rightEl.style.opacity = rp;
+          rightEl.style.transform = 'translateX(' + ((1 - rp) * 18) + 'px)';
+          for (var i = 0; i < 3; i++) {
+            var pp = E.spring(t, 2.86 + i * 0.3, 165, 18);
+            ptEls[i].style.opacity = pp;
+            ptEls[i].style.transform = 'translateY(' + ((1 - pp) * 8) + 'px)';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

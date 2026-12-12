@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>观众群像留存离场曲线 · audience-attention-drop</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse at 50% 35%, #1a2438 0%, #090d14 100%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .aa-top {
+      position: absolute; left: 65px; right: 65px; top: 82px; height: 105px; border-radius: 12px;
+      background: rgba(15,23,42,0.8); border: 1px solid rgba(148,163,184,0.2);
+      padding: 13px 23px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .aa-chart {
+      position: absolute; left: 65px; right: 65px; top: 206px; height: 230px; border-radius: 12px;
+      background: rgba(15,23,42,0.76); border: 1px solid rgba(148,163,184,0.2);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var hdrEl, statEl, curveEl, dotEl, alertEl, botEl, pEls = [];
+
+      DemoShell.register({
+        duration: 4.6,
+        fps: 30,
+        cues: [
+          { t: 0.7, name: 'pop', vol: 0.6 },
+          { t: 1.4, name: 'stamp', vol: 0.8 },
+          { t: 3.05, name: 'ding', vol: 0.85 }
+        ],
+        setup: function (stage) {
+          var row = '';
+          for (var i = 0; i < 20; i++) {
+            row += '<div id="aap-' + i + '"><svg width="23" height="34" viewBox="0 0 38 54"><circle cx="19" cy="11" r="7.5" fill="#38bdf8"/><path d="M 6 48 C 6 30, 10 23, 19 23 C 28 23, 32 30, 32 48 Z" fill="#38bdf8"/></svg></div>';
+          }
+          var grid = [100,185,270,355].map(function (y) {
+            return '<line x1="120" y1="' + y + '" x2="1560" y2="' + y + '" stroke="rgba(148,163,184,0.15)" stroke-width="2" stroke-dasharray="8 8"/>';
+          }).join('');
+
+          stage.innerHTML =
+            '<div id="aah" style="position:absolute;top:26px;left:55px;right:55px;text-align:center;font-size:22.5px;font-weight:900;color:#f8fafc">为什么 75% 的潜在观众，根本活不到你亮出底牌那一刻？</div>' +
+            '<div class="aa-top">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center">' +
+                '<span style="font-size:13px;font-weight:900;color:#cbd5e1">实时在场观众席位监控（20 席样本）</span>' +
+                '<span id="aastat" style="font-family:JetBrains Mono,Consolas,monospace;font-size:17px;font-weight:900;color:#34d399">当前留存：100%（20/20 人）</span>' +
+              '</div>' +
+              '<div style="display:flex;justify-content:space-between;align-items:center">' + row + '</div>' +
+            '</div>' +
+            '<div class="aa-chart">' +
+              '<svg width="830" height="230" viewBox="0 0 1660 460">' + grid +
+                '<rect x="280" y="60" width="160" height="315" fill="rgba(239,68,68,0.12)" rx="8"/>' +
+                '<path id="aacurve" d="M 140 90 L 290 95 L 440 250 L 920 315 L 1540 340" fill="none" stroke="#f87171" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>' +
+                '<circle id="aadot" cx="440" cy="250" r="14" fill="#ef4444" stroke="#fef2f2" stroke-width="4"/>' +
+                '<text x="140" y="418" text-anchor="start" fill="#94a3b8" font-size="24" font-weight="900">0s · 100%</text>' +
+                '<text x="440" y="418" text-anchor="middle" fill="#fca5a5" font-size="24" font-weight="900">3s · 跌至 55%</text>' +
+                '<text x="920" y="418" text-anchor="middle" fill="#94a3b8" font-size="24" font-weight="900">15s · 仅剩 35%</text>' +
+                '<text x="1500" y="418" text-anchor="end" fill="#94a3b8" font-size="24" font-weight="900">60s · 留存 25%</text>' +
+              '</svg>' +
+              '<div id="aaal" style="position:absolute;left:243px;top:51px;padding:9px 16px;border-radius:8px;background:rgba(220,38,38,0.22);border:1px solid #ef4444;color:#fee2e2;font-size:15px;font-weight:900">⚠ 前 3 秒黄金钩子失败 · 当场流失近半观众</div>' +
+            '</div>' +
+            '<div id="aabot" style="position:absolute;left:95px;right:95px;bottom:27px;padding:10px 21px;border-radius:9px;background:rgba(56,189,248,0.14);border:1px solid #38bdf8;text-align:center;font-size:15px;font-weight:900;color:#e0f2fe">无人在意你的铺垫：前 3 秒必须用反常识结论或利益落差强行留人</div>';
+
+          hdrEl = document.getElementById('aah');
+          statEl = document.getElementById('aastat');
+          curveEl = document.getElementById('aacurve');
+          dotEl = document.getElementById('aadot');
+          alertEl = document.getElementById('aaal');
+          botEl = document.getElementById('aabot');
+          for (var j = 0; j < 20; j++) pEls.push(document.getElementById('aap-' + j));
+        },
+        render: function (t) {
+          var hp = E.spring(t, 0.13, 165, 18);
+          hdrEl.style.opacity = hp; hdrEl.style.transform = 'translateY(' + ((1 - hp) * 8) + 'px)';
+
+          var scanP = E.tw(t, 0.66, 2.53, E.inOutCubic);
+          var act = 0;
+          for (var i = 0; i < 20; i++) {
+            var stays = i < 5;
+            var th = stays ? 2 : (i < 11 ? 0.52 + (10 - i) * 0.05 : 0.16 + (19 - i) * 0.03);
+            if (scanP < th) act++;
+            var dropAmt = stays ? 0 : E.clamp01((scanP - th) / 0.12);
+            var col = dropAmt > 0.1 ? '#ef4444' : '#38bdf8';
+            pEls[i].style.transform = 'translateY(' + (dropAmt * 13) + 'px) scale(' + (1 - dropAmt * 0.18) + ')';
+            pEls[i].style.opacity = 1 - dropAmt * 0.72;
+            var sv = pEls[i].firstChild;
+            sv.children[0].setAttribute('fill', col);
+            sv.children[1].setAttribute('fill', col);
+          }
+
+          var pct = Math.round((act / 20) * 100);
+          statEl.textContent = '当前留存：' + pct + '%（' + act + '/20 人）';
+          statEl.style.color = pct <= 35 ? '#f87171' : '#34d399';
+
+          curveEl.style.strokeDasharray = 1650;
+          curveEl.style.strokeDashoffset = (1 - scanP) * 1650;
+
+          var ap = E.spring(t, 1.4, 175, 16);
+          dotEl.setAttribute('opacity', ap);
+          alertEl.style.opacity = ap;
+          alertEl.style.transform = 'translateY(' + ((1 - ap) * 6) + 'px)';
+
+          var bp = E.spring(t, 3.06, 165, 16);
+          botEl.style.opacity = bp;
+          botEl.style.transform = 'translateY(' + ((1 - bp) * 9) + 'px)';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

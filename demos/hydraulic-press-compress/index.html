@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>液压机降维压缩提纯器 · hydraulic-press-compress</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse at 50% 45%, #1f2937 0%, #090d14 100%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .hp-gauge {
+      position: absolute; left: 60px; top: 170px; width: 140px; padding: 16px 13px; border-radius: 12px;
+      background: #0f172a; border: 1.5px solid #334155; display: flex; flex-direction: column; align-items: center; gap: 7px; box-sizing: border-box;
+    }
+    .hp-frame { position: absolute; left: 250px; top: 85px; width: 460px; height: 375px; }
+    .hp-block {
+      position: absolute; left: 64px; right: 64px; bottom: 55px; display: flex; align-items: center;
+      justify-content: center; padding: 0 18px; box-sizing: border-box; overflow: hidden;
+    }
+    .hp-tag { padding: 6px 12px; border-radius: 5px; background: rgba(15,23,42,0.65); color: #cbd5e1; font-size: 14px; font-weight: 800; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var hdrEl, needleEl, tonsEl, rodEl, plateEl, blkEl, rawEl, pureEl, badgeEl;
+
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { t: 0.75, name: 'whoosh', vol: 0.7 },
+          { t: 2.1, name: 'stamp', vol: 0.95 },
+          { t: 2.65, name: 'ding', vol: 0.85 }
+        ],
+        setup: function (stage) {
+          var tags = ['冗长沟通', '重复手填', '低价值杂活', '无效等待'].map(function (t) {
+            return '<span class="hp-tag">' + t + '</span>';
+          }).join('');
+          stage.innerHTML =
+            '<div id="hph" style="position:absolute;top:26px;left:55px;right:55px;text-align:center;font-size:22.5px;font-weight:900;color:#f8fafc">高手做生意，都是先把臃肿低效的环节狠狠压扁</div>' +
+            '<div class="hp-gauge">' +
+              '<div style="font-size:11px;font-weight:800;color:#94a3b8">液压提纯压强</div>' +
+              '<svg width="90" height="55" viewBox="0 0 180 110"><path d="M 20 95 A 70 70 0 0 1 160 95" fill="none" stroke="#334155" stroke-width="14" stroke-linecap="round"/><path d="M 115 30 A 70 70 0 0 1 160 95" fill="none" stroke="#ef4444" stroke-width="14" stroke-linecap="round"/><g id="hpnd" transform="translate(90,95) rotate(-115)"><line x1="0" y1="0" x2="0" y2="-56" stroke="#facc15" stroke-width="6" stroke-linecap="round"/></g><circle cx="90" cy="95" r="10" fill="#f8fafc"/></svg>' +
+              '<div id="hptons" style="font-family:JetBrains Mono,Consolas,monospace;font-size:21px;font-weight:900;color:#facc15">0 T</div>' +
+            '</div>' +
+            '<div class="hp-frame">' +
+              '<div style="position:absolute;left:15px;top:0;width:21px;height:345px;background:#475569;border-radius:4px"></div>' +
+              '<div style="position:absolute;right:15px;top:0;width:21px;height:345px;background:#475569;border-radius:4px"></div>' +
+              '<div style="position:absolute;left:0;right:0;top:0;height:26px;background:#334155;border-radius:6px;border:1px solid #64748b"></div>' +
+              '<div style="position:absolute;left:0;right:0;bottom:0;height:55px;background:#1e293b;border-radius:7px;border-top:4px solid #64748b;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#94a3b8;letter-spacing:0.16em">HYDRAULIC ANVIL · 降维锻造台</div>' +
+              '<div id="hprod" style="position:absolute;left:200px;top:25px;width:60px;background:linear-gradient(90deg,#94a3b8,#e2e8f0,#64748b)"></div>' +
+              '<div id="hppl" style="position:absolute;left:55px;right:55px;height:28px;border-radius:5px;background:repeating-linear-gradient(-45deg,#facc15 0px,#facc15 12px,#1e293b 12px,#1e293b 24px);border:1.5px solid #fde047;box-shadow:0 7px 16px rgba(0,0,0,0.45);z-index:5"></div>' +
+              '<div class="hp-block" id="hpblk">' +
+                '<div id="hpraw" style="display:flex;flex-wrap:wrap;gap:9px;justify-content:center">' + tags + '</div>' +
+                '<div id="hppure" style="display:none;font-size:19px;font-weight:900;color:#111827;text-align:center">★ 高纯度核心交付：一步直达结果</div>' +
+              '</div>' +
+            '</div>' +
+            '<div id="hpbdg" style="position:absolute;right:45px;top:195px;width:180px;padding:17px 15px;border-radius:12px;background:rgba(245,158,11,0.14);border:1.5px solid #fbbf24;box-sizing:border-box">' +
+              '<div style="font-size:12px;font-weight:900;color:#fde047;margin-bottom:7px">压榨提纯结果</div>' +
+              '<div style="font-size:16px;font-weight:900;color:#fefce8;line-height:1.45">冗余耗时压掉 88% · 单客净利反向拉满</div>' +
+            '</div>';
+
+          hdrEl = document.getElementById('hph');
+          needleEl = document.getElementById('hpnd');
+          tonsEl = document.getElementById('hptons');
+          rodEl = document.getElementById('hprod');
+          plateEl = document.getElementById('hppl');
+          blkEl = document.getElementById('hpblk');
+          rawEl = document.getElementById('hpraw');
+          pureEl = document.getElementById('hppure');
+          badgeEl = document.getElementById('hpbdg');
+        },
+        render: function (t) {
+          var hp = E.spring(t, 0.13, 165, 18);
+          hdrEl.style.opacity = hp; hdrEl.style.transform = 'translateY(' + ((1 - hp) * 8) + 'px)';
+
+          var down = E.tw(t, 0.73, 1.4, E.inOutCubic);
+          var lift = E.tw(t, 2.33, 0.73, E.outCubic);
+          var blockH = E.lerp(185, 65, down);
+          var headY = E.lerp(195, 340, down) - lift * 55;
+          var deg = E.lerp(-115, 70, down) - lift * 80;
+          var tons = Math.round(E.lerp(0, 1200, down) * (1 - lift * 0.65));
+          var isPure = t >= 2.13;
+
+          needleEl.setAttribute('transform', 'translate(90,95) rotate(' + deg.toFixed(1) + ')');
+          tonsEl.textContent = tons + ' T';
+          tonsEl.style.color = down > 0.7 ? '#f87171' : '#facc15';
+
+          var plateTop = headY - 85 - 28;
+          plateEl.style.top = plateTop + 'px';
+          rodEl.style.height = Math.max(20, plateTop - 25) + 'px';
+
+          blkEl.style.height = blockH + 'px';
+          blkEl.style.borderRadius = isPure ? '10px' : '7px';
+          blkEl.style.background = isPure ? 'linear-gradient(135deg,#f59e0b,#d97706)' : 'linear-gradient(180deg,#475569,#334155)';
+          blkEl.style.border = isPure ? '2px solid #fef08a' : '1.5px solid #64748b';
+          blkEl.style.boxShadow = isPure ? '0 0 28px rgba(245,158,11,0.55)' : 'none';
+          rawEl.style.display = isPure ? 'none' : 'flex';
+          rawEl.style.opacity = 1 - down * 0.7;
+          pureEl.style.display = isPure ? 'block' : 'none';
+
+          var bp = E.spring(t, 2.6, 170, 16);
+          badgeEl.style.opacity = bp;
+          badgeEl.style.transform = 'translateX(' + ((1 - bp) * 12) + 'px)';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

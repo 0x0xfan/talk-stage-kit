@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>老式报纸头版推近圈画 · newspaper-frontpage-zoom</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(circle at 50% 45%, #2d2622 0%, #14110f 100%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .np-sheet {
+      width: 730px; padding: 27px 36px 32px; background: #f4efe4; color: #1c1917;
+      border-radius: 3px; box-shadow: 0 18px 45px rgba(0,0,0,0.68); border: 1px solid #d6cfc2;
+      box-sizing: border-box;
+    }
+    .np-mast {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      border-bottom: 3px double #1c1917; padding-bottom: 8px; margin-bottom: 14px;
+    }
+    .np-cols { display: grid; grid-template-columns: 1.9fr 0.9fr; gap: 23px; }
+    .np-hlbox { position: relative; padding: 9px 11px; margin: 0 0 11px 0; border-radius: 3px; }
+    .np-hlbg { position: absolute; inset: 0; width: 0; background: rgba(250,204,21,0.72); border-radius: 3px; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var sheetEl, hlEl, circEl;
+      DemoShell.register({
+        duration: 4.6,
+        fps: 30,
+        cues: [
+          { t: 0.25, name: 'whoosh', vol: 0.65 },
+          { t: 1.85, name: 'swipe', vol: 0.65 },
+          { t: 2.7, name: 'ding', vol: 0.75 }
+        ],
+        setup: function (stage) {
+          var bars = [92,100,84,96,78,88].map(function (w) {
+            return '<div style="height:9px;width:' + w + '%;background:#d6cfc2;border-radius:2px"></div>';
+          }).join('');
+          stage.innerHTML = '<div class="np-sheet" id="nps">' +
+            '<div class="np-mast">' +
+              '<div style="font-size:14px;font-weight:900">产业观察日报 · 头版深度</div>' +
+              '<div style="font-size:10px;font-weight:700;color:#57534e">第 1084 期 · 特刊归档</div>' +
+            '</div>' +
+            '<div style="font-size:27px;font-weight:900;line-height:1.24;color:#111827;margin-bottom:17px">公域投流见顶后：真正留住利润的只有深度复购</div>' +
+            '<div class="np-cols">' +
+              '<div style="border-right:1px solid #d6cfc2;padding-right:21px;position:relative">' +
+                '<p style="font-size:14px;line-height:1.68;color:#44403c;margin:0 0 11px 0;font-weight:600">针对 320 家一线实体与线上服务团队的连续十二个月账本追踪显示：</p>' +
+                '<div class="np-hlbox"><div class="np-hlbg" id="nphl"></div>' +
+                  '<span style="position:relative;font-size:17px;font-weight:900;line-height:1.55;color:#111827">老客复购三次以上的账号，单客净留存达到新客首单的 3.4 倍。</span>' +
+                  '<svg viewBox="0 0 860 156" style="position:absolute;left:-9px;top:-6px;width:calc(100% + 18px);height:calc(100% + 12px);pointer-events:none">' +
+                    '<path id="npc" d="M 28 78 C 28 16, 828 12, 832 76 C 836 142, 34 146, 26 82" fill="none" stroke="#dc2626" stroke-width="6" stroke-linecap="round"/></svg>' +
+                '</div>' +
+                '<p style="font-size:13px;line-height:1.65;color:#78716c;margin:0">其余盲目追逐一次性低价爆款的店铺，正被越来越高的退货与客服人力成本吞噬现金流。</p>' +
+              '</div>' +
+              '<div style="display:flex;flex-direction:column;gap:9px;opacity:0.7">' +
+                '<div style="font-size:12px;font-weight:900;color:#292524;border-bottom:1px solid #292524;padding-bottom:4px">旁证简讯 · 行业对照</div>' +
+                bars +
+                '<div style="margin-top:6px;padding:10px 9px;border:1px solid #a8a29e;border-radius:2px;font-size:12px;font-weight:800;color:#44403c;line-height:1.45">数据口径：剔除刷单及售后退款后净成交额对比</div>' +
+              '</div></div></div>';
+          sheetEl = document.getElementById('nps');
+          hlEl = document.getElementById('nphl');
+          circEl = document.getElementById('npc');
+        },
+        render: function (t) {
+          var enterP = E.spring(t, 0.13, 150, 18);
+          var zoomP = E.tw(t, 0.66, 1.2, E.inOutCubic);
+          var hlP = E.tw(t, 1.86, 0.86, E.outCubic);
+          var circP = E.tw(t, 2.66, 0.86, E.outCubic);
+
+          var sc = E.lerp(0.92, 1.15, zoomP);
+          var rot = E.lerp(-2.5, 0, zoomP);
+          var ty = E.lerp(9, -18, zoomP) + (1 - enterP) * 45;
+          sheetEl.style.opacity = enterP;
+          sheetEl.style.transform = 'translateY(' + ty + 'px) scale(' + sc + ') rotate(' + rot + 'deg)';
+          hlEl.style.width = (hlP * 100) + '%';
+          circEl.style.strokeDasharray = 1850;
+          circEl.style.strokeDashoffset = (1 - circP) * 1850;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

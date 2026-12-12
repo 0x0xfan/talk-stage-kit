@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>实体钞票筹码叠高对比 · cash-stack-comparison</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse at 50% 30%, #1e293b 0%, #0b0f15 100%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .cs-bundle { position: absolute; left: 0; width: 190px; height: 23px; }
+    .cs-side {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 11px;
+      border-radius: 0 0 6px 6px; border: 1px solid rgba(0,0,0,0.28);
+    }
+    .cs-face {
+      position: absolute; left: 0; right: 0; top: 0; height: 15px; border-radius: 5px;
+      border: 1px solid rgba(255,255,255,0.28); box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .cs-band {
+      width: 41px; height: 15px; display: flex; align-items: center; justify-content: center;
+      font-size: 8px; font-weight: 900; color: #1e293b;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var hdrEl, leftValEl, rightValEl, dashEl, badgeEl, leftEls = [], rightEls = [];
+
+      function buildBundles(count, green, prefix) {
+        var html = '';
+        var faceBg = green ? 'linear-gradient(135deg,#22c55e,#15803d)' : 'linear-gradient(135deg,#94a3b8,#64748b)';
+        var sideBg = green ? '#14532d' : '#334155';
+        var bandBg = green ? '#fde047' : '#e2e8f0';
+        for (var i = 0; i < count; i++) {
+          html += '<div class="cs-bundle" id="' + prefix + i + '">' +
+            '<div class="cs-side" style="background:' + sideBg + '"></div>' +
+            '<div class="cs-face" style="background:' + faceBg + '"><div class="cs-band" style="background:' + bandBg + '">¥¥¥</div></div></div>';
+        }
+        return html;
+      }
+
+      DemoShell.register({
+        duration: 4.4,
+        fps: 30,
+        cues: [
+          { t: 0.5, name: 'pop', vol: 0.6 },
+          { t: 1.1, name: 'click', vol: 0.65 },
+          { t: 1.5, name: 'click', vol: 0.65 },
+          { t: 1.9, name: 'click', vol: 0.65 },
+          { t: 2.3, name: 'click', vol: 0.7 },
+          { t: 2.95, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div id="csh" style="position:absolute;top:31px;left:60px;right:60px;text-align:center;font-size:24px;font-weight:900;color:#f8fafc">同样干满一年，两种打法留下的真金白银差多少？</div>' +
+            '<div style="position:absolute;left:90px;right:90px;bottom:82px;height:2px;background:rgba(148,163,184,0.3);border-radius:1px"></div>' +
+            '<div id="csd" style="position:absolute;left:160px;right:160px;bottom:140px;border-top:1.5px dashed rgba(148,163,184,0.45)"></div>' +
+            '<div style="position:absolute;left:160px;bottom:84px;width:190px;height:320px">' + buildBundles(3, false, 'csl-') +
+              '<div id="cslv" style="position:absolute;left:0;right:0;bottom:68px;text-align:center;font-family:JetBrains Mono,Consolas,monospace;font-size:29px;font-weight:900;color:#cbd5e1">¥4.2 万</div>' +
+              '<div style="position:absolute;left:0;right:0;bottom:-38px;text-align:center;font-size:16px;font-weight:800;color:#94a3b8">传统拼低价走量</div></div>' +
+            '<div style="position:absolute;right:160px;bottom:84px;width:190px;height:320px">' + buildBundles(11, true, 'csr-') +
+              '<div id="csrv" style="position:absolute;left:0;right:0;bottom:204px;text-align:center;font-family:JetBrains Mono,Consolas,monospace;font-size:33px;font-weight:900;color:#4ade80;text-shadow:0 4px 12px rgba(34,197,94,0.35)">¥35.8 万</div>' +
+              '<div style="position:absolute;left:0;right:0;bottom:-38px;text-align:center;font-size:17px;font-weight:900;color:#f8fafc">高复购自动模型</div></div>' +
+            '<div id="csb" style="position:absolute;left:50%;top:235px;padding:9px 18px;border-radius:8px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#111827;font-size:16px;font-weight:900;box-shadow:0 9px 21px rgba(245,158,11,0.4)">净留存相差 8.5 倍</div>';
+
+          hdrEl = document.getElementById('csh');
+          dashEl = document.getElementById('csd');
+          leftValEl = document.getElementById('cslv');
+          rightValEl = document.getElementById('csrv');
+          badgeEl = document.getElementById('csb');
+          for (var i = 0; i < 3; i++) leftEls.push(document.getElementById('csl-' + i));
+          for (var j = 0; j < 11; j++) rightEls.push(document.getElementById('csr-' + j));
+        },
+        render: function (t) {
+          var hp = E.spring(t, 0.13, 165, 18);
+          hdrEl.style.opacity = hp;
+          hdrEl.style.transform = 'translateY(' + ((1 - hp) * 9) + 'px)';
+
+          for (var i = 0; i < 3; i++) {
+            var lp = E.spring(t, 0.46 + i * 0.23, 200, 16);
+            leftEls[i].style.opacity = lp;
+            leftEls[i].style.bottom = (i * 17 + (1 - lp) * 45) + 'px';
+          }
+          var lvp = E.tw(t, 0.53, 1.0, E.outCubic);
+          leftValEl.style.opacity = lvp; dashEl.style.opacity = lvp;
+
+          for (var j = 0; j < 11; j++) {
+            var rp = E.spring(t, 1.06 + j * 0.13, 220, 16);
+            rightEls[j].style.opacity = rp;
+            rightEls[j].style.bottom = (j * 17 + (1 - rp) * 55) + 'px';
+          }
+          rightValEl.style.opacity = E.tw(t, 1.13, 1.86, E.outCubic);
+
+          var bp = E.spring(t, 2.93, 185, 14);
+          badgeEl.style.opacity = bp;
+          badgeEl.style.transform = 'translate(-50%, -50%) scale(' + (0.8 + bp * 0.2) + ')';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

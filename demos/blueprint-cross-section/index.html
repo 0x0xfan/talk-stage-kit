@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>工业蓝图剖面透视拆解 · blueprint-cross-section</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse at 50% 48%, #0e3f73 0%, #072240 100%);
+      border: 9px solid #05182e; box-sizing: border-box;
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .bc-grid {
+      position: absolute; inset: 0; pointer-events: none;
+      background-image: linear-gradient(rgba(186,230,253,0.14) 1px, transparent 1px), linear-gradient(90deg, rgba(186,230,253,0.14) 1px, transparent 1px), linear-gradient(rgba(186,230,253,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(186,230,253,0.06) 1px, transparent 1px);
+      background-size: 60px 60px, 60px 60px, 12px 12px, 12px 12px;
+    }
+    .bc-box {
+      position: absolute; width: 200px; padding: 11px 13px; background: rgba(6,31,58,0.92);
+      border: 1px solid #7dd3fc; box-shadow: 0 7px 16px rgba(0,0,0,0.35); box-sizing: border-box;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var callouts = [
+        { tag: 'LAYER 01', title: '前端入口触发器', desc: '过滤出精准付费意向', side: 'left', y: 115, ax: 750, ay: 355, kx: 620, ky: 290 },
+        { tag: 'LAYER 02', title: '核心校验中枢', desc: '0.8s 自动拦截异常风险', side: 'left', y: 320, ax: 750, ay: 625, kx: 620, ky: 700 },
+        { tag: 'LAYER 03', title: '标准化发货接口', desc: '全自动回传免人工盯盘', side: 'right', y: 115, ax: 1170, ay: 445, kx: 1300, ky: 290 },
+        { tag: 'LAYER 04', title: '复购唤醒账本', desc: '周期到期自动回捞留存', side: 'right', y: 320, ax: 1170, ay: 715, kx: 1300, ky: 700 }
+      ];
+      var hdrEl, axisEl, plateEls = [], edgeEls = [], leadEls = [], dotEls = [], boxEls = [];
+
+      DemoShell.register({
+        duration: 4.6,
+        fps: 30,
+        cues: [
+          { t: 0.5, name: 'swipe', vol: 0.65 },
+          { t: 1.9, name: 'click', vol: 0.7 },
+          { t: 2.8, name: 'ding', vol: 0.85 }
+        ],
+        setup: function (stage) {
+          var plates = [0,1,2,3].map(function (li) {
+            var cy = 355 + li * 120;
+            var isC = li === 1 || li === 2;
+            var d = 'M 960 ' + (cy-76) + ' L 1185 ' + cy + ' L 960 ' + (cy+76) + ' L 735 ' + cy + ' Z';
+            var ed = 'M 735 ' + cy + ' L 735 ' + (cy+26) + ' L 960 ' + (cy+102) + ' L 1185 ' + (cy+26) + ' L 1185 ' + cy;
+            return '<path id="bcp-' + li + '" d="' + d + '" fill="' + (isC ? 'rgba(56,189,248,0.18)' : 'rgba(224,242,254,0.08)') + '" stroke="' + (isC ? '#7dd3fc' : '#e0f2fe') + '" stroke-width="4"/>' +
+                   '<path id="bce-' + li + '" d="' + ed + '" fill="none" stroke="rgba(186,230,253,0.65)" stroke-width="3"/>';
+          }).join('');
+          var leads = callouts.map(function (c, i) {
+            var ex = c.side === 'left' ? 500 : 1420;
+            return '<polyline id="bcl-' + i + '" points="' + c.ax + ',' + c.ay + ' ' + c.kx + ',' + c.ky + ' ' + ex + ',' + c.ky + '" fill="none" stroke="#facc15" stroke-width="3.5"/>' +
+                   '<circle id="bcd-' + i + '" cx="' + c.ax + '" cy="' + c.ay + '" r="8" fill="#facc15"/>';
+          }).join('');
+          var boxes = callouts.map(function (c, i) {
+            var pos = c.side === 'left' ? 'left:46px;' : 'right:46px;';
+            return '<div class="bc-box" id="bcb-' + i + '" style="' + pos + 'top:' + c.y + 'px">' +
+              '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:9px;font-weight:900;color:#facc15;letter-spacing:0.1em;margin-bottom:4px">' + c.tag + '</div>' +
+              '<div style="font-size:16px;font-weight:900;color:#fff;margin-bottom:4px">' + c.title + '</div>' +
+              '<div style="font-size:11.5px;font-weight:600;color:#bae6fd;line-height:1.45">' + c.desc + '</div></div>';
+          }).join('');
+
+          stage.innerHTML = '<div class="bc-grid"></div>' +
+            '<div style="position:absolute;inset:17px;border:1px solid rgba(186,230,253,0.4);pointer-events:none"></div>' +
+            '<div id="bch" style="position:absolute;top:33px;left:55px;right:55px;text-align:center;font-size:22px;font-weight:900;color:#f0f9ff">拆开这套跑通系统的外壳，底层是四层精密工程架构</div>' +
+            '<svg width="960" height="540" viewBox="0 0 1920 1080" style="position:absolute;inset:0">' +
+              plates + '<line id="bcax" x1="960" y1="230" x2="960" y2="870" stroke="#facc15" stroke-width="2.5" stroke-dasharray="10 8"/>' + leads +
+            '</svg>' + boxes +
+            '<div style="position:absolute;right:30px;bottom:27px;padding:6px 13px;border:1px solid rgba(186,230,253,0.55);background:rgba(5,24,46,0.85);font-family:JetBrains Mono,Consolas,monospace;font-size:10px;font-weight:800;color:#bae6fd;letter-spacing:0.08em">DWG NO. TK-200 // SCALE 1:1</div>';
+
+          hdrEl = document.getElementById('bch');
+          axisEl = document.getElementById('bcax');
+          plateEls = [0,1,2,3].map(function (i) { return document.getElementById('bcp-' + i); });
+          edgeEls = [0,1,2,3].map(function (i) { return document.getElementById('bce-' + i); });
+          leadEls = [0,1,2,3].map(function (i) { return document.getElementById('bcl-' + i); });
+          dotEls = [0,1,2,3].map(function (i) { return document.getElementById('bcd-' + i); });
+          boxEls = [0,1,2,3].map(function (i) { return document.getElementById('bcb-' + i); });
+        },
+        render: function (t) {
+          var hp = E.spring(t, 0.13, 165, 18);
+          hdrEl.style.opacity = hp; hdrEl.style.transform = 'translateY(' + ((1 - hp) * 7) + 'px)';
+
+          var dp = E.tw(t, 0.53, 1.4, E.inOutCubic);
+          axisEl.setAttribute('opacity', dp * 0.85);
+          for (var i = 0; i < 4; i++) {
+            plateEls[i].style.strokeDasharray = 1000; plateEls[i].style.strokeDashoffset = (1 - dp) * 1000;
+            edgeEls[i].style.strokeDasharray = 1000; edgeEls[i].style.strokeDashoffset = (1 - dp) * 1000;
+
+            var lp = E.tw(t, 1.8 + i * 0.3, 0.73, E.outCubic);
+            leadEls[i].style.strokeDasharray = 500; leadEls[i].style.strokeDashoffset = (1 - lp) * 500;
+            dotEls[i].setAttribute('opacity', lp);
+
+            var bp = E.spring(t, 2.06 + i * 0.3, 170, 16);
+            boxEls[i].style.opacity = bp;
+            boxEls[i].style.transform = 'translateY(' + ((1 - bp) * 7) + 'px)';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

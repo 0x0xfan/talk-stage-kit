@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>黑暗舞台三束聚光灯巡亮 · spotlight-stage-reveal</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse at 50% 80%, #111622 0%, #030407 76%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .ss-card {
+      position: absolute; width: 215px; border-radius: 12px; padding: 19px 17px; box-sizing: border-box;
+      display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var pillars = [
+        { x: 400, num: 'PILLAR 01', name: '低成本精准钩子', desc: '自带筛选，不浪费投流', color: '#38bdf8', trig: 0.53 },
+        { x: 960, num: 'CORE · 02', name: '高复购后端引擎', desc: '一客多次消费撑出高毛利', color: '#fbbf24', trig: 1.4, hero: true },
+        { x: 1520, num: 'PILLAR 03', name: '全自动履约链路', desc: '不靠加人堆规模，稳步放大', color: '#34d399', trig: 2.26 }
+      ];
+      var hdrEl, footEl, beamEls = [], cardEls = [];
+
+      DemoShell.register({
+        duration: 4.6,
+        fps: 30,
+        cues: [
+          { t: 0.53, name: 'stamp', vol: 0.65 },
+          { t: 1.4, name: 'stamp', vol: 0.8 },
+          { t: 2.26, name: 'stamp', vol: 0.75 },
+          { t: 2.95, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var defs = pillars.map(function (pl, i) {
+            return '<linearGradient id="sb' + i + '" x1="0%" y1="0%" x2="0%" y2="100%">' +
+              '<stop offset="0%" stop-color="' + pl.color + '" stop-opacity="' + (pl.hero ? 0.55 : 0.4) + '"/>' +
+              '<stop offset="80%" stop-color="' + pl.color + '" stop-opacity="' + (pl.hero ? 0.16 : 0.1) + '"/>' +
+              '<stop offset="100%" stop-color="' + pl.color + '" stop-opacity="0"/></linearGradient>';
+          }).join('');
+          var beams = pillars.map(function (pl, i) {
+            var bw = pl.hero ? 255 : 210;
+            return '<g id="ssb-' + i + '" opacity="0"><rect x="' + (pl.x - 24) + '" y="140" width="48" height="18" rx="6" fill="#334155"/>' +
+              '<polygon points="' + (pl.x - 18) + ',158 ' + (pl.x + 18) + ',158 ' + (pl.x + bw) + ',845 ' + (pl.x - bw) + ',845" fill="url(#sb' + i + ')"/>' +
+              '<ellipse cx="' + pl.x + '" cy="842" rx="' + (bw*0.92) + '" ry="32" fill="' + pl.color + '" fill-opacity="' + (pl.hero ? 0.28 : 0.18) + '"/></g>';
+          }).join('');
+          var cards = pillars.map(function (pl, i) {
+            var bg = pl.hero ? 'linear-gradient(170deg,rgba(245,158,11,0.24),rgba(15,23,42,0.94))' : 'rgba(15,23,42,0.88)';
+            return '<div class="ss-card" id="ssc-' + i + '" style="left:' + (pl.x/2 - 107.5) + 'px;top:' + (pl.hero ? 197 : 222) + 'px;height:' + (pl.hero ? 180 : 155) + 'px;background:' + bg + ';border:' + (pl.hero ? 1.5 : 1) + 'px solid ' + pl.color + ';box-shadow:0 12px 30px ' + pl.color + '36">' +
+              '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:10px;font-weight:900;color:' + pl.color + ';letter-spacing:0.12em;margin-bottom:9px">' + pl.num + '</div>' +
+              '<div style="font-size:19px;font-weight:900;color:#fff;margin-bottom:8px">' + pl.name + '</div>' +
+              '<div style="font-size:12.5px;font-weight:700;color:#cbd5e1;line-height:1.5">' + pl.desc + '</div></div>';
+          }).join('');
+
+          stage.innerHTML =
+            '<div id="ssh" style="position:absolute;top:27px;left:55px;right:55px;text-align:center;font-size:22.5px;font-weight:900;color:#f8fafc;z-index:6">撑起一家高利润轻资产公司的，就是台上这三根支柱</div>' +
+            '<svg width="960" height="540" viewBox="0 0 1920 1080" style="position:absolute;inset:0"><defs>' + defs + '</defs>' +
+              '<ellipse cx="960" cy="845" rx="820" ry="72" fill="rgba(30,41,59,0.35)" stroke="rgba(148,163,184,0.18)" stroke-width="2"/>' +
+              beams +
+            '</svg>' + cards +
+            '<div id="ssf" style="position:absolute;left:130px;right:130px;bottom:33px;padding:10px 22px;border-radius:9px;background:rgba(251,191,36,0.14);border:1px solid rgba(251,191,36,0.6);text-align:center;font-size:15px;font-weight:900;color:#fefce8">三束强光缺一不可 · 聚光越集中，盈利确定性越强</div>';
+
+          hdrEl = document.getElementById('ssh');
+          footEl = document.getElementById('ssf');
+          beamEls = [0,1,2].map(function (i) { return document.getElementById('ssb-' + i); });
+          cardEls = [0,1,2].map(function (i) { return document.getElementById('ssc-' + i); });
+        },
+        render: function (t) {
+          var hp = E.spring(t, 0.13, 165, 18);
+          hdrEl.style.opacity = hp; hdrEl.style.transform = 'translateY(' + ((1 - hp) * 7) + 'px)';
+
+          for (var i = 0; i < 3; i++) {
+            var onP = E.tw(t, pillars[i].trig, 0.33, E.outCubic);
+            beamEls[i].setAttribute('opacity', onP.toFixed(3));
+            var p = E.spring(t, pillars[i].trig, 175, 16);
+            cardEls[i].style.opacity = E.lerp(0.12, 1, p);
+            cardEls[i].style.transform = 'translateY(' + ((1 - p) * 10) + 'px)';
+          }
+
+          var fp = E.spring(t, 2.93, 170, 16);
+          footEl.style.opacity = fp;
+          footEl.style.transform = 'translateY(' + ((1 - fp) * 8) + 'px)';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

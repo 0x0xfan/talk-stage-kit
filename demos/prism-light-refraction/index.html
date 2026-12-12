@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>光学三棱镜流量折射分光 · prism-light-refraction</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(circle at 42% 52%, #131b2e 0%, #030509 100%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .pl-card {
+      position: absolute; left: 610px; right: 55px; height: 62px; border-radius: 10px;
+      padding: 0 17px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var bands = [
+        { name: '免费 / ¥9.9 诱饵层', desc: '过滤筛掉白嫖党', color: '#f87171', y: 240 },
+        { name: '¥39 高频消耗刚需', desc: '贡献稳定日现金流', color: '#fbbf24', y: 430 },
+        { name: '¥299 自动年卡包', desc: '核心 75% 高毛利柱', color: '#34d399', y: 620, hero: true },
+        { name: '¥1,980 深度交付服务', desc: '接住极少部分高净值客', color: '#60a5fa', y: 810 }
+      ];
+      var hdrEl, inBox, bWhite, bGlow, rayEls = [], cardEls = [];
+
+      DemoShell.register({
+        duration: 4.6,
+        fps: 30,
+        cues: [
+          { t: 0.45, name: 'whoosh', vol: 0.7 },
+          { t: 1.45, name: 'swipe', vol: 0.8 },
+          { t: 2.35, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var rays = bands.map(function (b, i) {
+            var ey = 505 + i * 36;
+            return '<path id="plry-' + i + '" d="M 650 570 L 820 ' + ey + ' L 1220 ' + (b.y + 62) + '" fill="none" stroke="' + b.color + '" stroke-width="' + (b.hero ? 16 : 11) + '" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="' + (b.hero ? 0.95 : 0.78) + '"/>';
+          }).join('');
+          var cards = bands.map(function (b, i) {
+            var bg = b.hero ? 'linear-gradient(135deg,rgba(16,185,129,0.24),rgba(15,23,42,0.94))' : 'rgba(15,23,42,0.88)';
+            var bd = (b.hero ? 1.5 : 1) + 'px solid ' + b.color;
+            var tag = b.hero ? '<span style="padding:4px 9px;border-radius:999px;background:#10b981;color:#022c22;font-size:10px;font-weight:900">核心利润池</span>' : '';
+            return '<div class="pl-card" id="plc-' + i + '" style="top:' + (b.y / 2) + 'px;background:' + bg + ';border:' + bd + '">' +
+              '<div><div style="font-size:16px;font-weight:900;color:' + b.color + ';margin-bottom:2px">' + b.name + '</div><div style="font-size:11px;font-weight:700;color:#cbd5e1">' + b.desc + '</div></div>' + tag + '</div>';
+          }).join('');
+
+          stage.innerHTML =
+            '<div id="plh" style="position:absolute;top:26px;left:55px;right:55px;text-align:center;font-size:22px;font-weight:900;color:#f8fafc">同一波原始流量射进来，经过产品分层结构就能折射出四道利润带</div>' +
+            '<svg width="960" height="540" viewBox="0 0 1920 1080" style="position:absolute;inset:0">' +
+              '<defs><linearGradient id="pg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="rgba(224,242,254,0.32)"/><stop offset="50%" stop-color="rgba(148,163,184,0.12)"/><stop offset="100%" stop-color="rgba(56,189,248,0.25)"/></linearGradient></defs>' +
+              '<line id="plbw" x1="130" y1="570" x2="130" y2="570" stroke="#fff" stroke-width="20" stroke-linecap="round"/>' +
+              '<line id="plbg" x1="130" y1="570" x2="130" y2="570" stroke="#bae6fd" stroke-width="42" stroke-opacity="0.22"/>' +
+              rays +
+              '<polygon points="740,340 530,720 950,720" fill="url(#pg)" stroke="#e0f2fe" stroke-width="4" stroke-linejoin="round"/>' +
+              '<line x1="740" y1="358" x2="565" y2="700" stroke="rgba(255,255,255,0.4)" stroke-width="5" stroke-linecap="round"/>' +
+            '</svg>' +
+            '<div id="plin" style="position:absolute;left:55px;top:205px;padding:10px 15px;border-radius:9px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.4);font-size:14.5px;font-weight:900;color:#fff;line-height:1.4">同源初始泛流量<br/>（看似一样）</div>' +
+            '<div style="position:absolute;left:275px;top:376px;width:190px;text-align:center;font-size:14px;font-weight:900;color:#bae6fd">▲ 分众产品结构</div>' +
+            cards;
+
+          hdrEl = document.getElementById('plh');
+          inBox = document.getElementById('plin');
+          bWhite = document.getElementById('plbw');
+          bGlow = document.getElementById('plbg');
+          rayEls = [0,1,2,3].map(function (i) { return document.getElementById('plry-' + i); });
+          cardEls = [0,1,2,3].map(function (i) { return document.getElementById('plc-' + i); });
+        },
+        render: function (t) {
+          var hp = E.spring(t, 0.13, 165, 18);
+          hdrEl.style.opacity = hp; hdrEl.style.transform = 'translateY(' + ((1 - hp) * 8) + 'px)';
+          inBox.style.opacity = hp;
+
+          var ib = E.tw(t, 0.46, 0.93, E.outCubic);
+          var x2 = E.lerp(130, 650, ib).toFixed(1);
+          bWhite.setAttribute('x2', x2); bWhite.setAttribute('opacity', ib > 0 ? '0.95' : '0');
+          bGlow.setAttribute('x2', x2); bGlow.setAttribute('opacity', ib > 0 ? '1' : '0');
+
+          var rp = E.tw(t, 1.4, 1.33, E.outCubic);
+          for (var i = 0; i < 4; i++) {
+            rayEls[i].style.strokeDasharray = 784;
+            rayEls[i].style.strokeDashoffset = (1 - rp) * 784;
+            var cp = E.spring(t, 1.8 + i * 0.26, 170, 16);
+            cardEls[i].style.opacity = cp;
+            cardEls[i].style.transform = 'translateX(' + ((1 - cp) * 14) + 'px)';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

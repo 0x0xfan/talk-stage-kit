@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>机密牛皮纸档案袋抽页 · manila-dossier-pull</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse at 50% 35%, #23382f 0%, #13201a 72%, #0c1511 100%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .md-grid {
+      position: absolute; inset: 0; opacity: 0.09; pointer-events: none;
+      background-image: linear-gradient(#a7f3d0 1px, transparent 1px), linear-gradient(90deg, #a7f3d0 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .md-back {
+      position: absolute; left: 50%; width: 530px; height: 110px; margin-left: -265px;
+      background: #c49558; border-radius: 10px 10px 0 0; box-shadow: 0 -3px 12px rgba(0,0,0,0.35);
+    }
+    .md-doc {
+      position: absolute; left: 50%; width: 480px; height: 310px; margin-left: -240px;
+      background: #fbfbf7; border-radius: 5px; border: 1px solid #d6d3cd;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45); padding: 27px 34px; box-sizing: border-box;
+    }
+    .md-lines {
+      position: absolute; inset: 0; opacity: 0.25; pointer-events: none;
+      background-image: linear-gradient(transparent 19px, #93c5fd 20px); background-size: 100% 20px;
+    }
+    .md-row {
+      position: relative; display: flex; justify-content: space-between; align-items: center;
+      padding: 11px 13px; border-radius: 5px; margin-bottom: 12px; overflow: hidden;
+    }
+    .md-front {
+      position: absolute; left: 50%; width: 530px; height: 270px; margin-left: -265px;
+      background: linear-gradient(180deg, #e2b679 0%, #cfa05e 100%);
+      border-top: 2px solid #f1cf9b; border-radius: 0 0 10px 10px;
+      box-shadow: 0 -7px 19px rgba(0,0,0,0.42); padding: 27px 32px; box-sizing: border-box; z-index: 5;
+    }
+    .md-clasp {
+      position: absolute; top: 13px; left: 50%; margin-left: -11px; width: 22px; height: 22px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fca5a5 0%, #b91c1c 80%);
+      border: 2px solid #fde68a; box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    }
+    .md-stamp {
+      position: absolute; right: 33px; top: 19px; padding: 4px 13px; border: 2.5px solid #dc2626;
+      border-radius: 5px; color: #dc2626; font-size: 16px; font-weight: 900; letter-spacing: 0.08em;
+      background: rgba(254,226,226,0.25); z-index: 4;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var backEl, docEl, frontEl, hlEl, stampEl;
+      DemoShell.register({
+        duration: 4.4,
+        fps: 30,
+        cues: [
+          { t: 0.25, name: 'pop', vol: 0.65 },
+          { t: 0.9, name: 'swipe', vol: 0.75 },
+          { t: 2.2, name: 'whoosh', vol: 0.55 },
+          { t: 2.8, name: 'stamp', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          stage.innerHTML = '<div class="md-grid"></div>' +
+            '<div class="md-back" id="mdb"></div>' +
+            '<div class="md-doc" id="mdd"><div class="md-lines"></div>' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #1e293b;padding-bottom:10px;margin-bottom:17px;position:relative">' +
+                '<div style="font-size:21px;font-weight:900;color:#0f172a">真实履约成本结构拆解单</div>' +
+              '</div>' +
+              '<div class="md-row" style="background:rgba(241,245,249,0.85);border:1px solid #cbd5e1">' +
+                '<span style="font-size:15px;font-weight:800;color:#1e293b">对外公开引流报价</span>' +
+                '<span style="font-family:JetBrains Mono,Consolas,monospace;font-size:19px;font-weight:900;color:#0f172a">¥99.00 / 单</span></div>' +
+              '<div class="md-row" style="background:rgba(241,245,249,0.85);border:1px solid #cbd5e1">' +
+                '<span style="font-size:15px;font-weight:800;color:#1e293b">实际源头拿货底价</span>' +
+                '<span style="font-family:JetBrains Mono,Consolas,monospace;font-size:19px;font-weight:900;color:#0f172a">¥14.20 / 单</span></div>' +
+              '<div class="md-row" style="border:1.5px solid #dc2626">' +
+                '<div id="mdhl" style="position:absolute;inset:0;width:0;background:rgba(254,240,138,0.85);z-index:0"></div>' +
+                '<span style="font-size:15px;font-weight:800;color:#1e293b;position:relative;z-index:1">隐性高毛利后端留存</span>' +
+                '<span style="font-family:JetBrains Mono,Consolas,monospace;font-size:19px;font-weight:900;color:#b91c1c;position:relative;z-index:1">74.5% 净利</span></div>' +
+              '<div class="md-stamp" id="mds">实盘核实</div>' +
+            '</div>' +
+            '<div class="md-front" id="mdf"><div class="md-clasp"></div>' +
+              '<div style="margin-top:29px;padding:10px 15px;border:1.5px dashed rgba(92,57,22,0.45);border-radius:5px;display:flex;justify-content:space-between;align-items:center">' +
+                '<span style="font-size:16px;font-weight:900;color:#432810;letter-spacing:0.04em">内部核查档案 · 编号 XJ-204</span>' +
+                '<span style="font-family:JetBrains Mono,Consolas,monospace;font-size:11px;font-weight:800;color:#7c4d1e">CONFIDENTIAL</span>' +
+              '</div></div>';
+          backEl = document.getElementById('mdb');
+          docEl = document.getElementById('mdd');
+          frontEl = document.getElementById('mdf');
+          hlEl = document.getElementById('mdhl');
+          stampEl = document.getElementById('mds');
+        },
+        render: function (t) {
+          var envIn = E.spring(t, 0.13, 150, 18);
+          var pullP = E.tw(t, 0.86, 1.2, E.outCubic);
+          var hlP = E.tw(t, 2.2, 0.66, E.outCubic);
+          var stampPop = E.spring(t, 2.8, 260, 12);
+
+          var envY = E.lerp(160, 300, pullP) + (1 - envIn) * 90;
+          var docY = E.lerp(210, 46, pullP) + (1 - envIn) * 90;
+
+          backEl.style.top = (envY - 45) + 'px';
+          backEl.style.opacity = envIn;
+          docEl.style.top = docY + 'px';
+          docEl.style.opacity = envIn;
+          frontEl.style.top = envY + 'px';
+          frontEl.style.opacity = envIn;
+
+          hlEl.style.width = (hlP * 100) + '%';
+          stampEl.style.opacity = stampPop;
+          stampEl.style.transform = 'rotate(-8deg) scale(' + (1.4 - stampPop * 0.4) + ')';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

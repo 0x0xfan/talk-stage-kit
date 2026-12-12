@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>索引卡盒弹跳抽签档案 · blueprint-index-cards</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse at 50% 35%, #193142 0%, #0b151d 100%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .bi-box { position: absolute; left: 50%; top: 235px; width: 560px; height: 230px; margin-left: -280px; }
+    .bi-tray {
+      position: absolute; inset: 0; background: #1e293b; border-radius: 10px 10px 7px 7px;
+      border: 1.5px solid #334155; box-shadow: 0 16px 36px rgba(0,0,0,0.55);
+    }
+    .bi-card {
+      position: absolute; left: 18px; right: 18px; height: 180px; border-radius: 6px;
+      padding: 22px 24px; box-sizing: border-box;
+    }
+    .bi-tab {
+      position: absolute; top: -20px; padding: 4px 11px; height: 20px; box-sizing: border-box;
+      border-radius: 5px 5px 0 0; font-size: 10.5px; font-weight: 900; white-space: nowrap;
+    }
+    .bi-lines {
+      position: absolute; inset: 0; opacity: 0.3; pointer-events: none;
+      background-image: linear-gradient(transparent 21px, #93c5fd 22px); background-size: 100% 22px;
+    }
+    .bi-front {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 112px;
+      background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+      border-radius: 0 0 7px 7px; border-top: 2px solid #64748b; z-index: 12;
+      display: flex; align-items: center; justify-content: center;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var tabs = ['铺货杂牌', '纯人工代办', '低价引流品', '★ 垂直高频权益', '定制重资产'];
+      var hdrEl, boxEl, cardEls = [];
+
+      DemoShell.register({
+        duration: 4.4,
+        fps: 30,
+        cues: [
+          { t: 0.6, name: 'tick', vol: 0.65 },
+          { t: 1.0, name: 'tick', vol: 0.65 },
+          { t: 1.35, name: 'tick', vol: 0.65 },
+          { t: 2.26, name: 'swipe', vol: 0.85 },
+          { t: 2.8, name: 'ding', vol: 0.8 }
+        ],
+        setup: function (stage) {
+          var cardsHtml = tabs.map(function (tab, i) {
+            var isHero = i === 3;
+            var bg = isHero ? '#fffdf7' : '#e2e8f0';
+            var tabBg = isHero ? '#dc2626' : '#e2e8f0';
+            var tabCol = isHero ? '#fff' : '#334155';
+            var inner = isHero
+              ? '<div style="position:relative">' +
+                  '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #dc2626;padding-bottom:7px;margin-bottom:11px">' +
+                    '<span style="font-size:18px;font-weight:900;color:#0f172a">垂直高频权益 · 自动履约模型</span>' +
+                    '<span style="padding:3px 8px;border-radius:4px;background:#fee2e2;color:#b91c1c;font-size:10px;font-weight:900;font-family:JetBrains Mono,Consolas,monospace">命中档案 #04 · 最佳模型</span>' +
+                  '</div>' +
+                  '<div style="font-size:14px;font-weight:800;color:#1e293b;margin-bottom:8px"><span style="color:#dc2626">▸ </span>客单区间：¥19.9 ~ ¥59（免纠结秒决策）</div>' +
+                  '<div style="font-size:14px;font-weight:800;color:#1e293b;margin-bottom:8px"><span style="color:#dc2626">▸ </span>月均复购：3.2 次 / 客（自带老客回流）</div>' +
+                  '<div style="font-size:14px;font-weight:800;color:#1e293b"><span style="color:#dc2626">▸ </span>单人上限：日处理 400+ 单（零售后扯皮）</div>' +
+                '</div>'
+              : '';
+            return '<div class="bi-card" id="bic-' + i + '" style="background:' + bg + ';border:1px solid #94a3b8;z-index:' + (i + 2) + '">' +
+              '<div class="bi-tab" style="left:' + (22 + i * 99) + 'px;background:' + tabBg + ';color:' + tabCol + ';border:1px solid ' + (isHero ? '#dc2626' : '#94a3b8') + ';border-bottom:none">' + tab + '</div>' +
+              '<div class="bi-lines"></div>' + inner + '</div>';
+          }).join('');
+
+          stage.innerHTML = '<div id="bih" style="position:absolute;top:29px;left:60px;right:60px;text-align:center;font-size:23px;font-weight:900;color:#f8fafc">翻完整个档案盒，真正跑出稳定现金流的只有这一张</div>' +
+            '<div class="bi-box" id="bib"><div class="bi-tray"></div>' + cardsHtml +
+              '<div class="bi-front"><div style="padding:6px 21px;border-radius:4px;background:#0f172a;border:1px solid #94a3b8;color:#e2e8f0;font-size:12px;font-weight:800;letter-spacing:0.12em">案例选型归档柜 · ARCHIVE BOX</div></div>' +
+            '</div>';
+
+          hdrEl = document.getElementById('bih');
+          boxEl = document.getElementById('bib');
+          cardEls = tabs.map(function (_, i) { return document.getElementById('bic-' + i); });
+        },
+        render: function (t) {
+          var hp = E.spring(t, 0.13, 165, 18);
+          hdrEl.style.opacity = hp;
+          hdrEl.style.transform = 'translateY(' + ((1 - hp) * 9) + 'px)';
+
+          var bp = E.spring(t, 0.26, 150, 18);
+          boxEl.style.opacity = bp;
+          boxEl.style.transform = 'translateY(' + ((1 - bp) * 30) + 'px)';
+
+          var ep = E.spring(t, 2.26, 155, 15);
+          for (var i = 0; i < tabs.length; i++) {
+            var isHero = i === 3;
+            var ps = 0.6 + i * 0.36;
+            var pk = i < 3 ? Math.sin(E.tw(t, ps, 0.6, E.linear) * Math.PI) * 22 : 0;
+            var top = 13 + i * 22 - pk - (isHero ? ep * 145 : 0);
+            cardEls[i].style.top = top + 'px';
+            if (isHero) {
+              cardEls[i].style.transform = 'scale(' + (1 + ep * 0.14) + ')';
+              cardEls[i].style.zIndex = ep > 0.15 ? 20 : i + 2;
+              cardEls[i].style.border = ep > 0.2 ? '2px solid #dc2626' : '1px solid #94a3b8';
+              cardEls[i].style.boxShadow = '0 13px 32px rgba(0,0,0,0.55)';
+            }
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

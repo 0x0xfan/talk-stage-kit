@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>电影感同日双线平行剪辑 · split-screen-parallel-day</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      display: flex;
+    }
+    .ss-rows {
+      position: absolute; left: 60px; right: 60px; top: 146px; display: flex; flex-direction: column; gap: 22px;
+    }
+    .ss-row { display: grid; grid-template-columns: 1fr 110px 1fr; align-items: center; }
+    .ss-box { padding: 17px 18px; border-radius: 10px; font-size: 15px; line-height: 1.4; }
+    .ss-clk {
+      padding: 7px 15px; border-radius: 999px; font-family: JetBrains Mono, Consolas, monospace;
+      font-size: 15px; font-weight: 900; box-shadow: 0 5px 14px rgba(0,0,0,0.45);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var moments = [
+        { time: '09:00', left: '手动翻几十条消息逐个回复', right: '系统自动筛选高意向直接成单', trig: 0.6 },
+        { time: '15:00', left: '边处理售后扯皮边核对表格', right: '零干预自动履约并累计 68 笔订单', trig: 1.53 },
+        { time: '23:00', left: '熬夜整理明天清单 · 利润 ¥280', right: '到期老客自动复购 · 净利 ¥2,450', trig: 2.46, final: true }
+      ];
+      var hdrEl, rowEls = [];
+
+      DemoShell.register({
+        duration: 4.6,
+        fps: 30,
+        cues: [
+          { t: 0.6, name: 'pop', vol: 0.65 },
+          { t: 1.53, name: 'pop', vol: 0.7 },
+          { t: 2.46, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var rHtml = moments.map(function (m, i) {
+            var fn = !!m.final;
+            var lBg = fn ? 'rgba(127,29,29,0.5)' : 'rgba(30,41,59,0.72)';
+            var lBd = fn ? '1.5px solid #ef4444' : '1px solid rgba(148,163,184,0.25)';
+            var rBg = fn ? 'linear-gradient(135deg,rgba(16,185,129,0.32),rgba(6,78,59,0.9))' : 'rgba(6,78,59,0.45)';
+            var rBd = fn ? '1.5px solid #34d399' : '1px solid rgba(52,211,153,0.4)';
+            return '<div class="ss-row" id="ssr-' + i + '">' +
+              '<div class="ss-box" style="background:' + lBg + ';border:' + lBd + ';font-weight:' + (fn ? 900 : 700) + ';color:' + (fn ? '#fecaca' : '#cbd5e1') + ';text-align:right">' + m.left + '</div>' +
+              '<div style="display:flex;justify-content:center"><div class="ss-clk" style="background:' + (fn ? '#facc15' : '#0f172a') + ';border:1.5px solid ' + (fn ? '#fef08a' : '#475569') + ';color:' + (fn ? '#111827' : '#f8fafc') + '">' + m.time + '</div></div>' +
+              '<div class="ss-box" style="background:' + rBg + ';border:' + rBd + ';font-weight:900;color:' + (fn ? '#ecfdf5' : '#d1fae5') + '">' + m.right + '</div></div>';
+          }).join('');
+
+          stage.innerHTML =
+            '<div style="flex:1;height:100%;background:linear-gradient(180deg,#171b24,#1c1216)"></div>' +
+            '<div style="flex:1;height:100%;background:linear-gradient(180deg,#0e1f1d,#091513)"></div>' +
+            '<div style="position:absolute;left:50%;top:77px;bottom:35px;width:2px;background:rgba(148,163,184,0.25);transform:translateX(-50%)"></div>' +
+            '<div id="ssdh" style="position:absolute;top:26px;left:50px;right:50px;text-align:center;font-size:22.5px;font-weight:900;color:#f8fafc">同一天 24 小时：为什么一边越干越累，另一边越睡越富？</div>' +
+            '<div style="position:absolute;left:60px;top:82px;width:360px;text-align:center;padding:8px 0;border-radius:7px;background:rgba(239,68,68,0.16);border:1px solid rgba(248,113,113,0.45);font-size:15px;font-weight:900;color:#fca5a5">纯人工手动模式</div>' +
+            '<div style="position:absolute;right:60px;top:82px;width:360px;text-align:center;padding:8px 0;border-radius:7px;background:rgba(16,185,129,0.18);border:1px solid rgba(52,211,153,0.6);font-size:15px;font-weight:900;color:#6ee7b7">自动化系统杠杆</div>' +
+            '<div class="ss-rows">' + rHtml + '</div>';
+
+          hdrEl = document.getElementById('ssdh');
+          rowEls = [0,1,2].map(function (i) { return document.getElementById('ssr-' + i); });
+        },
+        render: function (t) {
+          var hp = E.spring(t, 0.13, 165, 18);
+          hdrEl.style.opacity = hp; hdrEl.style.transform = 'translateY(' + ((1 - hp) * 7) + 'px)';
+
+          for (var i = 0; i < 3; i++) {
+            var p = E.spring(t, moments[i].trig, 165, 16);
+            rowEls[i].style.opacity = p;
+            rowEls[i].style.transform = 'translateY(' + ((1 - p) * 10) + 'px)';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>跨区供应链航线弧线飞跃 · geo-flight-arcs</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse at 50% 48%, #0f213b 0%, #060b14 100%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .gf-card {
+      position: absolute; padding: 7px 12px; border-radius: 7px;
+      background: rgba(15,23,42,0.94); box-shadow: 0 7px 16px rgba(0,0,0,0.45);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var orig = { x: 475, y: 515 };
+      var routes = [
+        { tx: 1095, ty: 345, cx: 790, cy: 195, label: '一线高净值圈', stat: '溢价 +180%', color: '#38bdf8', delay: 1.06 },
+        { tx: 1475, ty: 440, cx: 985, cy: 235, label: '海外直发枢纽', stat: '直达 48h 签收', color: '#fbbf24', delay: 1.53 },
+        { tx: 1315, ty: 685, cx: 905, cy: 650, label: '新兴高增长市场', stat: '复购飙升 3.1×', color: '#34d399', delay: 2.0 }
+      ];
+      var hdrEl, origPing, footEl, pathEls = [], headEls = [], destRip = [], destDot = [], cardEls = [];
+
+      DemoShell.register({
+        duration: 4.6,
+        fps: 30,
+        cues: [
+          { t: 1.05, name: 'whoosh', vol: 0.7 },
+          { t: 1.55, name: 'whoosh', vol: 0.7 },
+          { t: 2.05, name: 'whoosh', vol: 0.7 },
+          { t: 3.0, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var grids = [260,420,580,740].map(function (y) {
+            return '<line x1="120" y1="' + y + '" x2="1800" y2="' + y + '" stroke="rgba(56,189,248,0.1)" stroke-width="1.5" stroke-dasharray="8 8"/>';
+          }).join('') + [320,640,960,1280,1600].map(function (x) {
+            return '<line x1="' + x + '" y1="170" x2="' + x + '" y2="870" stroke="rgba(56,189,248,0.1)" stroke-width="1.5" stroke-dasharray="8 8"/>';
+          }).join('');
+          var dots = '';
+          for (var r = 0; r < 16; r++) {
+            for (var c = 0; c < 38; c++) {
+              var n = Math.sin(r*0.48 + c*0.27) + Math.cos(c*0.35 - r*0.22);
+              if ((c>=3 && c<=15 && r>=2 && r<=13 && n>-0.35) || (c>=19 && c<=35 && r>=1 && r<=12 && n>-0.45)) {
+                dots += '<circle cx="' + (170 + c*42) + '" cy="' + (205 + r*42) + '" r="5.5" fill="rgba(148,163,184,0.26)"/>';
+              }
+            }
+          }
+          var arcs = routes.map(function (rt, i) {
+            var d = 'M ' + orig.x + ' ' + orig.y + ' Q ' + rt.cx + ' ' + rt.cy + ' ' + rt.tx + ' ' + rt.ty;
+            return '<path id="gfa-' + i + '" d="' + d + '" fill="none" stroke="' + rt.color + '" stroke-width="6" stroke-linecap="round"/>' +
+              '<circle id="gfh-' + i + '" r="10" fill="#fff" opacity="0"/>' +
+              '<circle id="gfdr-' + i + '" cx="' + rt.tx + '" cy="' + rt.ty + '" r="14" fill="none" stroke="' + rt.color + '" stroke-width="3" opacity="0"/>' +
+              '<circle id="gfdd-' + i + '" cx="' + rt.tx + '" cy="' + rt.ty + '" r="13" fill="' + rt.color + '" stroke="#fff" stroke-width="3" opacity="0"/>';
+          }).join('');
+          var cards = routes.map(function (rt, i) {
+            return '<div class="gf-card" id="gfc-' + i + '" style="left:' + (rt.tx/2 + 14) + 'px;top:' + (rt.ty/2 - 23) + 'px;border:1px solid ' + rt.color + '">' +
+              '<div style="font-size:12.5px;font-weight:900;color:#f8fafc;margin-bottom:2px">' + rt.label + '</div>' +
+              '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:10.5px;font-weight:900;color:' + rt.color + '">' + rt.stat + '</div></div>';
+          }).join('');
+
+          stage.innerHTML =
+            '<div id="gfhdr" style="position:absolute;top:26px;left:55px;right:55px;text-align:center;font-size:22.5px;font-weight:900;color:#f8fafc">打通源头直连履约航线：绕开中间层，直接对接高需求枢纽</div>' +
+            '<svg width="960" height="540" viewBox="0 0 1920 1080" style="position:absolute;inset:0">' + grids + dots + arcs +
+              '<circle id="gfop" cx="' + orig.x + '" cy="' + orig.y + '" r="22" fill="none" stroke="#f59e0b" stroke-width="4"/>' +
+              '<circle cx="' + orig.x + '" cy="' + orig.y + '" r="18" fill="#f59e0b" stroke="#fef08a" stroke-width="4"/>' +
+            '</svg>' +
+            '<div style="position:absolute;left:' + (orig.x/2 - 82) + 'px;top:' + (orig.y/2 + 19) + 'px;width:165px;padding:9px 12px;border-radius:8px;background:rgba(15,23,42,0.92);border:1.5px solid #f59e0b;box-shadow:0 8px 18px rgba(0,0,0,0.45);text-align:center;box-sizing:border-box">' +
+              '<div style="font-size:13.5px;font-weight:900;color:#fde047;margin-bottom:2px">★ 核心源头供应基地</div>' +
+              '<div style="font-size:10.5px;font-weight:700;color:#cbd5e1">源头集采低成本</div></div>' +
+            cards +
+            '<div id="gff" style="position:absolute;left:120px;right:120px;bottom:27px;padding:10px 22px;border-radius:9px;background:rgba(56,189,248,0.14);border:1px solid #38bdf8;text-align:center;font-size:15px;font-weight:900;color:#e0f2fe">3 条直线航线跳过 4 层中间经销 · 平均履约时效压缩 65%</div>';
+
+          hdrEl = document.getElementById('gfhdr');
+          origPing = document.getElementById('gfop');
+          footEl = document.getElementById('gff');
+          pathEls = [0,1,2].map(function (i) { return document.getElementById('gfa-' + i); });
+          headEls = [0,1,2].map(function (i) { return document.getElementById('gfh-' + i); });
+          destRip = [0,1,2].map(function (i) { return document.getElementById('gfdr-' + i); });
+          destDot = [0,1,2].map(function (i) { return document.getElementById('gfdd-' + i); });
+          cardEls = [0,1,2].map(function (i) { return document.getElementById('gfc-' + i); });
+        },
+        render: function (t) {
+          var hp = E.spring(t, 0.13, 165, 18);
+          hdrEl.style.opacity = hp; hdrEl.style.transform = 'translateY(' + ((1 - hp) * 8) + 'px)';
+
+          var ping = (t % 1.2) / 1.2;
+          origPing.setAttribute('r', (22 + ping * 44).toFixed(1));
+          origPing.setAttribute('opacity', (1 - ping).toFixed(3));
+
+          for (var i = 0; i < 3; i++) {
+            var rt = routes[i];
+            var p = E.tw(t, rt.delay, 1.13, E.inOutCubic);
+            pathEls[i].style.strokeDasharray = 1400;
+            pathEls[i].style.strokeDashoffset = (1 - p) * 1400;
+
+            var cx = Math.pow(1-p,2)*orig.x + 2*(1-p)*p*rt.cx + p*p*rt.tx;
+            var cy = Math.pow(1-p,2)*orig.y + 2*(1-p)*p*rt.cy + p*p*rt.ty;
+            headEls[i].setAttribute('cx', cx.toFixed(1));
+            headEls[i].setAttribute('cy', cy.toFixed(1));
+            headEls[i].setAttribute('opacity', p > 0.02 && p < 0.99 ? '1' : '0');
+
+            var arrived = p > 0.88;
+            destRip[i].setAttribute('opacity', arrived ? (1 - ping).toFixed(3) : '0');
+            destRip[i].setAttribute('r', (14 + ping * 36).toFixed(1));
+            destDot[i].setAttribute('opacity', arrived ? '1' : '0');
+
+            var cp = E.spring(t, rt.delay + 0.8, 170, 16);
+            cardEls[i].style.opacity = cp;
+            cardEls[i].style.transform = 'translateY(' + ((1 - cp) * 6) + 'px)';
+          }
+
+          var fp = E.spring(t, 3.06, 170, 16);
+          footEl.style.opacity = fp;
+          footEl.style.transform = 'translateY(' + ((1 - fp) * 9) + 'px)';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

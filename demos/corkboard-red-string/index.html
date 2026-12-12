@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>侦探软木板红线线索墙 · corkboard-red-string</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse at 50% 45%, #b98759 0%, #8d623d 58%, #634125 100%);
+      border: 12px solid #3c2414;
+      box-sizing: border-box;
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .cb-grain {
+      position: absolute; inset: 0; opacity: 0.22;
+      background-image: radial-gradient(#422611 1px, transparent 1px), radial-gradient(#e8c89e 1px, transparent 1px);
+      background-size: 13px 13px; background-position: 0 0, 6px 6px; pointer-events: none;
+    }
+    .cb-header {
+      position: absolute; top: 22px; left: 50%; background: #fbf4e4; padding: 8px 26px; border-radius: 3px;
+      box-shadow: 0 7px 14px rgba(30,16,6,0.38); border-bottom: 2px solid #e2d2b5;
+      font-size: 22px; font-weight: 900; color: #1f1711; white-space: nowrap;
+    }
+    .cb-tape-l { position: absolute; top: -6px; left: 17px; width: 45px; height: 11px; background: rgba(245,224,150,0.78); transform: rotate(-8deg); }
+    .cb-tape-r { position: absolute; top: -6px; right: 17px; width: 45px; height: 11px; background: rgba(245,224,150,0.78); transform: rotate(7deg); }
+    .cb-clue {
+      position: absolute; width: 240px; padding: 19px 16px 15px; border-radius: 3px;
+      box-shadow: 0 9px 17px rgba(32,16,4,0.42); z-index: 2; box-sizing: border-box;
+    }
+    .cb-pin {
+      position: absolute; top: 5px; left: 50%; margin-left: -6px; width: 12px; height: 12px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fca5a5 0%, #dc2626 65%, #7f1d1d 100%);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.45);
+    }
+    .cb-tag { font-size: 11px; font-weight: 800; color: #b91c1c; margin-bottom: 5px; }
+    .cb-text { font-size: 16px; font-weight: 800; color: #1e293b; line-height: 1.38; }
+    .cb-truth {
+      position: absolute; left: 50%; top: 275px; width: 310px; padding: 22px 21px 19px;
+      background: #18181b; border: 2px solid #ef4444; border-radius: 6px;
+      box-shadow: 0 14px 32px rgba(0,0,0,0.58); z-index: 4; text-align: center; box-sizing: border-box;
+    }
+    .cb-pin-gold {
+      position: absolute; top: -7px; left: 50%; margin-left: -7px; width: 15px; height: 15px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fef08a 0%, #eab308 65%, #854d0e 100%);
+      box-shadow: 0 3px 6px rgba(0,0,0,0.5);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var clues = [
+        { tag: '线索 01 · 流量端', text: '大词竞价三月内暴涨 240%', x: 55, y: 100, px: 175, py: 111, tilt: -2.4, bg: '#fffdf7' },
+        { tag: '线索 02 · 转化端', text: '低价引流品退货率冲破 41%', x: 665, y: 100, px: 785, py: 111, tilt: 2.1, bg: '#fbf3df' },
+        { tag: '线索 03 · 复购端', text: '老客首单后二次触达几乎归零', x: 55, y: 345, px: 175, py: 356, tilt: 1.8, bg: '#fffdf7' },
+        { tag: '线索 04 · 利润端', text: '月流水翻倍但现金净留存反降', x: 665, y: 345, px: 785, py: 356, tilt: -2.0, bg: '#fbf3df' }
+      ];
+      var hdrEl, clueEls = [], lineEls = [], shLineEls = [], truthEl;
+      var cx = 480, cy = 275;
+
+      DemoShell.register({
+        duration: 4.8,
+        fps: 30,
+        cues: [
+          { t: 0.46, name: 'click', vol: 0.7 },
+          { t: 0.8, name: 'click', vol: 0.7 },
+          { t: 1.13, name: 'click', vol: 0.7 },
+          { t: 1.46, name: 'click', vol: 0.7 },
+          { t: 1.95, name: 'swipe', vol: 0.65 },
+          { t: 3.1, name: 'stamp', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var pathsHtml = clues.map(function (c, i) {
+            var mx = (c.px + cx) / 2;
+            var my = (c.py + cy) / 2 + (i < 2 ? 13 : -13);
+            var d = 'M ' + c.px + ' ' + c.py + ' Q ' + mx + ' ' + my + ' ' + cx + ' ' + cy;
+            return '<path id="cbs-' + i + '" d="' + d + '" fill="none" stroke="rgba(35,10,8,0.35)" stroke-width="3.5" stroke-linecap="round" transform="translate(0,3)"/>' +
+                   '<path id="cbl-' + i + '" d="' + d + '" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/>';
+          }).join('');
+
+          var cluesHtml = clues.map(function (c, i) {
+            return '<div class="cb-clue" id="cbc-' + i + '" style="left:' + c.x + 'px;top:' + c.y + 'px;background:' + c.bg + '">' +
+              '<div class="cb-pin"></div><div class="cb-tag">' + c.tag + '</div><div class="cb-text">' + c.text + '</div></div>';
+          }).join('');
+
+          stage.innerHTML = '<div class="cb-grain"></div>' +
+            '<div class="cb-header" id="cbh"><div class="cb-tape-l"></div><div class="cb-tape-r"></div>四条反常信号背后的同一条暗线</div>' +
+            '<svg width="960" height="540" viewBox="0 0 960 540" style="position:absolute;inset:0;pointer-events:none;z-index:3">' + pathsHtml + '</svg>' +
+            cluesHtml +
+            '<div class="cb-truth" id="cbt"><div class="cb-pin-gold"></div>' +
+              '<div style="display:inline-block;padding:3px 9px;border-radius:3px;background:#dc2626;color:#fff;font-size:11px;font-weight:900;margin-bottom:9px">核心归因锁定</div>' +
+              '<div style="font-size:20px;font-weight:900;color:#fefce8;line-height:1.35">表面拼前端获客<br/>实则失守后端复购定价权</div></div>';
+
+          hdrEl = document.getElementById('cbh');
+          truthEl = document.getElementById('cbt');
+          clueEls = clues.map(function (_, i) { return document.getElementById('cbc-' + i); });
+          lineEls = clues.map(function (_, i) { return document.getElementById('cbl-' + i); });
+          shLineEls = clues.map(function (_, i) { return document.getElementById('cbs-' + i); });
+        },
+        render: function (t) {
+          var hp = E.spring(t, 0.13, 165, 18);
+          hdrEl.style.opacity = hp;
+          hdrEl.style.transform = 'translate(-50%, ' + ((1 - hp) * -14) + 'px) rotate(-0.6deg)';
+
+          for (var i = 0; i < clues.length; i++) {
+            var p = E.spring(t, 0.46 + i * 0.33, 170, 15);
+            clueEls[i].style.opacity = p;
+            clueEls[i].style.transform = 'scale(' + (0.86 + p * 0.14) + ') rotate(' + clues[i].tilt + 'deg)';
+
+            var lp = E.tw(t, 1.93 + i * 0.33, 0.6, E.outCubic);
+            var len = 360;
+            lineEls[i].style.strokeDasharray = len;
+            lineEls[i].style.strokeDashoffset = (1 - lp) * len;
+            shLineEls[i].style.strokeDasharray = len;
+            shLineEls[i].style.strokeDashoffset = (1 - lp) * len;
+          }
+
+          var tp = E.spring(t, 3.06, 185, 16);
+          truthEl.style.opacity = tp;
+          truthEl.style.transform = 'translate(-50%, -50%) scale(' + (0.8 + tp * 0.2) + ')';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

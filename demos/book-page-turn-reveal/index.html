@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>精装书页 3D 翻开揭秘 · book-page-turn-reveal</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse at 50% 45%, #32241b 0%, #160f0b 100%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .bp-book {
+      position: relative; width: 770px; height: 410px; padding: 12px; background: #4a2511;
+      border-radius: 12px; box-shadow: 0 20px 45px rgba(0,0,0,0.72); border: 1.5px solid #6d3b1f;
+      display: flex; box-sizing: border-box;
+    }
+    .bp-left {
+      flex: 1; background: linear-gradient(90deg, #f5efe2 86%, #e5dccb 100%);
+      border-radius: 6px 0 0 6px; padding: 32px 36px; box-sizing: border-box;
+      display: flex; flex-direction: column; justify-content: space-between; border-right: 1px solid #c8bea9;
+    }
+    .bp-right {
+      flex: 1; background: linear-gradient(90deg, #e8e0d0 0%, #fbf8f0 14%);
+      border-radius: 0 6px 6px 0; padding: 32px 36px; box-sizing: border-box;
+      display: flex; flex-direction: column; justify-content: space-between; position: relative;
+    }
+    .bp-leaf {
+      position: absolute; left: 50%; top: 12px; width: 373px; height: 386px;
+      transform-origin: left center; padding: 32px 36px; box-sizing: border-box;
+      pointer-events: none; z-index: 6;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var bookEl, leafEl, leafInEl, hlEl, footEl;
+
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { t: 0.2, name: 'pop', vol: 0.6 },
+          { t: 0.9, name: 'swipe', vol: 0.85 },
+          { t: 2.45, name: 'ding', vol: 0.8 }
+        ],
+        setup: function (stage) {
+          stage.innerHTML = '<div class="bp-book" id="bpb">' +
+            '<div class="bp-left">' +
+              '<div>' +
+                '<div style="font-size:11px;font-weight:800;color:#9a3412;letter-spacing:0.08em;margin-bottom:12px">第 01 页 · 表层假象</div>' +
+                '<div style="font-size:22px;font-weight:900;color:#1c1917;line-height:1.35;margin-bottom:16px">拼流量、打价格战，订单越多反而越累</div>' +
+                '<div style="font-size:15px;line-height:1.7;color:#57534e;font-weight:600">单笔利润薄如纸，一遇退货或同行砸价，整月辛苦直接清零。</div>' +
+              '</div>' +
+              '<div style="border-top:1px solid #d6cfc2;padding-top:11px;font-size:11px;font-weight:700;color:#78716c">商业运行底层笔记 · 左页铺垫</div>' +
+            '</div>' +
+            '<div class="bp-right">' +
+              '<div>' +
+                '<div style="display:inline-block;padding:3px 9px;border-radius:3px;background:#dc2626;color:#fff;font-size:11px;font-weight:900;margin-bottom:13px">第 02 页 · 破局关键</div>' +
+                '<div style="font-size:24px;font-weight:900;color:#0f172a;line-height:1.3;margin-bottom:17px">卖「省事结果」，而不是卖低价本身</div>' +
+                '<div style="position:relative;padding:9px 11px;border-radius:5px">' +
+                  '<div id="bphl" style="position:absolute;inset:0;width:0;background:rgba(253,224,71,0.72);border-radius:5px"></div>' +
+                  '<div style="position:relative;font-size:16px;font-weight:800;color:#1e293b;line-height:1.55">客户从来不是为了便宜下单，而是为了少踩坑、快拿到确定答案。</div>' +
+                '</div>' +
+              '</div>' +
+              '<div id="bpft" style="border-left:3px solid #d97706;padding-left:10px;font-size:13px;font-weight:800;color:#92400e">边际成本越接近零，复利滚得越快</div>' +
+            '</div>' +
+            '<div class="bp-leaf" id="bpl">' +
+              '<div id="bpli" style="height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">' +
+                '<div style="font-size:14px;font-weight:800;color:#9a3412;margin-bottom:9px">翻开下一页</div>' +
+                '<div style="font-size:26px;font-weight:900;color:#292524">揭晓核心规律 →</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+
+          bookEl = document.getElementById('bpb');
+          leafEl = document.getElementById('bpl');
+          leafInEl = document.getElementById('bpli');
+          hlEl = document.getElementById('bphl');
+          footEl = document.getElementById('bpft');
+        },
+        render: function (t) {
+          var bp = E.spring(t, 0.13, 150, 18);
+          bookEl.style.opacity = bp;
+          bookEl.style.transform = 'translateY(' + ((1 - bp) * 30) + 'px) scale(' + (0.92 + bp * 0.08) + ')';
+
+          var tp = E.tw(t, 0.8, 1.46, E.inOutCubic);
+          var angle = -tp * 180;
+          var pastMid = tp > 0.5;
+          if (tp < 0.99) {
+            leafEl.style.display = 'block';
+            leafEl.style.transform = 'perspective(1100px) rotateY(' + angle + 'deg)';
+            leafEl.style.background = pastMid ? 'linear-gradient(90deg,#efe8d8,#e2d9c6)' : 'linear-gradient(90deg,#e5dccb,#f8f3e8 18%)';
+            leafEl.style.borderRadius = pastMid ? '6px 0 0 6px' : '0 6px 6px 0';
+            leafEl.style.opacity = tp > 0.82 ? Math.max(0, 1 - (tp - 0.82) / 0.18) : 1;
+            leafInEl.style.display = pastMid ? 'none' : 'flex';
+          } else {
+            leafEl.style.display = 'none';
+          }
+
+          var hp = E.tw(t, 2.4, 0.86, E.outCubic);
+          hlEl.style.width = (hp * 100) + '%';
+          footEl.style.opacity = hp;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

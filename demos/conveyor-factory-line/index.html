@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>自动化传送带加工流水线 · conveyor-factory-line</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse at 50% 42%, #172336 0%, #090d15 100%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .cf-gantry {
+      position: absolute; top: 115px; width: 135px; height: 225px; border-radius: 11px 11px 0 0;
+      background: linear-gradient(180deg, rgba(30,41,59,0.92), rgba(15,23,42,0.4)); border-bottom: none !important;
+      display: flex; flex-direction: column; align-items: center; padding-top: 14px; box-sizing: border-box;
+    }
+    .cf-box {
+      position: absolute; top: 264px; width: 92px; height: 68px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; z-index: 4;
+    }
+    .cf-belt {
+      position: absolute; left: 55px; right: 55px; top: 334px; height: 59px; border-radius: 29px;
+      background: #1e293b; border: 2.5px solid #475569; box-shadow: 0 12px 25px rgba(0,0,0,0.55);
+      overflow: hidden; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; box-sizing: border-box;
+    }
+    .cf-roller {
+      width: 33px; height: 33px; border-radius: 50%; background: #0f172a; border: 2.5px solid #94a3b8;
+      display: flex; align-items: center; justify-content: center; z-index: 2;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var stations = [
+        { x: 270, num: '工位 01', name: '标准清洗', color: '#38bdf8' },
+        { x: 480, num: '工位 02', name: '自动组装', color: '#818cf8' },
+        { x: 690, num: '工位 03', name: '质检出货', color: '#34d399' }
+      ];
+      var items = [
+        { s: 0.4, d: 3.2, maxX: 815, tag: '订单 A' },
+        { s: 1.2, d: 3.2, maxX: 710, tag: '订单 B' },
+        { s: 2.0, d: 2.8, maxX: 505, tag: '订单 C' }
+      ];
+      var hdrEl, treadEl, footEl, stEls = [], rolEls = [], boxEls = [];
+
+      DemoShell.register({
+        duration: 4.8,
+        fps: 30,
+        cues: [
+          { t: 0.5, name: 'pop', vol: 0.6 },
+          { t: 1.4, name: 'click', vol: 0.65 },
+          { t: 2.3, name: 'click', vol: 0.65 },
+          { t: 3.1, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var stHtml = stations.map(function (st, i) {
+            return '<div class="cf-gantry" id="cfls-' + i + '" style="left:' + (st.x - 67.5) + 'px;border:1.5px solid ' + st.color + '">' +
+              '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:10px;font-weight:900;color:' + st.color + ';letter-spacing:0.08em;margin-bottom:4px">' + st.num + '</div>' +
+              '<div style="font-size:17px;font-weight:900;color:#f8fafc">' + st.name + '</div>' +
+              '<div style="margin-top:12px;width:3px;height:145px;background:linear-gradient(180deg,' + st.color + ',transparent);opacity:0.75"></div></div>';
+          }).join('');
+          var boxes = items.map(function (it, i) {
+            return '<div class="cf-box" id="cflb-' + i + '">' +
+              '<span style="font-size:9.5px;font-weight:800;color:rgba(255,255,255,0.8)">' + it.tag + '</span>' +
+              '<span id="cfll-' + i + '" style="font-size:13.5px;font-weight:900;color:#fff">原始毛坯</span></div>';
+          }).join('');
+          var rols = [0,1,2,3,4,5,6].map(function (ri) {
+            return '<div class="cf-roller" id="cflr-' + ri + '"><div style="width:21px;height:3px;background:#38bdf8;border-radius:1.5px"></div></div>';
+          }).join('');
+
+          stage.innerHTML =
+            '<div id="cflh" style="position:absolute;top:28px;left:55px;right:55px;text-align:center;font-size:22.5px;font-weight:900;color:#f8fafc">把非标苦力活塞进自动化流水线，单人产能瞬间放大十倍</div>' +
+            stHtml + boxes +
+            '<div class="cf-belt"><div id="cfltread" style="position:absolute;top:0;left:-30px;right:-30px;height:9px;background-image:repeating-linear-gradient(90deg,#38bdf8 0px,#38bdf8 9px,transparent 9px,transparent 30px);opacity:0.75"></div>' + rols + '</div>' +
+            '<div id="cflf" style="position:absolute;left:90px;right:90px;bottom:33px;padding:11px 22px;border-radius:9px;background:rgba(16,185,129,0.16);border:1px solid #34d399;text-align:center;font-size:15.5px;font-weight:900;color:#ecfdf5">单笔处理耗时：2 小时 → 45 秒 · 人工介入归零 · 标准化良品率 99.8%</div>';
+
+          hdrEl = document.getElementById('cflh');
+          treadEl = document.getElementById('cfltread');
+          footEl = document.getElementById('cflf');
+          stEls = [0,1,2].map(function (i) { return document.getElementById('cfls-' + i); });
+          rolEls = [0,1,2,3,4,5,6].map(function (i) { return document.getElementById('cflr-' + i); });
+          boxEls = [0,1,2].map(function (i) { return { el: document.getElementById('cflb-' + i), lbl: document.getElementById('cfll-' + i) }; });
+        },
+        render: function (t) {
+          var hp = E.spring(t, 0.13, 165, 18);
+          hdrEl.style.opacity = hp; hdrEl.style.transform = 'translateY(' + ((1 - hp) * 8) + 'px)';
+
+          for (var i = 0; i < 3; i++) {
+            var sp = E.spring(t, 0.33 + i * 0.26, 165, 17);
+            stEls[i].style.opacity = sp;
+            stEls[i].style.transform = 'translateY(' + ((1 - sp) * -16) + 'px)';
+          }
+
+          treadEl.style.transform = 'translateX(' + ((t * 75) % 30) + 'px)';
+          var rot = t * 180;
+          for (var r = 0; r < 7; r++) rolEls[r].style.transform = 'rotate(' + rot + 'deg)';
+
+          for (var k = 0; k < 3; k++) {
+            var it = items[k];
+            var p = E.tw(t, it.s, it.d, E.linear);
+            var b = boxEls[k];
+            if (p <= 0) { b.el.style.opacity = 0; continue; }
+            b.el.style.opacity = 1;
+            var x = E.lerp(85, it.maxX, p);
+            var stg = x >= 690 ? 3 : (x >= 480 ? 2 : (x >= 270 ? 1 : 0));
+            b.el.style.left = (x - 46) + 'px';
+            b.el.style.borderRadius = stg === 3 ? '10px' : '6px';
+            b.el.style.background = stg === 0 ? '#475569' : (stg === 1 ? '#0284c7' : (stg === 2 ? '#4f46e5' : '#059669'));
+            b.el.style.border = '1.5px solid ' + (stg === 0 ? '#94a3b8' : (stg === 1 ? '#7dd3fc' : (stg === 2 ? '#a5b4fc' : '#6ee7b7')));
+            b.el.style.boxShadow = stg === 3 ? '0 0 17px rgba(16,185,129,0.55)' : '0 5px 12px rgba(0,0,0,0.45)';
+            b.lbl.textContent = stg === 0 ? '原始毛坯' : (stg === 1 ? '已清洗' : (stg === 2 ? '已组装' : '✓ 标准成品'));
+          }
+
+          var fp = E.spring(t, 3.06, 170, 16);
+          footEl.style.opacity = fp;
+          footEl.style.transform = 'translateY(' + ((1 - fp) * 9) + 'px)';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

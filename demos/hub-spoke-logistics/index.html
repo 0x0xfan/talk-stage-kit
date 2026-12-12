@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>中心枢纽辐射状物流网络 · hub-spoke-logistics</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(circle at 50% 50%, #10253d 0%, #060b14 100%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .hs-hub {
+      position: absolute; left: 480px; top: 267px; width: 170px; height: 105px; border-radius: 14px;
+      background: linear-gradient(145deg,#0369a1,#0f172a); border: 2px solid #38bdf8;
+      box-shadow: 0 0 32px rgba(56,189,248,0.4); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center; z-index: 5;
+    }
+    .hs-sat {
+      position: absolute; width: 124px; padding: 8px 10px; border-radius: 8px;
+      background: rgba(15,23,42,0.94); border: 1px solid #38bdf8;
+      box-shadow: 0 7px 16px rgba(0,0,0,0.45); text-align: center; box-sizing: border-box; z-index: 4;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var cx = 960, cy = 535, rx = 620, ry = 278;
+      var spokes = [
+        { name: '华北枢纽', stat: '日发 1,400 单', deg: -90 },
+        { name: '东北分站', stat: '次日达 96%', deg: -45 },
+        { name: '华东核心', stat: '日发 3,200 单', deg: 0 },
+        { name: '东南海峡', stat: '周转 1.2 天', deg: 45 },
+        { name: '华南大区', stat: '日发 2,800 单', deg: 90 },
+        { name: '西南枢纽', stat: '破损 < 0.2%', deg: 135 },
+        { name: '西北节点', stat: '运费降 40%', deg: 180 },
+        { name: '华中中转', stat: '秒级回传', deg: 225 }
+      ];
+      var hdrEl, hubEl, footEl, lEls = [], pEls = [], sEls = [];
+
+      DemoShell.register({
+        duration: 4.6,
+        fps: 30,
+        cues: [
+          { t: 0.35, name: 'pop', vol: 0.7 },
+          { t: 0.85, name: 'whoosh', vol: 0.65 },
+          { t: 1.5, name: 'click', vol: 0.65 },
+          { t: 2.9, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var lSvg = spokes.map(function (sp, i) {
+            var rad = (sp.deg * Math.PI) / 180;
+            var tx = cx + Math.cos(rad) * rx, ty = cy + Math.sin(rad) * ry;
+            return '<line id="hsl-' + i + '" x1="' + cx + '" y1="' + cy + '" x2="' + tx.toFixed(1) + '" y2="' + ty.toFixed(1) + '" stroke="#38bdf8" stroke-width="4" stroke-opacity="0.65"/>' +
+              '<circle id="hsp-' + i + '" cx="' + cx + '" cy="' + cy + '" r="7.5" fill="#34d399" opacity="0"/>';
+          }).join('');
+          var sHtml = spokes.map(function (sp, i) {
+            var rad = (sp.deg * Math.PI) / 180;
+            var tx = (cx + Math.cos(rad) * rx) / 2, ty = (cy + Math.sin(rad) * ry) / 2;
+            return '<div class="hs-sat" id="hss-' + i + '" style="left:' + tx.toFixed(1) + 'px;top:' + ty.toFixed(1) + 'px">' +
+              '<div style="font-size:12.5px;font-weight:900;color:#f8fafc;margin-bottom:2px">' + sp.name + '</div>' +
+              '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:10px;font-weight:900;color:#34d399">' + sp.stat + '</div></div>';
+          }).join('');
+
+          stage.innerHTML =
+            '<div id="hsh" style="position:absolute;top:24px;left:55px;right:55px;text-align:center;font-size:22.5px;font-weight:900;color:#f8fafc">一盘中心化智能调度中枢，稳定辐射全网八大区域节点</div>' +
+            '<svg width="960" height="540" viewBox="0 0 1920 1080" style="position:absolute;inset:0">' +
+              '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="none" stroke="rgba(56,189,248,0.14)" stroke-width="2" stroke-dasharray="10 10"/>' +
+              '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + (rx*0.56) + '" ry="' + (ry*0.56) + '" fill="none" stroke="rgba(56,189,248,0.12)" stroke-width="2"/>' +
+              lSvg +
+            '</svg>' +
+            '<div class="hs-hub" id="hshub"><div style="font-size:17px;font-weight:900;color:#fff;margin-bottom:5px">中央智能中枢</div><div style="padding:3px 8px;border-radius:999px;background:rgba(16,185,129,0.2);border:1px solid #34d399;font-size:10px;font-weight:900;color:#6ee7b7">统一控盘 · 0 重复囤货</div></div>' +
+            sHtml +
+            '<div id="hsf" style="position:absolute;left:120px;right:120px;bottom:23px;padding:9px 21px;border-radius:8px;background:rgba(16,185,129,0.16);border:1px solid #34d399;text-align:center;font-size:14.5px;font-weight:900;color:#ecfdf5">库存周转提速 3.4 倍 · 分发调拨全自动 · 区域损耗压低 62%</div>';
+
+          hdrEl = document.getElementById('hsh');
+          hubEl = document.getElementById('hshub');
+          footEl = document.getElementById('hsf');
+          for (var i = 0; i < 8; i++) {
+            lEls.push(document.getElementById('hsl-' + i));
+            pEls.push(document.getElementById('hsp-' + i));
+            sEls.push(document.getElementById('hss-' + i));
+          }
+        },
+        render: function (t) {
+          var hp = E.spring(t, 0.13, 165, 18);
+          hdrEl.style.opacity = hp; hdrEl.style.transform = 'translateY(' + ((1 - hp) * 8) + 'px)';
+
+          var hbp = E.spring(t, 0.33, 165, 16);
+          hubEl.style.opacity = hbp;
+          hubEl.style.transform = 'translate(-50%,-50%) scale(' + (0.84 + hbp * 0.16) + ')';
+
+          var pul = (t % 1.2) / 1.2;
+          for (var i = 0; i < 8; i++) {
+            var rad = (spokes[i].deg * Math.PI) / 180;
+            var tx = cx + Math.cos(rad) * rx, ty = cy + Math.sin(rad) * ry;
+            var len = Math.hypot(tx - cx, ty - cy);
+            var lp = E.tw(t, 0.66 + i * 0.166, 0.73, E.outCubic);
+            lEls[i].style.strokeDasharray = len;
+            lEls[i].style.strokeDashoffset = (1 - lp) * len;
+            pEls[i].setAttribute('opacity', lp > 0.85 ? '1' : '0');
+            pEls[i].setAttribute('cx', E.lerp(cx, tx, pul).toFixed(1));
+            pEls[i].setAttribute('cy', E.lerp(cy, ty, pul).toFixed(1));
+
+            var sp = E.spring(t, 1.0 + i * 0.166, 170, 16);
+            sEls[i].style.opacity = sp;
+            sEls[i].style.transform = 'translate(-50%,-50%) scale(' + (0.86 + sp * 0.14) + ')';
+          }
+
+          var fp = E.spring(t, 2.93, 170, 16);
+          footEl.style.opacity = fp;
+          footEl.style.transform = 'translateY(' + ((1 - fp) * 8) + 'px)';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

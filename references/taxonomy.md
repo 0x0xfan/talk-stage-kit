@@ -1,13 +1,13 @@
-# 口播舞台动效分类体系与 150 卡总清单（Taxonomy）
+# 口播与无人出镜舞台动效分类体系与 200 卡总清单（Taxonomy）
 
-本库共收录 **6 大类 · 150 张实战动效配方卡**。每张卡均包含：
+本库共收录 **11 大类 · 6 种画风材质 · 200 张实战动效配方卡**。每张卡均包含：
 - **配方卡文档**：`references/cards/<slug>.md`（意图、动效结构、参数表、已知坑）
 - **自包含 Remotion TSX**：`template/cards/<slug>.tsx`（仅依赖 `react` 与 `remotion`，复制单文件即用）
 - **离线 HTML 演示**：`demos/<slug>/index.html`（`960×540` 离线可播、带配乐拟音与参数化节奏）
 
 ---
 
-## 一、按类别总览（150 张）
+## 一、按类别总览（200 张 · 11 大类）
 
 ### 1. 逻辑版式（`logic` · 25 张）
 | Slug | 标题 | 优先级 | 适用口播语义 | 输入 |
@@ -183,6 +183,76 @@
 | `bookmark-folder-save` | 干货一键收藏归档动效 | P0 | 干货清单卡缩拢飞入底部收藏夹触发弹跳 +1 徽章，提示先存再看 | 互动 |
 | `countdown-deadline-banner` | 限时窗口期红利倒计时横幅 | P1 | 斜纹窗口警报框展示红利剩余空间收缩，对比早入 64% vs 晚跟 12% | 数 + 文 |
 
+### 7. 纸媒桌面（`paper` · 10 张 · 画风：`实体纸媒`）
+| Slug | 标题 | 优先级 | 适用口播语义 | 输入 |
+| :--- | :--- | :---: | :--- | :--- |
+| `corkboard-red-string` | 侦探软木板红线线索墙 | P0 | 四条图钉线索卡用鲜红毛线按因果串联至中心核心真相卡 | 文 |
+| `manila-dossier-pull` | 机密牛皮纸档案袋抽页 | P0 | 牛皮纸袋抽出网格机密账单，刷亮黄荧光并重砸实盘核实印章 | 文 |
+| `newspaper-frontpage-zoom` | 老式报纸头版推近圈画 | P0 | 复古三栏新闻纸头版推近段落，荧光条加手绘红椭圆圈定证据句 | 文 |
+| `whiteboard-sketch-flow` | 手绘白板马克笔推导图 | P0 | 白板上黑蓝红粗头马克笔逐笔画出三步逻辑框、箭头与红笔重点圈 | 文 |
+| `desk-calendar-flip` | 台历金属环狂翻岁月轴 | P0 | 双铁环台历连续翻页跨过周期，红笔重圈拐点日配合右侧复盘卡 | 数 + 文 |
+| `sticky-note-cluster` | 便利贴痛点墙聚拢归类 | P1 | 六张杂乱折角便利贴飞移归入伪痛点 vs 真刚需两列 | 文 |
+| `blueprint-index-cards` | 索引卡盒弹跳抽签档案 | P1 | 档案卡盒内五张带耳标索引卡轮检后高高抽出唯一命中王牌模型 | 文 |
+| `cash-stack-comparison` | 实体钞票筹码叠高对比 | P0 | 左右两摞带厚度立体钞票逐沓叠高，右侧高塔砸出 8.5 倍净利差 | 数 + 文 |
+| `book-page-turn-reveal` | 精装书页 3D 翻开揭秘 | P1 | 摊开精装硬壳书右页 3D 翻过书脊，露出新篇章高光核心法则 | 文 |
+| `vinyl-cassette-rewind` | 复古磁带转盘倒带溯源 | P1 | 复古磁带双轮逆向高速倒带，机械计数器清零并弹出初始转折点 | 数 + 文 |
+
+### 8. 人物博弈（`people` · 10 张 · 画风：`人物群像`）
+| Slug | 标题 | 优先级 | 适用口播语义 | 输入 |
+| :--- | :--- | :---: | :--- | :--- |
+| `isotype-crowd-ratio` | 百人小人点阵比例图 | P0 | 10×10 百人剪影方阵中 8 枚头部玩家亮灯，拉出「8% 拿走 80% 利润」 | 数 + 文 |
+| `persona-profile-card` | 用户画像人物档案卡 | P0 | 左侧几何人物档案卡配合右侧三大卡点与支付意愿敏感度条 | 文 |
+| `stakeholder-web-graph` | 多方利益关系蜘蛛网 | P0 | 买家/平台/中介/操盘四方博弈，绿红线脉冲揭示中间抽水如何压缩 | 数 + 文 |
+| `social-pyramid-climb` | 阶层金字塔人群跃迁图 | P0 | 四层行业生态金字塔中底层金色光点越层冲破封锁跃入顶层规则区 | 数 + 文 |
+| `debate-duel-avatars` | 双角色匿名头像交锋台 | P0 | 左右几何头像角色对话气泡轮流发声，红叉反杀外行直觉 | 文 |
+| `team-org-handoff` | 一人公司 vs 传统架构图 | P1 | 左侧 10 人三层树形架构压暗，右侧 1 人串联 3 代理高速并发 | 数 + 文 |
+| `crowd-funnel-filter` | 千人漏斗淘汰筛人动效 | P1 | 24 名粒子小人流经三道滤栅向两侧淘汰泛粉，精粹落入底部金钵 | 数 + 文 |
+| `trust-bridge-handshake` | 买卖双边信任断层桥 | P1 | 客户与卖方隔断崖对望，三块实证与兜底桥板凌空拼合打通成交 | 文 |
+| `viral-word-of-mouth` | 人际口碑裂变树状扩散 | P0 | 1 枚种子老客按 1→3→9→27 级联连线点亮整张零投流传播图谱 | 数 + 文 |
+| `audience-attention-drop` | 观众群像留存离场曲线 | P1 | 上排 20 位观众剪影随时间轴分批暗坠离席，联动勾勒 3 秒断崖 | 数 + 文 |
+
+### 9. 机械原理（`mechanics` · 10 张 · 画风：`工业原理`）
+| Slug | 标题 | 优先级 | 适用口播语义 | 输入 |
+| :--- | :--- | :---: | :--- | :--- |
+| `conveyor-factory-line` | 自动化传送带加工流水线 | P0 | 工业履带滚轮转动，毛坯块依次穿过清洗/组装/质检三龙门变成品 | 文 |
+| `interlocking-gears-drive` | 三联咬合齿轮杠杆引擎 | P0 | 10/14/18 齿精确齿比三连齿轮啮合反推，右侧跳涨 5.4× 倍增收益 | 数 + 文 |
+| `blueprint-cross-section` | 工业蓝图剖面透视拆解 | P0 | 普鲁士蓝工程网格纸上白线等距剖面逐笔绘制，四向引线标出内核参数 | 文 |
+| `pipe-valve-routing` | 多闸门管道流量分流器 | P0 | 上下损耗支路红色阀门拧死，全量青绿水流集中灌入核心增压主管道 | 数 + 文 |
+| `blackbox-neural-pulse` | AI 黑盒内部推理脉冲网 | P0 | 磨砂黑盒滑开露出 3 层神经元网络，蓝紫脉冲逐层激活并精准决策 | 文 |
+| `hydraulic-press-compress` | 液压机降维压缩提纯器 | P1 | 压力表飙红下液压头压扁臃肿繁杂流程，提纯出高密度金块 | 数 + 文 |
+| `pendulum-momentum-cradle` | 牛顿摆势能传导连锁器 | P1 | 左侧前置动作钢球一撞无损穿透中间球，直接撞飞末端爆发结果球 | 文 |
+| `circuit-breaker-fuse` | 电路保险丝过载熔断图 | P1 | PCB 主线过载火花熔断，底部绿色冗余备用闸门 0.2s 自动吸合续电 | 文 |
+| `ratchet-lock-growth` | 棘轮单向锁死防回撤器 | P1 | 锯齿棘轮顺时针三段推进被棘爪死锁，逆向冲击当场弹回防退步 | 数 + 文 |
+| `prism-light-refraction` | 光学三棱镜流量折射分光 | P0 | 纯白泛流量光束射入玻璃三棱镜，色散成四层不同客单变现光谱带 | 文 |
+
+### 10. 地理版图（`geography` · 10 张 · 画风：`工业原理`）
+| Slug | 标题 | 优先级 | 适用口播语义 | 输入 |
+| :--- | :--- | :---: | :--- | :--- |
+| `geo-flight-arcs` | 跨区供应链航线弧线飞跃 | P0 | 点阵抽象大陆版图上三条发光抛物线航线从源头直抵高溢价枢纽 | 数 + 文 |
+| `radar-territory-expand` | 同心圆商圈下沉扩张雷达 | P0 | 极坐标雷达扫描 pointer 逐环点亮 3km→同城→下沉三圈蓝海空间 | 数 + 文 |
+| `map-pin-cluster-drop` | 区域网点图钉批量落位 | P0 | 暖米社论版图上 12 枚水滴图钉连续弹跳砸落，同步跳涨覆盖 328 城 | 数 + 文 |
+| `route-detour-vs-direct` | 曲折绕路 vs 直线穿透路线图 | P0 | 经纬网格上红线绕经四堵点 vs 青绿直线一箭穿心标出省时 92% | 数 + 文 |
+| `regional-heat-spread` | 六边形蜂窝区域热力蔓延 | P1 | 37 枚蜂窝六边形片区从核心种子格向四周四圈梯度引爆蔓延变亮 | 数 + 文 |
+| `timezone-global-relay` | 全球跨时区 24H 接力带 | P1 | 24 小时经线带白昼弧光东移，美洲/欧洲/亚太三站全天候接棒结算 | 数 + 文 |
+| `border-arbitrage-bridge` | 跨区信息差价格落差桥 | P0 | 隔海双板块亮出 ¥14 vs ¥58 报价，悬索金桥连通吃透 4.1 倍价差 | 数 + 文 |
+| `elevation-contour-peak` | 等高线地形攀登突围图 | P1 | 矢量地形等高线从红海低谷沿山脊突破，登顶高毛利制高点插下金旗 | 文 |
+| `hub-spoke-logistics` | 中心枢纽辐射状物流网络 | P1 | 中央总仓中枢向八大卫星站点放射光脉冲展现集约统调与降本效率 | 数 + 文 |
+| `city-tier-migration` | 一线至下沉城市梯度迁徙 | P1 | 人口与购买力沿发光弧线逃离拥挤一线红海，大批汇入高增速县域 | 数 + 文 |
+
+### 11. 电影叙事（`cinema-narrative` · 10 张 · 画风：`电影叙事`）
+| Slug | 标题 | 优先级 | 适用口播语义 | 输入 |
+| :--- | :--- | :---: | :--- | :--- |
+| `film-rewind-hook` | 开头三秒胶片倒带悬念钩 | P0 | 35mm 胶片齿孔疾转与时间码狂退归零，闪白急停炸出叙事开篇悬念 | 数 + 文 |
+| `year-odometer-jump` | 时代年份机械巨轮大跨越 | P0 | 超大机械翻页年份从 2019 滚跳至 2026，气氛由冷灰染为炙金定调 | 数 + 文 |
+| `freeze-frame-redpen` | 画面急停定格红笔急批 | P0 | 诱饵方案卡推进中段突然降饱和定格，粗红笔迅速画圈揪出押金陷阱 | 文 |
+| `documentary-act-title` | A24 纪录片黑场大字章节幕 | P0 | 2.39:1 电影黑遮幅压入，中心极简衬线大字随呼吸字距张开定场 | 文 |
+| `spotlight-stage-reveal` | 黑暗舞台三束聚光灯巡亮 | P0 | 漆黑剧场舞台上三束圆锥光柱依次打亮三大核心支柱，中柱加冕金光 | 文 |
+| `cliffhanger-blur-unlock` | 悬念毛玻璃渐清揭秘幕 | P0 | 重度磨砂雾面与密码锁读条满格刹那解锁消散，亮出清晰终极底牌 | 数 + 文 |
+| `heartbeat-tension-flatline` | 心电监护张力脉动反转 | P1 | 示波器心电线濒临拉平红警，注入重启动作瞬间恢复强劲青绿脉搏 | 数 + 文 |
+| `split-screen-parallel-day` | 电影感同日双线平行剪辑 | P1 | 中轴时钟走过 09:00→15:00→23:00，平行上演人工苦熬 vs 系统杠杆 | 数 + 文 |
+| `flashback-vignette-quote` | 回忆暗角胶片旁白定格 | P1 | 暖琥珀暗角光斑搭配受访者原话证言与底部经典纪录片黄字字幕条 | 文 |
+| `plot-twist-shatter-flip` | 认知反转屏裂翻转定调 | P0 | 大众常识误区卡片突遭闪电裂纹劈开，3D 翻面砸出截然相反真相结论 | 文 |
+
 ---
 
 ## 二、按口播意图速查（防撞脸选卡）
@@ -202,3 +272,8 @@
 | **推翻误区/金句定调/印章拍板** | `stamp-verdict-seal` | `kinetic-word-bounce` / `editorial-pull-quote` / `typewriter-error-fix` / `text-rewrite-diff` / `curtain-split-stage` |
 | **章节目录过桥与互动/收藏/投票** | `chapter-index-toc` | `poll-bar-vote` / `comment-reply-pin` / `bookmark-folder-save` / `triple-charge-overlay` / `countdown-deadline-banner` |
 | **高危拦截/到账波纹/弹幕声波** | `payment-success-ripple` | `warning-modal-confirm` / `notification-toast-stack` / `danmu-consensus-stream` / `live-status-pulse` / `lower-third-id-bar` |
+| **侦探破案/档案/白板/实体纸媒** | `corkboard-red-string` | `manila-dossier-pull` / `newspaper-frontpage-zoom` / `whiteboard-sketch-flow` / `desk-calendar-flip` / `sticky-note-cluster` / `cash-stack-comparison` / `vinyl-cassette-rewind` |
+| **人群占比/利益关系/阶层博弈** | `isotype-crowd-ratio` | `stakeholder-web-graph` / `social-pyramid-climb` / `debate-duel-avatars` / `persona-profile-card` / `crowd-funnel-filter` / `viral-word-of-mouth` / `team-org-handoff` |
+| **机械原理/流水线/系统解剖** | `conveyor-factory-line` | `interlocking-gears-drive` / `blueprint-cross-section` / `pipe-valve-routing` / `blackbox-neural-pulse` / `hydraulic-press-compress` / `circuit-breaker-fuse` / `prism-light-refraction` |
+| **地理格局/信息差/区域扩张** | `geo-flight-arcs` | `border-arbitrage-bridge` / `route-detour-vs-direct` / `radar-territory-expand` / `map-pin-cluster-drop` / `regional-heat-spread` / `city-tier-migration` / `elevation-contour-peak` |
+| **电影开篇钩子/急停打假/认知反转** | `film-rewind-hook` | `freeze-frame-redpen` / `year-odometer-jump` / `documentary-act-title` / `plot-twist-shatter-flip` / `cliffhanger-blur-unlock` / `spotlight-stage-reveal` / `heartbeat-tension-flatline` |

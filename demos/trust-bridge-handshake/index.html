@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>买卖双边信任断层桥 · trust-bridge-handshake</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse at 50% 42%, #17243a 0%, #080d15 100%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .tb-cliff { position: absolute; top: 145px; width: 195px; height: 310px; display: flex; flex-direction: column; align-items: center; }
+    .tb-rock {
+      width: 100%; flex: 1; background: linear-gradient(180deg,#1e293b,#0f172a);
+      border-radius: 9px 9px 0 0; padding: 16px 13px; box-sizing: border-box; text-align: center;
+    }
+    .tb-bridge { position: absolute; left: 246px; right: 246px; top: 236px; height: 75px; display: flex; gap: 8px; }
+    .tb-plank {
+      flex: 1; height: 100%; border-radius: 9px; background: linear-gradient(180deg,#059669,#047857);
+      border: 1.5px solid #6ee7b7; box-shadow: 0 10px 22px rgba(16,185,129,0.36);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var planks = [
+        { num: '01', title: '实测可查样本' },
+        { num: '02', title: '透明履约过程' },
+        { num: '03', title: '结果兜底承诺' }
+      ];
+      var hdrEl, gapEl, pEls = [], banEl;
+
+      DemoShell.register({
+        duration: 4.6,
+        fps: 30,
+        cues: [
+          { t: 0.95, name: 'stamp', vol: 0.7 },
+          { t: 1.55, name: 'stamp', vol: 0.7 },
+          { t: 2.15, name: 'stamp', vol: 0.75 },
+          { t: 2.9, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var pHtml = planks.map(function (pl, i) {
+            return '<div class="tb-plank" id="tbp-' + i + '">' +
+              '<span style="font-size:11px;font-weight:900;color:#a7f3d0;letter-spacing:0.1em">桥梁 ' + pl.num + '</span>' +
+              '<span style="font-size:15px;font-weight:900;color:#fff">' + pl.title + '</span></div>';
+          }).join('');
+
+          stage.innerHTML =
+            '<div id="tbh" style="position:absolute;top:28px;left:55px;right:55px;text-align:center;font-size:22.5px;font-weight:900;color:#f8fafc">明明产品很好却没人下单？因为中间隔着这道信任断崖</div>' +
+            '<div class="tb-cliff" style="left:45px">' +
+              '<svg width="75" height="95" viewBox="0 0 150 190"><circle cx="75" cy="46" r="28" fill="#60a5fa"/><path d="M 26 184 C 26 108, 42 88, 75 88 C 108 88, 124 108, 124 184 Z" fill="#3b82f6"/></svg>' +
+              '<div class="tb-rock" style="border-top:4px solid #38bdf8"><div style="font-size:17px;font-weight:900;color:#f8fafc;margin-bottom:7px">观望警惕的客户</div><div style="font-size:11.5px;font-weight:700;color:#94a3b8;line-height:1.5">怕被割 · 怕踩坑 · 不敢试错</div></div>' +
+            '</div>' +
+            '<div class="tb-cliff" style="right:45px">' +
+              '<svg width="75" height="95" viewBox="0 0 150 190"><circle cx="75" cy="46" r="28" fill="#34d399"/><path d="M 26 184 C 26 108, 42 88, 75 88 C 108 88, 124 108, 124 184 Z" fill="#10b981"/></svg>' +
+              '<div class="tb-rock" style="border-top:4px solid #10b981"><div style="font-size:17px;font-weight:900;color:#f8fafc;margin-bottom:7px">靠谱的交付方</div><div style="font-size:11.5px;font-weight:700;color:#a7f3d0;line-height:1.5">真有效 · 能长期 · 缺证明</div></div>' +
+            '</div>' +
+            '<div id="tbgap" style="position:absolute;left:255px;right:255px;top:280px;text-align:center">' +
+              '<div style="display:inline-block;padding:8px 17px;border-radius:8px;background:rgba(220,38,38,0.2);border:1px dashed #ef4444;color:#fca5a5;font-size:15px;font-weight:900">⚠ 信任断层 · 95% 客户在这里流失</div>' +
+            '</div>' +
+            '<div class="tb-bridge">' + pHtml + '</div>' +
+            '<div id="tbban" style="position:absolute;left:120px;right:120px;bottom:33px;padding:11px 21px;border-radius:9px;background:rgba(16,185,129,0.16);border:1.5px solid #34d399;text-align:center;font-size:16px;font-weight:900;color:#ecfdf5">三块基石合拢后：跨过顾虑鸿沟 · 转化直接翻 4 倍</div>';
+
+          hdrEl = document.getElementById('tbh');
+          gapEl = document.getElementById('tbgap');
+          pEls = [0,1,2].map(function (i) { return document.getElementById('tbp-' + i); });
+          banEl = document.getElementById('tbban');
+        },
+        render: function (t) {
+          var hp = E.spring(t, 0.13, 165, 18);
+          hdrEl.style.opacity = hp; hdrEl.style.transform = 'translateY(' + ((1 - hp) * 8) + 'px)';
+          gapEl.style.opacity = 1 - E.tw(t, 2.06, 0.66, E.outCubic);
+
+          for (var i = 0; i < 3; i++) {
+            var pp = E.spring(t, 0.93 + i * 0.6, 185, 14);
+            pEls[i].style.opacity = pp;
+            pEls[i].style.transform = 'translateY(' + ((1 - pp) * -85) + 'px)';
+          }
+          var bp = E.spring(t, 2.86, 170, 16);
+          banEl.style.opacity = bp;
+          banEl.style.transform = 'translateY(' + ((1 - bp) * 9) + 'px)';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

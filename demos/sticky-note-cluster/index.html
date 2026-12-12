@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>便利贴痛点墙聚拢归类 · sticky-note-cluster</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse at 50% 40%, #2d3540 0%, #171c22 100%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .sn-zone {
+      position: absolute; top: 88px; width: 390px; height: 405px; border-radius: 12px;
+      padding: 14px 18px; box-sizing: border-box;
+    }
+    .sn-note {
+      position: absolute; width: 320px; height: 93px; border-radius: 4px;
+      padding: 16px 19px; box-sizing: border-box; box-shadow: 0 8px 16px rgba(0,0,0,0.38);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .sn-fold {
+      position: absolute; right: 0; bottom: 0; width: 16px; height: 16px;
+      background: linear-gradient(135deg, rgba(0,0,0,0.12) 50%, #1e242b 50%);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var notes = [
+        { text: '纠结 Logo 配色美丑', side: 'left', slot: 0, sx: 130, sy: 120, srot: -9, bg: '#e2e8f0' },
+        { text: '想一步到位做大平台', side: 'left', slot: 1, sx: 440, sy: 110, srot: 7, bg: '#fde2e4' },
+        { text: '花两周挑完美办公工具', side: 'left', slot: 2, sx: 280, sy: 280, srot: -5, bg: '#e0e7ff' },
+        { text: '帮客户 5 分钟出结果', side: 'right', slot: 0, sx: 590, sy: 130, srot: 8, bg: '#fef08a' },
+        { text: '把复杂操作缩成一步', side: 'right', slot: 1, sx: 710, sy: 240, srot: -7, bg: '#fde047' },
+        { text: '按结果清晰透明算账', side: 'right', slot: 2, sx: 460, sy: 310, srot: 5, bg: '#fef9c3' }
+      ];
+      var hdrEl, zL, zR, noteEls = [], txtEls = [], mkEls = [];
+
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { t: 0.3, name: 'pop', vol: 0.6 },
+          { t: 1.2, name: 'whoosh', vol: 0.7 },
+          { t: 2.75, name: 'ding', vol: 0.85 }
+        ],
+        setup: function (stage) {
+          var notesHtml = notes.map(function (n, i) {
+            return '<div class="sn-note" id="snn-' + i + '" style="background:' + n.bg + '">' +
+              '<div class="sn-fold"></div>' +
+              '<span id="snt-' + i + '" style="font-size:18px;font-weight:900;color:#1e293b">' + n.text + '</span>' +
+              '<span id="snm-' + i + '" style="font-size:17px;font-weight:900;color:' + (n.side === 'left' ? '#dc2626' : '#15803d') + '">' + (n.side === 'left' ? '✕' : '✓') + '</span></div>';
+          }).join('');
+
+          stage.innerHTML = '<div id="snh" style="position:absolute;top:31px;left:60px;right:60px;text-align:center;font-size:24px;font-weight:900;color:#f8fafc">一团乱麻的需求里，真正值钱的只有右边这三张</div>' +
+            '<div class="sn-zone" id="snzl" style="left:70px;background:rgba(15,23,42,0.45);border:1px dashed rgba(148,163,184,0.35)"><div style="font-size:15px;font-weight:900;color:#94a3b8;text-align:center">表面伪痛点（耗尽精力）</div></div>' +
+            '<div class="sn-zone" id="snzr" style="right:70px;background:rgba(234,179,8,0.08);border:1.5px solid rgba(250,204,21,0.55)"><div style="font-size:15px;font-weight:900;color:#fde047;text-align:center">真实硬刚需（直接变现）</div></div>' +
+            notesHtml;
+
+          hdrEl = document.getElementById('snh');
+          zL = document.getElementById('snzl');
+          zR = document.getElementById('snzr');
+          noteEls = notes.map(function (_, i) { return document.getElementById('snn-' + i); });
+          txtEls = notes.map(function (_, i) { return document.getElementById('snt-' + i); });
+          mkEls = notes.map(function (_, i) { return document.getElementById('snm-' + i); });
+        },
+        render: function (t) {
+          var hp = E.spring(t, 0.13, 165, 18);
+          hdrEl.style.opacity = hp;
+          hdrEl.style.transform = 'translateY(' + ((1 - hp) * 9) + 'px)';
+
+          var zp = E.tw(t, 0.86, 0.73, E.outCubic);
+          zL.style.opacity = zp; zR.style.opacity = zp;
+
+          var sp = E.tw(t, 1.13, 1.4, E.inOutCubic);
+          var vp = E.tw(t, 2.73, 0.66, E.outCubic);
+
+          for (var i = 0; i < notes.length; i++) {
+            var n = notes[i];
+            var pop = E.spring(t, 0.2 + i * 0.1, 170, 16);
+            var tx = n.side === 'left' ? 105 : 535;
+            var ty = 133 + n.slot * 115;
+            var x = E.lerp(n.sx, tx, sp);
+            var y = E.lerp(n.sy, ty, sp);
+            var rot = E.lerp(n.srot, n.side === 'left' ? -0.6 : 0.6, sp);
+            var dim = n.side === 'left' ? 1 - vp * 0.52 : 1;
+
+            noteEls[i].style.left = x + 'px';
+            noteEls[i].style.top = y + 'px';
+            noteEls[i].style.opacity = pop * dim;
+            noteEls[i].style.transform = 'rotate(' + rot + 'deg) scale(' + (0.88 + pop * 0.12) + ')';
+            txtEls[i].style.textDecoration = n.side === 'left' && vp > 0.6 ? 'line-through' : 'none';
+            mkEls[i].style.opacity = vp;
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

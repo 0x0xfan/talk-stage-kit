@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>六边形蜂窝区域热力蔓延 · regional-heat-spread</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse at 32% 52%, #291a14 0%, #0b0908 100%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .rh-col { position: absolute; left: 515px; right: 55px; top: 98px; display: flex; flex-direction: column; gap: 12px; }
+    .rh-wave {
+      padding: 12px 16px; border-radius: 9px; background: rgba(28,25,23,0.85);
+      display: flex; align-items: center; gap: 11px;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var stages = [
+        { ring: 0, label: '第 1 波 · 种子引爆点', desc: '1 个样板单元跑出超高好评', color: '#ef4444', trig: 0.46 },
+        { ring: 1, label: '第 2 波 · 邻近 6 区渗透', desc: '口碑自然外溢，零成本获客', color: '#f97316', trig: 1.06 },
+        { ring: 2, label: '第 3 波 · 12 片区成片点亮', desc: '复购率拉高形成区域心智', color: '#f59e0b', trig: 1.73 },
+        { ring: 3, label: '第 4 波 · 全域 37 格满图覆红', desc: '彻底占领赛道形成规模壁垒', color: '#fbbf24', trig: 2.4 }
+      ];
+      var cells = [];
+      (function () {
+        var size = 60, cx = 560, cy = 560;
+        for (var q = -3; q <= 3; q++) {
+          for (var r = -3; r <= 3; r++) {
+            var s = -q - r;
+            var ring = Math.max(Math.abs(q), Math.abs(r), Math.abs(s));
+            if (ring <= 3) {
+              var x = cx + size * (Math.sqrt(3) * q + (Math.sqrt(3) / 2) * r);
+              var y = cy + size * (1.5 * r);
+              cells.push({ ring: ring, x: x, y: y });
+            }
+          }
+        }
+      })();
+      function hexPts(cx, cy, rad) {
+        var arr = [];
+        for (var i = 0; i < 6; i++) {
+          var a = (Math.PI / 180) * (60 * i - 30);
+          arr.push((cx + rad * Math.cos(a)).toFixed(1) + ',' + (cy + rad * Math.sin(a)).toFixed(1));
+        }
+        return arr.join(' ');
+      }
+      var hdrEl, cntEl, pctEl, hexEls = [], waveEls = [];
+
+      DemoShell.register({
+        duration: 4.6,
+        fps: 30,
+        cues: [
+          { t: 0.5, name: 'pop', vol: 0.65 },
+          { t: 1.1, name: 'pop', vol: 0.7 },
+          { t: 1.75, name: 'pop', vol: 0.75 },
+          { t: 2.45, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var hSvg = cells.map(function (c, i) {
+            return '<polygon id="rhhx-' + i + '" points="' + hexPts(c.x, c.y, 53) + '" fill="#1c1917" fill-opacity="0.85" stroke="#44403c" stroke-width="2"/>';
+          }).join('');
+          var wHtml = stages.map(function (st, i) {
+            return '<div class="rh-wave" id="rhw-' + i + '" style="border:1px solid ' + st.color + '">' +
+              '<div style="width:12px;height:12px;border-radius:50%;background:' + st.color + ';flex-shrink:0"></div>' +
+              '<div><div style="font-size:14px;font-weight:900;color:#faf7f5;margin-bottom:2px">' + st.label + '</div><div style="font-size:11px;font-weight:600;color:#d6d3d1">' + st.desc + '</div></div></div>';
+          }).join('');
+
+          stage.innerHTML =
+            '<div id="rhh" style="position:absolute;top:28px;left:55px;right:55px;text-align:center;font-size:22.5px;font-weight:900;color:#faf7f5">单点一旦打透就会传染蔓延：四步吃下整片区域市场</div>' +
+            '<svg width="960" height="540" viewBox="0 0 1920 1080" style="position:absolute;inset:0">' + hSvg + '</svg>' +
+            '<div class="rh-col">' +
+              '<div style="padding:14px 18px;border-radius:11px;background:rgba(28,25,23,0.92);border:1px solid #f97316;display:flex;align-items:center;justify-content:space-between">' +
+                '<div><div style="font-size:11px;font-weight:800;color:#fdba74;margin-bottom:2px">区域蜂窝市场热力覆盖度</div><div style="font-size:13.5px;font-weight:900;color:#faf7f5">已激活 <span id="rhcnt">0</span> / 37 个片区</div></div>' +
+                '<div id="rhpct" style="font-family:JetBrains Mono,Consolas,monospace;font-size:34px;font-weight:900;color:#fbbf24">0%</div>' +
+              '</div>' + wHtml +
+            '</div>';
+
+          hdrEl = document.getElementById('rhh');
+          cntEl = document.getElementById('rhcnt');
+          pctEl = document.getElementById('rhpct');
+          hexEls = cells.map(function (_, i) { return document.getElementById('rhhx-' + i); });
+          waveEls = stages.map(function (_, i) { return document.getElementById('rhw-' + i); });
+        },
+        render: function (t) {
+          var hp = E.spring(t, 0.13, 165, 18);
+          hdrEl.style.opacity = hp; hdrEl.style.transform = 'translateY(' + ((1 - hp) * 8) + 'px)';
+
+          var litCount = 0;
+          for (var i = 0; i < cells.length; i++) {
+            var c = cells[i], st = stages[c.ring];
+            if (t >= st.trig + 0.2) litCount++;
+            var p = E.spring(t, st.trig + (i % 4) * 0.06, 180, 14);
+            hexEls[i].setAttribute('fill', p > 0.1 ? st.color : '#1c1917');
+            hexEls[i].setAttribute('fill-opacity', (p > 0.1 ? E.lerp(0.25, 0.92, p) : 0.85).toFixed(3));
+            hexEls[i].setAttribute('stroke', p > 0.2 ? '#fef3c7' : '#44403c');
+            hexEls[i].setAttribute('stroke-width', p > 0.2 ? '3' : '2');
+          }
+          cntEl.textContent = litCount;
+          pctEl.textContent = Math.round((litCount / cells.length) * 100) + '%';
+
+          for (var j = 0; j < 4; j++) {
+            var wp = E.spring(t, stages[j].trig, 165, 16);
+            waveEls[j].style.opacity = wp;
+            waveEls[j].style.transform = 'translateX(' + ((1 - wp) * 14) + 'px)';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

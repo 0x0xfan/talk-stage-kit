@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>回忆暗角胶片旁白定格 · flashback-vignette-quote</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 68% 58% at 50% 46%, #362518 0%, #19120d 56%, #080605 100%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .fv-box {
+      position: absolute; left: 95px; right: 95px; top: 127px; padding: 32px 39px; border-radius: 12px;
+      background: rgba(20,14,10,0.62); border: 1px solid rgba(251,191,36,0.28); box-sizing: border-box;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var flareEl, tagEl, q1El, q2El, spkEl, subEl;
+
+      DemoShell.register({
+        duration: 4.4,
+        fps: 30,
+        cues: [
+          { t: 0.45, name: 'pop', vol: 0.55 },
+          { t: 1.45, name: 'ding', vol: 0.75 }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div id="fvfl" style="position:absolute;top:60px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,0.14),transparent 70%);pointer-events:none"></div>' +
+            '<div style="position:absolute;inset:0;box-shadow:inset 0 0 90px rgba(0,0,0,0.85);pointer-events:none"></div>' +
+            '<div id="fvtag" style="position:absolute;left:65px;top:45px;display:flex;align-items:center;gap:8px">' +
+              '<div style="width:7px;height:7px;border-radius:50%;background:#f59e0b"></div>' +
+              '<span style="font-family:JetBrains Mono,Consolas,monospace;font-size:12px;font-weight:900;color:#fcd34d;letter-spacing:0.14em">实录片段 · 转型前夜复盘</span></div>' +
+            '<div class="fv-box">' +
+              '<div id="fvq1" style="font-family:Noto Serif SC,Songti SC,SimSun,Georgia,serif;font-size:21px;font-weight:700;color:#e7e0d6;line-height:1.55;margin-bottom:12px">“那天凌晨三点核对完一整月流水，我盯着屏幕发了半天呆：</div>' +
+              '<div id="fvq2" style="font-family:Noto Serif SC,Songti SC,SimSun,Georgia,serif;font-size:27px;font-weight:900;color:#fde047;line-height:1.45">看似天天爆单忙到飞起，其实利润早被售后和人工啃得一干二净。”</div>' +
+              '<div id="fvspk" style="margin-top:17px;display:flex;justify-content:flex-end;font-size:13.5px;font-weight:800;color:#d6cfc7">—— 林先生 · 实操三年卖家自述</div>' +
+            '</div>' +
+            '<div id="fvsub" style="position:absolute;left:90px;right:90px;bottom:42px;text-align:center">' +
+              '<span style="display:inline-block;padding:7px 18px;border-radius:5px;background:rgba(0,0,0,0.72);font-size:15.5px;font-weight:800;color:#facc15;letter-spacing:0.03em">—— 真正让他决定砍掉低价杂货、切入高复购垂直品类的那个夜晚</span></div>';
+
+          flareEl = document.getElementById('fvfl');
+          tagEl = document.getElementById('fvtag');
+          q1El = document.getElementById('fvq1');
+          q2El = document.getElementById('fvq2');
+          spkEl = document.getElementById('fvspk');
+          subEl = document.getElementById('fvsub');
+        },
+        render: function (t) {
+          flareEl.style.left = E.lerp(-100, 900, t / 4.4) + 'px';
+
+          var tp = E.spring(t, 0.13, 155, 18);
+          tagEl.style.opacity = tp;
+
+          var q1 = E.tw(t, 0.53, 1.0, E.outCubic);
+          q1El.style.opacity = q1; q1El.style.transform = 'translateY(' + ((1 - q1) * 9) + 'px)';
+
+          var q2 = E.tw(t, 1.4, 1.06, E.outCubic);
+          q2El.style.opacity = q2; q2El.style.transform = 'translateY(' + ((1 - q2) * 10) + 'px)';
+
+          var sp = E.spring(t, 2.46, 160, 18);
+          spkEl.style.opacity = sp;
+          subEl.style.opacity = sp;
+          subEl.style.transform = 'translateY(' + ((1 - sp) * 8) + 'px)';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

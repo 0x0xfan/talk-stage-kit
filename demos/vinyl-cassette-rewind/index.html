@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>复古磁带转盘倒带溯源 · vinyl-cassette-rewind</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse at 50% 42%, #292130 0%, #110e14 100%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+    }
+    .vc-shell {
+      width: 560px; height: 270px; background: linear-gradient(160deg,#27272a,#18181b);
+      border-radius: 17px; border: 2.5px solid #52525b; box-shadow: 0 17px 40px rgba(0,0,0,0.65);
+      padding: 22px 33px; box-sizing: border-box; position: relative;
+    }
+    .vc-sticker {
+      width: 100%; height: 170px; background: #faf5e8; border-radius: 10px;
+      border: 1.5px solid #e2d9c4; overflow: hidden; display: flex; flex-direction: column;
+    }
+    .vc-spool {
+      width: 74px; height: 74px; border-radius: 50%; background: #1e293b; border: 5px solid #e2e8f0;
+      position: relative; box-shadow: inset 0 3px 7px rgba(0,0,0,0.6);
+    }
+    .vc-tooth {
+      position: absolute; left: 50%; top: 50%; width: 9px; height: 15px; margin-left: -4.5px; margin-top: -32px;
+      background: #f8fafc; border-radius: 2px; transform-origin: 4.5px 32px;
+    }
+    .vc-hub {
+      position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin-left: -11px; margin-top: -11px;
+      border-radius: 50%; background: #0f172a; border: 2px solid #94a3b8;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var topEl, badgeEl, cntEl, casEl, spL, spR, tapeL, tapeR, verEl;
+
+      function spoolHtml(id) {
+        var teeth = [0,60,120,180,240,300].map(function (d) {
+          return '<div class="vc-tooth" style="transform:rotate(' + d + 'deg)"></div>';
+        }).join('');
+        return '<div class="vc-spool" id="' + id + '">' + teeth + '<div class="vc-hub"></div></div>';
+      }
+
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { t: 0.55, name: 'whoosh', vol: 0.7 },
+          { t: 2.6, name: 'click', vol: 0.85 },
+          { t: 2.8, name: 'ding', vol: 0.85 }
+        ],
+        setup: function (stage) {
+          var holes = [0,1,2,3].map(function () {
+            return '<div style="width:11px;height:11px;border-radius:50%;background:#27272a;border:1.5px solid #52525b"></div>';
+          }).join('');
+          stage.innerHTML =
+            '<div id="vctop" style="display:flex;align-items:center;gap:18px">' +
+              '<div id="vcst" style="padding:6px 13px;border-radius:6px;background:rgba(239,68,68,0.2);border:1px solid #ef4444;color:#fca5a5;font-family:JetBrains Mono,Consolas,monospace;font-size:14px;font-weight:900;letter-spacing:0.06em">◀◀ 正在倒带溯源 REW</div>' +
+              '<div id="vccnt" style="padding:6px 15px;border-radius:6px;background:#09090b;border:1.5px solid #3f3f46;color:#facc15;font-family:JetBrains Mono,Consolas,monospace;font-size:20px;font-weight:900;letter-spacing:0.18em">0486</div>' +
+            '</div>' +
+            '<div class="vc-shell" id="vcc">' +
+              '<div class="vc-sticker">' +
+                '<div style="height:46px;background:linear-gradient(90deg,#ea580c,#dc2626);display:flex;align-items:center;justify-content:space-between;padding:0 20px">' +
+                  '<span style="font-size:17px;font-weight:900;color:#fff">A 面归档 · 回到第一天看真相</span>' +
+                  '<span style="font-family:JetBrains Mono,Consolas,monospace;font-size:12px;font-weight:900;color:#fef3c7">SIDE A · 90 MIN</span>' +
+                '</div>' +
+                '<div style="flex:1;display:flex;align-items:center;justify-content:space-around;padding:0 45px;background:#f3ece0">' +
+                  spoolHtml('vcsl') +
+                  '<div style="width:150px;height:41px;background:#18181b;border-radius:7px;border:2px solid #d4d4d8;display:flex;align-items:center;justify-content:space-between;padding:0 11px;box-sizing:border-box">' +
+                    '<div id="vctl" style="width:17px;height:27px;background:#3f3f46;border-radius:4px"></div>' +
+                    '<div id="vctr" style="width:70px;height:27px;background:#3f3f46;border-radius:4px"></div>' +
+                  '</div>' +
+                  spoolHtml('vcsr') +
+                '</div>' +
+              '</div>' +
+              '<div style="position:absolute;bottom:0;left:50%;margin-left:-155px;width:310px;height:34px;background:#09090b;border-radius:10px 10px 0 0;border-top:2px solid #3f3f46;display:flex;align-items:center;justify-content:space-around;padding:0 30px;box-sizing:border-box">' + holes + '</div>' +
+            '</div>' +
+            '<div id="vcv" style="padding:11px 23px;border-radius:9px;background:rgba(254,243,199,0.12);border:1px solid #f59e0b;display:flex;align-items:center;gap:12px">' +
+              '<span style="padding:3px 9px;border-radius:4px;background:#f59e0b;color:#111827;font-size:11px;font-weight:900">回溯终点 · 关键拐点</span>' +
+              '<span style="font-size:17px;font-weight:900;color:#fefce8">真正拉爆后期利润的动作，早在第 14 天就埋下了伏笔</span>' +
+            '</div>';
+
+          topEl = document.getElementById('vctop');
+          badgeEl = document.getElementById('vcst');
+          cntEl = document.getElementById('vccnt');
+          casEl = document.getElementById('vcc');
+          spL = document.getElementById('vcsl');
+          spR = document.getElementById('vcsr');
+          tapeL = document.getElementById('vctl');
+          tapeR = document.getElementById('vctr');
+          verEl = document.getElementById('vcv');
+        },
+        render: function (t) {
+          var cp = E.spring(t, 0.13, 155, 18);
+          topEl.style.opacity = cp;
+          casEl.style.opacity = cp;
+          casEl.style.transform = 'scale(' + (0.9 + cp * 0.1) + ')';
+
+          var rp = E.tw(t, 0.53, 2.06, E.inOutCubic);
+          var deg = -rp * 1140;
+          spL.style.transform = 'rotate(' + deg + 'deg)';
+          spR.style.transform = 'rotate(' + deg + 'deg)';
+          tapeL.style.width = E.lerp(17, 70, rp) + 'px';
+          tapeR.style.width = E.lerp(70, 17, rp) + 'px';
+
+          var val = Math.round(486 * (1 - rp));
+          cntEl.textContent = ('0000' + val).slice(-4);
+          var rew = t >= 0.53 && t <= 2.6;
+          badgeEl.textContent = rew ? '◀◀ 正在倒带溯源 REW' : '■ 已回到初始节点 STOP';
+          badgeEl.style.background = rew ? 'rgba(239,68,68,0.2)' : 'rgba(34,197,94,0.18)';
+          badgeEl.style.borderColor = rew ? '#ef4444' : '#22c55e';
+          badgeEl.style.color = rew ? '#fca5a5' : '#86efac';
+
+          var vp = E.spring(t, 2.73, 170, 16);
+          verEl.style.opacity = vp;
+          verEl.style.transform = 'translateY(' + ((1 - vp) * 12) + 'px)';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

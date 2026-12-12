@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>画面急停定格红笔急批 · freeze-frame-redpen</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse at 50% 45%, #1e3a5f 0%, #0b1424 100%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .ff-sheet {
+      position: absolute; left: 50%; top: 77px; width: 630px; padding: 27px 33px; border-radius: 14px;
+      background: #fff; box-shadow: 0 18px 43px rgba(0,0,0,0.55); box-sizing: border-box;
+    }
+    .ff-row { padding: 12px 15px; border-radius: 8px; margin-bottom: 11px; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var stageEl, sheetEl, ovalEl, arrEl, arrHead, pauseEl, noteEl;
+
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { t: 0.25, name: 'pop', vol: 0.65 },
+          { t: 1.46, name: 'stamp', vol: 0.95 },
+          { t: 2.0, name: 'swipe', vol: 0.8 },
+          { t: 2.75, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          stageEl = stage;
+          stage.innerHTML =
+            '<div class="ff-sheet" id="ffsh">' +
+              '<div style="display:inline-block;padding:4px 11px;border-radius:999px;background:#dbeafe;color:#1d4ed8;font-size:11px;font-weight:900;margin-bottom:9px">表面高回报宣传单</div>' +
+              '<div style="font-size:24px;font-weight:900;color:#0f172a;margin-bottom:17px">零经验轻资产 · 承诺月入过万方案</div>' +
+              '<div class="ff-row" style="background:#f0fdf4;border:1px solid #bbf7d0;font-size:15.5px;font-weight:800;color:#166534">✔ 宣称：不用自己找客户，总部包分配流量</div>' +
+              '<div class="ff-row" style="background:#f0fdf4;border:1px solid #bbf7d0;font-size:15.5px;font-weight:800;color:#166534">✔ 宣称：三天快速上手，当天就能回本盈利</div>' +
+              '<div class="ff-row" style="background:#f8fafc;border:1px solid #e2e8f0;font-size:13.5px;font-weight:800;color:#475569;margin-bottom:0">• 附注：需先缴纳 ¥9,800 履约保证金锁定区域权</div>' +
+            '</div>' +
+            '<svg width="960" height="540" viewBox="0 0 1920 1080" style="position:absolute;inset:0;pointer-events:none;z-index:6">' +
+              '<path id="ffov" d="M 388 682 C 388 584, 1528 580, 1532 682 C 1536 780, 392 784, 388 688" fill="none" stroke="#ef4444" stroke-width="10" stroke-linecap="round"/>' +
+              '<path id="ffar" d="M 960 756 Q 928 796 960 832" fill="none" stroke="#ef4444" stroke-width="9" stroke-linecap="round"/>' +
+              '<polygon id="ffah" points="942,820 962,848 982,820" fill="#ef4444"/>' +
+            '</svg>' +
+            '<div id="ffps" style="position:absolute;right:80px;top:42px;padding:8px 18px;border-radius:7px;background:#dc2626;color:#fff;font-size:16px;font-weight:900;letter-spacing:0.06em;box-shadow:0 9px 21px rgba(220,38,38,0.45);z-index:8">⏸ 等等！停在这里看清猫腻</div>' +
+            '<div id="ffnt" style="position:absolute;left:110px;right:110px;bottom:42px;padding:13px 22px;border-radius:10px;background:#dc2626;border:2px solid #fef08a;color:#fff;text-align:center;font-size:19px;font-weight:900;box-shadow:0 12px 30px rgba(220,38,38,0.5);z-index:8">⚠ 真相：根本不指望你卖货，赚的就是你的押金！</div>';
+
+          sheetEl = document.getElementById('ffsh');
+          ovalEl = document.getElementById('ffov');
+          arrEl = document.getElementById('ffar');
+          arrHead = document.getElementById('ffah');
+          pauseEl = document.getElementById('ffps');
+          noteEl = document.getElementById('ffnt');
+        },
+        render: function (t) {
+          var cin = E.spring(t, 0.13, 160, 18);
+          var frozen = t >= 1.46;
+          var fp = E.tw(t, 1.46, 0.4, E.outCubic);
+
+          stageEl.style.background = frozen
+            ? 'radial-gradient(ellipse at 50% 45%, #1e2028 0%, #09090b 100%)'
+            : 'radial-gradient(ellipse at 50% 45%, #1e3a5f 0%, #0b1424 100%)';
+
+          sheetEl.style.opacity = cin;
+          sheetEl.style.transform = 'translateX(-50%) scale(' + ((0.92 + cin*0.08)*(1 - fp*0.03)).toFixed(3) + ') rotate(' + (fp*-0.8).toFixed(2) + 'deg)';
+          sheetEl.style.filter = 'grayscale(' + (fp * 85).toFixed(1) + '%) brightness(' + (1 - fp * 0.06).toFixed(3) + ')';
+
+          pauseEl.style.opacity = fp;
+          pauseEl.style.transform = 'rotate(3deg) scale(' + (0.84 + fp * 0.16) + ')';
+
+          var pp = E.tw(t, 1.93, 1.13, E.outCubic);
+          ovalEl.style.strokeDasharray = 2600; ovalEl.style.strokeDashoffset = (1 - pp) * 2600;
+          arrEl.style.strokeDasharray = 260; arrEl.style.strokeDashoffset = (1 - pp) * 260;
+          arrHead.setAttribute('opacity', pp > 0.75 ? '1' : '0');
+
+          var np = E.spring(t, 2.73, 180, 15);
+          noteEl.style.opacity = np;
+          noteEl.style.transform = 'translateY(' + ((1 - np) * 12) + 'px)';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
