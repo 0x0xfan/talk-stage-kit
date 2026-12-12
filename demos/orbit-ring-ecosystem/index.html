@@ -42,10 +42,11 @@
         duration: 4.2,
         fps: 30,
         cues: [
-          { t: 0.25, name: 'pop', vol: 0.75 },
-          { t: 0.65, name: 'pop', vol: 0.65 },
-          { t: 1.0, name: 'pop', vol: 0.65 },
-          { t: 1.35, name: 'ding', vol: 0.85 }
+          { t: 0.267, name: 'radar_ping', vol: 0.5 },
+          { t: 0.6, name: 'toast_notify', vol: 0.4, rate: 0.95 },
+          { t: 0.867, name: 'toast_notify', vol: 0.4 },
+          { t: 1.133, name: 'toast_notify', vol: 0.4, rate: 1.05 },
+          { t: 1.4, name: 'toast_notify', vol: 0.4, rate: 1.1 }
         ],
         setup: function (stage) {
           var spSvg = '', satHtml = '';

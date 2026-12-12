@@ -108,10 +108,10 @@
         duration: 5.0,
         fps: 30,
         cues: [
-          { at: 1.2, sfx: 'swipe', vol: 0.8 },
-          { at: 2.3, sfx: 'click', vol: 0.9 },
-          { at: 2.75, sfx: 'whoosh', vol: 0.9 },
-          { at: 3.1, sfx: 'ding', vol: 0.9 }
+          { t: 1.2, name: 'pen_scribble', vol: 0.58 },
+          { t: 1.533, name: 'pen_scribble', vol: 0.6, rate: 1.06 },
+          { t: 2.3, name: 'paper_tear', vol: 0.76 },
+          { t: 3.067, name: 'check_ok', vol: 0.66 }
         ],
         setup: function (stage) {
           var pHtml = '';

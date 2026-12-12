@@ -10,6 +10,7 @@ name: branch-decision-tree
 代码: template/cards/branch-decision-tree.tsx
 demo: demos/branch-decision-tree/index.html
 一句话: 同一起点沿贝塞尔分支向右推演出两条结局路径，劣质分支红叉灰化退场，高回报分支金绿亮起收口
+音效: 飞线/数据脉冲汇聚 + 马克笔/荧光涂抹运笔 + 校验打勾完成音
 ---
 
 ## 意图与适用场景
@@ -35,6 +36,21 @@ demo: demos/branch-decision-tree/index.html
 | `rootTitle` | `string` | `'拿到首批精准流量'` | 左侧根节点 |
 | `winBranch` | `{ mid: string; end: string; badge: string }` | `建私有沉淀池 → 自动化复购` | 胜出分支文案 |
 | `loseBranch` | `{ mid: string; end: string }` | `单次低价甩卖 → 流量耗尽` | 淘汰分支文案 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.66` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.66`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：分支生长配数据脉冲，劣质分支灰化红叉与高回报收口区分明显。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `18f` | `0.60s` | 飞线/数据脉冲汇聚 | `data_flow` | `0.46` | 起点沿贝塞尔分支向右推演 |
+| `48f` | `1.60s` | 飞线/数据脉冲汇聚 | `data_flow` | `0.48` (rate `1.08`) | 二阶分叉路径延展 |
+| `74f` | `2.47s` | 马克笔/荧光涂抹运笔 | `pen_scribble` | `0.5` | 劣质分支红叉淘汰灰化 |
+| `84f` | `2.80s` | 校验打勾完成音 | `check_ok` | `0.66` | 高回报分支金绿亮起收口 |
 
 ## 已知坑与避雷
 

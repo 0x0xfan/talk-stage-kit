@@ -11,6 +11,7 @@ name: film-rewind-hook
 代码: template/cards/film-rewind-hook.tsx
 demo: demos/film-rewind-hook/index.html
 一句话: 上下 35mm 胶片齿孔疾速倒转伴随着红字 << REW 与时间码狂退归零，闪白急停炸出全片悬念钩子大标题
+音效: 磁带/胶片倒带声 + 液压/重磅大字砸落
 ---
 
 ## 意图与适用场景
@@ -33,6 +34,19 @@ demo: demos/film-rewind-hook/index.html
 | :--- | :--- | :--- | :--- |
 | `hookTitle` | `string` | `'半年净赚 35 万，竟始于最初那次彻底推翻重来'` | 急停后弹出的钩子大标 |
 | `hookSub` | `string` | `'一切转折，要从 180 天前的那笔亏钱订单说起'` | 下方电影字幕副标 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.8` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.8`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：35mm 胶片齿孔倒转配高速倒带电机声，闪白归零瞬间重锤炸出悬念钩子！
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `6f` | `0.20s` | 磁带/胶片倒带声 | `tape_rewind` | `0.74` | 35mm 胶片齿孔疾速倒带时间码归零 |
+| `56f` | `1.87s` | 液压/重磅大字砸落 | `heavy_press` | `0.84` | 闪白急停炸出全片悬念钩子大标题 |
 
 ## 已知坑与避雷
 

@@ -10,6 +10,7 @@ name: code-diff-inspector
 代码: template/cards/code-diff-inspector.tsx
 demo: demos/code-diff-inspector/index.html
 一句话: 经典 Git Diff 双栏对比框，左侧红标旧版死板参数被激光扫线划出，右侧绿标新自动化规则逐行高亮亮起
+音效: X光/激光透视扫描 + 机械键盘敲击 + 校验打勾完成音
 ---
 
 ## 意图与适用场景
@@ -34,6 +35,22 @@ demo: demos/code-diff-inspector/index.html
 | `leftFile` | `string` | `'old-rule.json（易封控旧配置）'` | 左栏文件名 |
 | `rightFile` | `string` | `'pro-pipeline.json（稳态新配置）'` | 右栏文件名 |
 | `lines` | `DiffLine[]` | 6 行双栏对照行 | 含 `oldText`、`newText`、`changed` |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.64` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.64`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：激光扫过 Git Diff 双栏对比，绿标新配置逐行点亮配轻键声。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `20f` | `0.67s` | X光/激光透视扫描 | `scan_laser` | `0.48` | Diff 对比激光扫线划出旧参数 |
+| `34f` | `1.13s` | 机械键盘敲击 | `key_mech` | `0.34` (rate `0.96`) | 绿标自动化规则第 1 行高亮 |
+| `44f` | `1.47s` | 机械键盘敲击 | `key_mech` | `0.34` (rate `1.02`) | 绿标自动化规则第 2 行高亮 |
+| `54f` | `1.80s` | 机械键盘敲击 | `key_mech` | `0.34` (rate `1.08`) | 绿标自动化规则第 3 行高亮 |
+| `66f` | `2.20s` | 校验打勾完成音 | `check_ok` | `0.62` | 优化收益胶囊弹出定格 |
 
 ## 已知坑与避雷
 

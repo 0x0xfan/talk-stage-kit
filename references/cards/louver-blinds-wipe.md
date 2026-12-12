@@ -10,6 +10,7 @@ name: louver-blinds-wipe
 代码: template/cards/louver-blinds-wipe.tsx
 demo: demos/louver-blinds-wipe/index.html
 一句话: 八条等宽竖向百叶条带从左至右波浪翻转 180°，将旧的表面认知页秩序切入高亮新解法大舞台
+音效: 热敏出纸步进 + 校验打勾完成音
 ---
 
 ## 意图与适用场景
@@ -34,6 +35,22 @@ demo: demos/louver-blinds-wipe/index.html
 | `beforeMetric` | `string` | `'月出单 < 12'` | 翻面前核心数值 |
 | `afterTitle` | `string` | `'真相玩法：抢占搜索刚需词'` | 翻面后标题 |
 | `afterMetric` | `string` | `'日稳出 60+ 单'` | 翻面后核心数值 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.68` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.68`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：八条百叶条带波浪翻转切景，以连续机械翻页质感衔接新舞台。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `24f` | `0.80s` | 热敏出纸步进 | `receipt_feed` | `0.42` (rate `0.94`) | 百叶窗条带波浪翻转波次 #1 |
+| `30f` | `1.00s` | 热敏出纸步进 | `receipt_feed` | `0.42` (rate `0.99`) | 百叶窗条带波浪翻转波次 #2 |
+| `36f` | `1.20s` | 热敏出纸步进 | `receipt_feed` | `0.42` (rate `1.04`) | 百叶窗条带波浪翻转波次 #3 |
+| `42f` | `1.40s` | 热敏出纸步进 | `receipt_feed` | `0.42` (rate `1.09`) | 百叶窗条带波浪翻转波次 #4 |
+| `72f` | `2.40s` | 校验打勾完成音 | `check_ok` | `0.62` | 新解法大舞台完全翻转到位 |
 
 ## 已知坑与避雷
 

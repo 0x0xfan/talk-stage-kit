@@ -10,6 +10,7 @@ name: visual-collage-beat
 代码: template/cards/visual-collage-beat.tsx
 demo: demos/visual-collage-beat/index.html
 一句话: 取消小字堆砌的纯正中大主角串讲舞台，每拍仅高亮一个高识别 SVG 图标主角与粗体口播关键词
+音效: 液压/重磅大字砸落 + 幕门滑开/甩镜气浪 + 实体印章重砸落印
 ---
 
 ## 意图与适用场景
@@ -38,6 +39,20 @@ demo: demos/visual-collage-beat/index.html
 | `beats` | `CollageBeatItem[]` | 3 拍默认列表 | 每拍含 `iconKind`、`spokenKeyword`、`subKeyword`、`tone`、`atFrame` |
 | `showBeatDots` | `boolean` | `true` | 顶部是否显示轻量化节拍指示点（`01 / 02 / 03`） |
 | `cardSize` | `number` | `176` | 中央白色圆角大图标底座边长（px） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.72` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.72`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：大主角节拍串讲：每拍主角硬切换配干脆切换与定音，紧扣口播点名。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `4f` | `0.13s` | 液压/重磅大字砸落 | `heavy_press` | `0.66` | 第 1 拍大主角图标登场 |
+| `48f` | `1.60s` | 幕门滑开/甩镜气浪 | `curtain_whoosh` | `0.62` | 切换至第 2 拍主角图标 |
+| `96f` | `3.20s` | 实体印章重砸落印 | `stamp_thud` | `0.76` | 终拍压轴主角图标硬核砸出 |
 
 ## 已知坑与避雷
 

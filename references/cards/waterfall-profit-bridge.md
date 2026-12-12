@@ -10,6 +10,7 @@ name: waterfall-profit-bridge
 代码: template/cards/waterfall-profit-bridge.tsx
 demo: demos/waterfall-profit-bridge/index.html
 一句话: 总售价柱率先立起，随后各项成本像瀑布一样悬空往下逐级扣除，最后一柱落地封顶亮出真实净利润
+音效: 液压/重磅大字砸落 + 数字跳动计数 + 到账/金币结算鸣响
 ---
 
 ## 意图与适用场景
@@ -33,6 +34,22 @@ demo: demos/waterfall-profit-bridge/index.html
 | `title` | `string` | `'一单 298 元，实际落袋剩多少？'` | 顶部标题 |
 | `steps` | `WaterfallStep[]` | 5 段桥接柱 | 支持 `total` / `minus` / `plus` / `net` 四种柱型 |
 | `netMarginBadge` | `string` | `'净利率 49.0%'` | 末柱高光角标 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.66` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.66`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：总售价立柱拔起后，每级悬空扣费轻敲一下，末柱落地封顶净利。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `16f` | `0.53s` | 液压/重磅大字砸落 | `heavy_press` | `0.56` | 总售价立柱基准立起 |
+| `30f` | `1.00s` | 数字跳动计数 | `num_tick` | `0.44` (rate `1.06`) | 第 1 项成本瀑布扣除 |
+| `44f` | `1.47s` | 数字跳动计数 | `num_tick` | `0.44` (rate `0.98`) | 第 2 项成本瀑布扣除 |
+| `58f` | `1.93s` | 数字跳动计数 | `num_tick` | `0.44` (rate `0.92`) | 第 3 项成本瀑布扣除 |
+| `82f` | `2.73s` | 到账/金币结算鸣响 | `coin_cash` | `0.68` | 末柱落地封顶亮出真实净利润 |
 
 ## 已知坑与避雷
 

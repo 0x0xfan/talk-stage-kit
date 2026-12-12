@@ -10,6 +10,7 @@ name: domino-chain-reaction
 代码: template/cards/domino-chain-reaction.tsx
 demo: demos/domino-chain-reaction/index.html
 一句话: 4 块高度递增的立牌像多米诺骨牌一样依次受撞倾倒推开下一级，末端大牌落定砸出放大倍数结论
+音效: 齿轮棘轮/钢珠机械卡扣 + 液压/重磅大字砸落 + 到账/金币结算鸣响
 ---
 
 ## 意图与适用场景
@@ -34,6 +35,22 @@ demo: demos/domino-chain-reaction/index.html
 | `blocks` | `DominoBlock[]` | 4 个递增节点 | 每块含 `tag`、`label` |
 | `multiplier` | `string` | `'10×'` | 末端引爆的倍数大字 |
 | `verdict` | `string` | `'前期跑通 1 个标准动作，后面每一步都在自动借力'` | 底部总结 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.78` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.78`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：多米诺骨牌逐块撞击倾倒用紧凑机械卡扣声递增，末端砸出杠杆倍数。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `16f` | `0.53s` | 齿轮棘轮/钢珠机械卡扣 | `gear_ratchet` | `0.56` (rate `0.94`) | 第 1 块立牌受撞倾倒 |
+| `30f` | `1.00s` | 齿轮棘轮/钢珠机械卡扣 | `gear_ratchet` | `0.62` | 第 2 块立牌受撞倾倒 |
+| `44f` | `1.47s` | 齿轮棘轮/钢珠机械卡扣 | `gear_ratchet` | `0.68` (rate `1.06`) | 第 3 块立牌受撞倾倒 |
+| `58f` | `1.93s` | 液压/重磅大字砸落 | `heavy_press` | `0.82` | 末端大牌重砸落定 |
+| `70f` | `2.33s` | 到账/金币结算鸣响 | `coin_cash` | `0.72` | 砸出指数级放大倍数结论 |
 
 ## 已知坑与避雷
 

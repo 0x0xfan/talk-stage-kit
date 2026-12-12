@@ -31,10 +31,11 @@ demo: demos/funnel-tiers/index.html
 
 **推荐 `画风` 枚举（6 种材质流派）**：`科技界面` / `数据图表` / `实体纸媒` / `人物群像` / `工业原理` / `电影叙事`（未显式声明时由 `build-gallery.mjs` 按语义自动归类）。
 
-正文固定包含四节：
+正文固定包含五节：
 - `## 意图与适用场景`
 - `## 动效结构与时间轴`
-- `## 核心参数`（Markdown 表格）
+- `## 核心参数`（Markdown 表格，含 `muted` / `sfxVolume` 控音参数）
+- `## 音效设计与混音建议`（注明情境音效触发帧、预设名、混音建议，或「克制留白」）
 - `## 已知坑与避雷`
 
 ---
@@ -44,9 +45,9 @@ demo: demos/funnel-tiers/index.html
 1. **单文件自包含**：只允许 `import` `"react"` 和 `"remotion"`，**严禁**跨文件 import 外部 helper、样式或图片 URL。演示用的手机/网页/图标统一用内联 SVG 或 CSS 构造，真实工程中通过 props / `CONFIG` 传入 `staticFile(...)`。
 2. **标准导出契约**：
    - `export const meta = { width: 960, height: 540, fps: 30, durationInFrames: <N> };`
-   - `export const CONFIG = { ... };`（置顶可配置文案、颜色、节奏参数）
+   - `export const CONFIG = { ..., muted: false, sfxVolume: <mix>, sfxOverrides: {} };`（置顶可配置文案、颜色、节奏与控音参数；支持通过 `props.muted` 一键静音、`props.sfxVolume` 调音、`props.sfxOverrides` 传入外部 `staticFile()`）
    - `export default function <ComponentName>(props?: ...) { ... }`
-3. **100% 确定性**：所有状态从 `useCurrentFrame()` 与 `useVideoConfig()` 推导；严禁 `Math.random()`、`Date.now()`、`new Date()`、CSS `transition` 或 `animation`。
+3. **100% 确定性**：所有状态从 `useCurrentFrame()` 与 `useVideoConfig()` 推导；严禁 `Math.random()`、`Date.now()`、`new Date()`、CSS `transition` 或 `animation`。内置情境音效引擎通过确定性 PCM WAV `data:audio/wav;base64,...` + `<Sequence layout="none"><Audio /></Sequence>` 实现帧级精准发声（克制留白卡 `sfxVolume: 0`）。
 4. **TypeScript 严格过检**：必须通过 `tsc -p tsconfig.json --noEmit`（`strict: true`）。
 
 ---
@@ -54,8 +55,8 @@ demo: demos/funnel-tiers/index.html
 ## 三、离线 HTML Demo 规范（`demos/<slug>/index.html`）
 
 1. **零外网依赖**：只允许引入 `../_lib/demo-shell.css`、`../_lib/demo-shell.js`、`../_lib/sfx.js`；**严禁**任何 `http://` 或 `https://` 外链（字体/CDN/图片）。
-2. **统一 960×540 舞台**：全部画面画在 `<div id="stage">`（宽 `960px`、高 `540px`）内，由 `demo-shell.js` 自动做响应式等比缩放；支持画廊 `?embed=1` 嵌入模式与 `?t=<sec>` / `?poster=1` 定格截图模式。
-3. **与 TSX 视觉同步**：配色、文字排版、核心动画曲线与关键时间点与对应的 `template/cards/<slug>.tsx` 保持一致，并配置合适的 `cues` 触发 `sfx.js` 微音效。
+2. **统一 960×540 舞台**：全部画面画在 `<div id="stage">`（宽 `960px`、高 `540px`）内，由 `demo-shell.js` 自动做响应式等比缩放；支持画廊 `?embed=1` 嵌入模式、`?sound=1&vol=...` 试听模式与 `?t=<sec>` / `?poster=1` 定格截图模式。
+3. **与 TSX 视觉/声学同步**：配色、文字排版、核心动画曲线与关键时间点与对应的 `template/cards/<slug>.tsx` 保持一致，并使用标准 `{ t, name, vol, rate }` `cues` 触发 `sfx.js` 29 种情境拟音（克制留白镜头置 `cues: []`）。
 
 ---
 

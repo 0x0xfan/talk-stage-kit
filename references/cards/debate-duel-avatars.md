@@ -11,6 +11,7 @@ name: debate-duel-avatars
 代码: template/cards/debate-duel-avatars.tsx
 demo: demos/debate-duel-avatars/index.html
 一句话: 左右两位几何人物头像带出对立对话气泡轮流交锋，红叉否决外行直觉，底部金边结论卡定音压阵
+音效: 气泡消息弹出 + 马克笔/荧光涂抹运笔 + 实体印章重砸落印
 ---
 
 ## 意图与适用场景
@@ -36,6 +37,21 @@ demo: demos/debate-duel-avatars/index.html
 | `leftRole` | `{ name, quote }` | 新手/直觉派观点 | 左侧发言 |
 | `rightRole` | `{ name, quote }` | 操盘/内行派反驳 | 右侧反击 |
 | `verdict` | `string` | `'客户买的从来不是低价，而是确定的省事体验'` | 底部总裁判词 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.68` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.68`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：正反双方对话气泡交锋，红叉否决外行直觉配笔划，底部金边结论砸定。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `16f` | `0.53s` | 气泡消息弹出 | `msg_bubble` | `0.56` (rate `0.94`) | 左侧匿名头像抛出外行直觉观点 |
+| `52f` | `1.73s` | 气泡消息弹出 | `msg_bubble` | `0.58` (rate `1.06`) | 右侧实战头像针锋相对反驳 |
+| `68f` | `2.27s` | 马克笔/荧光涂抹运笔 | `pen_scribble` | `0.56` | 红叉否决左侧直觉误区 |
+| `88f` | `2.93s` | 实体印章重砸落印 | `stamp_thud` | `0.74` | 底部金边结论卡定音压阵 |
 
 ## 已知坑与避雷
 

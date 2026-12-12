@@ -10,6 +10,7 @@ name: search-dropdown-demo
 代码: template/cards/search-dropdown-demo.tsx
 demo: demos/search-dropdown-demo/index.html
 一句话: 仿真搜索框逐字键入词根，弹性弹出联想词下拉列表，光标滑向目标蓝海词完成波纹点击锁定
+音效: 机械键盘敲击 + 清脆通知提示音 + 鼠标微动点选
 ---
 
 ## 意图与适用场景
@@ -35,6 +36,23 @@ demo: demos/search-dropdown-demo/index.html
 | `suggestions` | `SearchSuggestionItem[]` | 4 条联想词 | 每行含 `text`、`badge`、`metric` |
 | `targetIndex` | `number` | `2` | 最终光标点击选中的行索引 |
 | `accentColor` | `string` | `'#D9481E'` | 匹配关键词高亮与选中态主色 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.66` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.66`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：词根逐字键入配机械键盘敲击，弹出联想词下拉后光标点击波纹锁定。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `10f` | `0.33s` | 机械键盘敲击 | `key_mech` | `0.36` (rate `0.95`) | 搜索词根第 1 拍敲入 |
+| `14f` | `0.47s` | 机械键盘敲击 | `key_mech` | `0.36` (rate `1.01`) | 搜索词根第 2 拍敲入 |
+| `18f` | `0.60s` | 机械键盘敲击 | `key_mech` | `0.36` (rate `0.98`) | 搜索词根第 3 拍敲入 |
+| `22f` | `0.73s` | 机械键盘敲击 | `key_mech` | `0.36` (rate `1.06`) | 搜索词根第 4 拍敲入 |
+| `26f` | `0.87s` | 清脆通知提示音 | `toast_notify` | `0.48` | 弹性弹出联想词下拉列表 |
+| `68f` | `2.27s` | 鼠标微动点选 | `mouse_click` | `0.7` | 光标点击锁定目标蓝海词激起波纹 |
 
 ## 已知坑与避雷
 

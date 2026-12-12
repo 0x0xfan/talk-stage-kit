@@ -10,6 +10,7 @@ name: venn-merge-insight
 代码: template/cards/venn-merge-insight.tsx
 demo: demos/venn-merge-insight/index.html
 一句话: 左右两个能力/需求圆环相向推入重合，中心交集区域爆亮并弹出唯一破局标签，一眼讲清差异化定位
+音效: 飞线/数据脉冲汇聚 + 到账/金币结算鸣响
 ---
 
 ## 意图与适用场景
@@ -35,6 +36,19 @@ demo: demos/venn-merge-insight/index.html
 | `rightLabel` | `string` | `'零边际自动化'` | 右侧圆标题 |
 | `centerLabel` | `string` | `'无人值守高毛利'` | 交集中心核心结论 |
 | `bottomNote` | `string` | `'避开纯体力内卷，把工具变成 24 小时现金流'` | 底部总结短句 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.68` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.68`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：双圆合流重合时用脉冲合流声，中心交集爆亮出标签。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `24f` | `0.80s` | 飞线/数据脉冲汇聚 | `data_flow` | `0.52` | 左右双圆环相向推入重合 |
+| `46f` | `1.53s` | 到账/金币结算鸣响 | `coin_cash` | `0.68` | 中心交集爆亮弹出唯一破局定位 |
 
 ## 已知坑与避雷
 

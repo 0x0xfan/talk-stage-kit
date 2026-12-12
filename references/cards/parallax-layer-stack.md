@@ -10,6 +10,7 @@ name: parallax-layer-stack
 代码: template/cards/parallax-layer-stack.tsx
 demo: demos/parallax-layer-stack/index.html
 一句话: 背景坐标点阵、中景主数据看板与前景悬浮标签卡沿 Z 轴错位视差滑动，让平面数据立体呼吸
+音效: 克制留白（无主动音效）
 ---
 
 ## 意图与适用场景
@@ -37,6 +38,15 @@ demo: demos/parallax-layer-stack/index.html
 | `rotateXRange` | `[number, number]` | `[2.5, -1.8]` | 舞台整体俯仰微摆角（deg） |
 | `bg` | `string` | `'#EEF2F7'` | 浅色编辑部工作室底色 |
 | `accentBlue` | `string` | `'#2563EB'` | 坐标点阵与趋势曲线主色 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **策略定位**：**克制留白（零主动音效）**
+- **混音建议**：克制留白（零主动音效）：空间 Z 轴缓漂景深幕，靠空间视差维持视觉流动，保持听觉干净。
+- **Props 控制**：保留 `muted` 与 `sfxVolume`（默认 `0`）标准接口，保持接口全库一致。
 
 ## 已知坑与避雷
 

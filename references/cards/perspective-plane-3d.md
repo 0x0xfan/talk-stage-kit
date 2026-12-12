@@ -10,6 +10,7 @@ name: perspective-plane-3d
 代码: template/cards/perspective-plane-3d.tsx
 demo: demos/perspective-plane-3d/index.html
 一句话: 暗房氛围下带 3D 空间倾角悬浮的后台数据面板，配合聚光灯压暗周围区域与呼吸金边锁死关键指标
+音效: 雷达/地理定位声呐
 ---
 
 ## 意图与适用场景
@@ -37,6 +38,18 @@ demo: demos/perspective-plane-3d/index.html
 | `spotlight` | `{ x, y, w, h }` | `{ x: 472, y: 118, w: 382, h: 146 }` | 内部原图坐标系下的聚光高亮锁定区域 |
 | `dimStrength` | `number` | `0.44` | 聚光灯激活后非聚焦区域的暗化遮罩浓度 |
 | `accentColor` | `string` | `'#F59E0B'` | 呼吸金边高亮框与角标强调色 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.58` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.58`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：暗房 3D 倾角舞台克制配声，聚光灯锁死关键指标给极轻声呐定标。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `45f` | `1.50s` | 雷达/地理定位声呐 | `radar_ping` | `0.52` | 暗房聚光灯压暗周围锁定关键指标 |
 
 ## 已知坑与避雷
 

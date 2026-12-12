@@ -10,6 +10,7 @@ name: xray-scan-reveal
 代码: template/cards/xray-scan-reveal.tsx
 demo: demos/xray-scan-reveal/index.html
 一句话: 发光 X 光扫描束平滑扫过前台标价面板，光束所过之处实时显露出底层真实拿货底价与暗网网格
+音效: X光/激光透视扫描 + 到账/金币结算鸣响
 ---
 
 ## 意图与适用场景
@@ -35,6 +36,19 @@ demo: demos/xray-scan-reveal/index.html
 | `direction` | `'horizontal' \| 'vertical'` | `'horizontal'` | 水平左右扫或垂直上下扫 |
 | `theme` | `'darkroom' \| 'paper'` | `'darkroom'` | 暗房透视对比最鲜明 |
 | `accentColor` | `string` | `'#38BDF8'` | 扫描激光束与底价数字发光色 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.68` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.68`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：X 光扫描束穿透标价面板配科技感射线扫过声，底层底价显露给确认音。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `20f` | `0.67s` | X光/激光透视扫描 | `scan_laser` | `0.64` | X 光透视扫描束启动穿透表层报价 |
+| `98f` | `3.27s` | 到账/金币结算鸣响 | `coin_cash` | `0.64` | 底层真实拿货底价完全显露 |
 
 ## 已知坑与避雷
 

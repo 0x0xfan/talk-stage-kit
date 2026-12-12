@@ -50,10 +50,10 @@
         duration: 4.2,
         fps: 30,
         cues: [
-          { t: 0.6, name: 'pop', vol: 0.7 },
-          { t: 1.2, name: 'tick', vol: 0.6 },
-          { t: 1.67, name: 'click', vol: 0.9 },
-          { t: 2.0, name: 'ding', vol: 0.9 }
+          { t: 0.6, name: 'mouse_click', vol: 0.5, rate: 0.9 },
+          { t: 1.133, name: 'num_tick', vol: 0.28 },
+          { t: 1.733, name: 'mouse_click', vol: 0.66, rate: 1.06 },
+          { t: 2, name: 'check_ok', vol: 0.64 }
         ],
         setup: function (stage) {
           var rh = rows.map(function (r) {

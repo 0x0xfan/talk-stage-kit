@@ -97,7 +97,12 @@
       DemoShell.register({
         duration: 5.0,
         fps: 30,
-        cues: sched.map(function (m) { return { at: m.at, sfx: m.from === 'me' ? 'pop' : 'tick', vol: 0.8 }; }),
+        cues: [
+          { t: 0.6, name: 'msg_bubble', vol: 0.56, rate: 0.94 },
+          { t: 1.733, name: 'msg_bubble', vol: 0.58, rate: 1.06 },
+          { t: 2.867, name: 'msg_bubble', vol: 0.58, rate: 0.96 },
+          { t: 3.733, name: 'check_ok', vol: 0.62 }
+        ],
         setup: function (stage) {
           var bHtml = '';
           for (var i = 0; i < sched.length; i++) {

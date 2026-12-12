@@ -10,6 +10,7 @@ name: slab-impact-stack
 代码: template/cards/slab-impact-stack.tsx
 demo: demos/slab-impact-stack/index.html
 一句话: 三行超大粗体短句按口播重音错峰从天而降砸落堆叠，最后一行亮起全幅反色色带锁定最强金句判断
+音效: 液压/重磅大字砸落
 ---
 
 ## 意图与适用场景
@@ -33,6 +34,20 @@ demo: demos/slab-impact-stack/index.html
 | `lines` | `string[]` | `['别卷低价。', '别压库存。', '赚自动化差价。']` | 三行大字宣言 |
 | `caption` | `string` | `'选品大于努力 · 结构决定毛利'` | 底部精炼辅助注解 |
 | `accentColor` | `string` | `'#D9481E'` | 第三行反色块底色 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.84` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.84`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：三行超大粗体短句按重音从天砸落，每次砸落带厚重低频冲击！
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `6f` | `0.20s` | 液压/重磅大字砸落 | `heavy_press` | `0.8` (rate `0.95`) | 第 1 行重磅粗体大字砸落 |
+| `22f` | `0.73s` | 液压/重磅大字砸落 | `heavy_press` | `0.84` | 第 2 行重磅粗体大字砸落 |
+| `38f` | `1.27s` | 液压/重磅大字砸落 | `heavy_press` | `0.88` (rate `1.06`) | 第 3 行终极金句反色带重砸锁死 |
 
 ## 已知坑与避雷
 

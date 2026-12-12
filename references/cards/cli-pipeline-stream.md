@@ -10,6 +10,7 @@ name: cli-pipeline-stream
 代码: template/cards/cli-pipeline-stream.tsx
 demo: demos/cli-pipeline-stream/index.html
 一句话: 左栏暗黑 CLI 逐级跑满四道任务进度条，右栏同步实时吐出结构化 JSON 清洗结果与入库成功统计
+音效: 回车确认重键 + 机械键盘敲击 + 校验打勾完成音
 ---
 
 ## 意图与适用场景
@@ -33,6 +34,23 @@ demo: demos/cli-pipeline-stream/index.html
 | `title` | `string` | `'一条命令跑完 4 道自动化流水线'` | 顶部主标题 |
 | `command` | `string` | `'npx sync-pipeline --auto --export'` | 终端执行指令 |
 | `stages` | `CliStage[]` | 4 个流水线阶段 | 含 `label`、`ms`、`badge` |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.66` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.66`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：左栏 CLI 进度跑满配技术脉冲，右栏结构化 JSON 吐出配轻键音。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `14f` | `0.47s` | 回车确认重键 | `key_enter` | `0.5` | 启动 CLI 流水线任务 |
+| `28f` | `0.93s` | 机械键盘敲击 | `key_mech` | `0.36` (rate `0.96`) | JSON 清洗结果行 #1 吐出 |
+| `43f` | `1.43s` | 机械键盘敲击 | `key_mech` | `0.36` (rate `1.01`) | JSON 清洗结果行 #2 吐出 |
+| `58f` | `1.93s` | 机械键盘敲击 | `key_mech` | `0.36` (rate `1.05`) | JSON 清洗结果行 #3 吐出 |
+| `73f` | `2.43s` | 机械键盘敲击 | `key_mech` | `0.36` (rate `1.09`) | JSON 清洗结果行 #4 吐出 |
+| `82f` | `2.73s` | 校验打勾完成音 | `check_ok` | `0.64` | 全量入库完成汇总亮灯 |
 
 ## 已知坑与避雷
 

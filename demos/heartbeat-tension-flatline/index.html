@@ -32,9 +32,10 @@
         duration: 4.6,
         fps: 30,
         cues: [
-          { t: 0.4, name: 'tick', vol: 0.55 },
-          { t: 1.8, name: 'stamp', vol: 0.9 },
-          { t: 2.3, name: 'ding', vol: 0.9 }
+          { t: 0.4, name: 'radar_ping', vol: 0.48, rate: 1.08 },
+          { t: 0.8, name: 'radar_ping', vol: 0.46, rate: 1.02 },
+          { t: 1.467, name: 'alert_warn', vol: 0.72 },
+          { t: 2.067, name: 'coin_cash', vol: 0.7 }
         ],
         setup: function (stage) {
           stageEl = stage;

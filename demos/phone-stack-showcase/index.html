@@ -106,9 +106,9 @@
         duration: 5.0,
         fps: 30,
         cues: [
-          { at: 0.1, sfx: 'pop', vol: 0.7 },
-          { at: stepDur, sfx: 'swipe', vol: 0.8 },
-          { at: stepDur * 2, sfx: 'ding', vol: 0.9 }
+          { t: 0.2, name: 'toast_notify', vol: 0.48 },
+          { t: 1.667, name: 'curtain_whoosh', vol: 0.54 },
+          { t: 3.333, name: 'coin_cash', vol: 0.68 }
         ],
         setup: function (stage) {
           var html = '<div class="ps-title" id="ps-title">三端同屏对照，一眼看透中间价差</div><div class="ps-stage" id="ps-st"><div class="ps-deck">';

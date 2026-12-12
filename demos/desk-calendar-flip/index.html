@@ -50,11 +50,13 @@
         duration: 4.4,
         fps: 30,
         cues: [
-          { t: 0.5, name: 'tick', vol: 0.65 },
-          { t: 0.9, name: 'tick', vol: 0.65 },
-          { t: 1.4, name: 'tick', vol: 0.65 },
-          { t: 2.0, name: 'tick', vol: 0.7 },
-          { t: 2.6, name: 'stamp', vol: 0.9 }
+          { t: 0.6, name: 'paper_rustle', vol: 0.5, rate: 1.14 },
+          { t: 0.933, name: 'paper_rustle', vol: 0.5, rate: 1.1 },
+          { t: 1.267, name: 'paper_rustle', vol: 0.5, rate: 1.05 },
+          { t: 1.633, name: 'paper_rustle', vol: 0.5 },
+          { t: 2.033, name: 'paper_rustle', vol: 0.5, rate: 0.96 },
+          { t: 2.433, name: 'paper_rustle', vol: 0.5, rate: 0.92 },
+          { t: 2.733, name: 'pen_scribble', vol: 0.58 }
         ],
         setup: function (stage) {
           var rings = [0,1,2,3,4,5,6].map(function () { return '<div class="dc-ring"></div>'; }).join('');

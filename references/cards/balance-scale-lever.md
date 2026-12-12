@@ -10,6 +10,7 @@ name: balance-scale-lever
 代码: template/cards/balance-scale-lever.tsx
 demo: demos/balance-scale-lever/index.html
 一句话: 物理支点杠杆在静态微晃后受右侧复购总量驱动大幅下沉倾斜，并伴随底层拍板结论弹入
+音效: 齿轮棘轮/钢珠机械卡扣 + 曲线/仪表飙升滑音 + 实体印章重砸落印
 ---
 
 ## 意图与适用场景
@@ -43,6 +44,20 @@ demo: demos/balance-scale-lever/index.html
 | `verdictText` | `string` | `'总产出相差 137 倍'` | 底部高潮拍板结论 |
 | `tipFrame` | `number` | `30` | 开始压秤倾斜的局部帧号 |
 | `verdictFrame` | `number` | `81` | 底部结论弹出的局部帧号 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.72` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.72`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：天平剧烈倾斜配机械摩擦/重力倾斜感，底层拍板结论重砸。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `32f` | `1.07s` | 齿轮棘轮/钢珠机械卡扣 | `gear_ratchet` | `0.54` | 天平支点受复购总量驱动开始倾斜 |
+| `56f` | `1.87s` | 曲线/仪表飙升滑音 | `meter_rise` | `0.46` | 右侧杠杆大幅下沉拉出悬殊落差 |
+| `82f` | `2.73s` | 实体印章重砸落印 | `stamp_thud` | `0.78` | 底层拍板杠杆结论重砸定音 |
 
 ## 已知坑与避雷
 

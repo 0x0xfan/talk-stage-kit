@@ -10,6 +10,7 @@ name: minimal-equation
 代码: template/cards/minimal-equation.tsx
 demo: demos/minimal-equation/index.html
 一句话: 暖纸大留白中三项算式依口播重心逐项弹入、水平重心自动回中，配合荧光笔刷涂抹锁死净利差值
+音效: 数字跳动计数 + 马克笔/荧光涂抹运笔
 ---
 
 ## 意图与适用场景
@@ -46,6 +47,19 @@ demo: demos/minimal-equation/index.html
 | `result` | `EquationPart` | `{ value: '¥13.4', label: '单杯毛利', tone: 'red', underline: true }` | 可选等号结果项 |
 | `complianceNote` | `string` | `'* 演示口径：不含房租人工分摊'` | 底部低饱和口径提示 |
 | `stepFrames` | `[number, number, number]` | `[0, 27, 60]` | 左项、右项、结果项局部入场帧 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.48` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.48`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：暖纸算式保持极简编辑部气质：仅在关键算项与荧光笔刷处给轻柔微声，不打断推演阅读。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `28f` | `0.93s` | 数字跳动计数 | `num_tick` | `0.34` | 扣除项算式弹入 |
+| `64f` | `2.13s` | 马克笔/荧光涂抹运笔 | `pen_scribble` | `0.44` | 荧光笔刷涂抹锁死净利差值 |
 
 ## 已知坑与避雷
 

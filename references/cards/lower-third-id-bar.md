@@ -10,6 +10,7 @@ name: lower-third-id-bar
 代码: template/cards/lower-third-id-bar.tsx
 demo: demos/lower-third-id-bar/index.html
 一句话: 贴于实拍/录屏底幕左下方的极简双行铭牌条，竖向亮色标尺率先伸展，随后主副名牌平滑吐出并在尾声利落收合
+音效: 克制留白（无主动音效）
 ---
 
 ## 意图与适用场景
@@ -35,6 +36,15 @@ demo: demos/lower-third-id-bar/index.html
 | `primary` | `string` | `'自动化垂直工具月度营收复盘'` | 主标题 |
 | `secondary` | `string` | `'单店实操数据 · 真实流水核对'` | 副标题说明 |
 | `accentColor` | `string` | `'#D9481E'` | 左侧竖锚柱颜色 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **策略定位**：**克制留白（零主动音效）**
+- **混音建议**：克制留白（零主动音效）：贴合主画面底部的身份铭牌角标，严禁发声以免干扰主轨口播或实拍原声。
+- **Props 控制**：保留 `muted` 与 `sfxVolume`（默认 `0`）标准接口，保持接口全库一致。
 
 ## 已知坑与避雷
 

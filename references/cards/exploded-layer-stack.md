@@ -10,6 +10,7 @@ name: exploded-layer-stack
 代码: template/cards/exploded-layer-stack.tsx
 demo: demos/exploded-layer-stack/index.html
 一句话: 整套系统面板以 3D 轴测平躺，四层结构沿 Z 轴法线错峰炸开悬浮并引出层名注解，最后逆序压紧合体扫光
+音效: 幕门滑开/甩镜气浪 + 数字跳动计数 + 液压/重磅大字砸落
 ---
 
 ## 意图与适用场景
@@ -33,6 +34,23 @@ demo: demos/exploded-layer-stack/index.html
 | :--- | :--- | :--- | :--- |
 | `title` | `string` | `'拆开看，跑通闭环的真正四层架构'` | 顶部标题 |
 | `layers` | `{ name: string; role: string; color: string }[]` | 4 个结构层 | 由底层至顶层排列 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.74` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.74`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：3D 轴测四层沿法线炸开悬浮，最后逆序合体压紧扫光落印。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `16f` | `0.53s` | 幕门滑开/甩镜气浪 | `curtain_whoosh` | `0.62` | 四层结构沿 Z 轴法线错峰炸开 |
+| `24f` | `0.80s` | 数字跳动计数 | `num_tick` | `0.34` (rate `0.95`) | 第 1 层解剖注解引出 |
+| `32f` | `1.07s` | 数字跳动计数 | `num_tick` | `0.34` | 第 2 层解剖注解引出 |
+| `40f` | `1.33s` | 数字跳动计数 | `num_tick` | `0.34` (rate `1.05`) | 第 3 层解剖注解引出 |
+| `48f` | `1.60s` | 数字跳动计数 | `num_tick` | `0.34` (rate `1.1`) | 第 4 层解剖注解引出 |
+| `108f` | `3.60s` | 液压/重磅大字砸落 | `heavy_press` | `0.74` | 四层逆序压紧合体扫光锁死 |
 
 ## 已知坑与避雷
 

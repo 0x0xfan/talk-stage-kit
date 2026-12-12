@@ -10,6 +10,7 @@ name: chat-flow-dialogue
 代码: template/cards/chat-flow-dialogue.tsx
 demo: demos/chat-flow-dialogue/index.html
 一句话: 还原真实手机聊单界面，对方消息前自动播放“正在输入…”三点跳动气泡，双方一问一答弹性弹出
+音效: 气泡消息弹出 + 校验打勾完成音
 ---
 
 ## 意图与适用场景
@@ -35,6 +36,21 @@ demo: demos/chat-flow-dialogue/index.html
 | `platform` | `'wechat' \| 'c2c'` | `'wechat'` | 微信绿气泡或个人交易黄气泡风格 |
 | `headline` | `string` | `'成交前最后一问…'` | 可选左侧大字短结论 |
 | `theme` | `'paper' \| 'darkroom'` | `'paper'` | 浅底或深底聊单视口 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.64` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.64`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：还原真实手机聊天：对方来信略低音，我方回复略清亮，气泡一问一答清晰自然。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `18f` | `0.60s` | 气泡消息弹出 | `msg_bubble` | `0.56` (rate `0.94`) | 对方第 1 条气泡消息弹出 |
+| `52f` | `1.73s` | 气泡消息弹出 | `msg_bubble` | `0.58` (rate `1.06`) | 我方回复气泡弹出 |
+| `86f` | `2.87s` | 气泡消息弹出 | `msg_bubble` | `0.58` (rate `0.96`) | 对方追问气泡弹出 |
+| `112f` | `3.73s` | 校验打勾完成音 | `check_ok` | `0.62` | 最终成交确认气泡弹出 |
 
 ## 已知坑与避雷
 

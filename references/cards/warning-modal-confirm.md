@@ -10,6 +10,7 @@ name: warning-modal-confirm
 代码: template/cards/warning-modal-confirm.tsx
 demo: demos/warning-modal-confirm/index.html
 一句话: 红色高危操作确认弹窗弹出，光标先探向「继续执行」随后悬停急转，果断点击「立即拦截风险」切换安全状态
+音效: 高危警示双脉冲 + 鼠标微动点选 + 校验打勾完成音
 ---
 
 ## 意图与适用场景
@@ -34,6 +35,20 @@ demo: demos/warning-modal-confirm/index.html
 | `riskDesc` | `string` | `'继续执行将导致账号限流、通道冻结及保证金扣罚'` | 风险说明正文 |
 | `safeAction` | `string` | `'拦截风险 · 切官方合规通道'` | 左侧安全按钮文案 |
 | `dangerAction` | `string` | `'无视风险强行继续'` | 右侧高危按钮文案 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.74` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.74`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：高危弹窗弹出立刻拉响谨慎双脉冲，悬停急转果断点击拦截切回安全绿！
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `6f` | `0.20s` | 高危警示双脉冲 | `alert_warn` | `0.74` | 红色高危操作确认弹窗弹出告警 |
+| `56f` | `1.87s` | 鼠标微动点选 | `mouse_click` | `0.68` | 光标急转点击「立即拦截风险」 |
+| `64f` | `2.13s` | 校验打勾完成音 | `check_ok` | `0.66` | 系统瞬间切换回安全绿色状态 |
 
 ## 已知坑与避雷
 

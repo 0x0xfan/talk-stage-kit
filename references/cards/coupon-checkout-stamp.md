@@ -10,6 +10,7 @@ name: coupon-checkout-stamp
 代码: template/cards/coupon-checkout-stamp.tsx
 demo: demos/coupon-checkout-stamp/index.html
 一句话: 结算卡片内优惠券标签滑入吸附，原价划除同时应付金额跳降至底价，光标点击确认按钮变绿打勾定格
+音效: 纸页翻动/档案抽出 + 马克笔/荧光涂抹运笔 + 鼠标微动点选
 ---
 
 ## 意图与适用场景
@@ -35,6 +36,21 @@ demo: demos/coupon-checkout-stamp/index.html
 | `originalPrice` | `number` | `198` | 原价数字 |
 | `finalPrice` | `number` | `38` | 核销后实付底价 |
 | `couponLabel` | `string` | `'渠道专属立减 -¥160'` | 优惠券胶囊文案 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.7` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.7`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：优惠券吸附、原价划除、光标点击确认支付与到账提示层层递进。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `24f` | `0.80s` | 纸页翻动/档案抽出 | `paper_rustle` | `0.48` | 优惠券标签滑入吸附 |
+| `44f` | `1.47s` | 马克笔/荧光涂抹运笔 | `pen_scribble` | `0.5` | 原价划除跳降至底价 |
+| `72f` | `2.40s` | 鼠标微动点选 | `mouse_click` | `0.64` | 光标点击确认结算按钮 |
+| `76f` | `2.53s` | 到账/金币结算鸣响 | `coin_cash` | `0.72` | 按钮变绿打勾完成核销支付 |
 
 ## 已知坑与避雷
 

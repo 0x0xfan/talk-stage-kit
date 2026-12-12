@@ -10,6 +10,7 @@ name: live-status-pulse
 代码: template/cards/live-status-pulse.tsx
 demo: demos/live-status-pulse/index.html
 一句话: 仿服务健康监控面板的 24 格心跳竖条从左向右依次点亮，对比正常通道满绿稳态与野路子通道频发红灯告警
+音效: 数字跳动计数 + 高危警示双脉冲 + 校验打勾完成音
 ---
 
 ## 意图与适用场景
@@ -37,6 +38,20 @@ demo: demos/live-status-pulse/index.html
 | `goodRate` | `string` | `'99.98%'` | 上行可用率 |
 | `badTitle` | `string` | `'低价转手脆弱链路'` | 下行方案名 |
 | `badRate` | `string` | `'61.50%'` | 下行可用率 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.66` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.66`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：24 格心跳监控面板扫亮，野路子通道红灯告警与正常通道对比鲜明。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `16f` | `0.53s` | 数字跳动计数 | `num_tick` | `0.36` | 健康监控心跳竖条逐格巡检点亮 |
+| `38f` | `1.27s` | 高危警示双脉冲 | `alert_warn` | `0.64` | 野路子通道频发红灯告警 |
+| `66f` | `2.20s` | 校验打勾完成音 | `check_ok` | `0.6` | 正常通道满绿稳态结论落定 |
 
 ## 已知坑与避雷
 

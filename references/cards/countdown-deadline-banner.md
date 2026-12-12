@@ -10,6 +10,7 @@ name: countdown-deadline-banner
 代码: template/cards/countdown-deadline-banner.tsx
 demo: demos/countdown-deadline-banner/index.html
 一句话: 顶部黑黄斜纹窗口期警报横幅配合机械翻页倒计时推进，底部红利进度条收缩亮出「早入吃肉、晚了卷红海」对比结论
+音效: 高危警示双脉冲 + 热敏出纸步进 + 实体印章重砸落印
 ---
 
 ## 意图与适用场景
@@ -34,6 +35,22 @@ demo: demos/countdown-deadline-banner/index.html
 | `earlyMetric` | `string` | `'64%'` | 早期吃肉期毛利率 |
 | `lateMetric` | `string` | `'12%'` | 晚期卷红海毛利率 |
 | `bottomCallout` | `string` | `'趁现在同行还没反应过来，先把自动链路搭起来'` | 底部收口语 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.74` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.74`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：窗口期黑黄警报搭配机械翻页倒计时滴答，红利收缩对比结论压阵。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `8f` | `0.27s` | 高危警示双脉冲 | `alert_warn` | `0.66` | 窗口期黑黄警报横幅亮起 |
+| `22f` | `0.73s` | 热敏出纸步进 | `receipt_feed` | `0.42` (rate `0.95`) | 机械翻页倒计时跳字 #1 |
+| `36f` | `1.20s` | 热敏出纸步进 | `receipt_feed` | `0.42` | 机械翻页倒计时跳字 #2 |
+| `50f` | `1.67s` | 热敏出纸步进 | `receipt_feed` | `0.42` (rate `1.06`) | 机械翻页倒计时跳字 #3 |
+| `70f` | `2.33s` | 实体印章重砸落印 | `stamp_thud` | `0.72` | 红利窗口收缩对比结论定格 |
 
 ## 已知坑与避雷
 

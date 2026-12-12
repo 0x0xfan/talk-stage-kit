@@ -11,6 +11,7 @@ name: whiteboard-sketch-flow
 代码: template/cards/whiteboard-sketch-flow.tsx
 demo: demos/whiteboard-sketch-flow/index.html
 一句话: 铝框洁白写字板上用黑蓝红粗头马克笔逐笔手绘三大核心框图与弯曲连接箭头，最后红笔双划线点题
+音效: 马克笔/荧光涂抹运笔
 ---
 
 ## 意图与适用场景
@@ -35,6 +36,21 @@ demo: demos/whiteboard-sketch-flow/index.html
 | `title` | `string` | `'搞懂这三步，流量才不会白白漏光'` | 顶部板书标题 |
 | `nodes` | `SketchNode[]` | 3 枚手绘方框 | 含 `tag`、`title`、`sub` |
 | `bottomNote` | `string` | `'闭环咬合后，获客成本直接摊薄 65%'` | 红笔大括号结论 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.66` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.66`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：写字板粗头马克笔逐笔手绘三大框图与弯箭头，全部贴合笔触擦写声！
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `18f` | `0.60s` | 马克笔/荧光涂抹运笔 | `pen_scribble` | `0.54` (rate `0.96`) | 马克笔手绘第 1 个核心框图 |
+| `42f` | `1.40s` | 马克笔/荧光涂抹运笔 | `pen_scribble` | `0.54` (rate `1.02`) | 手绘连接箭头与第 2 框图 |
+| `64f` | `2.13s` | 马克笔/荧光涂抹运笔 | `pen_scribble` | `0.56` (rate `1.07`) | 手绘第 3 框图与弯箭头 |
+| `86f` | `2.87s` | 马克笔/荧光涂抹运笔 | `pen_scribble` | `0.58` | 红笔双划线点题收尾 |
 
 ## 已知坑与避雷
 

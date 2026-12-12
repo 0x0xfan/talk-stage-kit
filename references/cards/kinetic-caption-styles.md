@@ -10,6 +10,7 @@ name: kinetic-caption-styles
 代码: template/cards/kinetic-caption-styles.tsx
 demo: demos/kinetic-caption-styles/index.html
 一句话: 960×540 舞台分四格同屏演示四种无框高对比字幕风格，词级开口同步高亮关键词
+音效: 克制留白（无主动音效）
 ---
 
 ## 意图与适用场景
@@ -37,6 +38,15 @@ demo: demos/kinetic-caption-styles/index.html
 | `accent` | `string` | `'#FFB800' / '#38BDF8' / '#F59E0B' / '#FB7185'` | 关键词强调色 |
 | `bottom` | `number` | 横版 `88` / 竖版 `360` | 实际成片使用时距离画布底部的安全距离 |
 | `forbiddenPattern` | `RegExp` | 导流词屏蔽正则 | 命中引流违禁词时自动隐藏该句字幕渲染 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **策略定位**：**克制留白（零主动音效）**
+- **混音建议**：克制留白（零主动音效）：动态字幕样式演示舞台，字词随人声亮起，不额外叠放碎响造成听觉疲劳。
+- **Props 控制**：保留 `muted` 与 `sfxVolume`（默认 `0`）标准接口，保持接口全库一致。
 
 ## 已知坑与避雷
 

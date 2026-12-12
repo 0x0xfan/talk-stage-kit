@@ -11,6 +11,7 @@ name: vinyl-cassette-rewind
 代码: template/cards/vinyl-cassette-rewind.tsx
 demo: demos/vinyl-cassette-rewind/index.html
 一句话: 复古透明盒式磁带双齿卷轴逆向高速倒带，机械计数器回拨归零后弹出当年的关键抉择标牌
+音效: 磁带/胶片倒带声 + 滚轮急停卡锁 + 清脆通知提示音
 ---
 
 ## 意图与适用场景
@@ -35,6 +36,20 @@ demo: demos/vinyl-cassette-rewind/index.html
 | `tapeTitle` | `string` | `'2023 原始起盘录像带 · A 面'` | 磁带贴纸标题 |
 | `startCounter` | `number` | `482` | 倒带起始计数 |
 | `verdictTitle` | `string` | `'一切增长的起点，其实藏在最初那 30 条人工服务记录里'` | 倒带归零后弹出结论 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.72` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.72`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：复古磁带双齿卷轴逆向倒带配真实磁带倒带电机声，计数器归零机械卡锁弹出标牌。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `16f` | `0.53s` | 磁带/胶片倒带声 | `tape_rewind` | `0.7` | 复古磁带双齿卷轴高速逆向倒带 |
+| `78f` | `2.60s` | 滚轮急停卡锁 | `reel_stop` | `0.72` | 机械计数器归零卡锁停止 |
+| `84f` | `2.80s` | 清脆通知提示音 | `toast_notify` | `0.58` | 弹出当年关键抉择标牌 |
 
 ## 已知坑与避雷
 

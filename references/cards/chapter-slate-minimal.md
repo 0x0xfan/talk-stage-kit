@@ -10,6 +10,7 @@ name: chapter-slate-minimal
 代码: template/cards/chapter-slate-minimal.tsx
 demo: demos/chapter-slate-minimal/index.html
 一句话: 85% 极简呼吸留白底床配合超大章节号 02 与精炼主标题破土滑入，底部细线与荧光底条收束整幕节奏
+音效: 克制留白（无主动音效）
 ---
 
 ## 意图与适用场景
@@ -39,6 +40,15 @@ demo: demos/chapter-slate-minimal/index.html
 | `title` | `'成本结构拆解'` | `string` | 核心章节主标题（建议 `<= 8` 字，单行不折行） |
 | `subtitle` | `'看清显性报价背后的三项隐性损耗'` | `string` | 主标题下方 1 行精炼辅助说明 |
 | `progressLabel` | `'02 / 04'` | `string` | 底部细线右侧篇章进度标记 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **策略定位**：**克制留白（零主动音效）**
+- **混音建议**：克制留白（零主动音效）：85% 极简呼吸留白过桥页，让口播换气自然过渡，不抢章节开篇语调。
+- **Props 控制**：保留 `muted` 与 `sfxVolume`（默认 `0`）标准接口，保持接口全库一致。
 
 ## 已知坑与避雷
 

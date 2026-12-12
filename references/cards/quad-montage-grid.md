@@ -10,6 +10,7 @@ name: quad-montage-grid
 代码: template/cards/quad-montage-grid.tsx
 demo: demos/quad-montage-grid/index.html
 一句话: 2×2 明暗棋盘四宫格同步跑各自微动画（搜索/打勾/增长/弹出），重事件严格错开 4~6 帧制造高密度节奏感
+音效: 机械键盘敲击 + 数字跳动计数 + 鼠标微动点选
 ---
 
 ## 意图与适用场景
@@ -39,6 +40,21 @@ demo: demos/quad-montage-grid/index.html
 | `trMetric` / `trLabel` | `number` / `string` | `3214` / `'今日自动处理'` | 右上格计数 |
 | `blWords` | `string[]` | `['零囤货', '秒回调', '稳复购']` | 左下格三词冲击 |
 | `brAction` / `brDone` | `string` / `string` | `'自动派单'` / `'已闭环'` | 右下格交互态 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.7` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.7`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：2×2 四宫格错开 4~6 帧并发微事件，依次对齐各格动作质地。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `10f` | `0.33s` | 机械键盘敲击 | `key_mech` | `0.42` | 左上格微搜索启动 |
+| `22f` | `0.73s` | 数字跳动计数 | `num_tick` | `0.42` | 右上格数据条递增 |
+| `34f` | `1.13s` | 鼠标微动点选 | `mouse_click` | `0.5` | 左下格状态点击亮灯 |
+| `46f` | `1.53s` | 实体印章重砸落印 | `stamp_thud` | `0.72` | 右下格核心按钮弹压定音 |
 
 ## 已知坑与避雷
 

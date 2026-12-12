@@ -10,6 +10,7 @@ name: split-flap-board
 代码: template/cards/split-flap-board.tsx
 demo: demos/split-flap-board/index.html
 一句话: 模拟机场航站楼机械翻牌牌面，各字格带中缝铰链错峰上下翻折滚动，最终齐刷刷拍停亮出核心结论
+音效: 热敏出纸步进 + 滚轮急停卡锁
 ---
 
 ## 意图与适用场景
@@ -35,6 +36,24 @@ demo: demos/split-flap-board/index.html
 | `flipsPerCell` | `number` | `4` | 单格过渡翻动次数 |
 | `staggerFrames` | `number` | `4` | 相邻格子启动错峰帧数 |
 | `accentColor` | `string` | `'#FACC15'` | 数字落定后的亮黄高亮色 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.76` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.76`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：机场机械翻牌牌面高速翻折，多拍步进翻牌声后齐刷刷卡锁急停！
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `8f` | `0.27s` | 热敏出纸步进 | `receipt_feed` | `0.46` (rate `0.92`) | 机械翻牌牌面错峰翻折 #1 |
+| `14f` | `0.47s` | 热敏出纸步进 | `receipt_feed` | `0.46` (rate `0.97`) | 机械翻牌牌面错峰翻折 #2 |
+| `20f` | `0.67s` | 热敏出纸步进 | `receipt_feed` | `0.46` (rate `1.02`) | 机械翻牌牌面错峰翻折 #3 |
+| `26f` | `0.87s` | 热敏出纸步进 | `receipt_feed` | `0.46` (rate `1.06`) | 机械翻牌牌面错峰翻折 #4 |
+| `32f` | `1.07s` | 热敏出纸步进 | `receipt_feed` | `0.46` (rate `0.95`) | 机械翻牌牌面错峰翻折 #5 |
+| `38f` | `1.27s` | 热敏出纸步进 | `receipt_feed` | `0.46` (rate `1.04`) | 机械翻牌牌面错峰翻折 #6 |
+| `44f` | `1.47s` | 滚轮急停卡锁 | `reel_stop` | `0.78` | 所有字格齐刷刷拍停亮出结论 |
 
 ## 已知坑与避雷
 

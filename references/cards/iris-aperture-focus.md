@@ -10,6 +10,7 @@ name: iris-aperture-focus
 代码: template/cards/iris-aperture-focus.tsx
 demo: demos/iris-aperture-focus/index.html
 一句话: 相机八叶光圈叶片先收缩锁定中心亮眼，随后疾速绽放铺开明亮主舞台，干脆完成空间聚焦转场
+音效: 相机快门/光圈咔嚓 + 幕门滑开/甩镜气浪 + 清脆通知提示音
 ---
 
 ## 意图与适用场景
@@ -34,6 +35,20 @@ demo: demos/iris-aperture-focus/index.html
 | `headline` | `string` | `'把 80% 精力收拢到高复购单品'` | 绽放后主体大字 |
 | `metric` | `string` | `'ROI 4.6×'` | 右侧/下方焦点数据 |
 | `note` | `string` | `'少做泛流量杂活，聚焦高客单垂直刚需'` | 辅助说明 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.7` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.7`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：八叶相机光圈收缩锁定亮眼配机械快门声，疾速绽放铺开主舞台！
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `4f` | `0.13s` | 相机快门/光圈咔嚓 | `shutter_snap` | `0.68` | 八叶相机光圈收缩锁定中心亮眼 |
+| `24f` | `0.80s` | 幕门滑开/甩镜气浪 | `curtain_whoosh` | `0.62` | 光圈疾速绽放铺开明亮主舞台 |
+| `36f` | `1.20s` | 清脆通知提示音 | `toast_notify` | `0.56` | 主舞台焦点内容亮出 |
 
 ## 已知坑与避雷
 

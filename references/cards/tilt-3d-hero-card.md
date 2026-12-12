@@ -10,6 +10,7 @@ name: tilt-3d-hero-card
 代码: template/cards/tilt-3d-hero-card.tsx
 demo: demos/tilt-3d-hero-card/index.html
 一句话: 暗房空间中大主卡随视角做 3D 俯仰偏转，表面斜向镜面高光缓缓掠过，浮动角标与核心数据呈 Z 轴立体悬浮
+音效: X光/激光透视扫描 + 清脆通知提示音
 ---
 
 ## 意图与适用场景
@@ -35,6 +36,19 @@ demo: demos/tilt-3d-hero-card/index.html
 | `metric` | `string` | `'64.8%'` | 主卡悬浮巨字 |
 | `metricLabel` | `string` | `'平均实收综合净利率'` | 巨字说明 |
 | `sideNotes` | `string[]` | 2 条左右悬浮短标 | 两侧立体辅注 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.7` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.7`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：Apple 风 3D 浮卡伴随镜面扫光与立体角标亮起，低频氛围感收束。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `28f` | `0.93s` | X光/激光透视扫描 | `scan_laser` | `0.48` | 镜面斜向高光掠过 3D 主卡表面 |
+| `46f` | `1.53s` | 清脆通知提示音 | `toast_notify` | `0.62` | 浮动角标与核心数据立体亮出 |
 
 ## 已知坑与避雷
 

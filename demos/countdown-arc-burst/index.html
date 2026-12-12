@@ -35,10 +35,10 @@
         duration: 3.6,
         fps: 30,
         cues: [
-          { t: 0.05, name: 'tick', vol: 0.8 },
-          { t: 0.6, name: 'tick', vol: 0.8 },
-          { t: 1.2, name: 'tick', vol: 0.85 },
-          { t: 1.8, name: 'ding', vol: 0.95 }
+          { t: 0.067, name: 'radar_ping', vol: 0.6, rate: 0.92 },
+          { t: 0.6, name: 'radar_ping', vol: 0.64 },
+          { t: 1.2, name: 'radar_ping', vol: 0.68, rate: 1.1 },
+          { t: 1.8, name: 'heavy_press', vol: 0.8 }
         ],
         setup: function (stage) {
           stage.innerHTML =

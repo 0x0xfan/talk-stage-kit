@@ -11,6 +11,7 @@ name: sticky-note-cluster
 代码: template/cards/sticky-note-cluster.tsx
 demo: demos/sticky-note-cluster/index.html
 一句话: 六张杂乱散落的多色折角便利贴飞移聚类入左右两栏，划暗表面伪需求，留亮高价值真实痛点
+音效: 纸页翻动/档案抽出 + 马克笔/荧光涂抹运笔 + 校验打勾完成音
 ---
 
 ## 意图与适用场景
@@ -35,6 +36,20 @@ demo: demos/sticky-note-cluster/index.html
 | `title` | `string` | `'一团乱麻的需求里，真正值钱的只有右边这三张'` | 顶部标题 |
 | `leftHeader` | `string` | `'❌ 伪痛点 · 别花精力'` | 左栏栏标 |
 | `rightHeader` | `string` | `'✅ 真刚需 · 直接切入'` | 右栏栏标 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.64` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.64`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：散落便利贴飞移聚类入两栏，暗淡划除伪需求并留亮核心痛点。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `28f` | `0.93s` | 纸页翻动/档案抽出 | `paper_rustle` | `0.54` | 六张多色便利贴飞移聚拢归类 |
+| `60f` | `2.00s` | 马克笔/荧光涂抹运笔 | `pen_scribble` | `0.48` | 划暗左侧表面伪需求便利贴 |
+| `82f` | `2.73s` | 校验打勾完成音 | `check_ok` | `0.6` | 右侧高价值真实痛点亮出结论 |
 
 ## 已知坑与避雷
 

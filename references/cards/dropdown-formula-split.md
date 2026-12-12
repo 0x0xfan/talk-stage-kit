@@ -10,6 +10,7 @@ name: dropdown-formula-split
 代码: template/cards/dropdown-formula-split.tsx
 demo: demos/dropdown-formula-split/index.html
 一句话: 左侧搜索下拉词表相纸逐条荧光黄涂抹，右侧同步提炼出“核心场景词 + 高频修饰词 + 格式词”三段式组合公式
+音效: 马克笔/荧光涂抹运笔 + 校验打勾完成音
 ---
 
 ## 意图与适用场景
@@ -40,6 +41,21 @@ demo: demos/dropdown-formula-split/index.html
 | `maximSuffix` | `'的固定公式'` | `string` | 口诀后半句 |
 | `terms` | 3 段公式项 | `FormulaTerm[]` | 每项包含 `word`、`role`、`hot`（是否红色高亮）、`atFrame` |
 | `highlights` | 3 条词表高亮 | `DropdownHighlight[]` | 对应左侧词表行索引与触发帧 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.64` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.64`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：词表逐条荧光涂抹配马克笔声，右侧三段公式组合成型给清亮完成音。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `16f` | `0.53s` | 马克笔/荧光涂抹运笔 | `pen_scribble` | `0.48` (rate `0.96`) | 第 1 组核心词条荧光黄涂抹 |
+| `36f` | `1.20s` | 马克笔/荧光涂抹运笔 | `pen_scribble` | `0.5` (rate `1.02`) | 第 2 组修饰词条荧光黄涂抹 |
+| `56f` | `1.87s` | 马克笔/荧光涂抹运笔 | `pen_scribble` | `0.52` (rate `1.08`) | 第 3 组格式词条荧光黄涂抹 |
+| `126f` | `4.20s` | 校验打勾完成音 | `check_ok` | `0.62` | 右侧三段式爆款公式提炼定格 |
 
 ## 已知坑与避雷
 

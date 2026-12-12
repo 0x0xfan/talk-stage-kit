@@ -10,6 +10,7 @@ name: diagonal-split-vs
 代码: template/cards/diagonal-split-vs.tsx
 demo: demos/diagonal-split-vs/index.html
 一句话: 锐利斜切光刃将画面斜劈为深浅双阵营，从左右斜向切入并列定格，强反差对比两种商业路径
+音效: 幕门滑开/甩镜气浪 + 液压/重磅大字砸落
 ---
 
 ## 意图与适用场景
@@ -34,6 +35,19 @@ demo: demos/diagonal-split-vs/index.html
 | `left` | `DiagonalCampSpec` | 深底散户差价卡 | 左侧阵营（`heading`、`value`、`detail`、`imageSrc`、`background`、`accentColor`） |
 | `right` | `DiagonalCampSpec` | 浅底复购闭环卡 | 右侧阵营 |
 | `slashAngleShift` | `number` | `8` | 斜切偏离中线百分比（上 `50+shift`、下 `50-shift`） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.78` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.78`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：锐利斜切光刃开场即出，对撞重音后保留静帧对比呼吸。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `6f` | `0.20s` | 幕门滑开/甩镜气浪 | `curtain_whoosh` | `0.72` | 斜切光刃高速劈开画面 |
+| `16f` | `0.53s` | 液压/重磅大字砸落 | `heavy_press` | `0.78` | 双阵营斜向切入对峙定格 |
 
 ## 已知坑与避雷
 

@@ -10,6 +10,7 @@ name: crumple-toss-away
 代码: template/cards/crumple-toss-away.tsx
 demo: demos/crumple-toss-away/index.html
 一句话: 先在错误玩法卡上干脆利落打上双笔粗红叉，随即整张卡片定格感揉皱成多面纸团抛飞出画，浮现正解结论
+音效: 马克笔/荧光涂抹运笔 + 锯齿撕纸/揭条拉响 + 校验打勾完成音
 ---
 
 ## 意图与适用场景
@@ -36,6 +37,21 @@ demo: demos/crumple-toss-away/index.html
 | `src` | `string` | `''` | 可选错误截图路径 |
 | `revealAfter` | `string` | `'把高毛利升级服务…'` | 废纸团甩飞后中心浮现的正解一句结论 |
 | `theme` | `'paper' \| 'darkroom'` | `'paper'` | 纸感桌面或暗房底色 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.78` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.78`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：双笔粗红叉划除配笔声，纸团揉皱抛飞配撕揉纸声，最后浮现正解亮牌。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `36f` | `1.20s` | 马克笔/荧光涂抹运笔 | `pen_scribble` | `0.58` | 第 1 笔粗红叉划掉错误玩法 |
+| `46f` | `1.53s` | 马克笔/荧光涂抹运笔 | `pen_scribble` | `0.6` (rate `1.06`) | 第 2 笔粗红叉交叉划死 |
+| `69f` | `2.30s` | 锯齿撕纸/揭条拉响 | `paper_tear` | `0.76` | 错误卡片揉皱成纸团抛飞出画 |
+| `92f` | `3.07s` | 校验打勾完成音 | `check_ok` | `0.66` | 浮现高亮正解结论卡片 |
 
 ## 已知坑与避雷
 

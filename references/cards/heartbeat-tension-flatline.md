@@ -11,6 +11,7 @@ name: heartbeat-tension-flatline
 代码: template/cards/heartbeat-tension-flatline.tsx
 demo: demos/heartbeat-tension-flatline/index.html
 一句话: 医用示波器网格上心电波形剧烈下滑拉平触发红警，注射「破局动作」瞬间重新蹦出强劲青绿脉搏与翻盘大数
+音效: 雷达/地理定位声呐 + 高危警示双脉冲 + 到账/金币结算鸣响
 ---
 
 ## 意图与适用场景
@@ -34,6 +35,21 @@ demo: demos/heartbeat-tension-flatline/index.html
 | :--- | :--- | :--- | :--- |
 | `title` | `string` | `'项目几乎快拉平死掉时，怎么一针救活整条现金流？'` | 顶部标题 |
 | `reviveTag` | `string` | `'注入新打法：砍杂活 + 锁定复购'` | 中段唤醒标签 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.74` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.74`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：医用示波器先出三声急促心电脉动，下滑拉平拉响警报，注射破局后重新蹦出青绿脉搏！
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `12f` | `0.40s` | 雷达/地理定位声呐 | `radar_ping` | `0.48` (rate `1.08`) | 心电监护波形第 1 次脉动 |
+| `24f` | `0.80s` | 雷达/地理定位声呐 | `radar_ping` | `0.46` (rate `1.02`) | 心电监护波形第 2 次脉动 |
+| `44f` | `1.47s` | 高危警示双脉冲 | `alert_warn` | `0.72` | 波形下滑拉平触发危险红警 |
+| `62f` | `2.07s` | 到账/金币结算鸣响 | `coin_cash` | `0.7` | 注射破局动作重新蹦出强劲青绿脉搏 |
 
 ## 已知坑与避雷
 

@@ -10,6 +10,7 @@ name: chapter-index-toc
 代码: template/cards/chapter-index-toc.tsx
 demo: demos/chapter-index-toc/index.html
 一句话: 四大章节目录条左对齐整齐展开，已讲完章节打绿勾退暗，当前新章节亮起朱红指示条并向右微凸接力翻篇
+音效: 纸页翻动/档案抽出 + 校验打勾完成音
 ---
 
 ## 意图与适用场景
@@ -33,6 +34,19 @@ demo: demos/chapter-index-toc/index.html
 | `eyebrow` | `string` | `'本期拆解路线图 · CHAPTERS'` | 顶部眉标 |
 | `chapters` | `TocChapter[]` | 4 个章节条目 | 含 `num`、`title`、`sub` |
 | `activeIndex` | `number` | `2` | 即将亮起的目标章节下标（0 起） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.6` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.6`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：已讲章节打绿勾退暗，新章节朱红指示条接力翻篇亮起。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `28f` | `0.93s` | 纸页翻动/档案抽出 | `paper_rustle` | `0.5` | 目录指示条向新章节滑移接力 |
+| `54f` | `1.80s` | 校验打勾完成音 | `check_ok` | `0.6` | 新章节朱红高亮锁位翻篇 |
 
 ## 已知坑与避雷
 

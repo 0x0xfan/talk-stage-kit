@@ -21,12 +21,18 @@ export const CONFIG = {
   title: '成本结构拆解',
   subtitle: '看清显性报价背后的三项隐性损耗',
   progressLabel: '02 / 04',
+
+  sfxVolume: 0,
+  sfxOverrides: {} as Record<string, string>,
 };
+
+// 音效设计：克制留白（零主动音效，保留口播与情绪呼吸感）
 
 const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
 
-export default function ChapterSlateMinimal(props?: Partial<typeof CONFIG>) {
-  const cfg = { ...CONFIG, ...props };
+export default function ChapterSlateMinimal(props?: Omit<Partial<typeof CONFIG>, 'muted'> & { muted?: boolean; sfxVolume?: number; sfxOverrides?: Record<string, string> }) {
+  const { muted: _sfxMuted, ..._restProps } = props ?? {};
+  const cfg = { ...CONFIG, ..._restProps };
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 

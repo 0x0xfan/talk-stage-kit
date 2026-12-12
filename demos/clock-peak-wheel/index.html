@@ -62,8 +62,11 @@
         duration: 4.0,
         fps: 30,
         cues: [
-          { at: 0.2, sfx: 'whoosh', vol: 0.65 },
-          { at: 1.45, sfx: 'ding', vol: 0.95 }
+          { t: 0.467, name: 'num_tick', vol: 0.32, rate: 0.94 },
+          { t: 0.8, name: 'num_tick', vol: 0.32, rate: 0.98 },
+          { t: 1.133, name: 'num_tick', vol: 0.32, rate: 1.02 },
+          { t: 1.467, name: 'num_tick', vol: 0.32, rate: 1.06 },
+          { t: 1.733, name: 'radar_ping', vol: 0.62 }
         ],
         setup: function (stage) {
           var sHtml = '', lblHtml = '';

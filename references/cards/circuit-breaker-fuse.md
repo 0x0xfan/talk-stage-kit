@@ -11,6 +11,7 @@ name: circuit-breaker-fuse
 代码: template/cards/circuit-breaker-fuse.tsx
 demo: demos/circuit-breaker-fuse/index.html
 一句话: PCB 电路板主线过载飙红伴随保险丝火花熔断，底部绿色冗余备用通路毫秒级合闸续电保障系统零停摆
+音效: 高危警示双脉冲 + 电路熔断电弧噼啪 + 齿轮棘轮/钢珠机械卡扣
 ---
 
 ## 意图与适用场景
@@ -35,6 +36,21 @@ demo: demos/circuit-breaker-fuse/index.html
 | `title` | `string` | `'绝不把所有生意赌在单线路上：熔断时有备份才死不了'` | 顶部标题 |
 | `mainTag` | `string` | `'单一重资产主路（过载即熔断）'` | 上方熔断通道名 |
 | `backupTag` | `string` | `'多节点冗余备份（0.2s 自动接管）'` | 下方接管通道名 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.76` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.76`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：过载飙红预警 → 保险丝火花熔断电弧声 → 备用通路毫秒级合闸续电！
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `22f` | `0.73s` | 高危警示双脉冲 | `alert_warn` | `0.6` | PCB 主线负载飙红过载告警 |
+| `54f` | `1.80s` | 电路熔断电弧噼啪 | `spark_zap` | `0.8` | 主线保险丝火花熔断切断 |
+| `72f` | `2.40s` | 齿轮棘轮/钢珠机械卡扣 | `gear_ratchet` | `0.64` | 底部绿色冗余备用通路合闸 |
+| `90f` | `3.00s` | 校验打勾完成音 | `check_ok` | `0.64` | 系统零停摆续电保障亮灯 |
 
 ## 已知坑与避雷
 

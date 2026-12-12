@@ -10,6 +10,7 @@ name: donut-share-breakdown
 代码: template/cards/donut-share-breakdown.tsx
 demo: demos/donut-share-breakdown/index.html
 一句话: 多彩圆环扇区顺时针逐段扫出构成比例，核心主扇区向外微弹出并带动圆心大字总结，直观呈现二八占比
+音效: 数字跳动计数 + 清脆通知提示音
 ---
 
 ## 意图与适用场景
@@ -34,6 +35,21 @@ demo: demos/donut-share-breakdown/index.html
 | `centerValue` | `string` | `'68%'` | 圆心大号核心占比 |
 | `centerLabel` | `string` | `'核心复利贡献'` | 圆心副标题 |
 | `segments` | `DonutSegment[]` | 4 个扇区 | 含 `label`、`pct`、`color`、`highlight` |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.62` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.62`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：扇区顺时针扫出用轻柔滴答，主扇区弹出带动圆心大数给提示音。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `16f` | `0.53s` | 数字跳动计数 | `num_tick` | `0.36` (rate `0.95`) | 第 1 扇区占比扫出 |
+| `28f` | `0.93s` | 数字跳动计数 | `num_tick` | `0.36` | 第 2 扇区占比扫出 |
+| `40f` | `1.33s` | 数字跳动计数 | `num_tick` | `0.36` (rate `1.06`) | 第 3 扇区占比扫出 |
+| `64f` | `2.13s` | 清脆通知提示音 | `toast_notify` | `0.62` | 核心主扇区弹出点亮圆心大字 |
 
 ## 已知坑与避雷
 

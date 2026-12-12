@@ -10,6 +10,7 @@ name: vertical-ticker-facts
 代码: template/cards/vertical-ticker-facts.tsx
 demo: demos/vertical-ticker-facts/index.html
 一句话: 新闻快讯风垂直滚动视窗依次将五条硬核实证事实推过中央发光取景框，每条进框瞬间自动放大加亮定停
+音效: 数字跳动计数
 ---
 
 ## 意图与适用场景
@@ -32,6 +33,22 @@ demo: demos/vertical-ticker-facts/index.html
 | :--- | :--- | :--- | :--- |
 | `title` | `string` | `'五组后台实盘数据，一条比一条硬'` | 左侧标题 |
 | `facts` | `TickerFact[]` | 5 条实盘事实条 | 含 `tag`、`text`、`metric` |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.62` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.62`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：新闻滚轴每条事实推入中央发光取景框时，配短促机械计数/微动确认。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `14f` | `0.47s` | 数字跳动计数 | `num_tick` | `0.44` (rate `0.94`) | 第 1 条实证事实进框定停放大 |
+| `34f` | `1.13s` | 数字跳动计数 | `num_tick` | `0.44` (rate `0.98`) | 第 2 条实证事实进框定停放大 |
+| `54f` | `1.80s` | 数字跳动计数 | `num_tick` | `0.44` (rate `1.02`) | 第 3 条实证事实进框定停放大 |
+| `74f` | `2.47s` | 数字跳动计数 | `num_tick` | `0.44` (rate `1.06`) | 第 4 条实证事实进框定停放大 |
+| `94f` | `3.13s` | 数字跳动计数 | `num_tick` | `0.44` (rate `1.1`) | 第 5 条实证事实进框定停放大 |
 
 ## 已知坑与避雷
 

@@ -10,6 +10,7 @@ name: glossy-tag-cloud
 代码: template/cards/glossy-tag-cloud.tsx
 demo: demos/glossy-tag-cloud/index.html
 一句话: 十枚行业热词胶囊散布全屏随后杂音词逐枚压暗退散，唯一破局王牌词云放大冲到正中亮起金边定格
+音效: 气泡消息弹出 + 纸页翻动/档案抽出 + 校验打勾完成音
 ---
 
 ## 意图与适用场景
@@ -34,6 +35,20 @@ demo: demos/glossy-tag-cloud/index.html
 | `noiseTags` | `string[]` | 8~9 个噪音热词 | 退散背景词云 |
 | `heroTag` | `string` | `'高频刚需 · API 自动履约'` | 中心放大王牌词 |
 | `heroSub` | `string` | `'低竞争 + 高复购 + 零人工盯盘'` | 底部补充结论 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.62` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.62`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：杂音热词压暗退散配轻气泡消隐，唯一破局王牌词居中亮金边定格。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `22f` | `0.73s` | 气泡消息弹出 | `msg_bubble` | `0.42` | 十枚热词胶囊聚拢铺开 |
+| `42f` | `1.40s` | 纸页翻动/档案抽出 | `paper_rustle` | `0.44` | 杂音词云批量压暗退散 |
+| `70f` | `2.33s` | 校验打勾完成音 | `check_ok` | `0.66` | 唯一破局王牌词居中亮金边定格 |
 
 ## 已知坑与避雷
 

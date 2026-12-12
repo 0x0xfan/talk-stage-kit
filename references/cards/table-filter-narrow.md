@@ -10,6 +10,7 @@ name: table-filter-narrow
 代码: template/cards/table-filter-narrow.tsx
 demo: demos/table-filter-narrow/index.html
 一句话: 顶部筛选胶囊条件依次点亮，杂乱数据行平滑折叠淘汰，只留下高毛利蓝海目标行顶格亮起
+音效: 鼠标微动点选 + 校验打勾完成音
 ---
 
 ## 意图与适用场景
@@ -34,6 +35,20 @@ demo: demos/table-filter-narrow/index.html
 | `title` | `string` | `'两条过滤条件，直接筛出高毛利蓝海品'` | 顶部标题 |
 | `filters` | `string[]` | `['毛利率 >= 50%', '竞品店铺 < 30 家']` | 2 个核心筛选条件 |
 | `rows` | `FilterRowItem[]` | 6 行候选数据 | 含 `name`、`margin`、`comp`、`pass1`、`pass2` |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.64` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.64`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：顶部筛选胶囊依次被点选过滤，最后留亮唯一高毛利行。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `26f` | `0.87s` | 鼠标微动点选 | `mouse_click` | `0.54` (rate `0.96`) | 第 1 个筛选胶囊点亮淘汰杂音行 |
+| `58f` | `1.93s` | 鼠标微动点选 | `mouse_click` | `0.58` (rate `1.04`) | 第 2 个筛选胶囊收敛至高毛利行 |
+| `76f` | `2.53s` | 校验打勾完成音 | `check_ok` | `0.64` | 唯一蓝海目标行顶格高亮 |
 
 ## 已知坑与避雷
 

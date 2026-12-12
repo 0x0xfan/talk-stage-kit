@@ -36,9 +36,10 @@
         duration: 4.0,
         fps: 30,
         cues: [
-          { t: 0.4, name: 'whoosh', vol: 0.7 },
-          { t: 1.1, name: 'pop', vol: 0.7 },
-          { t: 2.15, name: 'ding', vol: 0.9 }
+          { t: 0.533, name: 'num_tick', vol: 0.36, rate: 0.95 },
+          { t: 0.933, name: 'num_tick', vol: 0.36 },
+          { t: 1.333, name: 'num_tick', vol: 0.36, rate: 1.06 },
+          { t: 2.133, name: 'toast_notify', vol: 0.62 }
         ],
         setup: function (stage) {
           var acc = 0, arcSvg = '', sideHtml = '';

@@ -10,6 +10,7 @@ name: gauge-meter-surge
 代码: template/cards/gauge-meter-surge.tsx
 demo: demos/gauge-meter-surge/index.html
 一句话: 三色渐变圆弧仪表盘配合低阻尼弹簧指针猛然飙升并轻微超调回落，同步跳动输出实测利润率或风险分值
+音效: 曲线/仪表飙升滑音 + 滚轮急停卡锁
 ---
 
 ## 意图与适用场景
@@ -36,6 +37,19 @@ demo: demos/gauge-meter-surge/index.html
 | `valuePrefix` / `unit` | `string` | `'+'` / `'%'` | 中心大数前后缀 |
 | `metricLabel` | `string` | `'后台实测综合毛利率'` | 数字下方指标中文名 |
 | `zones` | `[string, string, string]` | 绿/黄/红三段色 | 弧线渐变起中终点色 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.7` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.7`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：指针猛然飙升配上升合成滑音，表盘示数锁定给机械回正声。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `10f` | `0.33s` | 曲线/仪表飙升滑音 | `meter_rise` | `0.6` | 低阻尼仪表盘指针猛然飙升 |
+| `42f` | `1.40s` | 滚轮急停卡锁 | `reel_stop` | `0.68` | 指针超调回落锁定实测分值 |
 
 ## 已知坑与避雷
 

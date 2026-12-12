@@ -10,6 +10,7 @@ name: curtain-split-stage
 代码: template/cards/curtain-split-stage.tsx
 demo: demos/curtain-split-stage/index.html
 一句话: 左右两扇深色金属拉丝幕门中缝亮起光束后向两侧高速滑开，内部明亮高能核心大舞台随推镜迎面绽放
+音效: 幕门滑开/甩镜气浪 + 到账/金币结算鸣响
 ---
 
 ## 意图与适用场景
@@ -34,6 +35,19 @@ demo: demos/curtain-split-stage/index.html
 | `revealBadge` | `string` | `'核心底牌揭晓'` | 门后舞台顶部徽章 |
 | `revealHeadline` | `string` | `'标准品自动化 × 老客高复购'` | 门后核心大标题 |
 | `revealMetric` | `string` | `'净利 +340%'` | 门后巨型数字冲击 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.78` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.78`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：金属拉丝幕门中缝光束亮起后高速滑开，推镜绽放核心大舞台。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `24f` | `0.80s` | 幕门滑开/甩镜气浪 | `curtain_whoosh` | `0.76` | 左右双开金属幕门高速滑开 |
+| `46f` | `1.53s` | 到账/金币结算鸣响 | `coin_cash` | `0.72` | 内部核心高能大舞台迎面绽放 |
 
 ## 已知坑与避雷
 

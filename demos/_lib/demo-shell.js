@@ -4,11 +4,22 @@
   var params = new URLSearchParams(window.location.search);
   var isEmbed = params.get('embed') === '1';
   var isPoster = params.get('poster') === '1';
+  var wantsSound = !isEmbed && !isPoster && params.get('sound') === '1';
+  var explicitVol = params.has('vol') ? parseFloat(params.get('vol')) : null;
   var explicitTime = params.has('t') ? parseFloat(params.get('t')) : null;
   var isFrozen = isPoster || (explicitTime !== null && !isNaN(explicitTime));
 
   if (isEmbed) document.body.classList.add('embed');
   if (isFrozen) document.body.classList.add('frozen');
+
+  if (window.SFX) {
+    if (explicitVol !== null && !isNaN(explicitVol)) {
+      window.SFX.setVolume(explicitVol);
+    }
+    if (wantsSound) {
+      window.SFX.setMuted(false);
+    }
+  }
 
   // 创建标准 16:9 缩放容器
   var viewport = document.createElement('div');
@@ -95,7 +106,7 @@
     '<button class="tsk-btn" data-act="speed" title="切换倍速">1.0x</button>' +
     '<div class="tsk-progress-wrap" data-act="scrub"><div class="tsk-progress-track"><div class="tsk-progress-fill"></div></div></div>' +
     '<span class="tsk-time">0.0s / 4.0s</span>' +
-    '<button class="tsk-btn" data-act="sound" title="开关拟音">🔇 静音</button>';
+    '<button class="tsk-btn" data-act="sound" title="开关情境拟音">🔇 静音</button>';
   document.body.appendChild(controls);
 
   var toggleBtn = controls.querySelector('[data-act="toggle"]');
@@ -117,6 +128,20 @@
     speedIdx: 1
   };
 
+  function notifyParentAudio() {
+    if (!window.parent || window.parent === window || !window.SFX) return;
+    var cues = (state.spec && state.spec.cues) ? state.spec.cues : [];
+    try {
+      window.parent.postMessage({
+        type: 'demo:audioState',
+        muted: window.SFX.isMuted(),
+        suspended: window.SFX.isSuspended(),
+        volume: window.SFX.getVolume(),
+        cueCount: cues.length
+      }, '*');
+    } catch (e) {}
+  }
+
   function updateUI() {
     var dur = state.spec ? state.spec.duration : 4;
     var pct = dur > 0 ? Math.min(100, Math.max(0, (state.t / dur) * 100)) : 0;
@@ -124,10 +149,32 @@
     timeEl.textContent = state.t.toFixed(1) + 's / ' + dur.toFixed(1) + 's';
     toggleBtn.textContent = state.playing ? '⏸ 暂停' : '▶ 播放';
     speedBtn.textContent = state.speed.toFixed(1) + 'x';
-    if (window.SFX) {
+    var cueCount = state.spec && state.spec.cues ? state.spec.cues.length : 0;
+    if (cueCount === 0) {
+      soundBtn.textContent = '🤫 留白';
+      soundBtn.title = '本镜头采用克制留白设计（无主动音效）';
+      soundBtn.classList.remove('active');
+    } else if (window.SFX) {
       var m = window.SFX.isMuted();
       soundBtn.textContent = m ? '🔇 静音' : '🔊 拟音';
+      soundBtn.title = m ? '点击开启情境拟音' : '情境拟音已开启（点击静音）';
       soundBtn.classList.toggle('active', !m);
+    }
+  }
+
+  function fireCuesInRange(fromT, toT) {
+    if (!state.spec || !window.SFX) return;
+    var cues = state.spec.cues || [];
+    for (var i = 0; i < cues.length; i++) {
+      var c = cues[i];
+      var cueT = typeof c.t === 'number' ? c.t : (typeof c.at === 'number' ? c.at : -1);
+      var cueName = c.name || c.sfx;
+      if (cueT < 0 || !cueName) continue;
+      var key = i + '@' + cueT;
+      if (!state.firedCues[key] && cueT >= fromT && cueT <= toT) {
+        state.firedCues[key] = true;
+        window.SFX.play(cueName, c);
+      }
     }
   }
 
@@ -139,19 +186,13 @@
       var prevT = state.t;
       var nextT = state.t + dtAdvance * state.speed;
       if (nextT >= dur) {
+        fireCuesInRange(prevT, dur);
         state.t = nextT % dur;
         state.firedCues = {};
+        fireCuesInRange(0, state.t);
       } else {
         state.t = nextT;
-        var cues = state.spec.cues || [];
-        for (var i = 0; i < cues.length; i++) {
-          var c = cues[i];
-          var key = i + '@' + c.t;
-          if (!state.firedCues[key] && c.t >= prevT && c.t <= state.t && window.SFX) {
-            state.firedCues[key] = true;
-            window.SFX.play(c.name, c);
-          }
-        }
+        fireCuesInRange(prevT, state.t);
       }
     }
     var progress = dur > 0 ? ease.clamp01(state.t / dur) : 0;
@@ -170,9 +211,19 @@
     requestAnimationFrame(loop);
   }
 
+  function tryUnlockAudio() {
+    if (!window.SFX || window.SFX.isMuted()) return;
+    window.SFX.unlock();
+    notifyParentAudio();
+  }
+
+  document.addEventListener('pointerdown', tryUnlockAudio, { passive: true });
+  document.addEventListener('keydown', tryUnlockAudio, { passive: true });
+
   toggleBtn.addEventListener('click', function () {
     state.playing = !state.playing;
     state.lastTs = null;
+    tryUnlockAudio();
     updateUI();
   });
 
@@ -181,8 +232,9 @@
     state.firedCues = {};
     state.playing = true;
     state.lastTs = null;
-    if (window.SFX) window.SFX.unlock();
+    if (window.SFX && !window.SFX.isMuted()) window.SFX.unlock();
     renderFrame(0);
+    notifyParentAudio();
   });
 
   speedBtn.addEventListener('click', function () {
@@ -193,8 +245,12 @@
 
   soundBtn.addEventListener('click', function () {
     if (!window.SFX) return;
+    var cueCount = state.spec && state.spec.cues ? state.spec.cues.length : 0;
+    if (cueCount === 0) return;
     window.SFX.setMuted(!window.SFX.isMuted());
+    if (!window.SFX.isMuted()) window.SFX.unlock();
     updateUI();
+    notifyParentAudio();
   });
 
   scrubWrap.addEventListener('click', function (e) {
@@ -203,6 +259,7 @@
     var ratio = ease.clamp01((e.clientX - rect.left) / Math.max(1, rect.width));
     state.t = ratio * state.spec.duration;
     state.firedCues = {};
+    tryUnlockAudio();
     renderFrame(0);
   });
 
@@ -223,13 +280,20 @@
       state.firedCues = {};
       state.playing = true;
       state.lastTs = null;
+      if (window.SFX && !window.SFX.isMuted()) window.SFX.unlock();
       renderFrame(0);
     } else if (msg.type === 'demo:mute' && window.SFX) {
       window.SFX.setMuted(true);
       updateUI();
+      notifyParentAudio();
     } else if (msg.type === 'demo:unmute' && window.SFX) {
       window.SFX.setMuted(false);
+      window.SFX.unlock();
       updateUI();
+      notifyParentAudio();
+    } else if (msg.type === 'demo:setVolume' && window.SFX && typeof msg.volume === 'number') {
+      window.SFX.setVolume(msg.volume);
+      notifyParentAudio();
     }
   });
 
@@ -251,6 +315,7 @@
         state.t = 0;
       }
       renderFrame(0);
+      notifyParentAudio();
       if (!isFrozen) {
         requestAnimationFrame(loop);
       }

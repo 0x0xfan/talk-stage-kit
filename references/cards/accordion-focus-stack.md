@@ -10,6 +10,7 @@ name: accordion-focus-stack
 代码: template/cards/accordion-focus-stack.tsx
 demo: demos/accordion-focus-stack/index.html
 一句话: 四条要点如手风琴条带纵向堆叠，说到哪一条就丝滑撑开显示详注，同时将前一条柔和折叠让出阅读焦点
+音效: 鼠标微动点选 + 校验打勾完成音
 ---
 
 ## 意图与适用场景
@@ -33,6 +34,21 @@ demo: demos/accordion-focus-stack/index.html
 | `title` | `string` | `'选品落地的四个关键卡点'` | 顶部标题 |
 | `items` | `AccordionItem[]` | 4 条折叠要点 | 含 `title`、`detail`、`tag` |
 | `accentColor` | `string` | `'#D9481E'` | 激活条边框与高光色 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.6` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.6`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：手风琴条带展开折叠用轻柔鼠标微动点选声，克制不喧宾夺主。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `16f` | `0.53s` | 鼠标微动点选 | `mouse_click` | `0.44` (rate `0.96`) | 展开第 1 条要点详注 |
+| `42f` | `1.40s` | 鼠标微动点选 | `mouse_click` | `0.46` | 折叠第 1 条并展开第 2 条 |
+| `68f` | `2.27s` | 鼠标微动点选 | `mouse_click` | `0.48` (rate `1.04`) | 折叠第 2 条并展开第 3 条 |
+| `94f` | `3.13s` | 校验打勾完成音 | `check_ok` | `0.54` | 第 4 条核心要点展开定格 |
 
 ## 已知坑与避雷
 

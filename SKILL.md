@@ -16,6 +16,10 @@ description: 无人出镜与口播商业拆解视频舞台组件库 skill：11 �
 3. **同卡同片不连用、重点结构最多 1 次**：相邻两段纯图文/逻辑幕严禁连用同一家族舞台；单期视频内每一种逻辑版式（漏斗/红绿对照/敲章墙/左论断竖列/横排流）与物理天平最多各出现 1 次。
 4. **词级锚点绑「前半句前 4 字实词」**：驱动卡片亮起、节点弹出或对勾敲章的锚点（`WordAnchor`），必须绑定在该分句前 4 字内的核心实词上，**严禁绑在句尾总结词**，确保“开口即亮”。
 5. **中性卡进片必须蒙皮**：[`template/cards/`](template/cards/) 中的 TSX 使用中性演示数据与配色；合入正式影片时，按 [`references/design-language.md`](references/design-language.md) 统一替换为本片的色板、字体与真实截图，但保留其运动曲线与时序命门。
+6. **情境音效按需定制、严禁千篇一律铺入场音**：
+   - 全库 200 张卡已完成**情境音效帧级绑定**（29 种程序化无损音效 + `assets/sfx/*.wav` 离线包 + [`template/motion-systems/sfx-engine.tsx`](template/motion-systems/sfx-engine.tsx)），Remotion 渲染出片与 HTML 预览均帧级对齐发声；
+   - **严禁**对纯静态/沉稳叙事镜头硬塞入场音（`documentary-act-title`、`chapter-slate-minimal`、`flashback-vignette-quote`、`echo-blur-bed`、`lower-third-id-bar`、`kinetic-caption-styles`、`parallax-layer-stack`、`voice-waveform-callout` 保持「克制留白」）；
+   - 混入成片口播时，可通过 `props.muted` 一键静音，或通过 `props.sfxVolume`（推荐 `0.45~0.85`）微调与人声的响度平衡，也可通过 `props.sfxOverrides` 传入外部 `staticFile(...)` 音频。
 
 ---
 

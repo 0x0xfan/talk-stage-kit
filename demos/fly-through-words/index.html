@@ -76,10 +76,10 @@
         duration: 4.0,
         fps: 30,
         cues: [
-          { at: 0.25, sfx: 'whoosh', vol: 0.7 },
-          { at: 1.1, sfx: 'whoosh', vol: 0.75 },
-          { at: 2.0, sfx: 'whoosh', vol: 0.8 },
-          { at: 2.75, sfx: 'ding', vol: 0.95 }
+          { t: 0.333, name: 'curtain_whoosh', vol: 0.58, rate: 0.94 },
+          { t: 1.133, name: 'curtain_whoosh', vol: 0.62, rate: 1.04 },
+          { t: 2, name: 'curtain_whoosh', vol: 0.66, rate: 1.12 },
+          { t: 2.733, name: 'heavy_press', vol: 0.76 }
         ],
         setup: function (stage) {
           var html = '<div class="ft-glow"></div><div class="ft-space"><div class="ft-world">';

@@ -90,10 +90,12 @@
         duration: 3.8,
         fps: 30,
         cues: [
-          { t: 0.05, name: 'swipe', vol: 0.85 },
-          { t: 0.25, name: 'stamp', vol: 0.9 },
-          { t: 0.9, name: 'whoosh', vol: 0.7 },
-          { t: 1.15, name: 'ding', vol: 0.75 }
+          { t: 0.2, name: 'heavy_press', vol: 0.82 },
+          { t: 0.4, name: 'num_tick', vol: 0.38, rate: 0.96 },
+          { t: 0.6, name: 'num_tick', vol: 0.38, rate: 1.02 },
+          { t: 0.8, name: 'num_tick', vol: 0.38, rate: 1.07 },
+          { t: 1, name: 'num_tick', vol: 0.38, rate: 1.12 },
+          { t: 1.2, name: 'coin_cash', vol: 0.68 }
         ],
         setup: function (stage) {
           stage.innerHTML =

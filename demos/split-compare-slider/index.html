@@ -129,10 +129,9 @@
         duration: 4.5,
         fps: 30,
         cues: [
-          { at: 0.36, sfx: 'swipe', vol: 0.8 },
-          { at: 1.8, sfx: 'swipe', vol: 0.7 },
-          { at: 2.43, sfx: 'swipe', vol: 0.85 },
-          { at: 3.6, sfx: 'ding', vol: 0.85 }
+          { t: 0.4, name: 'scan_laser', vol: 0.46 },
+          { t: 1.8, name: 'scan_laser', vol: 0.46, rate: 0.92 },
+          { t: 3.4, name: 'check_ok', vol: 0.6 }
         ],
         setup: function (stage) {
           stage.innerHTML =

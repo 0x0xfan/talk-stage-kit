@@ -11,6 +11,7 @@ name: cash-stack-comparison
 代码: template/cards/cash-stack-comparison.tsx
 demo: demos/cash-stack-comparison/index.html
 一句话: 左右两摞带立体侧面的实体钞票砖从桌底逐沓叠高，右侧高塔冲破对比线砸出十倍净利差
+音效: 纸页翻动/档案抽出 + 到账/金币结算鸣响
 ---
 
 ## 意图与适用场景
@@ -37,6 +38,25 @@ demo: demos/cash-stack-comparison/index.html
 | `leftAmount` | `string` | `'¥4.2 万'` | 左摞总额 |
 | `rightLabel` | `string` | `'高频自动复购'` | 右摞名称 |
 | `rightAmount` | `string` | `'¥35.8 万'` | 右摞总额 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.74` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.74`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：实体钞票筹码逐沓叠高配真纸页/筹码堆叠脆响，右侧高塔冲破对比线砸出金币鸣响。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `16f` | `0.53s` | 纸页翻动/档案抽出 | `paper_rustle` | `0.44` (rate `0.92`) | 实体钞票第 1 沓叠高落位 |
+| `26f` | `0.87s` | 纸页翻动/档案抽出 | `paper_rustle` | `0.44` (rate `0.96`) | 实体钞票第 2 沓叠高落位 |
+| `36f` | `1.20s` | 纸页翻动/档案抽出 | `paper_rustle` | `0.44` | 实体钞票第 3 沓叠高落位 |
+| `46f` | `1.53s` | 纸页翻动/档案抽出 | `paper_rustle` | `0.44` (rate `1.04`) | 实体钞票第 4 沓叠高落位 |
+| `56f` | `1.87s` | 纸页翻动/档案抽出 | `paper_rustle` | `0.44` (rate `1.08`) | 实体钞票第 5 沓叠高落位 |
+| `66f` | `2.20s` | 纸页翻动/档案抽出 | `paper_rustle` | `0.44` (rate `1.12`) | 实体钞票第 6 沓叠高落位 |
+| `76f` | `2.53s` | 纸页翻动/档案抽出 | `paper_rustle` | `0.44` (rate `1.15`) | 实体钞票第 7 沓叠高落位 |
+| `88f` | `2.93s` | 到账/金币结算鸣响 | `coin_cash` | `0.78` | 右侧十倍净利高塔冲顶砸出差值 |
 
 ## 已知坑与避雷
 

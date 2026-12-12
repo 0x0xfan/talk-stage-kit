@@ -17,9 +17,15 @@ export const CONFIG = {
   perspectivePx: 1400,
   title: 'Z 轴三层景深错位视差',
   subtitle: 'FAR GRID (-160px) · MID BOARD (0px) · FORE CARDS (+120px)',
+
+  muted: false as boolean,
+  sfxVolume: 0 as number,
+  sfxOverrides: {} as Record<string, string>,
 } as const;
 
-export default function ParallaxLayerStack() {
+// 音效设计：克制留白（零主动音效，保留口播与情绪呼吸感）
+
+export default function ParallaxLayerStack(props?: Partial<typeof CONFIG>) {
   const frame = useCurrentFrame();
 
   const progress = interpolate(frame, [0, meta.durationInFrames], [0, 1], {

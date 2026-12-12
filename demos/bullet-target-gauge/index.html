@@ -45,10 +45,11 @@
         duration: 4.2,
         fps: 30,
         cues: [
-          { t: 0.6, name: 'tick', vol: 0.65 },
-          { t: 1.0, name: 'tick', vol: 0.65 },
-          { t: 1.4, name: 'tick', vol: 0.7 },
-          { t: 1.8, name: 'ding', vol: 0.85 }
+          { t: 0.733, name: 'num_tick', vol: 0.44, rate: 0.95 },
+          { t: 1.133, name: 'num_tick', vol: 0.44 },
+          { t: 1.533, name: 'num_tick', vol: 0.44, rate: 1.05 },
+          { t: 1.933, name: 'num_tick', vol: 0.44, rate: 1.1 },
+          { t: 2.267, name: 'check_ok', vol: 0.64 }
         ],
         setup: function (stage) {
           var html = '<div class="bl-title" id="bl-t">实测第 30 天：四项经营指标对比行业基准线</div>' +

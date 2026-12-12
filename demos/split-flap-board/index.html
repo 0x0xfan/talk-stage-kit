@@ -92,10 +92,13 @@
         duration: 4.0,
         fps: 30,
         cues: [
-          { at: 0.2, sfx: 'tick', vol: 0.7 },
-          { at: 0.55, sfx: 'tick', vol: 0.75 },
-          { at: 0.9, sfx: 'tick', vol: 0.8 },
-          { at: 1.4, sfx: 'ding', vol: 0.9 }
+          { t: 0.267, name: 'receipt_feed', vol: 0.46, rate: 0.92 },
+          { t: 0.467, name: 'receipt_feed', vol: 0.46, rate: 0.97 },
+          { t: 0.667, name: 'receipt_feed', vol: 0.46, rate: 1.02 },
+          { t: 0.867, name: 'receipt_feed', vol: 0.46, rate: 1.06 },
+          { t: 1.067, name: 'receipt_feed', vol: 0.46, rate: 0.95 },
+          { t: 1.267, name: 'receipt_feed', vol: 0.46, rate: 1.04 },
+          { t: 1.467, name: 'reel_stop', vol: 0.78 }
         ],
         setup: function (stage) {
           var html = '<div class="sf-title" id="sf-title">看懂这套模式之后，核心利润来源一句话定性</div><div class="sf-wrap"><div class="sf-board" id="sf-board">';

@@ -326,6 +326,48 @@
       font-family: inherit;
     }
     .mini-btn:hover { border-color: var(--acc); color: var(--acc); }
+    .sfx-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(16, 185, 129, 0.14);
+      color: #10b981;
+      white-space: nowrap;
+    }
+    .sfx-badge.silent {
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--dim);
+    }
+    .modal-sfx-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      background: var(--panel2);
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--txt2);
+    }
+    .vol-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--dim);
+      font-weight: 700;
+    }
+    .vol-wrap input[type="range"] {
+      width: 76px;
+      accent-color: var(--acc);
+      cursor: pointer;
+    }
+    .tbtn.active {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: #10b981;
+      color: #10b981;
+    }
 
     /* 详情弹窗 */
     .modal-backdrop {
@@ -470,8 +512,9 @@
       <span class="badge-count" id="totalBadge">200 张实战动效卡</span>
     </a>
     <div class="search-box">
-      <input id="searchInput" type="search" placeholder="搜索卡名、画风、语义（如：软木板、人群、齿轮、地图、倒带、漏斗）..." />
+      <input id="searchInput" type="search" placeholder="搜索卡名、画风、语义或音效（如：软木板、键盘、印章、克制留白、漏斗）..." />
     </div>
+    <button class="tbtn active" id="soundPrefBtn" title="点击卡片预览时自动开启情境拟音试听">🔊 预览带声：开</button>
     <button class="tbtn" id="themeBtn">☀️ 切换主题</button>
     <a class="tbtn primary" href="../SKILL.md" target="_blank">📖 SKILL.md 指南</a>
   </header>
@@ -479,11 +522,11 @@
   <section class="hero-strip">
     <div class="hero-banner">
       <p>
-        <strong>全屏无人出镜 / 口播舞台组件库 · 11 大品类 · 6 种画风材质</strong>：按语义与材质混剪防撞脸 · 词级「开口即亮」锚点 · 每张卡均附 <strong>离线 HTML 演示</strong> 与 <strong>单文件 Remotion TSX</strong>。
+        <strong>全屏无人出镜 / 口播舞台组件库 · 11 大品类 · 6 种画风材质 · 情境音效引擎</strong>：按语义与材质混剪防撞脸 · 帧级定制 29 种情境拟音（含克制留白）· 点击任意卡片即可<strong>开声试听</strong>并复制 <strong>Remotion TSX</strong>。
       </p>
       <div class="hero-pills">
+        <span class="pill">29 种情境拟音（支持 muted/sfxVolume）</span>
         <span class="pill">零外部 CDN 离线即播</span>
-        <span class="pill">React + Remotion 单文件复制</span>
         <span class="pill">圣矾 (Shengfan) 开源整理</span>
       </div>
     </div>
@@ -507,7 +550,13 @@
           <span id="modalTitle" style="font-size:18px;font-weight:900;"></span>
           <span id="modalSub" class="modal-sub"></span>
         </div>
-        <div style="display:flex;gap:8px;align-items:center;">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button class="tbtn active" id="modalSoundBtn">🔊 试听声音：开</button>
+          <button class="tbtn" id="modalReplayBtn">↺ 重播听效</button>
+          <label class="vol-wrap" title="调节情境音效试听音量">音量
+            <input id="modalVolRange" type="range" min="0" max="100" value="72" />
+            <span id="modalVolLabel">72%</span>
+          </label>
           <button class="tbtn" id="copyTsxBtn">📋 复制 Remotion TSX</button>
           <a class="tbtn" id="openStandaloneBtn" href="#" target="_blank">↗ 独立打开 Demo</a>
           <button class="tbtn" id="closeModalBtn">✕ 关闭</button>
@@ -516,6 +565,10 @@
       <div class="modal-body">
         <div class="modal-stage">
           <iframe id="modalIframe" src="about:blank"></iframe>
+          <div class="modal-sfx-bar">
+            <span id="modalSfxDesc">🔊 情境拟音已就绪</span>
+            <span id="modalSfxMeta" style="color:var(--dim);font-family:Consolas,monospace;"></span>
+          </div>
         </div>
         <div class="modal-side">
           <div class="side-tabs">
@@ -538,23 +591,63 @@
       var query = '';
       var currentCard = null;
       var activePane = 'recipe';
+      var soundPrefOn = true;
+      try {
+        var sp = localStorage.getItem('tsk-sound');
+        if (sp === '0') soundPrefOn = false;
+      } catch (e) {}
+      var modalSoundOn = soundPrefOn;
 
       var totalBadge = document.getElementById('totalBadge');
       var tabsBar = document.getElementById('tabsBar');
       var styleBar = document.getElementById('styleBar');
       var cardGrid = document.getElementById('cardGrid');
       var searchInput = document.getElementById('searchInput');
+      var soundPrefBtn = document.getElementById('soundPrefBtn');
       var themeBtn = document.getElementById('themeBtn');
       var modalBackdrop = document.getElementById('modalBackdrop');
       var modalIframe = document.getElementById('modalIframe');
       var modalTitle = document.getElementById('modalTitle');
       var modalSub = document.getElementById('modalSub');
+      var modalSoundBtn = document.getElementById('modalSoundBtn');
+      var modalReplayBtn = document.getElementById('modalReplayBtn');
+      var modalVolRange = document.getElementById('modalVolRange');
+      var modalVolLabel = document.getElementById('modalVolLabel');
+      var modalSfxDesc = document.getElementById('modalSfxDesc');
+      var modalSfxMeta = document.getElementById('modalSfxMeta');
       var sideContent = document.getElementById('sideContent');
       var copyTsxBtn = document.getElementById('copyTsxBtn');
       var openStandaloneBtn = document.getElementById('openStandaloneBtn');
       var closeModalBtn = document.getElementById('closeModalBtn');
 
       totalBadge.textContent = cards.length + ' 张实战动效卡';
+
+      function syncSoundPrefBtn() {
+        soundPrefBtn.textContent = soundPrefOn ? '🔊 预览带声：开' : '🔇 预览带声：关';
+        soundPrefBtn.classList.toggle('active', soundPrefOn);
+      }
+      syncSoundPrefBtn();
+      soundPrefBtn.addEventListener('click', function () {
+        soundPrefOn = !soundPrefOn;
+        try { localStorage.setItem('tsk-sound', soundPrefOn ? '1' : '0'); } catch (e) {}
+        syncSoundPrefBtn();
+      });
+
+      function syncModalSoundBtn() {
+        if (!currentCard) return;
+        var isSilent = !currentCard.sfxCueCount;
+        if (isSilent) {
+          modalSoundBtn.textContent = '🤫 克制留白';
+          modalSoundBtn.classList.remove('active');
+          modalSoundBtn.disabled = true;
+          modalVolRange.disabled = true;
+        } else {
+          modalSoundBtn.disabled = false;
+          modalVolRange.disabled = false;
+          modalSoundBtn.textContent = modalSoundOn ? '🔊 试听声音：开' : '🔇 试听声音：关';
+          modalSoundBtn.classList.toggle('active', modalSoundOn);
+        }
+      }
 
       function syncThemeBtn() {
         var isLight = document.documentElement.dataset.theme === 'light';
@@ -693,22 +786,28 @@
           if (activeCat !== '全部' && c.category !== activeCat) return false;
           if (activeStyle !== '全部画风' && c.style !== activeStyle) return false;
           if (!q) return true;
-          var hay = [c.slug, c.title, c.category, c.style || '', c.summary].concat(c.semantics || []).join(' ').toLowerCase();
+          var hay = [c.slug, c.title, c.category, c.style || '', c.sfx || '', c.summary].concat(c.semantics || []).concat(c.sfxPresets || []).join(' ').toLowerCase();
           return hay.indexOf(q) !== -1;
         });
 
         cardGrid.innerHTML = filtered.map(function (c) {
           var pCls = c.priority === 'P0' ? ' p0' : '';
+          var isSilent = !c.sfxCueCount;
+          var sfxBadge = isSilent
+            ? '<span class="sfx-badge silent" title="克制留白：无主动音效">🤫 留白</span>'
+            : '<span class="sfx-badge" title="' + (c.sfx || '定制情境音效') + '">🔊 ' + c.sfxCueCount + ' 音</span>';
+          var fullHref = '../' + c.demoPath + (!isSilent && soundPrefOn ? '?sound=1&vol=' + (c.sfxVolume || 0.72) : '');
           return (
             '<article class="card" data-slug="' + c.slug + '">' +
               '<div class="card-preview">' +
                 '<iframe src="../' + c.demoPath + '?embed=1" loading="lazy"></iframe>' +
-                '<div class="card-preview-overlay" data-open="' + c.slug + '"></div>' +
+                '<div class="card-preview-overlay" data-open="' + c.slug + '" title="点击打开详情并试听情境音效"></div>' +
               '</div>' +
               '<div class="card-body">' +
                 '<div class="card-head">' +
                   '<div class="card-title">' + c.title + '</div>' +
                   '<div class="card-badges">' +
+                    sfxBadge +
                     '<span class="p-badge' + pCls + '">' + c.priority + '</span>' +
                     '<span class="cat-tag">' + c.category + '</span>' +
                   '</div>' +
@@ -717,8 +816,8 @@
                 '<div class="card-foot">' +
                   '<span>' + c.slug + (c.style ? ' · ' + c.style : '') + ' · ' + c.duration + '</span>' +
                   '<div class="card-actions">' +
-                    '<button class="mini-btn" data-open="' + c.slug + '">源码 / 配方</button>' +
-                    '<a class="mini-btn" href="../' + c.demoPath + '" target="_blank">全屏</a>' +
+                    '<button class="mini-btn" data-open="' + c.slug + '">' + (isSilent ? '源码 / 配方' : '试听 / 源码') + '</button>' +
+                    '<a class="mini-btn" href="' + fullHref + '" target="_blank">全屏</a>' +
                   '</div>' +
                 '</div>' +
               '</div>' +
@@ -755,10 +854,28 @@
       function openModal(slug) {
         currentCard = cards.find(function (c) { return c.slug === slug; });
         if (!currentCard) return;
+        var isSilent = !currentCard.sfxCueCount;
+        var defaultPct = isSilent ? 0 : Math.round((currentCard.sfxVolume || 0.72) * 100);
+        modalSoundOn = soundPrefOn && !isSilent;
+        modalVolRange.value = String(defaultPct);
+        modalVolLabel.textContent = defaultPct + '%';
+
         modalTitle.textContent = currentCard.title;
         modalSub.textContent = currentCard.slug + ' · ' + currentCard.category + (currentCard.style ? ' · ' + currentCard.style : '') + ' · ' + currentCard.duration;
-        modalIframe.src = '../' + currentCard.demoPath;
-        openStandaloneBtn.href = '../' + currentCard.demoPath;
+
+        var qs = modalSoundOn ? ('?sound=1&vol=' + (defaultPct / 100).toFixed(2)) : '';
+        modalIframe.src = '../' + currentCard.demoPath + qs;
+        openStandaloneBtn.href = '../' + currentCard.demoPath + qs;
+
+        if (isSilent) {
+          modalSfxDesc.textContent = '🤫 克制留白（无主动音效 · 保留口播呼吸感）';
+          modalSfxMeta.textContent = 'sfxVolume: 0';
+        } else {
+          modalSfxDesc.textContent = '🔊 ' + (currentCard.sfx || '情境定制音效');
+          modalSfxMeta.textContent = currentCard.sfxCueCount + ' cues · sfxVolume=' + (defaultPct / 100).toFixed(2);
+        }
+        syncModalSoundBtn();
+
         activePane = 'recipe';
         document.querySelectorAll('.side-tab').forEach(function (t) {
           t.classList.toggle('active', t.getAttribute('data-pane') === 'recipe');
@@ -766,6 +883,48 @@
         renderSidePane();
         modalBackdrop.classList.add('open');
       }
+
+      modalSoundBtn.addEventListener('click', function () {
+        if (!currentCard || !currentCard.sfxCueCount) return;
+        modalSoundOn = !modalSoundOn;
+        syncModalSoundBtn();
+        if (modalIframe.contentWindow) {
+          modalIframe.contentWindow.postMessage({ type: modalSoundOn ? 'demo:unmute' : 'demo:mute' }, '*');
+          if (modalSoundOn) modalIframe.contentWindow.postMessage({ type: 'demo:replay' }, '*');
+        }
+      });
+
+      modalReplayBtn.addEventListener('click', function () {
+        if (!currentCard) return;
+        if (modalIframe.contentWindow) {
+          if (modalSoundOn) modalIframe.contentWindow.postMessage({ type: 'demo:unmute' }, '*');
+          modalIframe.contentWindow.postMessage({ type: 'demo:replay' }, '*');
+        }
+      });
+
+      modalVolRange.addEventListener('input', function () {
+        var v = Number(modalVolRange.value) / 100;
+        modalVolLabel.textContent = modalVolRange.value + '%';
+        if (currentCard && currentCard.sfxCueCount) {
+          modalSfxMeta.textContent = currentCard.sfxCueCount + ' cues · sfxVolume=' + v.toFixed(2);
+        }
+        if (modalIframe.contentWindow) {
+          modalIframe.contentWindow.postMessage({ type: 'demo:setVolume', volume: v }, '*');
+        }
+      });
+
+      window.addEventListener('message', function (ev) {
+        var msg = ev && ev.data;
+        if (!msg || msg.type !== 'demo:audioState' || !currentCard) return;
+        if (currentCard.sfxCueCount > 0) {
+          modalSoundOn = !msg.muted;
+          if (msg.suspended && modalSoundOn) {
+            modalSoundBtn.textContent = '🔇 点击解锁声音';
+          } else {
+            syncModalSoundBtn();
+          }
+        }
+      });
 
       function closeModal() {
         modalBackdrop.classList.remove('open');

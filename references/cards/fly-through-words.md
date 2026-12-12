@@ -10,6 +10,7 @@ name: fly-through-words
 代码: template/cards/fly-through-words.tsx
 demo: demos/fly-through-words/index.html
 一句话: 三到四层中文关键词沿 Z 轴纵深排列在暗色聚光空间，镜头高速穿过前几层虚化退场，定格于最终结论
+音效: 幕门滑开/甩镜气浪 + 液压/重磅大字砸落
 ---
 
 ## 意图与适用场景
@@ -34,6 +35,21 @@ demo: demos/fly-through-words/index.html
 | `layerSpacingZ` | `number` | `960` | 相邻两层 Z 轴间距（px） |
 | `stepDurationFrames` | `number` | `26` | 穿越每一层耗时帧数 |
 | `accentColor` | `string` | `'#D9481E'` | 径向背景聚光与终点文字光晕色 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.72` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.72`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：Z 轴高速穿越多层关键词配节奏感切风声，定格终句砸出重击。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `10f` | `0.33s` | 幕门滑开/甩镜气浪 | `curtain_whoosh` | `0.58` (rate `0.94`) | Z 轴穿越第 1 层关键词 |
+| `34f` | `1.13s` | 幕门滑开/甩镜气浪 | `curtain_whoosh` | `0.62` (rate `1.04`) | Z 轴穿越第 2 层关键词 |
+| `60f` | `2.00s` | 幕门滑开/甩镜气浪 | `curtain_whoosh` | `0.66` (rate `1.12`) | Z 轴穿越第 3 层关键词 |
+| `82f` | `2.73s` | 液压/重磅大字砸落 | `heavy_press` | `0.76` | 定格于最终核心金句 |
 
 ## 已知坑与避雷
 

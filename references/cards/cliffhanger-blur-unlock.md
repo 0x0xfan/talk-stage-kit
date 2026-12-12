@@ -11,6 +11,7 @@ name: cliffhanger-blur-unlock
 代码: template/cards/cliffhanger-blur-unlock.tsx
 demo: demos/cliffhanger-blur-unlock/index.html
 一句话: 神秘核心底牌卡片被重度磨砂雾面与发光密码锁笼罩，倒数读条满格刹那锁扣弹开、雾面消散露出终极底牌
+音效: 曲线/仪表飙升滑音 + 晶裂碎屏反转冲击 + 到账/金币结算鸣响
 ---
 
 ## 意图与适用场景
@@ -34,6 +35,20 @@ demo: demos/cliffhanger-blur-unlock/index.html
 | `title` | `string` | `'绕开 90% 同行死胡同的真正底牌，其实就藏在这张卡里'` | 顶部标题 |
 | `bigReveal` | `string` | `'78.4% 后端纯利留存'` | 解锁后的核心大数字 |
 | `subReveal` | `string` | `'高频消耗品 + 自动化交付 + 到期提醒闭环'` | 底牌核心说明 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.74` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.74`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：密码锁倒数读条充能，满格刹那锁扣脆响弹开、磨砂消散露出终极底牌！
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `14f` | `0.47s` | 曲线/仪表飙升滑音 | `meter_rise` | `0.46` | 密码锁倒数读条紧张蓄能 |
+| `50f` | `1.67s` | 晶裂碎屏反转冲击 | `glass_shatter` | `0.7` | 密码锁扣满格弹开解锁 |
+| `68f` | `2.27s` | 到账/金币结算鸣响 | `coin_cash` | `0.68` | 磨砂雾面消散露出终极底牌 |
 
 ## 已知坑与避雷
 

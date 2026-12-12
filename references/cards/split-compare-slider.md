@@ -10,6 +10,7 @@ name: split-compare-slider
 代码: template/cards/split-compare-slider.tsx
 demo: demos/split-compare-slider/index.html
 一句话: 经典 Before/After 发光拉杆滑轨配合同源模糊放大底床与侧翼价签往复推进，无死黑边同框揭露表面报价与真实成本反差
+音效: X光/激光透视扫描 + 校验打勾完成音
 ---
 
 ## 意图与适用场景
@@ -35,6 +36,20 @@ demo: demos/split-compare-slider/index.html
 | `headline` | `string` | `'同一套服务左右一拉…'` | 顶部标题 |
 | `theme` | `'darkroom' \| 'paper'` | `'darkroom'` | 暗房或浅纸主题 |
 | `accentColor` | `string` | `'#FACC15'` | 中线发光滑杆颜色 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.66` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.66`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：发光滑轨拉杆左右清扫推演价差时配光滑激光扫动声，定格收束。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `12f` | `0.40s` | X光/激光透视扫描 | `scan_laser` | `0.46` | 发光拉帘滑轨启动向右清扫对比 |
+| `54f` | `1.80s` | X光/激光透视扫描 | `scan_laser` | `0.46` (rate `0.92`) | 拉帘反向回拉对照真实成本 |
+| `102f` | `3.40s` | 校验打勾完成音 | `check_ok` | `0.6` | 同框价差对比定格落位 |
 
 ## 已知坑与避雷
 

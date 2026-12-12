@@ -10,6 +10,7 @@ name: signal-strength-bars
 代码: template/cards/signal-strength-bars.tsx
 demo: demos/signal-strength-bars/index.html
 一句话: 像手机五格信号灯一样逐格点亮对比四项核心健康指标，左侧脆断红 2 格与右侧满格 5 格青绿信号直观拉出胜负
+音效: 数字跳动计数 + 高危警示双脉冲 + 校验打勾完成音
 ---
 
 ## 意图与适用场景
@@ -33,6 +34,22 @@ demo: demos/signal-strength-bars/index.html
 | `title` | `string` | `'用信号格给两个赛道做一次体检，高下立判'` | 顶部主标题 |
 | `leftItems` | `SignalRow[]` | 4 行弱信号项目（1~2 格） | 含 `label`、`bars` |
 | `rightItems` | `SignalRow[]` | 4 行强信号项目（4~5 格） | 含 `label`、`bars` |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.64` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.64`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：五格信号灯逐格跳亮，红 2 格脆断警告对比青绿满格信号。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `18f` | `0.60s` | 数字跳动计数 | `num_tick` | `0.38` (rate `0.94`) | 信号格逐格点亮检测 #1 |
+| `28f` | `0.93s` | 数字跳动计数 | `num_tick` | `0.38` | 信号格逐格点亮检测 #2 |
+| `38f` | `1.27s` | 数字跳动计数 | `num_tick` | `0.38` (rate `1.06`) | 信号格逐格点亮检测 #3 |
+| `48f` | `1.60s` | 高危警示双脉冲 | `alert_warn` | `0.56` | 左侧脆断红 2 格低信号警告 |
+| `64f` | `2.13s` | 校验打勾完成音 | `check_ok` | `0.64` | 右侧满格 5 格青绿信号胜出 |
 
 ## 已知坑与避雷
 

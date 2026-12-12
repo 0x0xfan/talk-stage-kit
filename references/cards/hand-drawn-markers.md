@@ -10,6 +10,7 @@ name: hand-drawn-markers
 代码: template/cards/hand-drawn-markers.tsx
 demo: demos/hand-drawn-markers/index.html
 一句话: 在干净报告摘要卡上依次生长出荧光红圈、波浪双层下划线、斜劈叉号与手绘弯箭头，全部 pathLength=100 真运笔
+音效: 马克笔/荧光涂抹运笔 + 校验打勾完成音
 ---
 
 ## 意图与适用场景
@@ -38,6 +39,22 @@ demo: demos/hand-drawn-markers/index.html
 | `color` | `string` | `'#FF5338'` | 马克笔色（支持荧光红/琥珀黄/钢笔蓝） |
 | `strokeWidth` | `number` | `6` | 主笔触线宽（px） |
 | `label` | `string` | `'核心拐点'` | 可选弹出结论胶囊（运笔过 `35%` 后弹性弹出） |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.66` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.66`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：全程真实运笔手绘感：荧光红圈、波浪下划线、叉号、弯箭头各配马克笔运笔摩擦声！
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `12f` | `0.40s` | 马克笔/荧光涂抹运笔 | `pen_scribble` | `0.56` (rate `0.96`) | 手绘荧光红圈运笔圈选 |
+| `42f` | `1.40s` | 马克笔/荧光涂抹运笔 | `pen_scribble` | `0.56` (rate `1.04`) | 双层波浪下划线手绘扫出 |
+| `70f` | `2.33s` | 马克笔/荧光涂抹运笔 | `pen_scribble` | `0.54` (rate `0.92`) | 斜劈否定叉号快速落笔 |
+| `94f` | `3.13s` | 马克笔/荧光涂抹运笔 | `pen_scribble` | `0.56` (rate `1.08`) | 手绘弯箭头连向结果 |
+| `110f` | `3.67s` | 校验打勾完成音 | `check_ok` | `0.6` | 手绘标注总结结论弹出 |
 
 ## 已知坑与避雷
 

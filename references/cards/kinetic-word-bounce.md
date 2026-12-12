@@ -10,6 +10,7 @@ name: kinetic-word-bounce
 代码: template/cards/kinetic-word-bounce.tsx
 demo: demos/kinetic-word-bounce/index.html
 一句话: 七枚重磅核心短词按口播重音依次从行底破出并弹性放缩，最后关键词铺上亮黄荧光色块锁住整句情绪
+音效: 计算器物理按键 + 马克笔/荧光涂抹运笔
 ---
 
 ## 意图与适用场景
@@ -34,6 +35,24 @@ demo: demos/kinetic-word-bounce/index.html
 | `row1` | `WordChunk[]` | 第一行 3 个词块 | 含 `text`、`highlight` |
 | `row2` | `WordChunk[]` | 第二行 3 个词块 | 含 `text`、`highlight` |
 | `subline` | `string` | `'选对结构，比每天多干 4 小时重要十倍'` | 底部一行补充收口 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.72` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.72`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：七枚核心短词逐词重音弹跳配紧凑节奏点按，末尾荧光色块刷亮。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `10f` | `0.33s` | 计算器物理按键 | `calc_press` | `0.44` (rate `0.92`) | 重音短词 #1 破底弹跳 |
+| `18f` | `0.60s` | 计算器物理按键 | `calc_press` | `0.44` (rate `0.96`) | 重音短词 #2 破底弹跳 |
+| `26f` | `0.87s` | 计算器物理按键 | `calc_press` | `0.44` | 重音短词 #3 破底弹跳 |
+| `34f` | `1.13s` | 计算器物理按键 | `calc_press` | `0.44` (rate `1.04`) | 重音短词 #4 破底弹跳 |
+| `42f` | `1.40s` | 计算器物理按键 | `calc_press` | `0.44` (rate `1.08`) | 重音短词 #5 破底弹跳 |
+| `50f` | `1.67s` | 计算器物理按键 | `calc_press` | `0.44` (rate `1.12`) | 重音短词 #6 破底弹跳 |
+| `58f` | `1.93s` | 马克笔/荧光涂抹运笔 | `pen_scribble` | `0.58` | 最终关键词铺上亮黄荧光色块 |
 
 ## 已知坑与避雷
 

@@ -38,9 +38,10 @@
         duration: 4.5,
         fps: 30,
         cues: [
-          { t: 0.3, name: 'pop', vol: 0.7 },
-          { t: 0.8, name: 'whoosh', vol: 0.75 },
-          { t: 1.9, name: 'ding', vol: 0.85 }
+          { t: 0.6, name: 'data_flow', vol: 0.5 },
+          { t: 1.8, name: 'num_tick', vol: 0.4, rate: 0.95 },
+          { t: 2.067, name: 'num_tick', vol: 0.4 },
+          { t: 2.333, name: 'num_tick', vol: 0.4, rate: 1.06 }
         ],
         setup: function (stage) {
           var srcX = 120, srcW = 32, srcTop = 135, srcH = 280, dstX = 615, gap = 23, startY = 115;

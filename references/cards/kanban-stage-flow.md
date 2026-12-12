@@ -10,6 +10,7 @@ name: kanban-stage-flow
 代码: template/cards/kanban-stage-flow.tsx
 demo: demos/kanban-stage-flow/index.html
 一句话: 「待接单 → 自动执行 → 已结算」三列看板实时流转，核心工单跨列飞入完成列触发计数跳涨
+音效: 纸页翻动/档案抽出 + 数字跳动计数 + 校验打勾完成音
 ---
 
 ## 意图与适用场景
@@ -33,6 +34,21 @@ demo: demos/kanban-stage-flow/index.html
 | `title` | `string` | `'一笔新订单如何自动走完三道状态？'` | 顶部主标题 |
 | `columns` | `string[]` | `['待接单', '自动执行中', '已结算入账']` | 三列名称 |
 | `heroTask` | `KanbanTask` | 高光跨列任务对象 | 含 `id`、`title`、`amount`、`note` |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.66` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.66`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：工单跨列飞入配合滑动与计数跳涨，完成列弹出到账提示。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `28f` | `0.93s` | 纸页翻动/档案抽出 | `paper_rustle` | `0.5` | 工单卡片从待接单飞入自动执行列 |
+| `64f` | `2.13s` | 纸页翻动/档案抽出 | `paper_rustle` | `0.54` (rate `1.06`) | 工单跨列飞入已结算列 |
+| `88f` | `2.93s` | 数字跳动计数 | `num_tick` | `0.52` | 已结算列计数跳涨 |
+| `94f` | `3.13s` | 校验打勾完成音 | `check_ok` | `0.62` | 看板流转闭环达成 |
 
 ## 已知坑与避雷
 

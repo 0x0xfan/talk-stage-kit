@@ -30,7 +30,13 @@ export const CONFIG = {
   startFrame: 4,
   fontFamily: SYSTEM_SANS,
   monoFontFamily: SYSTEM_MONO,
+
+  muted: false,
+  sfxVolume: 0,
+  sfxOverrides: {} as Record<string, string>,
 };
+
+// 音效设计：克制留白（零主动音效，保留口播与情绪呼吸感）
 
 export default function VoiceWaveformCallout(props?: Partial<typeof CONFIG>) {
   const cfg = { ...CONFIG, ...props };

@@ -10,6 +10,7 @@ name: dual-beam-bridge
 代码: template/cards/dual-beam-bridge.tsx
 demo: demos/dual-beam-bridge/index.html
 一句话: 左侧三端获客入口发射流光脉冲沿贝塞尔光缆穿过中央 AI 引擎核，同步桥接分发至右侧三大自动履约端
+音效: 飞线/数据脉冲汇聚 + 校验打勾完成音
 ---
 
 ## 意图与适用场景
@@ -34,6 +35,20 @@ demo: demos/dual-beam-bridge/index.html
 | `leftNodes` | `BeamNode[]` | 3 个输入源节点 | 含 `title`、`sub` |
 | `centerHub` | `{ title: string; sub: string }` | 中央引擎核配置 | 核心中枢标题 |
 | `rightNodes` | `BeamNode[]` | 3 个输出端节点 | 含 `title`、`sub`、`metric` |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.66` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.66`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：双侧脉冲穿过中央 AI 引擎核桥接，两侧流动感干净不嘈杂。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `20f` | `0.67s` | 飞线/数据脉冲汇聚 | `data_flow` | `0.5` | 左侧三端获客脉冲汇入 AI 引擎 |
+| `52f` | `1.73s` | 飞线/数据脉冲汇聚 | `data_flow` | `0.54` (rate `1.1`) | 经中枢桥接分发至右侧履约端 |
+| `84f` | `2.80s` | 校验打勾完成音 | `check_ok` | `0.62` | 双侧流光桥接全线跑通 |
 
 ## 已知坑与避雷
 

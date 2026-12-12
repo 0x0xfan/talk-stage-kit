@@ -64,12 +64,10 @@
         duration: 4.5,
         fps: 30,
         cues: [
-          { t: 0.45, name: 'pop', vol: 0.7 },
-          { t: 0.93, name: 'tick', vol: 0.7 },
-          { t: 1.4, name: 'tick', vol: 0.7 },
-          { t: 1.87, name: 'tick', vol: 0.7 },
-          { t: 2.33, name: 'pop', vol: 0.75 },
-          { t: 2.85, name: 'ding', vol: 0.9 }
+          { t: 0.667, name: 'data_flow', vol: 0.48, rate: 0.95 },
+          { t: 1.2, name: 'data_flow', vol: 0.5, rate: 1.02 },
+          { t: 1.733, name: 'data_flow', vol: 0.52, rate: 1.08 },
+          { t: 2.8, name: 'check_ok', vol: 0.62 }
         ],
         setup: function (stage) {
           var lh = '';

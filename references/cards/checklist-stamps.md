@@ -10,6 +10,7 @@ name: checklist-stamps
 代码: template/cards/checklist-stamps.tsx
 demo: demos/checklist-stamps/index.html
 一句话: 无箭头三栏独立卡逐列亮起并落下绿色敲章，专治并列优势与零门槛盘点
+音效: 实体印章重砸落印
 ---
 
 ## 意图与适用场景
@@ -38,6 +39,20 @@ demo: demos/checklist-stamps/index.html
 | `triggerFrames` | `[10, 38, 66]` | 三列卡片依次点亮帧号 | 可随口播微调 |
 | `stampDelayFrames` | `6` | 卡片弹起后印章砸落的延迟帧数 | 锁定二段节拍感 |
 | `stampSpring` | `{ damping: 11, stiffness: 240, mass: 0.7 }` | 印章回弹过冲弹簧参数 | 锁定运动命门 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.78` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.78`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：三枚绿色实体印章砸落应有明显物理重量，音高微调递增避免机械重复感。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `16f` | `0.53s` | 实体印章重砸落印 | `stamp_thud` | `0.78` (rate `0.96`) | 第一列优势绿色印章砸落 |
+| `44f` | `1.47s` | 实体印章重砸落印 | `stamp_thud` | `0.8` | 第二列优势绿色印章砸落 |
+| `72f` | `2.40s` | 实体印章重砸落印 | `stamp_thud` | `0.84` (rate `1.05`) | 第三列优势绿色印章砸落 |
 
 ## 已知坑与避雷
 

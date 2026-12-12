@@ -47,13 +47,14 @@
         duration: 4.5,
         fps: 30,
         cues: [
-          { t: 0.35, name: 'pop', vol: 0.65 },
-          { t: 0.55, name: 'pop', vol: 0.7 },
-          { t: 0.75, name: 'pop', vol: 0.65 },
-          { t: 0.95, name: 'pop', vol: 0.65 },
-          { t: 1.15, name: 'pop', vol: 0.65 },
-          { t: 1.35, name: 'pop', vol: 0.65 },
-          { t: 2.1, name: 'ding', vol: 0.85 }
+          { t: 0.367, name: 'num_tick', vol: 0.3, rate: 0.94 },
+          { t: 0.567, name: 'num_tick', vol: 0.3, rate: 0.98 },
+          { t: 0.767, name: 'num_tick', vol: 0.3, rate: 1.01 },
+          { t: 0.967, name: 'num_tick', vol: 0.3, rate: 1.04 },
+          { t: 1.167, name: 'num_tick', vol: 0.3, rate: 1.07 },
+          { t: 1.367, name: 'num_tick', vol: 0.3, rate: 1.1 },
+          { t: 2.133, name: 'scan_laser', vol: 0.48 },
+          { t: 3, name: 'toast_notify', vol: 0.62 }
         ],
         setup: function (stage) {
           var html = '<div class="ab-spot" id="ab-sp"></div><div class="ab-title" id="ab-t">新一代自动化履约底座 · 六项核心突破</div>';

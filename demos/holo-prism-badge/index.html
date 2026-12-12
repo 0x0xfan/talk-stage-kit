@@ -49,11 +49,11 @@
         duration: 4.2,
         fps: 30,
         cues: [
-          { t: 0.3, name: 'pop', vol: 0.8 },
-          { t: 0.75, name: 'tick', vol: 0.65 },
-          { t: 1.0, name: 'tick', vol: 0.65 },
-          { t: 1.25, name: 'tick', vol: 0.65 },
-          { t: 1.5, name: 'ding', vol: 0.9 }
+          { t: 0.667, name: 'scan_laser', vol: 0.46 },
+          { t: 0.8, name: 'check_ok', vol: 0.48, rate: 0.95 },
+          { t: 1.033, name: 'check_ok', vol: 0.48 },
+          { t: 1.267, name: 'check_ok', vol: 0.48, rate: 1.05 },
+          { t: 1.5, name: 'check_ok', vol: 0.48, rate: 1.1 }
         ],
         setup: function (stage) {
           var svg = '<svg width="960" height="540" style="position:absolute;inset:0;pointer-events:none">';

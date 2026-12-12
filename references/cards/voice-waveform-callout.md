@@ -10,6 +10,7 @@ name: voice-waveform-callout
 代码: template/cards/voice-waveform-callout.tsx
 demo: demos/voice-waveform-callout/index.html
 一句话: 24 根确定性律动声波柱随进度条起伏推进，上方同期逐词点亮核心原声金句与高亮关键词，还原真实语音实证感
+音效: 克制留白（无主动音效）
 ---
 
 ## 意图与适用场景
@@ -34,6 +35,15 @@ demo: demos/voice-waveform-callout/index.html
 | `quotePre` | `string` | `'真正省心之后你才发现，'` | 金句前半段 |
 | `quoteHighlight` | `string` | `'选对高频复购品类，比每天死磕新客轻松十倍'` | 金句高光核心段 |
 | `durationLabel` | `string` | `'00:14'` | 播放器显示时长 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **策略定位**：**克制留白（零主动音效）**
+- **混音建议**：克制留白（零主动音效）：画面即人声声波律动实证，严禁叠加合成音效与口播原声打架。
+- **Props 控制**：保留 `muted` 与 `sfxVolume`（默认 `0`）标准接口，保持接口全库一致。
 
 ## 已知坑与避雷
 

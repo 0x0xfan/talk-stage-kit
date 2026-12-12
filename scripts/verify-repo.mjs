@@ -319,6 +319,12 @@ for (const slug of EXPECTED_SLUGS) {
       if (fm['类别'] && !VALID_CATEGORIES.has(fm['类别'])) {
         errors.push(`[FRONTMATTER] ${slug}.md 类别="${fm['类别']}" 不在枚举内`);
       }
+      if (!fm['音效']) {
+        errors.push(`[FRONTMATTER] ${slug}.md 缺少字段: 音效`);
+      }
+    }
+    if (!mdRaw.includes('## 音效设计与混音建议')) {
+      errors.push(`[MD-SFX] references/cards/${slug}.md 缺少 "## 音效设计与混音建议" 章节`);
     }
   }
 
@@ -340,6 +346,16 @@ for (const slug of EXPECTED_SLUGS) {
     if (!/export\s+default\s+function\s+/.test(tsxRaw)) {
       errors.push(`[TSX-CONTRACT] ${slug}.tsx 缺少 export default function`);
     }
+    if (!/\bsfxVolume\s*:/.test(tsxRaw)) {
+      errors.push(`[TSX-SFX] ${slug}.tsx CONFIG 缺少 sfxVolume`);
+    }
+    const volMatch = tsxRaw.match(/\bsfxVolume:\s*([\d.]+)/);
+    const isSilentCard = volMatch && Number(volMatch[1]) === 0;
+    if (!isSilentCard) {
+      if (!tsxRaw.includes('StageSfxLayer') || !tsxRaw.includes('<Audio')) {
+        errors.push(`[TSX-SFX] ${slug}.tsx 缺少 StageSfxLayer / <Audio> 音效挂载`);
+      }
+    }
     if (/Math\.random\s*\(|Date\.now\s*\(|new\s+Date\s*\(/.test(tsxRaw)) {
       errors.push(`[TSX-DETERMINISM] ${slug}.tsx 严禁使用 Math.random / Date.now / new Date`);
     }
@@ -360,6 +376,26 @@ for (const slug of EXPECTED_SLUGS) {
     }
     if (!htmlRaw.includes('DemoShell.register')) {
       errors.push(`[DEMO-CONTRACT] demos/${slug}/index.html 缺少 DemoShell.register`);
+    }
+    const cuesBlock = htmlRaw.match(/cues\s*:\s*\[([\s\S]*?)\]/);
+    if (!cuesBlock) {
+      errors.push(`[DEMO-SFX] demos/${slug}/index.html 缺少标准 cues: [...] 数组`);
+    } else if (/\bat\s*:|\bsfx\s*:/.test(cuesBlock[1])) {
+      errors.push(`[DEMO-SFX] demos/${slug}/index.html 存在无效旧格式 cues 字段 (at/sfx)，必须使用 t/name`);
+    }
+  }
+}
+
+// 1b. 离线 WAV 音效库完整性校验
+const sfxManifestPath = path.join(ROOT, 'assets', 'sfx', 'manifest.json');
+if (!fs.existsSync(sfxManifestPath)) {
+  errors.push('[SFX-LIB] 缺少 assets/sfx/manifest.json，请运行 node scripts/build-sfx.mjs');
+} else {
+  const sfxManifest = JSON.parse(fs.readFileSync(sfxManifestPath, 'utf8'));
+  for (const item of sfxManifest.items || []) {
+    const wavPath = path.join(ROOT, item.file);
+    if (!fs.existsSync(wavPath)) {
+      errors.push(`[SFX-LIB] 缺少音效资源 ${item.file}`);
     }
   }
 }

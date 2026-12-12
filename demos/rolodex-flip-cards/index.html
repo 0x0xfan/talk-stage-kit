@@ -81,9 +81,11 @@
         duration: 5.0,
         fps: 30,
         cues: [
-          { at: interval, sfx: 'click', vol: 0.9 },
-          { at: interval * 2, sfx: 'click', vol: 0.9 },
-          { at: interval * 2 + 0.3, sfx: 'ding', vol: 0.85 }
+          { t: 0.267, name: 'paper_rustle', vol: 0.54 },
+          { t: 1.467, name: 'gear_ratchet', vol: 0.58, rate: 0.98 },
+          { t: 1.6, name: 'paper_rustle', vol: 0.48 },
+          { t: 2.867, name: 'gear_ratchet', vol: 0.62, rate: 1.04 },
+          { t: 3, name: 'paper_rustle', vol: 0.5 }
         ],
         setup: function (stage) {
           var html = '<div class="rl-head" id="rl-head">实操必须守住的三条核心底线</div><div class="rl-slot" id="rl-slot"><div class="rl-back"></div>';

@@ -10,6 +10,7 @@ name: strikethrough-price-drop
 代码: template/cards/strikethrough-price-drop.tsx
 demo: demos/strikethrough-price-drop/index.html
 一句话: 价格从 ¥199 到 ¥68 再到 ¥14.2 三级连续红线斜划压小退位，最终底价带荧光爆框居中砸出极强落差
+音效: 马克笔/荧光涂抹运笔 + 液压/重磅大字砸落 + 到账/金币结算鸣响
 ---
 
 ## 意图与适用场景
@@ -33,6 +34,21 @@ demo: demos/strikethrough-price-drop/index.html
 | `title` | `string` | `'层层剥掉中间商加价，真实成本到底多低？'` | 顶部主标题 |
 | `tiers` | `PriceDropTier[]` | 2 个被划掉的价格 + 1 个终极底价 | 含 `label`、`price` |
 | `dropBadge` | `string` | `'直降 92.8%'` | 最终底价旁折扣标签 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.78` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.78`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：三级划价跳水：两次红线斜划压低配划笔声，最终底价居中砸出重击+金币鸣响！
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `20f` | `0.67s` | 马克笔/荧光涂抹运笔 | `pen_scribble` | `0.58` (rate `0.96`) | 第 1 级高价被红线斜划压小 |
+| `44f` | `1.47s` | 马克笔/荧光涂抹运笔 | `pen_scribble` | `0.62` (rate `1.05`) | 第 2 级中价再被红线斜划压小 |
+| `60f` | `2.00s` | 液压/重磅大字砸落 | `heavy_press` | `0.8` | 最终底价带荧光爆框居中砸出 |
+| `72f` | `2.40s` | 到账/金币结算鸣响 | `coin_cash` | `0.72` | 底价落差对比徽章亮出 |
 
 ## 已知坑与避雷
 

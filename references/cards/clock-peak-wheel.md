@@ -10,6 +10,7 @@ name: clock-peak-wheel
 代码: template/cards/clock-peak-wheel.tsx
 demo: demos/clock-peak-wheel/index.html
 一句话: 二十四格环形时钟轮盘随亮黄指针顺时针扫过逐小时点亮热度扇区，晚间高峰黄金时段发出高亮辉光并右侧弹出定性结论
+音效: 数字跳动计数 + 雷达/地理定位声呐
 ---
 
 ## 意图与适用场景
@@ -35,6 +36,22 @@ demo: demos/clock-peak-wheel/index.html
 | `peakRangeLabel` | `string` | `'20:00 - 23:00'` | 黄金时段醒目时间窗大字 |
 | `peakHeadline` / `peakDetail` | `string` | `'晚间黄金出单窗'` | 右侧标签与一句补充判断 |
 | `sweepDurationFrames` | `number` | `46` | 指针扫完 24 格耗时帧数 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.64` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.64`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：24 小时指针扫盘点亮配细微刻度声，扫进黄金高峰扇区亮出结论。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `14f` | `0.47s` | 数字跳动计数 | `num_tick` | `0.32` (rate `0.94`) | 时钟轮盘扫过第 1 象限 |
+| `24f` | `0.80s` | 数字跳动计数 | `num_tick` | `0.32` (rate `0.98`) | 时钟轮盘扫过第 2 象限 |
+| `34f` | `1.13s` | 数字跳动计数 | `num_tick` | `0.32` (rate `1.02`) | 时钟轮盘扫过第 3 象限 |
+| `44f` | `1.47s` | 数字跳动计数 | `num_tick` | `0.32` (rate `1.06`) | 时钟轮盘扫过第 4 象限 |
+| `52f` | `1.73s` | 雷达/地理定位声呐 | `radar_ping` | `0.62` | 晚间黄金高峰扇区发光锁死 |
 
 ## 已知坑与避雷
 

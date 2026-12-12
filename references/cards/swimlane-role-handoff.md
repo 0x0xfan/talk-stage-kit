@@ -10,6 +10,7 @@ name: swimlane-role-handoff
 代码: template/cards/swimlane-role-handoff.tsx
 demo: demos/swimlane-role-handoff/index.html
 一句话: 买家端、自动化中枢、源头供应链三条水平泳道分层铺开，接力信号沿跨泳道折线逐段完成闭环交付
+音效: 飞线/数据脉冲汇聚 + 校验打勾完成音
 ---
 
 ## 意图与适用场景
@@ -33,6 +34,21 @@ demo: demos/swimlane-role-handoff/index.html
 | `title` | `string` | `'三方泳道怎么做到全程不经手？'` | 顶部主标题 |
 | `lanes` | `string[]` | `['买家端', '自动中枢', '源头接口']` | 三条水平泳道角色 |
 | `steps` | `SwimStep[]` | 5 个跨泳道接力节点 | 含 `lane`、`x`、`label`、`sub` |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.64` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.64`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：三方跨泳道信号接力穿行用清晰数据流脉冲，闭环达成给确认音。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `20f` | `0.67s` | 飞线/数据脉冲汇聚 | `data_flow` | `0.48` (rate `0.95`) | 买家端发出请求穿越泳道 |
+| `36f` | `1.20s` | 飞线/数据脉冲汇聚 | `data_flow` | `0.5` (rate `1.02`) | 自动中枢接力转发至源头 |
+| `52f` | `1.73s` | 飞线/数据脉冲汇聚 | `data_flow` | `0.52` (rate `1.08`) | 源头上游回传闭环交付 |
+| `84f` | `2.80s` | 校验打勾完成音 | `check_ok` | `0.62` | 三方跨泳道闭环交付锁定 |
 
 ## 已知坑与避雷
 

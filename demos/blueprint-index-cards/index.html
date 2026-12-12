@@ -49,11 +49,11 @@
         duration: 4.4,
         fps: 30,
         cues: [
-          { t: 0.6, name: 'tick', vol: 0.65 },
-          { t: 1.0, name: 'tick', vol: 0.65 },
-          { t: 1.35, name: 'tick', vol: 0.65 },
-          { t: 2.26, name: 'swipe', vol: 0.85 },
-          { t: 2.8, name: 'ding', vol: 0.8 }
+          { t: 0.6, name: 'paper_rustle', vol: 0.44, rate: 0.95 },
+          { t: 0.933, name: 'paper_rustle', vol: 0.44 },
+          { t: 1.267, name: 'paper_rustle', vol: 0.44, rate: 1.05 },
+          { t: 1.6, name: 'paper_rustle', vol: 0.44, rate: 1.1 },
+          { t: 2.267, name: 'stamp_thud', vol: 0.72 }
         ],
         setup: function (stage) {
           var cardsHtml = tabs.map(function (tab, i) {

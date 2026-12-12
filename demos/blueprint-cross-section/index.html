@@ -41,9 +41,11 @@
         duration: 4.6,
         fps: 30,
         cues: [
-          { t: 0.5, name: 'swipe', vol: 0.65 },
-          { t: 1.9, name: 'click', vol: 0.7 },
-          { t: 2.8, name: 'ding', vol: 0.85 }
+          { t: 0.533, name: 'scan_laser', vol: 0.46 },
+          { t: 1.867, name: 'mouse_click', vol: 0.4, rate: 0.95 },
+          { t: 2.167, name: 'mouse_click', vol: 0.4 },
+          { t: 2.467, name: 'mouse_click', vol: 0.4, rate: 1.04 },
+          { t: 2.767, name: 'mouse_click', vol: 0.4, rate: 1.08 }
         ],
         setup: function (stage) {
           var plates = [0,1,2,3].map(function (li) {

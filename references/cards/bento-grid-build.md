@@ -10,6 +10,7 @@ name: bento-grid-build
 代码: template/cards/bento-grid-build.tsx
 demo: demos/bento-grid-build/index.html
 一句话: 不对称大小网格按错峰弹簧拼装落位，外框流光扫描锁定唯一核心利润模块，告别呆板等宽四宫格
+音效: 计算器物理按键 + X光/激光透视扫描 + 校验打勾完成音
 ---
 
 ## 意图与适用场景
@@ -34,6 +35,24 @@ demo: demos/bento-grid-build/index.html
 | `cells` | `BentoCell[]` | 5 个模块格 | 包含 `title`、`metric`、`note`、`span`、`highlight` |
 | `theme` | `'paper' \| 'darkroom'` | `'darkroom'` | 浅色编辑部或暗房光学流 |
 | `accentColor` | `string` | `'#F59E0B'` | 核心格高光边框色 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.64` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.64`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：不对称网格拼装保持短促低音点缀，扫光锁核时轻微提示即可。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `12f` | `0.40s` | 计算器物理按键 | `calc_press` | `0.36` (rate `0.95`) | Bento 模块 #1 拼装入位 |
+| `18f` | `0.60s` | 计算器物理按键 | `calc_press` | `0.36` | Bento 模块 #2 拼装入位 |
+| `24f` | `0.80s` | 计算器物理按键 | `calc_press` | `0.36` (rate `1.04`) | Bento 模块 #3 拼装入位 |
+| `30f` | `1.00s` | 计算器物理按键 | `calc_press` | `0.36` (rate `0.98`) | Bento 模块 #4 拼装入位 |
+| `36f` | `1.20s` | 计算器物理按键 | `calc_press` | `0.36` (rate `1.06`) | Bento 模块 #5 拼装入位 |
+| `58f` | `1.93s` | X光/激光透视扫描 | `scan_laser` | `0.45` | 外框流光扫描框定核心模块 |
+| `74f` | `2.47s` | 校验打勾完成音 | `check_ok` | `0.6` | 唯一核心利润模块高亮锁定 |
 
 ## 已知坑与避雷
 

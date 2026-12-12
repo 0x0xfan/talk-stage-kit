@@ -1,0 +1,238 @@
+{
+  "sampleRate": 22050,
+  "count": 29,
+  "items": [
+    {
+      "name": "key_mech",
+      "label": "机械键盘敲击",
+      "family": "键入打印",
+      "durationMs": 48,
+      "bytes": 2160,
+      "file": "assets/sfx/key_mech.wav"
+    },
+    {
+      "name": "key_enter",
+      "label": "回车确认重键",
+      "family": "键入打印",
+      "durationMs": 88,
+      "bytes": 3924,
+      "file": "assets/sfx/key_enter.wav"
+    },
+    {
+      "name": "type_backspace",
+      "label": "退格删改轻敲",
+      "family": "键入打印",
+      "durationMs": 42,
+      "bytes": 1896,
+      "file": "assets/sfx/type_backspace.wav"
+    },
+    {
+      "name": "receipt_feed",
+      "label": "热敏出纸步进",
+      "family": "键入打印",
+      "durationMs": 75,
+      "bytes": 3350,
+      "file": "assets/sfx/receipt_feed.wav"
+    },
+    {
+      "name": "num_tick",
+      "label": "数字跳动计数",
+      "family": "数字金融",
+      "durationMs": 36,
+      "bytes": 1630,
+      "file": "assets/sfx/num_tick.wav"
+    },
+    {
+      "name": "reel_stop",
+      "label": "滚轮急停卡锁",
+      "family": "数字金融",
+      "durationMs": 95,
+      "bytes": 4232,
+      "file": "assets/sfx/reel_stop.wav"
+    },
+    {
+      "name": "coin_cash",
+      "label": "到账/金币结算鸣响",
+      "family": "数字金融",
+      "durationMs": 280,
+      "bytes": 12392,
+      "file": "assets/sfx/coin_cash.wav"
+    },
+    {
+      "name": "calc_press",
+      "label": "计算器物理按键",
+      "family": "数字金融",
+      "durationMs": 55,
+      "bytes": 2468,
+      "file": "assets/sfx/calc_press.wav"
+    },
+    {
+      "name": "msg_bubble",
+      "label": "气泡消息弹出",
+      "family": "界面交互",
+      "durationMs": 130,
+      "bytes": 5776,
+      "file": "assets/sfx/msg_bubble.wav"
+    },
+    {
+      "name": "toast_notify",
+      "label": "清脆通知提示音",
+      "family": "界面交互",
+      "durationMs": 220,
+      "bytes": 9746,
+      "file": "assets/sfx/toast_notify.wav"
+    },
+    {
+      "name": "mouse_click",
+      "label": "鼠标微动点选",
+      "family": "界面交互",
+      "durationMs": 38,
+      "bytes": 1718,
+      "file": "assets/sfx/mouse_click.wav"
+    },
+    {
+      "name": "check_ok",
+      "label": "校验打勾完成音",
+      "family": "界面交互",
+      "durationMs": 200,
+      "bytes": 8864,
+      "file": "assets/sfx/check_ok.wav"
+    },
+    {
+      "name": "stamp_thud",
+      "label": "实体印章重砸落印",
+      "family": "重击警报",
+      "durationMs": 220,
+      "bytes": 9746,
+      "file": "assets/sfx/stamp_thud.wav"
+    },
+    {
+      "name": "alert_warn",
+      "label": "高危警示双脉冲",
+      "family": "重击警报",
+      "durationMs": 260,
+      "bytes": 11510,
+      "file": "assets/sfx/alert_warn.wav"
+    },
+    {
+      "name": "spark_zap",
+      "label": "电路熔断电弧噼啪",
+      "family": "重击警报",
+      "durationMs": 160,
+      "bytes": 7100,
+      "file": "assets/sfx/spark_zap.wav"
+    },
+    {
+      "name": "glass_shatter",
+      "label": "晶裂碎屏反转冲击",
+      "family": "重击警报",
+      "durationMs": 260,
+      "bytes": 11510,
+      "file": "assets/sfx/glass_shatter.wav"
+    },
+    {
+      "name": "heavy_press",
+      "label": "液压/重磅大字砸落",
+      "family": "重击警报",
+      "durationMs": 280,
+      "bytes": 12392,
+      "file": "assets/sfx/heavy_press.wav"
+    },
+    {
+      "name": "scan_laser",
+      "label": "X光/激光透视扫描",
+      "family": "科技扫描",
+      "durationMs": 280,
+      "bytes": 12392,
+      "file": "assets/sfx/scan_laser.wav"
+    },
+    {
+      "name": "radar_ping",
+      "label": "雷达/地理定位声呐",
+      "family": "科技扫描",
+      "durationMs": 340,
+      "bytes": 15038,
+      "file": "assets/sfx/radar_ping.wav"
+    },
+    {
+      "name": "data_flow",
+      "label": "飞线/数据脉冲汇聚",
+      "family": "科技扫描",
+      "durationMs": 240,
+      "bytes": 10628,
+      "file": "assets/sfx/data_flow.wav"
+    },
+    {
+      "name": "meter_rise",
+      "label": "曲线/仪表飙升滑音",
+      "family": "科技扫描",
+      "durationMs": 260,
+      "bytes": 11510,
+      "file": "assets/sfx/meter_rise.wav"
+    },
+    {
+      "name": "paper_rustle",
+      "label": "纸页翻动/档案抽出",
+      "family": "纸媒机械",
+      "durationMs": 160,
+      "bytes": 7100,
+      "file": "assets/sfx/paper_rustle.wav"
+    },
+    {
+      "name": "paper_tear",
+      "label": "锯齿撕纸/揭条拉响",
+      "family": "纸媒机械",
+      "durationMs": 220,
+      "bytes": 9746,
+      "file": "assets/sfx/paper_tear.wav"
+    },
+    {
+      "name": "pen_scribble",
+      "label": "马克笔/荧光涂抹运笔",
+      "family": "纸媒机械",
+      "durationMs": 170,
+      "bytes": 7540,
+      "file": "assets/sfx/pen_scribble.wav"
+    },
+    {
+      "name": "gear_ratchet",
+      "label": "齿轮棘轮/钢珠机械卡扣",
+      "family": "纸媒机械",
+      "durationMs": 68,
+      "bytes": 3042,
+      "file": "assets/sfx/gear_ratchet.wav"
+    },
+    {
+      "name": "shutter_snap",
+      "label": "相机快门/光圈咔嚓",
+      "family": "电影光学",
+      "durationMs": 110,
+      "bytes": 4894,
+      "file": "assets/sfx/shutter_snap.wav"
+    },
+    {
+      "name": "tape_rewind",
+      "label": "磁带/胶片倒带声",
+      "family": "电影光学",
+      "durationMs": 300,
+      "bytes": 13274,
+      "file": "assets/sfx/tape_rewind.wav"
+    },
+    {
+      "name": "tv_poweroff",
+      "label": "CRT 电视关机闪灭",
+      "family": "电影光学",
+      "durationMs": 280,
+      "bytes": 12392,
+      "file": "assets/sfx/tv_poweroff.wav"
+    },
+    {
+      "name": "curtain_whoosh",
+      "label": "幕门滑开/甩镜气浪",
+      "family": "电影光学",
+      "durationMs": 260,
+      "bytes": 11510,
+      "file": "assets/sfx/curtain_whoosh.wav"
+    }
+  ]
+}

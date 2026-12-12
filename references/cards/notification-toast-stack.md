@@ -10,6 +10,7 @@ name: notification-toast-stack
 代码: template/cards/notification-toast-stack.tsx
 demo: demos/notification-toast-stack/index.html
 一句话: 仿系统推送通知横幅从上方依次弹入堆叠，新提醒入场时旧提醒丝滑下移微缩退暗，营造爆单或连环警报实感
+音效: 清脆通知提示音 + 到账/金币结算鸣响
 ---
 
 ## 意图与适用场景
@@ -33,6 +34,21 @@ demo: demos/notification-toast-stack/index.html
 | `title` | `string` | `'接通自动交付后，提醒就是这样一条条弹出来的'` | 顶部标题 |
 | `toasts` | `ToastNoticeItem[]` | 4 条连环通知 | 含 `app`、`title`、`detail`、`time`、`tone` |
 | `summaryMetric` | `string` | `'+¥1,480'` | 汇总统计大数字 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.66` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.66`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：连环系统通知横幅堆叠，每条弹出用清脆 glassy 通知提示音依次抬升音高。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `14f` | `0.47s` | 清脆通知提示音 | `toast_notify` | `0.54` (rate `0.94`) | 第 1 条系统通知横幅弹出 |
+| `34f` | `1.13s` | 清脆通知提示音 | `toast_notify` | `0.58` | 第 2 条通知弹入堆叠 |
+| `54f` | `1.80s` | 清脆通知提示音 | `toast_notify` | `0.62` (rate `1.06`) | 第 3 条通知弹入堆叠 |
+| `74f` | `2.47s` | 到账/金币结算鸣响 | `coin_cash` | `0.66` | 爆单汇总通知顶格弹出 |
 
 ## 已知坑与避雷
 

@@ -93,12 +93,7 @@
       DemoShell.register({
         duration: 6.0,
         fps: 30,
-        cues: [
-          { t: 0.6, name: 'swipe', vol: 0.7 },
-          { t: 1.33, name: 'pop', vol: 0.8 },
-          { t: 2.06, name: 'swipe', vol: 0.7 },
-          { t: 3.2, name: 'stamp', vol: 0.9 }
-        ],
+        cues: [],
         setup: function (stage) {
           var gridHtml = quadrants.map(function (q, i) {
             return '<div class="kc-card" id="kc-c-' + i + '">' +

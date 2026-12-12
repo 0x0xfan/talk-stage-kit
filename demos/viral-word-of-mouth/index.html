@@ -45,10 +45,11 @@
         duration: 4.6,
         fps: 30,
         cues: [
-          { t: 0.35, name: 'pop', vol: 0.7 },
-          { t: 0.8, name: 'pop', vol: 0.75 },
-          { t: 1.6, name: 'pop', vol: 0.8 },
-          { t: 2.35, name: 'ding', vol: 0.9 }
+          { t: 0.4, name: 'radar_ping', vol: 0.54, rate: 0.92 },
+          { t: 1, name: 'msg_bubble', vol: 0.48, rate: 0.98 },
+          { t: 1.667, name: 'msg_bubble', vol: 0.52, rate: 1.05 },
+          { t: 2.333, name: 'msg_bubble', vol: 0.56, rate: 1.12 },
+          { t: 3, name: 'coin_cash', vol: 0.66 }
         ],
         setup: function (stage) {
           var guides = [175,315,440].map(function (r) {

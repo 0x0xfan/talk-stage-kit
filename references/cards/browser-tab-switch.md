@@ -10,6 +10,7 @@ name: browser-tab-switch
 代码: template/cards/browser-tab-switch.tsx
 demo: demos/browser-tab-switch/index.html
 一句话: 拟真浏览器顶栏三个标签页依次被光标点亮切换，下方视窗横滑切出对应证据页并标亮关键差异数据
+音效: 鼠标微动点选 + 清脆通知提示音
 ---
 
 ## 意图与适用场景
@@ -34,6 +35,20 @@ demo: demos/browser-tab-switch/index.html
 | `title` | `string` | `'三个标签页，把利润差看个底朝天'` | 顶部标题 |
 | `tabs` | `BrowserTabItem[]` | 3 个标签页数据 | 含 `tabName`、`url`、`headline`、`metric`、`note`、`imageSrc` |
 | `accentColor` | `string` | `'#2563EB'` | 标签激活高亮色 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.64` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.64`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：光标点切浏览器标签页配清脆鼠标微动点击，绝不用生硬转场风声。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `35f` | `1.17s` | 鼠标微动点选 | `mouse_click` | `0.64` (rate `0.98`) | 光标点击切换至第 2 个证据标签页 |
+| `75f` | `2.50s` | 鼠标微动点选 | `mouse_click` | `0.66` (rate `1.04`) | 光标点击切换至第 3 个核心实证页 |
+| `88f` | `2.93s` | 清脆通知提示音 | `toast_notify` | `0.58` | 标亮关键差异数据 |
 
 ## 已知坑与避雷
 

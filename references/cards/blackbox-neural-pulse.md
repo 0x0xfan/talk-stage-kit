@@ -11,6 +11,7 @@ name: blackbox-neural-pulse
 代码: template/cards/blackbox-neural-pulse.tsx
 demo: demos/blackbox-neural-pulse/index.html
 一句话: 磨砂黑盒装甲滑开露出三层神经元权重连线，输入信号按脉冲波形逐层穿越激活并精准吐出右侧结果
+音效: 幕门滑开/甩镜气浪 + 飞线/数据脉冲汇聚 + 校验打勾完成音
 ---
 
 ## 意图与适用场景
@@ -34,6 +35,21 @@ demo: demos/blackbox-neural-pulse/index.html
 | `title` | `string` | `'掀开所谓的系统黑盒：它究竟怎么在半秒内做出判断？'` | 顶部标题 |
 | `inputs` | `string[]` | 3 项左侧原始信号 | 输入特征标签 |
 | `outputText` | `string` | `'精准匹配最优执行方案'` | 右侧输出卡片结论 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.68` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.68`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：磨砂黑盒装甲滑开露出神经元网，输入脉冲逐层穿越并吐出结果。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `14f` | `0.47s` | 幕门滑开/甩镜气浪 | `curtain_whoosh` | `0.56` | 黑盒装甲滑开露出三层神经元权重 |
+| `38f` | `1.27s` | 飞线/数据脉冲汇聚 | `data_flow` | `0.5` (rate `0.96`) | 第 1 层脉冲信号穿越激活 |
+| `56f` | `1.87s` | 飞线/数据脉冲汇聚 | `data_flow` | `0.54` (rate `1.08`) | 第 2 层权重映射激活传导 |
+| `82f` | `2.73s` | 校验打勾完成音 | `check_ok` | `0.66` | 右侧黑盒输出精准结构化结果 |
 
 ## 已知坑与避雷
 

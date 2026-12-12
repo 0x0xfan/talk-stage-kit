@@ -10,6 +10,7 @@ name: countdown-arc-burst
 代码: template/cards/countdown-arc-burst.tsx
 demo: demos/countdown-arc-burst/index.html
 一句话: 粗圆弧进度环顺时针高速扫完 `3 → 2 → 1` 脉冲倒数，归零瞬间圆环外扩爆散出核心揭晓大字
+音效: 雷达/地理定位声呐 + 液压/重磅大字砸落
 ---
 
 ## 意图与适用场景
@@ -33,6 +34,21 @@ demo: demos/countdown-arc-burst/index.html
 | `preLabel` | `string` | `'自动化执行耗时倒数'` | 倒计时阶段顶部提示 |
 | `burstHeadline` | `string` | `'3 秒完成全流程交付'` | 归零后炸出的主标题 |
 | `burstSub` | `string` | `'人工耗时 15 分钟 → 脚本仅需 3 秒'` | 底部注解 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.78` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.78`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：3-2-1 脉冲倒数声呐节拍递升，归零瞬间圆环外扩爆散出重击揭晓！
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `2f` | `0.07s` | 雷达/地理定位声呐 | `radar_ping` | `0.6` (rate `0.92`) | 倒计时 "3" 脉冲收口 |
+| `18f` | `0.60s` | 雷达/地理定位声呐 | `radar_ping` | `0.64` | 倒计时 "2" 脉冲收口 |
+| `36f` | `1.20s` | 雷达/地理定位声呐 | `radar_ping` | `0.68` (rate `1.1`) | 倒计时 "1" 脉冲收口 |
+| `54f` | `1.80s` | 液压/重磅大字砸落 | `heavy_press` | `0.8` | 归零瞬间圆环爆散揭晓大字 |
 
 ## 已知坑与避雷
 

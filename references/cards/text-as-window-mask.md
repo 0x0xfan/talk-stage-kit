@@ -10,6 +10,7 @@ name: text-as-window-mask
 代码: template/cards/text-as-window-mask.tsx
 demo: demos/text-as-window-mask/index.html
 一句话: 暗色幕布上镂空出巨型粗体核心词，透过笔画内部看到流动的彩色数据网格，随后镜头穿字放大打开明亮正文舞台
+音效: 幕门滑开/甩镜气浪 + 校验打勾完成音
 ---
 
 ## 意图与适用场景
@@ -33,6 +34,19 @@ demo: demos/text-as-window-mask/index.html
 | `maskWord` | `string` | `'复利'` | 巨型镂空穿透字（建议 `2~3` 字） |
 | `headline` | `string` | `'一次性买卖赚的是辛苦钱，自动化复购赚的是睡后钱'` | 穿字后露出的主标题 |
 | `metric` | `string` | `'3.8× 终生价值'` | 穿字后辅标 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.74` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.74`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：穿字放大穿越镂空视窗配空气穿越感，打开明亮正文舞台收束。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `38f` | `1.27s` | 幕门滑开/甩镜气浪 | `curtain_whoosh` | `0.72` | 镜头穿字放大穿过镂空字符通道 |
+| `64f` | `2.13s` | 校验打勾完成音 | `check_ok` | `0.64` | 明亮正文舞台完全打开定格 |
 
 ## 已知坑与避雷
 

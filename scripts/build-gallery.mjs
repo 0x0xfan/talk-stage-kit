@@ -9,6 +9,7 @@ const ROOT = path.resolve(__dirname, '..');
 
 const CARDS_MD_DIR = path.join(ROOT, 'references', 'cards');
 const CARDS_TSX_DIR = path.join(ROOT, 'template', 'cards');
+const DEMOS_DIR = path.join(ROOT, 'demos');
 const GALLERY_DIR = path.join(ROOT, 'gallery');
 
 const CATEGORY_ORDER = [
@@ -111,6 +112,19 @@ function main() {
 
     const itemSlug = meta.name || slug;
     const itemCat = meta['类别'] || '逻辑版式';
+    const demoFullPath = path.join(DEMOS_DIR, slug, 'index.html');
+    const demoRaw = fs.existsSync(demoFullPath) ? fs.readFileSync(demoFullPath, 'utf8') : '';
+    const volMatch = tsxSource.match(/\bsfxVolume:\s*([\d.]+)/);
+    const sfxVolume = volMatch ? Number(volMatch[1]) : 0;
+    const cuesMatch = demoRaw.match(/cues\s*:\s*\[([\s\S]*?)\]/);
+    const sfxPresets = [];
+    let sfxCueCount = 0;
+    if (cuesMatch) {
+      for (const m of cuesMatch[1].matchAll(/name\s*:\s*['"]([^'"]+)['"]/g)) {
+        sfxCueCount++;
+        if (!sfxPresets.includes(m[1])) sfxPresets.push(m[1]);
+      }
+    }
     items.push({
       slug: itemSlug,
       title: meta['标题'] || slug,
@@ -121,6 +135,10 @@ function main() {
       input: meta['输入'] || '文',
       duration: meta['时长'] || '4.0s',
       energy: meta['能量'] || '中',
+      sfx: meta['音效'] || (sfxCueCount === 0 ? '克制留白（无主动音效）' : ''),
+      sfxVolume,
+      sfxCueCount,
+      sfxPresets,
       codePath: meta['代码'] || `template/cards/${slug}.tsx`,
       demoPath: meta['demo'] || `demos/${slug}/index.html`,
       summary: meta['一句话'] || '',

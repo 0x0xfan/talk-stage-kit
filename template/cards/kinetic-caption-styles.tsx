@@ -88,7 +88,13 @@ export const CONFIG = {
       ],
     },
   ] satisfies QuadrantItem[],
+
+  muted: false as boolean,
+  sfxVolume: 0 as number,
+  sfxOverrides: {} as Record<string, string>,
 } as const;
+
+// 音效设计：克制留白（零主动音效，保留口播与情绪呼吸感）
 
 const FONT_DISPLAY = '"HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
 const FONT_MONO = '"JetBrains Mono", "Consolas", monospace';
@@ -369,7 +375,7 @@ const renderCaptionPreview = (
   );
 };
 
-export default function KineticCaptionStyles() {
+export default function KineticCaptionStyles(props?: Partial<typeof CONFIG>) {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 

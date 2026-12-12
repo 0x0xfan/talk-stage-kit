@@ -35,10 +35,10 @@
         duration: 4.6,
         fps: 30,
         cues: [
-          { t: 1.05, name: 'whoosh', vol: 0.7 },
-          { t: 1.55, name: 'whoosh', vol: 0.7 },
-          { t: 2.05, name: 'whoosh', vol: 0.7 },
-          { t: 3.0, name: 'ding', vol: 0.9 }
+          { t: 1.067, name: 'data_flow', vol: 0.5, rate: 0.95 },
+          { t: 1.533, name: 'data_flow', vol: 0.52, rate: 1.02 },
+          { t: 2, name: 'data_flow', vol: 0.54, rate: 1.09 },
+          { t: 3.067, name: 'radar_ping', vol: 0.66 }
         ],
         setup: function (stage) {
           var grids = [260,420,580,740].map(function (y) {

@@ -10,6 +10,7 @@ name: logistics-tracking-timeline
 代码: template/cards/logistics-tracking-timeline.tsx
 demo: demos/logistics-tracking-timeline/index.html
 一句话: 拟真订单履约详情卡从「下单锁定 → API 校验 → 凭证下发 → 核销入账」纵向逐节点连线点亮，标出精确耗时
+音效: 校验打勾完成音 + 到账/金币结算鸣响
 ---
 
 ## 意图与适用场景
@@ -33,6 +34,21 @@ demo: demos/logistics-tracking-timeline/index.html
 | `title` | `string` | `'一笔订单从付款到收货，一共只要 1.8 秒'` | 左侧主论断标题 |
 | `orderId` | `string` | `'ORD-2026-8904'` | 卡片右上角单号 |
 | `nodes` | `TrackingNode[]` | 4 个纵向履约节点 | 含 `time`、`title`、`desc`、`elapsed` |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.64` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.64`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：订单履约四节点逐级连线点亮，第 4 节点核销入账配清脆收款提示。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `16f` | `0.53s` | 校验打勾完成音 | `check_ok` | `0.46` (rate `0.94`) | 节点 1 下单锁定亮灯 |
+| `32f` | `1.07s` | 校验打勾完成音 | `check_ok` | `0.48` (rate `0.99`) | 节点 2 API 校验亮灯 |
+| `48f` | `1.60s` | 校验打勾完成音 | `check_ok` | `0.5` (rate `1.04`) | 节点 3 凭证下发亮灯 |
+| `64f` | `2.13s` | 到账/金币结算鸣响 | `coin_cash` | `0.66` | 节点 4 核销入账毫秒达成 |
 
 ## 已知坑与避雷
 

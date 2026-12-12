@@ -10,6 +10,7 @@ name: spotlight-zoom-split
 代码: template/cards/spotlight-zoom-split.tsx
 demo: demos/spotlight-zoom-split/index.html
 一句话: 左侧纯裸大字结论随停靠点切换，右侧浏览器视窗对高密度报表平滑推拉聚焦并手绘红圈标注
+音效: 马克笔/荧光涂抹运笔 + 相机快门/光圈咔嚓
 ---
 
 ## 意图与适用场景
@@ -41,6 +42,20 @@ demo: demos/spotlight-zoom-split/index.html
 | `edgePad` | `20` | `number` | 相机平移钳位安全边距，防止推拉越界露出白边 |
 | `showCursor` | `true` | `boolean` | 是否显示跟随当前焦点移动的黑色矢量鼠标指针 |
 | `bottomFog` | `true` | `boolean` | 视口底部柔和白雾遮罩，弱化非焦点行干扰 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.6` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.6`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：主力证据推拉卡保持极高克制度：仅在红圈落笔与关键停靠切换时轻声标注。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `24f` | `0.80s` | 马克笔/荧光涂抹运笔 | `pen_scribble` | `0.46` | 第 1 处高密度报表手绘红圈标注 |
+| `78f` | `2.60s` | 相机快门/光圈咔嚓 | `shutter_snap` | `0.44` | 视窗平滑推焦切换至第 2 停靠点 |
+| `142f` | `4.73s` | 马克笔/荧光涂抹运笔 | `pen_scribble` | `0.5` | 终段重点区域红圈收尾 |
 
 ## 已知坑与避雷
 

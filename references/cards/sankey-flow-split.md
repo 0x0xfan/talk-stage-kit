@@ -10,6 +10,7 @@ name: sankey-flow-split
 代码: template/cards/sankey-flow-split.tsx
 demo: demos/sankey-flow-split/index.html
 一句话: 左侧 100% 总盘口按真实比例分叉成三条宽度不等的三次贝塞尔丝带，直观揭露流量与利润究竟流向了哪里
+音效: 飞线/数据脉冲汇聚 + 数字跳动计数
 ---
 
 ## 意图与适用场景
@@ -34,6 +35,21 @@ demo: demos/sankey-flow-split/index.html
 | `sourceLabel` | `string` | `'总曝光流量'` | 左侧总输入标签 |
 | `sourceValue` | `string` | `'10,000 次'` | 左侧总量数字 |
 | `branches` | `SankeyBranch[]` | 3 条分流支线 | 含 `label`、`pct`、`color`、`highlight` |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.64` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.64`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：贝塞尔流量丝带分流配平滑流动声，三条去向落位轻点确认。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `18f` | `0.60s` | 飞线/数据脉冲汇聚 | `data_flow` | `0.5` | 100% 总盘口分叉成三条流量丝带 |
+| `54f` | `1.80s` | 数字跳动计数 | `num_tick` | `0.4` (rate `0.95`) | 第 1 条分流终点落定 |
+| `62f` | `2.07s` | 数字跳动计数 | `num_tick` | `0.4` | 第 2 条分流终点落定 |
+| `70f` | `2.33s` | 数字跳动计数 | `num_tick` | `0.4` (rate `1.06`) | 第 3 条分流终点落定 |
 
 ## 已知坑与避雷
 

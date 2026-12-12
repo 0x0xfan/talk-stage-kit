@@ -10,6 +10,7 @@ name: drone-dive-target
 代码: template/cards/drone-dive-target.tsx
 demo: demos/drone-dive-target/index.html
 一句话: 相机先从高空垂直俯瞰全盘 12 个赛道矩阵，随后像无人机俯冲般急拉并气垫减速定格在唯一高光机会点
+音效: 幕门滑开/甩镜气浪 + 雷达/地理定位声呐
 ---
 
 ## 意图与适用场景
@@ -34,6 +35,19 @@ demo: demos/drone-dive-target/index.html
 | `targetTitle` | `string` | `'垂直自动化工具'` | 俯冲落定的主角标题 |
 | `targetMetric` | `string` | `'毛利 78%'` | 主角核心数字 |
 | `targetNote` | `string` | `'避开红海铺货，切入零库存高频刚需'` | 落定后注解 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.76` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.76`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：高空无人机俯冲拉近配气流俯冲感，气垫减速定格唯一机会点给声呐锁死。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `20f` | `0.67s` | 幕门滑开/甩镜气浪 | `curtain_whoosh` | `0.7` | 高空视角急拉无人机俯冲下切 |
+| `66f` | `2.20s` | 雷达/地理定位声呐 | `radar_ping` | `0.74` | 气垫减速定格唯一高光机会点 |
 
 ## 已知坑与避雷
 

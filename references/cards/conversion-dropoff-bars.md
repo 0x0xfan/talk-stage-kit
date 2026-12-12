@@ -10,6 +10,7 @@ name: conversion-dropoff-bars
 代码: template/cards/conversion-dropoff-bars.tsx
 demo: demos/conversion-dropoff-bars/index.html
 一句话: 五级转化竖柱从左至右阶梯下落，柱间连线标出转化率并在最大断崖处亮起红色流失警报锁定位
+音效: 数字跳动计数 + 高危警示双脉冲
 ---
 
 ## 意图与适用场景
@@ -32,6 +33,22 @@ demo: demos/conversion-dropoff-bars/index.html
 | :--- | :--- | :--- | :--- |
 | `title` | `string` | `'一万次曝光只成交 54 单，流量卡死在哪一步？'` | 顶部主标题 |
 | `stages` | `DropoffStage[]` | 5 级转化阶段 | 含 `label`、`count`、`ratio`、`dropoff`、`alert` |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.68` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.68`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：阶梯下落柱逐级轻敲，最大折损断崖处红框警报拉响。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `14f` | `0.47s` | 数字跳动计数 | `num_tick` | `0.4` (rate `1.08`) | 第 1 级转化柱阶梯下落 |
+| `25f` | `0.83s` | 数字跳动计数 | `num_tick` | `0.4` (rate `1.02`) | 第 2 级转化柱阶梯下落 |
+| `36f` | `1.20s` | 数字跳动计数 | `num_tick` | `0.4` (rate `0.96`) | 第 3 级转化柱阶梯下落 |
+| `47f` | `1.57s` | 数字跳动计数 | `num_tick` | `0.4` (rate `0.9`) | 第 4 级转化柱阶梯下落 |
+| `74f` | `2.47s` | 高危警示双脉冲 | `alert_warn` | `0.72` | 最大转化断崖红框警报锁定 |
 
 ## 已知坑与避雷
 

@@ -104,11 +104,12 @@
         duration: 4.5,
         fps: 30,
         cues: [
-          { t: 0.05, name: 'swipe', vol: 0.8 },
-          { t: 0.35, name: 'tick', vol: 0.7 },
-          { t: 0.85, name: 'tick', vol: 0.7 },
-          { t: 1.35, name: 'tick', vol: 0.7 },
-          { t: 1.75, name: 'stamp', vol: 0.95 }
+          { t: 0.4, name: 'num_tick', vol: 0.36, rate: 0.94 },
+          { t: 0.667, name: 'num_tick', vol: 0.36, rate: 0.98 },
+          { t: 0.933, name: 'num_tick', vol: 0.36, rate: 1.02 },
+          { t: 1.2, name: 'num_tick', vol: 0.36, rate: 1.06 },
+          { t: 1.467, name: 'num_tick', vol: 0.36, rate: 1.1 },
+          { t: 1.8, name: 'stamp_thud', vol: 0.76 }
         ],
         setup: function (stage) {
           stage.innerHTML =

@@ -10,6 +10,7 @@ name: feature-matrix-pk
 代码: template/cards/feature-matrix-pk.tsx
 demo: demos/feature-matrix-pk/index.html
 一句话: 四款方案 × 五项硬指标同台打分亮灯，金色高亮整列锁定唯一满贯王牌
+音效: 数字跳动计数 + 到账/金币结算鸣响
 ---
 
 ## 意图与适用场景
@@ -34,6 +35,23 @@ demo: demos/feature-matrix-pk/index.html
 | `columns` | `MatrixColumn[]` | 4 套方案列 | 含 `name`、`sub`、`winner`、`scores` |
 | `criteria` | `string[]` | 5 项评测维度 | 行标签名称 |
 | `winnerBadge` | `string` | `'综合首选'` | 胜出列顶部胶囊标注 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.64` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.64`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：打分亮灯微滴答即可，金色王牌整列亮出时给清脆确认音。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `14f` | `0.47s` | 数字跳动计数 | `num_tick` | `0.34` (rate `0.94`) | 第 1 行指标横评亮灯 |
+| `24f` | `0.80s` | 数字跳动计数 | `num_tick` | `0.34` (rate `0.98`) | 第 2 行指标横评亮灯 |
+| `34f` | `1.13s` | 数字跳动计数 | `num_tick` | `0.34` (rate `1.02`) | 第 3 行指标横评亮灯 |
+| `44f` | `1.47s` | 数字跳动计数 | `num_tick` | `0.34` (rate `1.05`) | 第 4 行指标横评亮灯 |
+| `54f` | `1.80s` | 数字跳动计数 | `num_tick` | `0.34` (rate `1.08`) | 第 5 行指标横评亮灯 |
+| `78f` | `2.60s` | 到账/金币结算鸣响 | `coin_cash` | `0.66` | 金色高亮整列锁定满贯王牌 |
 
 ## 已知坑与避雷
 

@@ -10,6 +10,7 @@ name: leaderboard-podium-pk
 代码: template/cards/leaderboard-podium-pk.tsx
 demo: demos/leaderboard-podium-pk/index.html
 一句话: 季军、亚军、冠军三阶立柱按 3→2→1 悬念依次升起，金牌柱冲顶放光亮出唯一断层第一
+音效: 计算器物理按键 + 液压/重磅大字砸落 + 到账/金币结算鸣响
 ---
 
 ## 意图与适用场景
@@ -33,6 +34,21 @@ demo: demos/leaderboard-podium-pk/index.html
 | `title` | `string` | `'实测最稳的三类自动交付品'` | 顶部主标题 |
 | `podium` | `PodiumItem[]` | 3 个排名项（`[2nd, 1st, 3rd]`） | 含 `rank`、`name`、`metric`、`note` |
 | `accentColor` | `string` | `'#F59E0B'` | 冠军高光色 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.76` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.76`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：3→2→1 悬念递进，冠军柱冲顶配高光结算鸣响。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `16f` | `0.53s` | 计算器物理按键 | `calc_press` | `0.52` (rate `0.92`) | 季军第 3 名立柱升起 |
+| `34f` | `1.13s` | 计算器物理按键 | `calc_press` | `0.58` (rate `1.02`) | 亚军第 2 名立柱升起 |
+| `54f` | `1.80s` | 液压/重磅大字砸落 | `heavy_press` | `0.74` | 冠军第 1 名立柱冲顶落位 |
+| `66f` | `2.20s` | 到账/金币结算鸣响 | `coin_cash` | `0.76` | 冠军金牌柱放光揭晓断层第一 |
 
 ## 已知坑与避雷
 

@@ -10,6 +10,7 @@ name: orbit-ring-ecosystem
 代码: template/cards/orbit-ring-ecosystem.tsx
 demo: demos/orbit-ring-ecosystem/index.html
 一句话: 中心主引擎发光脉冲锚定舞台中央，外围四颗业务/流量卫星沿双环虚线轨道顺时针优雅公转并亮出角色签
+音效: 雷达/地理定位声呐 + 清脆通知提示音
 ---
 
 ## 意图与适用场景
@@ -34,6 +35,22 @@ demo: demos/orbit-ring-ecosystem/index.html
 | `centerTitle` | `string` | `'自动交付中枢'` | 中心圆核主词 |
 | `centerSub` | `string` | `'1 套底座 · 4 路供血'` | 中心副标 |
 | `satellites` | `{ label: string; sub: string; color: string }[]` | 4 个外围节点 | 卫星胶囊 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.62` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.62`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：中心主引擎脉冲后，四颗卫星沿轨道公转依次点亮角色签。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `8f` | `0.27s` | 雷达/地理定位声呐 | `radar_ping` | `0.5` | 中心主引擎发光脉冲锚定 |
+| `18f` | `0.60s` | 清脆通知提示音 | `toast_notify` | `0.4` (rate `0.95`) | 第 1 颗业务卫星入轨点亮 |
+| `26f` | `0.87s` | 清脆通知提示音 | `toast_notify` | `0.4` | 第 2 颗业务卫星入轨点亮 |
+| `34f` | `1.13s` | 清脆通知提示音 | `toast_notify` | `0.4` (rate `1.05`) | 第 3 颗业务卫星入轨点亮 |
+| `42f` | `1.40s` | 清脆通知提示音 | `toast_notify` | `0.4` (rate `1.1`) | 第 4 颗业务卫星入轨点亮 |
 
 ## 已知坑与避雷
 

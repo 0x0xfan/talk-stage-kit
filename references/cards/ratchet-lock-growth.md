@@ -11,6 +11,7 @@ name: ratchet-lock-growth
 代码: template/cards/ratchet-lock-growth.tsx
 demo: demos/ratchet-lock-growth/index.html
 一句话: 精密锯齿棘轮顺时针逐格咔哒推进并被钢制棘爪死死卡锁，逆向冲击瞬间被棘爪拦截弹回
+音效: 齿轮棘轮/钢珠机械卡扣 + 实体印章重砸落印
 ---
 
 ## 意图与适用场景
@@ -35,6 +36,21 @@ demo: demos/ratchet-lock-growth/index.html
 | `title` | `string` | `'好生意自带「棘轮效应」：每沉淀一步就彻底锁死防回撤'` | 顶部标题 |
 | `steps` | `string[]` | 3 条只增不减资产项 | 右侧阶梯卡片 |
 | `lockBadge` | `string` | `'止回棘爪锁死 · 零回撤'` | 锁定标签 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.74` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.74`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：棘轮顺时针三段推升配机械咔哒，逆向回撤瞬间被钢爪死死卡锁弹回！
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `18f` | `0.60s` | 齿轮棘轮/钢珠机械卡扣 | `gear_ratchet` | `0.6` (rate `0.94`) | 棘轮顺时针第 1 格咔哒锁死推进 |
+| `36f` | `1.20s` | 齿轮棘轮/钢珠机械卡扣 | `gear_ratchet` | `0.64` | 棘轮顺时针第 2 格咔哒锁死推进 |
+| `54f` | `1.80s` | 齿轮棘轮/钢珠机械卡扣 | `gear_ratchet` | `0.68` (rate `1.08`) | 棘轮顺时针第 3 格咔哒锁死推进 |
+| `74f` | `2.47s` | 实体印章重砸落印 | `stamp_thud` | `0.82` | 逆向冲击被钢制棘爪死死卡锁弹回 |
 
 ## 已知坑与避雷
 

@@ -11,6 +11,7 @@ name: flashback-vignette-quote
 代码: template/cards/flashback-vignette-quote.tsx
 demo: demos/flashback-vignette-quote/index.html
 一句话: 暖琥珀暗角电影画幅配柔和胶片光斑与微移镜头感，底部映出经典纪录片受访人身份卡与黄白双行金句字幕
+音效: 克制留白（无主动音效）
 ---
 
 ## 意图与适用场景
@@ -35,6 +36,15 @@ demo: demos/flashback-vignette-quote/index.html
 | `quoteLine1` | `string` | `'“那天凌晨对完账我才发现，'` | 引述前半句 |
 | `quoteHighlight` | `string` | `'辛苦忙了一整月，净利润居然还倒贴运费。”'` | 金色加粗高亮核心句 |
 | `speakerNote` | `string` | `'一位日发 800 单低价货老板的转型前自述'` | 底部黄字纪录片旁白条 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **策略定位**：**克制留白（零主动音效）**
+- **混音建议**：克制留白（零主动音效）：暖暗角胶片旁白金句靠口播情绪与微光斑承载，留白不加机械音。
+- **Props 控制**：保留 `muted` 与 `sfxVolume`（默认 `0`）标准接口，保持接口全库一致。
 
 ## 已知坑与避雷
 

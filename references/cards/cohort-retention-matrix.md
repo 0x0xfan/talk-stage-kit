@@ -10,6 +10,7 @@ name: cohort-retention-matrix
 代码: template/cards/cohort-retention-matrix.tsx
 demo: demos/cohort-retention-matrix/index.html
 一句话: 上下两组 5 月同期群留存热力矩阵同框对比，一次性买断月月掉底，高频刚需品第 5 月仍稳住 61% 复购
+音效: 数字跳动计数 + 校验打勾完成音
 ---
 
 ## 意图与适用场景
@@ -35,6 +36,22 @@ demo: demos/cohort-retention-matrix/index.html
 | `goodName` | `string` | `'高频刚需品'` | 下方高留存矩阵名 |
 | `badRows` | `number[][]` | 3 行衰减百分比 | 同期群百分比数组 |
 | `goodRows` | `number[][]` | 3 行高留存百分比 | 同期群百分比数组 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.62` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.62`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：留存热力格波浪点亮配克制数字滴答，61% 复购徽章亮出。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `12f` | `0.40s` | 数字跳动计数 | `num_tick` | `0.34` (rate `0.94`) | 第 1 月同期群留存热力对比 |
+| `23f` | `0.77s` | 数字跳动计数 | `num_tick` | `0.34` (rate `0.98`) | 第 2 月同期群留存热力对比 |
+| `34f` | `1.13s` | 数字跳动计数 | `num_tick` | `0.34` (rate `1.02`) | 第 3 月同期群留存热力对比 |
+| `45f` | `1.50s` | 数字跳动计数 | `num_tick` | `0.34` (rate `1.06`) | 第 4 月同期群留存热力对比 |
+| `70f` | `2.33s` | 校验打勾完成音 | `check_ok` | `0.6` | 高频复购 15 倍差对比徽章亮起 |
 
 ## 已知坑与避雷
 

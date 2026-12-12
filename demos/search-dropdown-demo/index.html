@@ -96,11 +96,12 @@
         duration: 4.5,
         fps: 30,
         cues: [
-          { at: 0.35, sfx: 'tick', vol: 0.55 },
-          { at: 0.55, sfx: 'tick', vol: 0.55 },
-          { at: 0.75, sfx: 'tick', vol: 0.55 },
-          { at: 0.95, sfx: 'tick', vol: 0.55 },
-          { at: 2.27, sfx: 'click', vol: 0.95 }
+          { t: 0.333, name: 'key_mech', vol: 0.36, rate: 0.95 },
+          { t: 0.467, name: 'key_mech', vol: 0.36, rate: 1.01 },
+          { t: 0.6, name: 'key_mech', vol: 0.36, rate: 0.98 },
+          { t: 0.733, name: 'key_mech', vol: 0.36, rate: 1.06 },
+          { t: 0.867, name: 'toast_notify', vol: 0.48 },
+          { t: 2.267, name: 'mouse_click', vol: 0.7 }
         ],
         setup: function (stage) {
           var rowsHtml = '';

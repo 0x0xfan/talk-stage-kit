@@ -10,6 +10,7 @@ name: funnel-tiers
 代码: template/cards/funnel-tiers.tsx
 demo: demos/funnel-tiers/index.html
 一句话: 上宽下窄三层漏斗逐级点亮，把低价引流到高客单复利的递进逻辑一眼看穿
+音效: 清脆通知提示音 + 到账/金币结算鸣响
 ---
 
 ## 意图与适用场景
@@ -41,6 +42,20 @@ demo: demos/funnel-tiers/index.html
 | `tierWidths` | `[620, 520, 420]` | 960×540 舞台下三层卡片宽度梯度 | 锁定比例（递减约 `100px/级`） |
 | `triggerFrames` | `[8, 42, 78]` | 三层点亮局部帧号（支持词级 `wordFrame` 覆盖） | 可随口播语速微调 |
 | `springConfig` | `{ damping: 16, stiffness: 175, mass: 0.85 }` | 卡片弹入物理阻尼参数 | 锁定运动命门 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.68` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.68`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：三层漏斗按口播节奏逐级点亮，底层复利落位稍加重确认感。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `12f` | `0.40s` | 清脆通知提示音 | `toast_notify` | `0.48` (rate `0.92`) | 顶层入口流量漏斗点亮 |
+| `42f` | `1.40s` | 清脆通知提示音 | `toast_notify` | `0.54` | 中层承接转化漏斗点亮 |
+| `76f` | `2.53s` | 到账/金币结算鸣响 | `coin_cash` | `0.68` | 底层高客单复利漏斗锁定 |
 
 ## 已知坑与避雷
 

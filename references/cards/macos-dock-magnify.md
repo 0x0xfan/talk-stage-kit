@@ -10,6 +10,7 @@ name: macos-dock-magnify
 代码: template/cards/macos-dock-magnify.tsx
 demo: demos/macos-dock-magnify/index.html
 一句话: Apple 风底部毛玻璃 Dock 栏陈列 6 款工具，光标平滑滑过引发相邻图标波浪式物理放大并在上方亮出核心介绍卡
+音效: 数字跳动计数 + 鼠标微动点选
 ---
 
 ## 意图与适用场景
@@ -33,6 +34,21 @@ demo: demos/macos-dock-magnify/index.html
 | `title` | `string` | `'跑通这套自动化流水线，我只装了这 6 个工具'` | 顶部主标题 |
 | `tools` | `DockTool[]` | 6 款工具配置 | 含 `abbr`、`name`、`role`、`metric`、`color` |
 | `targetIdx` | `number` | `3` | 最终定格高亮的工具下标 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.6` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.6`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：Dock 光标滑过波浪放大配轻柔滑点音，最终锁定工具上方亮卡。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `24f` | `0.80s` | 数字跳动计数 | `num_tick` | `0.3` (rate `0.95`) | Dock 工具图标波浪放大 #1 |
+| `40f` | `1.33s` | 数字跳动计数 | `num_tick` | `0.3` (rate `1.02`) | Dock 工具图标波浪放大 #2 |
+| `56f` | `1.87s` | 数字跳动计数 | `num_tick` | `0.3` (rate `1.08`) | Dock 工具图标波浪放大 #3 |
+| `80f` | `2.67s` | 鼠标微动点选 | `mouse_click` | `0.58` | 光标点中核心效率工具亮出详卡 |
 
 ## 已知坑与避雷
 

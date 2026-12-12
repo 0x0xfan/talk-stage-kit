@@ -11,6 +11,7 @@ name: hydraulic-press-compress
 代码: template/cards/hydraulic-press-compress.tsx
 demo: demos/hydraulic-press-compress/index.html
 一句话: 沉重工业液压头伴随压力表飙红轰然下压，将庞大臃肿的繁杂步骤直接压扁提纯为高密度黄金核心块
+音效: 曲线/仪表飙升滑音 + 液压/重磅大字砸落 + 到账/金币结算鸣响
 ---
 
 ## 意图与适用场景
@@ -35,6 +36,20 @@ demo: demos/hydraulic-press-compress/index.html
 | `title` | `string` | `'高手做生意，都是用减法把臃肿环节狠狠压扁'` | 顶部标题 |
 | `rawLabel` | `string` | `'臃肿低效传统交付（12 步反复扯皮）'` | 压前巨块文案 |
 | `pureLabel` | `string` | `'极简自动核心（1 步到位高毛利）'` | 压后金块文案 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.82` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.82`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：压力表飙红下压配加压滑音，压扁瞬间给深沉液压重击，提纯黄金块出炉！
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `22f` | `0.73s` | 曲线/仪表飙升滑音 | `meter_rise` | `0.56` | 重型液压头下压压力表飙红 |
+| `62f` | `2.07s` | 液压/重磅大字砸落 | `heavy_press` | `0.88` | 轰然压扁泡沫提纯为高密度黄金块 |
+| `78f` | `2.60s` | 到账/金币结算鸣响 | `coin_cash` | `0.72` | 高密度黄金核心块出炉定格 |
 
 ## 已知坑与避雷
 

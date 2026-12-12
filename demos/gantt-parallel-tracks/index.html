@@ -50,11 +50,12 @@
         duration: 4.2,
         fps: 30,
         cues: [
-          { t: 0.45, name: 'pop', vol: 0.65 },
-          { t: 0.8, name: 'pop', vol: 0.65 },
-          { t: 1.15, name: 'pop', vol: 0.65 },
-          { t: 1.5, name: 'pop', vol: 0.65 },
-          { t: 2.55, name: 'ding', vol: 0.9 }
+          { t: 0.533, name: 'num_tick', vol: 0.34, rate: 0.94 },
+          { t: 0.867, name: 'num_tick', vol: 0.34, rate: 0.98 },
+          { t: 1.2, name: 'num_tick', vol: 0.34, rate: 1.03 },
+          { t: 1.533, name: 'num_tick', vol: 0.34, rate: 1.08 },
+          { t: 2, name: 'scan_laser', vol: 0.46 },
+          { t: 2.667, name: 'check_ok', vol: 0.6 }
         ],
         setup: function (stage) {
           var html = '<div class="gp-title" id="gp-t">30 天冷启动不是排队干，而是四条线并行跑</div>';

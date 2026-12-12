@@ -11,6 +11,7 @@ name: documentary-act-title
 代码: template/cards/documentary-act-title.tsx
 demo: demos/documentary-act-title/index.html
 一句话: 上下 2.39:1 宽银幕电影黑遮幅合拢，深邃渐变暗场中央极简衬线章节大字伴随呼吸字距张力沉稳浮现
+音效: 克制留白（无主动音效）
 ---
 
 ## 意图与适用场景
@@ -34,6 +35,15 @@ demo: demos/documentary-act-title/index.html
 | `actTag` | `string` | `'ACT II · 第二幕'` | 顶部细小幕次眉题 |
 | `headline` | `string` | `'为什么越努力的人，反而越难赚到大钱？'` | 居中衬线核心命题 |
 | `epigraph` | `string` | `'—— 拆开表层勤奋，看见系统杠杆的真实分量'` | 底部沉稳副注 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **策略定位**：**克制留白（零主动音效）**
+- **混音建议**：克制留白（零主动音效）：A24 黑场章节幕靠字距张力与人声旁白呼吸，不加提示音避免破坏纪录片沉稳感。
+- **Props 控制**：保留 `muted` 与 `sfxVolume`（默认 `0`）标准接口，保持接口全库一致。
 
 ## 已知坑与避雷
 

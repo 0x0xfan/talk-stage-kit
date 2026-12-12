@@ -11,6 +11,7 @@ name: book-page-turn-reveal
 代码: template/cards/book-page-turn-reveal.tsx
 demo: demos/book-page-turn-reveal/index.html
 一句话: 摊开的精装厚书右页沿书脊 3D 翻向左侧，翻页后新对开页呈献核心商业法则并划出荧光重点条
+音效: 纸页翻动/档案抽出 + 马克笔/荧光涂抹运笔
 ---
 
 ## 意图与适用场景
@@ -36,6 +37,19 @@ demo: demos/book-page-turn-reveal/index.html
 | `leftQuote` | `string` | `'大多数人以为卖爆靠低价卷流量'` | 翻开前铺垫 |
 | `chapterRight` | `string` | `'核心法则 · 第 02 章'` | 翻开后右页眉题 |
 | `rightHeadline` | `string` | `'真正稳赚钱的，都在卖「确定性省心方案」'` | 新露出的重磅结论 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.62` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.62`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：精装厚书 3D 翻页配温润纸页翻动，新对开页划出荧光重点条。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `26f` | `0.87s` | 纸页翻动/档案抽出 | `paper_rustle` | `0.64` | 精装书右页沿书脊 3D 翻向左侧 |
+| `72f` | `2.40s` | 马克笔/荧光涂抹运笔 | `pen_scribble` | `0.54` | 新对开页商业法则划出荧光重点条 |
 
 ## 已知坑与避雷
 

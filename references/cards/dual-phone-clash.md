@@ -10,6 +10,7 @@ name: dual-phone-clash
 代码: template/cards/dual-phone-clash.tsx
 demo: demos/dual-phone-clash/index.html
 一句话: 两台钛金属灵动岛手机左右先后入场，先聚焦左机基础版再切到右机企业版，并对左机顶标划出干脆红斜线
+音效: 清脆通知提示音 + 幕门滑开/甩镜气浪 + 马克笔/荧光涂抹运笔
 ---
 
 ## 意图与适用场景
@@ -39,6 +40,21 @@ demo: demos/dual-phone-clash/index.html
 | `rightEnterFrame` | `68` | `number` | 右机进场与左机退居次位转折帧（建议同步对应口播“但是/再看右边”） |
 | `strikeLeftOnRightEnter` | `true` | `boolean` | 右机进场时是否为左机顶标划出红斜线 |
 | `showArrow` | `true` | `boolean` | 两台手机之间是否绘制碳素墨水弯曲指引箭头 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.72` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.72`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：两台手机对比切焦清晰，划掉左机旧标配干脆划笔声并砸出对比结论。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `10f` | `0.33s` | 清脆通知提示音 | `toast_notify` | `0.48` | 左机基础版亮点框出 |
+| `68f` | `2.27s` | 幕门滑开/甩镜气浪 | `curtain_whoosh` | `0.56` | 视觉焦点切换至右机企业版 |
+| `74f` | `2.47s` | 马克笔/荧光涂抹运笔 | `pen_scribble` | `0.58` | 对左机顶标干脆划出否定红斜线 |
+| `84f` | `2.80s` | 实体印章重砸落印 | `stamp_thud` | `0.74` | 右机对比胜出定调 |
 
 ## 已知坑与避雷
 

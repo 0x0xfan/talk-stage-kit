@@ -10,6 +10,7 @@ name: danmu-consensus-stream
 代码: template/cards/danmu-consensus-stream.tsx
 demo: demos/danmu-consensus-stream/index.html
 一句话: 多条真实弹幕与评论气泡分三层轨道从右向左错速飘过，最核心那条高频疑问突然停驻居中放大亮起，顺势引出破局回答
+音效: 气泡消息弹出 + 校验打勾完成音
 ---
 
 ## 意图与适用场景
@@ -34,6 +35,19 @@ demo: demos/danmu-consensus-stream/index.html
 | `ambientBullets` | `string[]` | 5 条伴飞弹幕 | 错速伴飞的评论气泡 |
 | `heroQuestion` | `string` | `'“现在入局是不是太晚、早就被卷烂了？”'` | 居中锁停的核心质疑 |
 | `heroAnswer` | `string` | `'卷的是纯搬运低价，垂直自动化刚需其实才刚起步'` | 下方破局金句回应 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.62` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.62`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：弹幕流飘过保持克制微响，仅在核心高频疑问停驻放大与破局回答亮起时提示。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `44f` | `1.47s` | 气泡消息弹出 | `msg_bubble` | `0.62` | 高频核心弹幕停驻居中放大亮起 |
+| `56f` | `1.87s` | 校验打勾完成音 | `check_ok` | `0.6` | 顺势引出高对比破局回答 |
 
 ## 已知坑与避雷
 

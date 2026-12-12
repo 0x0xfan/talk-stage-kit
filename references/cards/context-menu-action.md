@@ -10,6 +10,7 @@ name: context-menu-action
 代码: template/cards/context-menu-action.tsx
 demo: demos/context-menu-action/index.html
 一句话: 鼠标右键唤醒毛玻璃快捷菜单，光标下移选中「一键批量测算并上架」后即时弹出绿色生成结果面板
+音效: 鼠标微动点选 + 数字跳动计数 + 校验打勾完成音
 ---
 
 ## 意图与适用场景
@@ -33,6 +34,21 @@ demo: demos/context-menu-action/index.html
 | `title` | `string` | `'不用手动算半天，右键点一下直接跑完'` | 顶部主标题 |
 | `menuItems` | `string[]` | 4 个右键菜单项 | 其中第 3 项为目标激活项 |
 | `resultCard` | `ActionResult` | 右侧回执卡片内容 | 含 `headline`、`metric`、`items` |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.64` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.64`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：右键唤醒菜单、悬停下移、点击触发绿色结果面板一气呵成。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `18f` | `0.60s` | 鼠标微动点选 | `mouse_click` | `0.5` (rate `0.9`) | 鼠标右键唤醒毛玻璃快捷菜单 |
+| `34f` | `1.13s` | 数字跳动计数 | `num_tick` | `0.28` | 光标下移滑过菜单项 |
+| `52f` | `1.73s` | 鼠标微动点选 | `mouse_click` | `0.66` (rate `1.06`) | 左键点击「一键批量测算」 |
+| `60f` | `2.00s` | 校验打勾完成音 | `check_ok` | `0.64` | 弹出绿色自动生成结果面板 |
 
 ## 已知坑与避雷
 

@@ -11,6 +11,7 @@ name: blueprint-cross-section
 代码: template/cards/blueprint-cross-section.tsx
 demo: demos/blueprint-cross-section/index.html
 一句话: 普鲁士蓝网格工程图纸上等距机械剖面线框逐笔绘出，四条圆点引线拉出精密参数与底层内核标注
+音效: X光/激光透视扫描 + 鼠标微动点选
 ---
 
 ## 意图与适用场景
@@ -34,6 +35,22 @@ demo: demos/blueprint-cross-section/index.html
 | :--- | :--- | :--- | :--- |
 | `title` | `string` | `'拆开爆款系统的外壳，底层由这四层精密构件撑起'` | 顶部蓝图主标 |
 | `callouts` | 4 个引线标注 | 四角工程标注框 | 含 `tag`、`title`、`desc` |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.62` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.62`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：普鲁士蓝图纸等距机械线框绘出，四条圆点引线逐个弹出精密参数。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `16f` | `0.53s` | X光/激光透视扫描 | `scan_laser` | `0.46` | 工程蓝图等距机械剖面线框绘出 |
+| `56f` | `1.87s` | 鼠标微动点选 | `mouse_click` | `0.4` (rate `0.95`) | 第 1 条引线拉出精密参数标注 |
+| `65f` | `2.17s` | 鼠标微动点选 | `mouse_click` | `0.4` | 第 2 条引线拉出精密参数标注 |
+| `74f` | `2.47s` | 鼠标微动点选 | `mouse_click` | `0.4` (rate `1.04`) | 第 3 条引线拉出精密参数标注 |
+| `83f` | `2.77s` | 鼠标微动点选 | `mouse_click` | `0.4` (rate `1.08`) | 第 4 条引线拉出精密参数标注 |
 
 ## 已知坑与避雷
 

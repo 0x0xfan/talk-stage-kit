@@ -10,6 +10,7 @@ name: treemap-budget-blocks
 代码: template/cards/treemap-budget-blocks.tsx
 demo: demos/treemap-budget-blocks/index.html
 一句话: 整块行业蛋糕按真实比例被刀切分割成面积悬殊的矩形块，红海巨头旁亮出高毛利细分肥肉切片
+音效: 计算器物理按键 + 到账/金币结算鸣响
 ---
 
 ## 意图与适用场景
@@ -32,6 +33,22 @@ demo: demos/treemap-budget-blocks/index.html
 | :--- | :--- | :--- | :--- |
 | `title` | `string` | `'别去大盘硬刚，吃下这块 14% 的肥肉就够了'` | 顶部标题 |
 | `blocks` | `TreemapBlock[]` | 4 个矩形块 | 固定面积比例布局，含 `title`、`pct`、`note`、`highlight` |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.62` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.62`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：矩形切块依次切割落地，细分利基肥肉区块亮起金光。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `10f` | `0.33s` | 计算器物理按键 | `calc_press` | `0.42` (rate `0.94`) | 行业盘子矩形切片 #1 切出 |
+| `19f` | `0.63s` | 计算器物理按键 | `calc_press` | `0.42` (rate `0.98`) | 行业盘子矩形切片 #2 切出 |
+| `28f` | `0.93s` | 计算器物理按键 | `calc_press` | `0.42` (rate `1.03`) | 行业盘子矩形切片 #3 切出 |
+| `37f` | `1.23s` | 计算器物理按键 | `calc_press` | `0.42` (rate `1.08`) | 行业盘子矩形切片 #4 切出 |
+| `56f` | `1.87s` | 到账/金币结算鸣响 | `coin_cash` | `0.64` | 高毛利细分肥肉切片脉冲高亮 |
 
 ## 已知坑与避雷
 

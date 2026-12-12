@@ -78,9 +78,9 @@
         duration: 4.0,
         fps: 30,
         cues: [
-          { at: selAt, sfx: 'click', vol: 0.9 },
-          { at: selAt + 0.6, sfx: 'swipe', vol: 0.85 },
-          { at: selAt + 0.87, sfx: 'ding', vol: 0.95 }
+          { t: 1, name: 'mouse_click', vol: 0.66 },
+          { t: 1.6, name: 'pen_scribble', vol: 0.56 },
+          { t: 2, name: 'coin_cash', vol: 0.74 }
         ],
         setup: function (stage) {
           var cHtml = '';

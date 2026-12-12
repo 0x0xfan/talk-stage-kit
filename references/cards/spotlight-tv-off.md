@@ -10,6 +10,7 @@ name: spotlight-tv-off
 代码: template/cards/spotlight-tv-off.tsx
 demo: demos/spotlight-tv-off/index.html
 一句话: 顶部柔光聚光灯从左向右扫过再弹簧锁定中心金句，收尾模拟老式 CRT 电视压成荧光横线闪灭收场
+音效: 雷达/地理定位声呐 + CRT 电视关机闪灭
 ---
 
 ## 意图与适用场景
@@ -35,6 +36,19 @@ demo: demos/spotlight-tv-off/index.html
 | `tvPowerOff` | `boolean` | `true` | 是否在片尾执行 CRT 电视关机横线收束 |
 | `beamColor` | `string` | `'#FFFBEB'` | 聚光灯光锥与光晕暖白色 |
 | `theme` | `'darkroom' \| 'paper'` | `'darkroom'` | 暗房舞台对比最深邃 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.72` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.72`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：聚光灯扫定金句给轻柔定标，结尾 CRT 电视压成横线闪灭必须配真实 CRT 关机声！
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `28f` | `0.93s` | 雷达/地理定位声呐 | `radar_ping` | `0.48` | 聚光灯弹簧锁定中心金句 |
+| `114f` | `3.80s` | CRT 电视关机闪灭 | `tv_poweroff` | `0.82` | 老式 CRT 电视压成荧光横线闪灭关机 |
 
 ## 已知坑与避雷
 

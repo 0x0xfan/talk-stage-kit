@@ -11,6 +11,7 @@ name: border-arbitrage-bridge
 代码: template/cards/border-arbitrage-bridge.tsx
 demo: demos/border-arbitrage-bridge/index.html
 一句话: 隔海相望的两片抽象市场板块分别亮出极低成本端与高溢价需求端报价，发光跨海悬索桥连通打出「3.8 倍价差套利」
+音效: 雷达/地理定位声呐 + 飞线/数据脉冲汇聚 + 到账/金币结算鸣响
 ---
 
 ## 意图与适用场景
@@ -36,6 +37,20 @@ demo: demos/border-arbitrage-bridge/index.html
 | `leftMarket` | `{ zone, price, desc }` | 源头供给板块 | 左侧低价区 |
 | `rightMarket` | `{ zone, price, desc }` | 高需消费板块 | 右侧高价区 |
 | `spreadBadge` | `string` | `'单笔净落差：¥14 → ¥58（+314%）'` | 拱桥中心大标签 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.68` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.68`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：两片板块亮出低高报价后，跨海悬索桥连通打出 3.8 倍价差套利。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `12f` | `0.40s` | 雷达/地理定位声呐 | `radar_ping` | `0.48` | 东西两片市场板块报价定位 |
+| `30f` | `1.00s` | 飞线/数据脉冲汇聚 | `data_flow` | `0.56` | 发光跨海悬索桥跨区延伸连通 |
+| `74f` | `2.47s` | 到账/金币结算鸣响 | `coin_cash` | `0.72` | 桥接成功打出 3.8 倍价差套利 |
 
 ## 已知坑与避雷
 

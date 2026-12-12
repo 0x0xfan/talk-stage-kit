@@ -39,9 +39,12 @@
         duration: 4.8,
         fps: 30,
         cues: [
-          { t: 0.3, name: 'pop', vol: 0.7 },
-          { t: 0.65, name: 'whoosh', vol: 0.8 },
-          { t: 3.6, name: 'stamp', vol: 0.85 }
+          { t: 0.533, name: 'curtain_whoosh', vol: 0.62 },
+          { t: 0.8, name: 'num_tick', vol: 0.34, rate: 0.95 },
+          { t: 1.067, name: 'num_tick', vol: 0.34 },
+          { t: 1.333, name: 'num_tick', vol: 0.34, rate: 1.05 },
+          { t: 1.6, name: 'num_tick', vol: 0.34, rate: 1.1 },
+          { t: 3.6, name: 'heavy_press', vol: 0.74 }
         ],
         setup: function (stage) {
           var ph = '', ch = '';

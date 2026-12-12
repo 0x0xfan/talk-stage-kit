@@ -10,6 +10,7 @@ name: iceberg-hidden-cost
 代码: template/cards/iceberg-hidden-cost.tsx
 demo: demos/iceberg-hidden-cost/index.html
 一句话: 波浪水面线横贯画面，水面露出 15% 诱饵报价，水下渐暗潜出 85% 庞大隐性成本区块
+音效: 清脆通知提示音 + 幕门滑开/甩镜气浪 + 液压/重磅大字砸落
 ---
 
 ## 意图与适用场景
@@ -33,6 +34,23 @@ demo: demos/iceberg-hidden-cost/index.html
 | `title` | `string` | `'为什么看似便宜的方案，最后反而最烧钱？'` | 顶部主标题 |
 | `surfaceLabel` | `string` | `'表面门槛 ¥9.9 / 零押金'` | 水面可见部分说明 |
 | `hiddenCosts` | `HiddenCostItem[]` | 3 条水下隐性代价 | 含 `title`、`metric`、`note` |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.72` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.72`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：水面潜入水下采用低沉流动声，隐藏成本逐块砸出用沉重确认音。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `10f` | `0.33s` | 清脆通知提示音 | `toast_notify` | `0.45` | 水面 15% 诱饵报价亮出 |
+| `28f` | `0.93s` | 幕门滑开/甩镜气浪 | `curtain_whoosh` | `0.56` | 镜头下潜切入水下隐性区块 |
+| `38f` | `1.27s` | 液压/重磅大字砸落 | `heavy_press` | `0.52` (rate `0.95`) | 水下第 1 块隐性成本浮现 |
+| `50f` | `1.67s` | 液压/重磅大字砸落 | `heavy_press` | `0.52` | 水下第 2 块隐性成本浮现 |
+| `62f` | `2.07s` | 液压/重磅大字砸落 | `heavy_press` | `0.52` (rate `1.06`) | 水下第 3 块隐性成本浮现 |
+| `78f` | `2.60s` | 实体印章重砸落印 | `stamp_thud` | `0.78` | 85% 庞大隐性代价定论砸章 |
 
 ## 已知坑与避雷
 

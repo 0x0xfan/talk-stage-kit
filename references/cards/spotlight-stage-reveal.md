@@ -11,6 +11,7 @@ name: spotlight-stage-reveal
 代码: template/cards/spotlight-stage-reveal.tsx
 demo: demos/spotlight-stage-reveal/index.html
 一句话: 深邃漆黑剧场舞台上三束圆锥聚光灯依次啪地打亮左中右三大核心词柱，最终中间主光束加冕成王牌支柱
+音效: 相机快门/光圈咔嚓 + 液压/重磅大字砸落
 ---
 
 ## 意图与适用场景
@@ -34,6 +35,20 @@ demo: demos/spotlight-stage-reveal/index.html
 | :--- | :--- | :--- | :--- |
 | `title` | `string` | `'真正稳赚钱的模型，全靠台上的这三束光撑住'` | 顶部标题 |
 | `pillars` | 3 根核心支柱 | 流量筛子 / 自动履约 / 高频复购 | 左中右三大聚光柱 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.72` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.72`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：漆黑舞台三束聚光灯依次啪地打亮三柱，中间主光束压轴加冕。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `16f` | `0.53s` | 相机快门/光圈咔嚓 | `shutter_snap` | `0.62` (rate `0.94`) | 左侧聚光灯啪地打亮第 1 根词柱 |
+| `42f` | `1.40s` | 相机快门/光圈咔嚓 | `shutter_snap` | `0.66` | 右侧聚光灯啪地打亮第 2 根词柱 |
+| `68f` | `2.27s` | 液压/重磅大字砸落 | `heavy_press` | `0.76` | 中央王牌主光束加冕打亮 |
 
 ## 已知坑与避雷
 

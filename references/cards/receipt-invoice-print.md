@@ -10,6 +10,7 @@ name: receipt-invoice-print
 代码: template/cards/receipt-invoice-print.tsx
 demo: demos/receipt-invoice-print/index.html
 一句话: 带锯齿撕口的热敏结算小票从上方出纸槽逐顿吐出明细行，最后红色/绿色实收印章猛砸落定封账
+音效: 热敏出纸步进 + 实体印章重砸落印
 ---
 
 ## 意图与适用场景
@@ -36,6 +37,23 @@ demo: demos/receipt-invoice-print/index.html
 | `totalLabel` | `string` | `'单笔纯利落袋'` | 底部汇总标题 |
 | `totalValue` | `string` | `'¥42.60'` | 最终净额 |
 | `stampText` | `string` | `'已核验结算'` | 倾斜印章文字 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.76` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.76`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：热敏小票出纸槽每吐一行配真实热敏步进音，结尾重砸核验红/绿印章！
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `18f` | `0.60s` | 热敏出纸步进 | `receipt_feed` | `0.46` (rate `0.95`) | 热敏小票吐出第 1 行明细 |
+| `29f` | `0.97s` | 热敏出纸步进 | `receipt_feed` | `0.46` | 热敏小票吐出第 2 行明细 |
+| `40f` | `1.33s` | 热敏出纸步进 | `receipt_feed` | `0.46` (rate `1.04`) | 热敏小票吐出第 3 行明细 |
+| `51f` | `1.70s` | 热敏出纸步进 | `receipt_feed` | `0.46` (rate `0.98`) | 热敏小票吐出第 4 行明细 |
+| `62f` | `2.07s` | 热敏出纸步进 | `receipt_feed` | `0.46` (rate `1.06`) | 热敏小票吐出第 5 行明细 |
+| `78f` | `2.60s` | 实体印章重砸落印 | `stamp_thud` | `0.84` | 核验实收印章猛砸小票封账 |
 
 ## 已知坑与避雷
 

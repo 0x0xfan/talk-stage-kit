@@ -10,6 +10,7 @@ name: editorial-pull-quote
 代码: template/cards/editorial-pull-quote.tsx
 demo: demos/editorial-pull-quote/index.html
 一句话: 暖米白编辑部纸面铺开巨大衬线引号，权威商业金句逐行显影后，核心半句自动刷亮暖黄荧光标记带
+音效: 马克笔/荧光涂抹运笔
 ---
 
 ## 意图与适用场景
@@ -33,6 +34,18 @@ demo: demos/editorial-pull-quote/index.html
 | `quoteLines` | `string[]` | 3 行核心金句文本 | 含 `highlightIdx` 高亮指定词组 |
 | `author` | `string` | `'商业复盘底层公理 · 第 03 条'` | 底部出处署名 |
 | `highlightText` | `string` | `'高频刚需的复购结构'` | 金句中刷黄亮起的片段 |
+| `muted` | `boolean` | `false` | 一键静音开关（`true` 时不挂载音频轨） |
+| `sfxVolume` | `number` | `0.45` | 音效主音量倍率（`0 ~ 1`，默认已按混音建议校准） |
+
+
+## 音效设计与混音建议
+
+- **默认推荐混音音量（`sfxVolume`）**：`0.45`（支持通过 `props.muted` 一键关闭，或 `props.sfxOverrides` 替换自定义 `staticFile()` 音频）
+- **混音建议**：暖纸杂志金句高度克制：入场与读字保持安静，仅在核心半句荧光笔刷亮时轻添一笔微声。
+
+| 触发帧（30fps） | 时间点 | 情境音效 | 预设名 | 相对增益 | 绑定视觉关键帧 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `52f` | `1.73s` | 马克笔/荧光涂抹运笔 | `pen_scribble` | `0.42` | 核心半句自动刷亮暖黄荧光标记带 |
 
 ## 已知坑与避雷
 
