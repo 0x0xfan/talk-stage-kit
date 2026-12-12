@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>多方案横评打分矩阵 · feature-matrix-pk</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: #eef2f7;
+      background-image:
+        linear-gradient(rgba(15,23,42,0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15,23,42,0.045) 1px, transparent 1px);
+      background-size: 24px 24px;
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .fm-title { position: absolute; top: 38px; left: 55px; right: 55px; font-size: 29px; font-weight: 900; color: #0f172a; }
+    .fm-win-box {
+      position: absolute; border-radius: 12px;
+      left: 567px; top: 100px; width: 174px; height: 378px;
+      pointer-events: none;
+    }
+    .fm-win-badge {
+      position: absolute; top: -12px; left: 50%;
+      background: #d9481e; color: #fff; font-size: 11px; font-weight: 900;
+      padding: 3px 11px; border-radius: 999px; white-space: nowrap;
+      box-shadow: 0 3px 9px rgba(217,72,30,0.35);
+    }
+    .fm-colh {
+      position: absolute; top: 108px; width: 167px; height: 54px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .fm-row-line { position: absolute; left: 55px; width: 850px; height: 1px; background: rgba(15,23,42,0.09); }
+    .fm-crit { position: absolute; left: 55px; width: 180px; height: 61px; display: flex; align-items: center; font-size: 14px; font-weight: 800; color: #1e293b; }
+    .fm-cell { position: absolute; width: 167px; height: 61px; display: flex; align-items: center; justify-content: center; }
+    .fm-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 800;
+    }
+    .fm-pill.yes { background: rgba(16,185,129,0.14); color: #047857; }
+    .fm-pill.no { background: rgba(239,68,68,0.11); color: #dc2626; }
+    .fm-pill.mid { background: rgba(100,116,139,0.12); color: #475569; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var criteria = ['启动资金门槛', '24h 自动履约', '单客复购率', '零囤货风险', '单人可承载'];
+      var cols = [
+        { name: '纯人工搬砖', sub: '低门槛苦力', cells: [['yes','极低'],['no','全人工'],['no','< 8%'],['yes','无囤货'],['no','极易崩']] },
+        { name: '重资产压货', sub: '传统铺货模式', cells: [['no','3 万+'],['mid','半自动'],['mid','18%'],['no','压库存'],['no','需客服']] },
+        { name: 'API 自动中枢', sub: '轻量化标准品', win: true, cells: [['yes','百元级'],['yes','3 秒达'],['yes','46%+'],['yes','零库存'],['yes','可多开']] },
+        { name: '定制外包团', sub: '高客单非标', cells: [['mid','中偏高'],['no','难标准'],['mid','22%'],['yes','按单接'],['no','上限低']] }
+      ];
+      var titleEl, winBox, winBadge, colEls = [], rowEls = [], cellEls = [];
+
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { t: 0.4, name: 'pop', vol: 0.6 },
+          { t: 0.85, name: 'tick', vol: 0.6 },
+          { t: 1.35, name: 'tick', vol: 0.65 },
+          { t: 1.85, name: 'tick', vol: 0.65 },
+          { t: 2.55, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var html = '<div class="fm-title" id="fm-t">四套冷启动方案硬指标横评</div>' +
+            '<div class="fm-win-box" id="fm-wb"><div class="fm-win-badge" id="fm-bd">综合首选</div></div>';
+          for (var c = 0; c < cols.length; c++) {
+            var x = 235 + c * 167.5;
+            html += '<div class="fm-colh" id="fm-ch-' + c + '" style="left:' + x + 'px">' +
+              '<div style="font-size:16px;font-weight:900;color:' + (cols[c].win ? '#d9481e' : '#0f172a') + '">' + cols[c].name + '</div>' +
+              '<div style="font-size:11px;font-weight:600;color:#64748b;margin-top:2px">' + cols[c].sub + '</div>' +
+            '</div>';
+          }
+          for (var r = 0; r < criteria.length; r++) {
+            var y = 171 + r * 61;
+            html += '<div class="fm-row-line" style="top:' + y + 'px"></div>';
+            html += '<div class="fm-crit" id="fm-cr-' + r + '" style="top:' + y + 'px">' + criteria[r] + '</div>';
+            for (var ci = 0; ci < cols.length; ci++) {
+              var cl = cols[ci].cells[r];
+              var icon = cl[0] === 'yes' ? '✓' : cl[0] === 'no' ? '✕' : '•';
+              html += '<div class="fm-cell" id="fm-c-' + r + '-' + ci + '" style="left:' + (235 + ci * 167.5) + 'px;top:' + y + 'px">' +
+                '<div class="fm-pill ' + cl[0] + '"><span>' + icon + '</span><span>' + cl[1] + '</span></div>' +
+              '</div>';
+            }
+          }
+          stage.innerHTML = html;
+          titleEl = document.getElementById('fm-t');
+          winBox = document.getElementById('fm-wb');
+          winBadge = document.getElementById('fm-bd');
+          for (var i = 0; i < cols.length; i++) colEls.push(document.getElementById('fm-ch-' + i));
+          for (var j = 0; j < criteria.length; j++) {
+            rowEls.push(document.getElementById('fm-cr-' + j));
+            for (var k = 0; k < cols.length; k++) cellEls.push({ r: j, c: k, el: document.getElementById('fm-c-' + j + '-' + k) });
+          }
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 155, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+          titleEl.style.transform = 'translateY(' + ((1 - tp) * 9).toFixed(1) + 'px)';
+
+          var lock = E.tw(t, 2.4, 0.67, E.outCubic);
+          winBox.style.background = 'rgba(255,255,255,' + (0.4 + lock * 0.56).toFixed(3) + ')';
+          winBox.style.border = '2px solid rgba(217,72,30,' + lock.toFixed(3) + ')';
+          winBox.style.boxShadow = '0 11px 27px rgba(217,72,30,' + (lock * 0.18).toFixed(3) + ')';
+          winBox.style.transform = 'scale(' + (1 + lock * 0.014).toFixed(4) + ')';
+
+          var bp = E.spring(t, 2.6, 190, 13);
+          winBadge.style.opacity = E.clamp01(bp).toFixed(3);
+          winBadge.style.transform = 'translateX(-50%) scale(' + bp.toFixed(3) + ')';
+
+          for (var c = 0; c < cols.length; c++) {
+            var cp = E.spring(t, 0.27 + c * 0.13, 165, 16);
+            var dim = cols[c].win ? 1 : (1 - lock * 0.36);
+            colEls[c].style.opacity = (E.clamp01(cp) * dim).toFixed(3);
+            colEls[c].style.transform = 'translateY(' + ((1 - cp) * 8).toFixed(1) + 'px)';
+          }
+          for (var r = 0; r < criteria.length; r++) {
+            var rp = E.spring(t, 0.4 + r * 0.23, 160, 16);
+            rowEls[r].style.opacity = E.clamp01(rp).toFixed(3);
+            rowEls[r].style.transform = 'translateX(' + ((1 - rp) * -9).toFixed(1) + 'px)';
+          }
+          for (var idx = 0; idx < cellEls.length; idx++) {
+            var item = cellEls[idx];
+            var dl = 0.53 + item.r * 0.23 + item.c * 0.1;
+            var sp = E.spring(t, dl, 185, 14);
+            var cdim = cols[item.c].win ? 1 : (1 - lock * 0.42);
+            item.el.style.opacity = (E.clamp01(sp) * cdim).toFixed(3);
+            item.el.style.transform = 'scale(' + (0.82 + 0.18 * sp).toFixed(4) + ')';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

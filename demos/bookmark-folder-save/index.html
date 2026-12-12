@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>干货一键收藏归档动效 · bookmark-folder-save</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 80% 75% at 50% 45%, #16233e 0%, #0b1120 78%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .bm-title { position: absolute; top: 36px; left: 55px; right: 55px; text-align: center; font-size: 27px; font-weight: 900; color: #f8fafc; }
+    .bm-doc {
+      position: absolute; left: 210px; top: 100px; width: 540px; height: 225px; border-radius: 14px;
+      background: #fff; border: 1px solid #dce3ee; box-shadow: 0 13px 32px rgba(0,0,0,0.45);
+      padding: 20px 25px; display: flex; flex-direction: column; justify-content: space-between; z-index: 8;
+    }
+    .bm-fld { position: absolute; left: 50%; bottom: 66px; width: 220px; height: 145px; margin-left: -110px; }
+    .bm-hint { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); font-size: 13.5px; font-weight: 900; color: #6ee7b7; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var items = [
+        '01 · 选品锁死高复购标品（剔除一次性低价坑）',
+        '02 · 对接官方 API 通道（保底毛利 >= 45%）',
+        '03 · 开启自动回执与老客到期续费提醒'
+      ];
+      var titleEl, docEl, fldEl, bdEl, hintEl;
+
+      DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [
+          { t: 0.3, name: 'pop', vol: 0.7 },
+          { t: 1.15, name: 'swipe', vol: 0.8 },
+          { t: 2.1, name: 'ding', vol: 0.95 }
+        ],
+        setup: function (stage) {
+          var ih = items.map(function (it) {
+            return '<div style="padding:6px 10px;border-radius:6px;background:#f1f5f9;font-size:12px;font-weight:800;color:#1e293b">' + it + '</div>';
+          }).join('');
+          stage.innerHTML =
+            '<div class="bm-title" id="bm-t">怕后面实操翻不到？先把这份清单收藏归档</div>' +
+            '<div class="bm-doc" id="bm-dc">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center">' +
+                '<span style="padding:3px 9px;border-radius:999px;background:#fef3c7;color:#b45309;font-family:JetBrains Mono,Consolas,monospace;font-size:10px;font-weight:900">可抄作业清单 · CHEATSHEET</span>' +
+                '<span style="font-size:14px;font-weight:900;color:#f59e0b">★ 精选必存</span>' +
+              '</div>' +
+              '<div style="font-size:20px;font-weight:900;color:#0f172a">高频自动履约 · 三步落地核对表</div>' +
+              '<div style="display:flex;flex-direction:column;gap:7px">' + ih + '</div>' +
+            '</div>' +
+            '<div id="bm-cf" style="position:absolute;left:50%;top:115px;padding:14px 23px;border-radius:12px;background:rgba(16,185,129,0.14);border:1px solid rgba(52,211,153,0.5);box-shadow:0 10px 25px rgba(0,0,0,0.35);text-align:center;z-index:4;white-space:nowrap">' +
+              '<div style="font-size:11px;font-weight:900;color:#34d399">✓ 已自动归档进收藏夹</div>' +
+              '<div style="font-size:20px;font-weight:900;color:#f8fafc;margin-top:5px">高频自动履约 · 三步落地核对表</div>' +
+              '<div style="font-size:11.5px;font-weight:700;color:#cbd5e1;margin-top:5px">含 3 条核对标准与保底毛利公式 · 随时翻出抄作业</div>' +
+            '</div>' +
+            '<div class="bm-fld" id="bm-fl">' +
+              '<div style="position:absolute;left:0;top:0;width:95px;height:26px;border-top-left-radius:10px;border-top-right-radius:10px;background:#d97706"></div>' +
+              '<div style="position:absolute;left:0;top:17px;width:220px;height:128px;border-radius:13px;background:#b45309;z-index:5"></div>' +
+              '<div style="position:absolute;left:0;top:33px;width:220px;height:112px;border-radius:13px;background:linear-gradient(160deg,#fbbf24 0%,#f59e0b 100%);border-top:1.5px solid #fde68a;box-shadow:0 11px 27px rgba(245,158,11,0.35);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:12">' +
+                '<div style="font-size:27px;line-height:1">★</div>' +
+                '<div style="font-size:15px;font-weight:900;color:#0f172a;margin-top:6px">我的实战干货收藏夹</div>' +
+              '</div>' +
+              '<div id="bm-bd" style="position:absolute;right:-14px;top:6px;padding:5px 13px;border-radius:999px;background:#10b981;border:1.5px solid #fff;color:#fff;font-family:JetBrains Mono,Consolas,monospace;font-size:16px;font-weight:900;box-shadow:0 5px 13px rgba(16,185,129,0.45);z-index:20">+1 已归档</div>' +
+            '</div>' +
+            '<div class="bm-hint" id="bm-hn">✓ 已存入收藏夹 · 随时回看实操</div>';
+
+          titleEl = document.getElementById('bm-t');
+          docEl = document.getElementById('bm-dc');
+          fldEl = document.getElementById('bm-fl');
+          bdEl = document.getElementById('bm-bd');
+          hintEl = document.getElementById('bm-hn');
+          var cfEl = document.getElementById('bm-cf');
+          window._bmCf = cfEl;
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+          titleEl.style.transform = 'translateY(' + ((1 - tp) * 8).toFixed(1) + 'px)';
+          fldEl.style.opacity = E.clamp01(tp).toFixed(3);
+
+          var dp = E.spring(t, 0.27, 165, 15);
+          var fly = E.tw(t, 1.13, 1.07, E.inOutCubic);
+          var dSc = (0.9 + 0.1 * dp) * E.lerp(1, 0.28, fly);
+          var dTy = fly < 0.5 ? E.lerp(0, -35, fly * 2) : E.lerp(-35, 157.5, (fly - 0.5) * 2);
+          var dOp = dp * (1 - E.clamp01((fly - 0.75) / 0.25));
+
+          docEl.style.opacity = dOp.toFixed(3);
+          docEl.style.transform = 'translateY(' + (((1 - dp) * 10) + dTy).toFixed(1) + 'px) scale(' + dSc.toFixed(4) + ')';
+
+          var fb = E.spring(t, 2.07, 220, 10);
+          fldEl.style.transform = 'scale(' + (1 + Math.sin(fb * Math.PI) * 0.14).toFixed(4) + ')';
+
+          var bp = E.spring(t, 2.27, 200, 12);
+          bdEl.style.opacity = E.clamp01(bp).toFixed(3);
+          bdEl.style.transform = 'scale(' + bp.toFixed(3) + ')';
+          hintEl.style.opacity = E.clamp01(bp).toFixed(3);
+          if (window._bmCf) {
+            window._bmCf.style.opacity = E.clamp01(bp).toFixed(3);
+            window._bmCf.style.transform = 'translateX(-50%) scale(' + (0.86 + 0.14 * bp).toFixed(4) + ')';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

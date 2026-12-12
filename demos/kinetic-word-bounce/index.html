@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>高能逐词卡点大字弹跳 · kinetic-word-bounce</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 80% 70% at 50% 48%, #18223a 0%, #090d16 78%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .kw-wrap {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+    }
+    .kw-eye {
+      padding: 4px 13px; border-radius: 999px; background: rgba(148,163,184,0.14);
+      border: 1px solid rgba(148,163,184,0.3); color: #94a3b8;
+      font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; font-weight: 900;
+      letter-spacing: 0.08em; margin-bottom: 27px;
+    }
+    .kw-row { display: flex; flex-wrap: nowrap; justify-content: center; align-items: center; gap: 14px; }
+    .kw-word { position: relative; border-radius: 10px; }
+    .kw-bg { position: absolute; inset: 0; border-radius: 10px; transform-origin: left center; }
+    .kw-tx { position: relative; z-index: 2; font-size: 56px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.1; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var words = [
+        { t: '别去', row: 1, acc: 'none' },
+        { t: '死磕', row: 1, acc: 'none' },
+        { t: '低价苦力，', row: 1, acc: 'red' },
+        { t: '直接', row: 2, acc: 'none' },
+        { t: '卡住', row: 2, acc: 'none' },
+        { t: '自动复购！', row: 2, acc: 'yellow' }
+      ];
+      var wrapEl, eyeEl, subEl, wEls = [], bgEls = [];
+
+      DemoShell.register({
+        duration: 3.8,
+        fps: 30,
+        cues: [
+          { t: 0.33, name: 'pop', vol: 0.65 },
+          { t: 0.6, name: 'pop', vol: 0.65 },
+          { t: 0.87, name: 'stamp', vol: 0.85 },
+          { t: 1.13, name: 'pop', vol: 0.65 },
+          { t: 1.4, name: 'pop', vol: 0.65 },
+          { t: 1.67, name: 'ding', vol: 0.95 }
+        ],
+        setup: function (stage) {
+          function rowHtml(r) {
+            return words.filter(function (w) { return w.row === r; }).map(function (w) {
+              var idx = words.indexOf(w);
+              var isY = w.acc === 'yellow', isR = w.acc === 'red';
+              var pad = (isY || isR) ? '6px 16px' : '6px 3px';
+              var bg = (isY || isR) ? '<div class="kw-bg" id="kw-b-' + idx + '" style="background:' + (isY ? '#facc15' : '#dc2626') + ';box-shadow:0 8px 20px ' + (isY ? 'rgba(250,204,21,0.32)' : 'rgba(220,38,38,0.35)') + '"></div>' : '<span id="kw-b-' + idx + '" style="display:none"></span>';
+              return '<div class="kw-word" id="kw-w-' + idx + '" style="padding:' + pad + '">' + bg +
+                '<span class="kw-tx" style="color:' + (isY ? '#090d16' : '#f8fafc') + '">' + w.t + '</span></div>';
+            }).join('');
+          }
+          stage.innerHTML =
+            '<div class="kw-wrap" id="kw-wr">' +
+              '<div class="kw-eye" id="kw-ey">破局第一原则 · KEY INSIGHT</div>' +
+              '<div style="display:flex;flex-direction:column;gap:19px"><div class="kw-row">' + rowHtml(1) + '</div><div class="kw-row">' + rowHtml(2) + '</div></div>' +
+              '<div id="kw-sb" style="margin-top:32px;font-size:16px;font-weight:700;color:#94a3b8">选对高频复利结构，比每天多干 4 小时有用十倍</div>' +
+            '</div>';
+          wrapEl = document.getElementById('kw-wr');
+          eyeEl = document.getElementById('kw-ey');
+          subEl = document.getElementById('kw-sb');
+          for (var i = 0; i < words.length; i++) {
+            wEls.push(document.getElementById('kw-w-' + i));
+            bgEls.push(document.getElementById('kw-b-' + i));
+          }
+        },
+        render: function (t) {
+          var zoom = 1 + (t / 3.8) * 0.045;
+          wrapEl.style.transform = 'scale(' + zoom.toFixed(4) + ')';
+
+          var ep = E.spring(t, 0.13, 155, 18);
+          eyeEl.style.opacity = E.clamp01(ep).toFixed(3);
+          eyeEl.style.transform = 'translateY(' + ((1 - ep) * 7).toFixed(1) + 'px)';
+
+          var sp = E.spring(t, 2.27, 155, 16);
+          subEl.style.opacity = E.clamp01(sp).toFixed(3);
+          subEl.style.transform = 'translateY(' + ((1 - sp) * 8).toFixed(1) + 'px)';
+
+          for (var i = 0; i < words.length; i++) {
+            var dl = 0.33 + i * 0.267;
+            var wp = E.spring(t, dl, 205, 12);
+            wEls[i].style.opacity = E.clamp01(wp).toFixed(3);
+            wEls[i].style.transform = 'translateY(' + ((1 - wp) * 27).toFixed(1) + 'px) scale(' + (0.78 + 0.22 * wp).toFixed(4) + ')';
+            var sw = E.tw(t, dl + 0.27, 0.4, E.outCubic);
+            bgEls[i].style.transform = 'scaleX(' + sw.toFixed(3) + ')';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

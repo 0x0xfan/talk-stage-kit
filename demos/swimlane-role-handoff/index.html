@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>三方跨泳道交付交接图 · swimlane-role-handoff</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: #eef2f7;
+      background-image:
+        linear-gradient(rgba(15,23,42,0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15,23,42,0.045) 1px, transparent 1px);
+      background-size: 24px 24px;
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .sw-title { position: absolute; top: 36px; left: 55px; right: 270px; font-size: 27px; font-weight: 900; color: #0f172a; }
+    .sw-badge {
+      position: absolute; top: 41px; right: 55px; padding: 6px 13px; border-radius: 999px;
+      background: #059669; color: #fff; font-size: 11.5px; font-weight: 900;
+      box-shadow: 0 4px 11px rgba(5,150,105,0.28);
+    }
+    .sw-lane {
+      position: absolute; left: 55px; width: 850px; height: 116px; border-radius: 11px;
+      background: #fff; border: 1px solid #dce3ee; box-shadow: 0 4px 12px rgba(15,23,42,0.04);
+      display: flex; overflow: hidden;
+    }
+    .sw-lh {
+      width: 120px; height: 100%; border-right: 1px solid #e2e8f0;
+      display: flex; flex-direction: column; justify-content: center; padding-left: 16px;
+    }
+    .sw-node {
+      position: absolute; width: 125px; height: 64px; border-radius: 9px; background: #fff;
+      box-shadow: 0 5px 13px rgba(15,23,42,0.09); padding: 9px 10px;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var lanes = [
+        { name: '买家前端', role: '触发需求', color: '#2563eb', bg: 'rgba(37,99,235,0.06)' },
+        { name: '自动中枢', role: '你的利润盘', color: '#059669', bg: 'rgba(5,150,105,0.08)' },
+        { name: '源头上游', role: 'API 货源', color: '#d97706', bg: 'rgba(217,119,6,0.06)' }
+      ];
+      var steps = [
+        { lane: 0, col: 0, label: '01 拍下付款', sub: '提交标准信息' },
+        { lane: 1, col: 1, label: '02 秒级校验', sub: '验单并扣留毛利' },
+        { lane: 2, col: 2, label: '03 直充发码', sub: '官方通道出凭证' },
+        { lane: 1, col: 3, label: '04 记账归档', sub: '自动核对分润' },
+        { lane: 0, col: 4, label: '05 收到凭证', sub: '确认收货完成' }
+      ];
+      function centerOf(s) {
+        return { x: 193 + s.col * 143 + 62.5, y: 108 + s.lane * 128 + 58 };
+      }
+      var titleEl, badgeEl, laneEls = [], edgeEls = [], nodeEls = [];
+
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { t: 0.45, name: 'pop', vol: 0.7 },
+          { t: 0.93, name: 'tick', vol: 0.7 },
+          { t: 1.4, name: 'tick', vol: 0.7 },
+          { t: 1.87, name: 'tick', vol: 0.7 },
+          { t: 2.33, name: 'pop', vol: 0.75 },
+          { t: 2.85, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var lh = '';
+          for (var i = 0; i < lanes.length; i++) {
+            var ln = lanes[i];
+            lh += '<div class="sw-lane" id="sw-l-' + i + '" style="top:' + (108 + i * 128) + 'px">' +
+              '<div class="sw-lh" style="background:' + ln.bg + '">' +
+                '<div style="display:flex;align-items:center;gap:5px"><span style="width:6px;height:6px;border-radius:50%;background:' + ln.color + '"></span><span style="font-size:15px;font-weight:900;color:#0f172a">' + ln.name + '</span></div>' +
+                '<div style="font-size:10.5px;font-weight:700;color:' + ln.color + ';margin-top:4px;padding-left:11px">' + ln.role + '</div>' +
+              '</div></div>';
+          }
+          var svg = '<svg width="960" height="540" style="position:absolute;inset:0;pointer-events:none">';
+          for (var e = 0; e < steps.length - 1; e++) {
+            var p0 = centerOf(steps[e]), p1 = centerOf(steps[e + 1]);
+            var mx = (p0.x + p1.x) / 2;
+            var d = 'M ' + p0.x + ' ' + p0.y + ' L ' + mx + ' ' + p0.y + ' L ' + mx + ' ' + p1.y + ' L ' + p1.x + ' ' + p1.y;
+            svg += '<path id="sw-e-' + e + '" d="' + d + '" fill="none" stroke="#0f172a" stroke-width="2" stroke-linejoin="round" stroke-dasharray="260" stroke-dashoffset="260" opacity="0.78"/>';
+          }
+          svg += '</svg>';
+          var nh = '';
+          for (var s = 0; s < steps.length; s++) {
+            var c = centerOf(steps[s]);
+            var lc = lanes[steps[s].lane].color;
+            nh += '<div class="sw-node" id="sw-n-' + s + '" style="left:' + (c.x - 62.5) + 'px;top:' + (c.y - 32) + 'px;border:1.5px solid ' + lc + '">' +
+              '<div style="font-size:12.5px;font-weight:900;color:#0f172a">' + steps[s].label + '</div>' +
+              '<div style="font-size:10px;font-weight:600;color:#64748b;margin-top:3px">' + steps[s].sub + '</div>' +
+            '</div>';
+          }
+          stage.innerHTML = '<div class="sw-title" id="sw-t">三方泳道怎么做到全程零人工介入？</div>' +
+            '<div class="sw-badge" id="sw-bd">全程自动接力 · 耗时 2.4 秒</div>' + lh + svg + nh;
+          titleEl = document.getElementById('sw-t');
+          badgeEl = document.getElementById('sw-bd');
+          for (var k = 0; k < 3; k++) laneEls.push(document.getElementById('sw-l-' + k));
+          for (var m = 0; m < steps.length - 1; m++) edgeEls.push(document.getElementById('sw-e-' + m));
+          for (var n = 0; n < steps.length; n++) nodeEls.push(document.getElementById('sw-n-' + n));
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+          titleEl.style.transform = 'translateY(' + ((1 - tp) * 8).toFixed(1) + 'px)';
+
+          var lock = E.tw(t, 2.8, 0.6, E.outCubic);
+          badgeEl.style.opacity = lock.toFixed(3);
+          badgeEl.style.transform = 'scale(' + (0.86 + 0.14 * lock).toFixed(4) + ')';
+
+          for (var l = 0; l < 3; l++) {
+            var lp = E.spring(t, 0.2 + l * 0.17, 160, 17);
+            laneEls[l].style.opacity = E.clamp01(lp).toFixed(3);
+            laneEls[l].style.transform = 'translateX(' + ((1 - lp) * -10).toFixed(1) + 'px)';
+            if (l === 1 && lock > 0.1) {
+              laneEls[l].style.border = '1.5px solid rgba(5,150,105,' + (0.35 + lock * 0.65).toFixed(3) + ')';
+            }
+          }
+          for (var s = 0; s < steps.length; s++) {
+            var sp = E.spring(t, 0.47 + s * 0.47, 180, 14);
+            nodeEls[s].style.opacity = E.clamp01(sp).toFixed(3);
+            nodeEls[s].style.transform = 'scale(' + (0.82 + 0.18 * sp).toFixed(4) + ')';
+          }
+          for (var e = 0; e < edgeEls.length; e++) {
+            var dr = E.tw(t, 0.67 + e * 0.47, 0.47, E.outCubic);
+            edgeEls[e].setAttribute('stroke-dashoffset', (260 * (1 - dr)).toFixed(1));
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

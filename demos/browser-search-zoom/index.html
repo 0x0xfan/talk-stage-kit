@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>浏览器地址栏搜索推近结果页 · browser-search-zoom</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 85% 75% at 50% 40%, #16223a 0%, #0c1220 80%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .bs-win {
+      position: absolute; left: 80px; top: 43px; width: 800px; height: 455px; border-radius: 13px;
+      background: #f8fafc; border: 1px solid rgba(148,163,184,0.35); box-shadow: 0 18px 45px rgba(0,0,0,0.6);
+      overflow: hidden; transform-origin: center 42%;
+    }
+    .bs-chrome {
+      height: 38px; background: #e2e8f0; border-bottom: 1px solid #cbd5e1;
+      padding: 0 14px; display: flex; align-items: center; gap: 10px;
+    }
+    .bs-row {
+      height: 66px; border-radius: 9px; padding: 0 16px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .bs-pill {
+      position: absolute; right: 60px; bottom: 42px; padding: 8px 16px; border-radius: 999px;
+      background: #d9481e; color: #fff; font-size: 14px; font-weight: 900;
+      box-shadow: 0 7px 18px rgba(217,72,30,0.45);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var query = '数字权益 API 批采直充底价';
+      var rows = [
+        { title: '普通零售分销渠道 · 个人小额拿货价', src: 'retail-channel.example.com', price: '¥52.00', vol: '无售后保障' },
+        { title: '官方授权 API 批量直充通道（秒级回调）', src: 'api-supply.example.com/v2', price: '¥14.20', vol: '月稳发 8.4 万单', tgt: true },
+        { title: '二级代理转包套餐 · 需人工手动核销', src: 'agent-pool.example.com', price: '¥36.50', vol: '延迟 15 分钟' },
+        { title: '传统线下实体卡采购 · 起订 500 张', src: 'offline-card.example.com', price: '¥41.00', vol: '压资金 2 万+' }
+      ];
+      var winEl, qEl, curEl, btnEl, bdEl, rowEls = [];
+
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { t: 0.35, name: 'tick', vol: 0.5 },
+          { t: 0.65, name: 'tick', vol: 0.5 },
+          { t: 1.0, name: 'pop', vol: 0.75 },
+          { t: 1.95, name: 'whoosh', vol: 0.7 },
+          { t: 2.65, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var rh = '';
+          for (var i = 0; i < rows.length; i++) {
+            var r = rows[i];
+            rh += '<div class="bs-row" id="bs-r-' + i + '">' +
+              '<div><div style="font-family:JetBrains Mono,Consolas,monospace;font-size:9px;font-weight:700;color:' + (r.tgt ? '#d9481e' : '#64748b') + '">' + r.src + '</div>' +
+              '<div style="font-size:14px;font-weight:900;color:#0f172a;margin-top:3px">' + r.title + '</div></div>' +
+              '<div style="text-align:right"><div style="font-family:JetBrains Mono,Consolas,monospace;font-size:' + (r.tgt ? 23 : 18) + 'px;font-weight:900;color:' + (r.tgt ? '#d9481e' : '#334155') + ';line-height:1">' + r.price + '</div>' +
+              '<div style="font-size:9.5px;font-weight:700;color:' + (r.tgt ? '#059669' : '#94a3b8') + ';margin-top:3px">' + r.vol + '</div></div>' +
+            '</div>';
+          }
+          stage.innerHTML =
+            '<div class="bs-win" id="bs-w">' +
+              '<div class="bs-chrome">' +
+                '<div style="display:flex;gap:5px"><span style="width:8px;height:8px;border-radius:50%;background:#ef4444"></span><span style="width:8px;height:8px;border-radius:50%;background:#f59e0b"></span><span style="width:8px;height:8px;border-radius:50%;background:#10b981"></span></div>' +
+                '<div style="flex:1;height:23px;border-radius:6px;background:#fff;border:1px solid #cbd5e1;padding:0 10px;display:flex;align-items:center;font-family:JetBrains Mono,Consolas,monospace;font-size:10.5px;font-weight:700;color:#475569">price-hub.example.com/search</div>' +
+              '</div>' +
+              '<div style="padding:16px 30px 12px;border-bottom:1px solid #e2e8f0;background:#fff;display:flex;align-items:center;gap:9px">' +
+                '<div style="flex:1;height:35px;border-radius:8px;border:1.5px solid #2563eb;background:#f8fafc;padding:0 13px;display:flex;align-items:center;justify-content:space-between;font-size:14.5px;font-weight:800;color:#0f172a">' +
+                  '<span><span id="bs-q"></span><span id="bs-cur" style="display:inline-block;width:1.5px;height:15px;background:#2563eb;margin-left:2px;vertical-align:middle"></span></span>' +
+                  '<span style="font-size:11px;color:#64748b;font-weight:700">↵ 搜索</span>' +
+                '</div>' +
+                '<div id="bs-btn" style="height:35px;padding:0 17px;border-radius:8px;background:#2563eb;color:#fff;font-size:13px;font-weight:900;display:flex;align-items:center">立即查询</div>' +
+              '</div>' +
+              '<div style="padding:14px 30px;display:flex;flex-direction:column;gap:9px">' + rh + '</div>' +
+            '</div>' +
+            '<div class="bs-pill" id="bs-bd">锁定真底价 · 便宜 73%</div>';
+
+          winEl = document.getElementById('bs-w');
+          qEl = document.getElementById('bs-q');
+          curEl = document.getElementById('bs-cur');
+          btnEl = document.getElementById('bs-btn');
+          bdEl = document.getElementById('bs-bd');
+          for (var j = 0; j < rows.length; j++) rowEls.push(document.getElementById('bs-r-' + j));
+        },
+        render: function (t) {
+          var wp = E.spring(t, 0.13, 155, 17);
+          var zp = E.tw(t, 1.93, 1.07, E.inOutCubic);
+          var sc = (0.92 + 0.08 * wp) * (1 + zp * 0.2);
+          winEl.style.opacity = E.clamp01(wp).toFixed(3);
+          winEl.style.transform = 'scale(' + sc.toFixed(4) + ') translateY(' + (zp * -13).toFixed(1) + 'px)';
+
+          var len = Math.floor(E.clamp01((t - 0.27) / 0.73) * query.length);
+          qEl.textContent = query.slice(0, len);
+          curEl.style.opacity = t < 1.13 ? (Math.floor(t * 4) % 2 === 0 ? '1' : '0') : '0';
+          btnEl.style.background = (t >= 1.0 && t <= 1.2) ? '#1d4ed8' : '#2563eb';
+
+          for (var i = 0; i < rows.length; i++) {
+            var isT = Boolean(rows[i].tgt);
+            var rp = E.spring(t, 1.07 + i * 0.17, 175, 16);
+            var dim = isT ? 1 : (1 - zp * 0.42);
+            rowEls[i].style.opacity = (E.clamp01(rp) * dim).toFixed(3);
+            rowEls[i].style.transform = 'translateY(' + ((1 - rp) * 9).toFixed(1) + 'px)';
+            rowEls[i].style.background = (isT && zp > 0.2) ? 'linear-gradient(90deg, rgba(254,243,199,0.75) 0%, #fff 100%)' : '#fff';
+            rowEls[i].style.border = isT ? '1.5px solid rgba(217,72,30,' + (0.25 + zp * 0.75).toFixed(3) + ')' : '1px solid #e2e8f0';
+            rowEls[i].style.boxShadow = isT ? '0 7px 18px rgba(217,72,30,' + (0.08 + zp * 0.16).toFixed(3) + ')' : '0 2px 6px rgba(15,23,42,0.03)';
+          }
+
+          var bp = E.spring(t, 2.6, 190, 13);
+          bdEl.style.opacity = E.clamp01(bp).toFixed(3);
+          bdEl.style.transform = 'scale(' + bp.toFixed(3) + ')';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

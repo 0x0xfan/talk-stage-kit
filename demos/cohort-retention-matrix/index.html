@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>用户留存群组热力矩阵 · cohort-retention-matrix</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: #eef2f7;
+      background-image:
+        linear-gradient(rgba(15,23,42,0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15,23,42,0.045) 1px, transparent 1px);
+      background-size: 24px 24px;
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .cr-title { position: absolute; top: 33px; left: 55px; right: 270px; font-size: 26px; font-weight: 900; color: #0f172a; }
+    .cr-badge {
+      position: absolute; top: 37px; right: 55px; padding: 6px 13px; border-radius: 999px;
+      background: #059669; color: #fff; font-size: 12px; font-weight: 900;
+      box-shadow: 0 4px 11px rgba(5,150,105,0.32);
+    }
+    .cr-mh { position: absolute; top: 87px; width: 114px; text-align: center; font-size: 11px; font-weight: 900; }
+    .cr-blk {
+      position: absolute; left: 55px; width: 850px; height: 166px; border-radius: 12px;
+      background: #fff; padding: 14px 17px;
+    }
+    .cr-cell {
+      position: absolute; width: 114px; height: 41px; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: "JetBrains Mono", Consolas, monospace; font-weight: 900;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var months = ['第 1 月', '第 2 月', '第 3 月', '第 4 月', '第 5 月'];
+      var cohorts = ['1 月新客', '2 月新客', '3 月新客'];
+      var badRows = [[100, 14, 7, 5, 4], [100, 12, 6, 4], [100, 15, 8]];
+      var goodRows = [[100, 74, 68, 64, 61], [100, 76, 70, 66], [100, 78, 72]];
+      var titleEl, badgeEl, goodBlk, cells = [];
+
+      DemoShell.register({
+        duration: 4.2,
+        fps: 30,
+        cues: [
+          { t: 0.4, name: 'tick', vol: 0.55 },
+          { t: 0.75, name: 'tick', vol: 0.6 },
+          { t: 1.1, name: 'tick', vol: 0.65 },
+          { t: 1.45, name: 'tick', vol: 0.7 },
+          { t: 2.35, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var html = '<div class="cr-title" id="cr-t">一锤子买卖 vs 高频复购，5 个月后差距有多大？</div>' +
+            '<div class="cr-badge" id="cr-bd">第 5 月留存差距 15.2×</div>';
+          for (var m = 0; m < months.length; m++) {
+            html += '<div class="cr-mh" style="left:' + (290 + m * 121) + 'px;color:' + (m === 4 ? '#059669' : '#64748b') + '">' + months[m] + '</div>';
+          }
+          function buildBlk(id, topY, title, note, rows, isGood) {
+            var bh = '<div class="cr-blk" id="' + id + '" style="top:' + topY + 'px;border:1px solid ' + (isGood ? 'rgba(5,150,105,0.25)' : '#dce3ee') + ';box-shadow:0 5px 14px rgba(15,23,42,0.05)">' +
+              '<div style="display:flex;align-items:center;gap:8px">' +
+                '<span style="padding:3px 8px;border-radius:999px;background:' + (isGood ? 'rgba(16,185,129,0.14)' : 'rgba(239,68,68,0.1)') + ';color:' + (isGood ? '#047857' : '#dc2626') + ';font-size:11px;font-weight:900">' + (isGood ? '高留存复利' : '低留存衰减') + '</span>' +
+                '<span style="font-size:16px;font-weight:900;color:#0f172a">' + title + '</span>' +
+                '<span style="font-size:11px;font-weight:600;color:#64748b">' + note + '</span>' +
+              '</div>';
+            for (var r = 0; r < rows.length; r++) {
+              bh += '<div style="position:absolute;left:18px;top:' + (47 + r * 46) + 'px;height:41px;display:flex;align-items:center;font-size:11px;font-weight:800;color:#475569">' + cohorts[r] + '</div>';
+              for (var c = 0; c < rows[r].length; c++) {
+                var val = rows[r][c];
+                var bg = '#f1f5f9', fg = '#475569';
+                if (c === 0) { bg = '#1e293b'; fg = '#fff'; }
+                else if (isGood) { bg = 'rgba(5,150,105,' + (0.16 + (val / 100) * 0.78).toFixed(2) + ')'; fg = val >= 55 ? '#fff' : '#065f46'; }
+                else { bg = 'rgba(220,38,38,' + (0.08 + (val / 100) * 0.65).toFixed(2) + ')'; fg = val >= 30 ? '#fff' : '#991b1b'; }
+                var cid = id + '-c-' + r + '-' + c;
+                bh += '<div class="cr-cell" id="' + cid + '" style="left:' + (235 + c * 121) + 'px;top:' + (47 + r * 46) + 'px;background:' + bg + ';color:' + fg + ';font-size:' + (c === 4 ? 16 : 14) + 'px">' + val + '%</div>';
+                cells.push({ id: cid, r: r, c: c, good: isGood });
+              }
+            }
+            return bh + '</div>';
+          }
+          html += buildBlk('cr-bad', 112, '一次性低复购品', '客走茶凉 · 靠不停投流续命', badRows, false);
+          html += buildBlk('cr-good', 300, '高频刚需复购品', '越卖越省 · 老客自动续费', goodRows, true);
+          stage.innerHTML = html;
+          titleEl = document.getElementById('cr-t');
+          badgeEl = document.getElementById('cr-bd');
+          goodBlk = document.getElementById('cr-good');
+          for (var i = 0; i < cells.length; i++) cells[i].el = document.getElementById(cells[i].id);
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+          titleEl.style.transform = 'translateY(' + ((1 - tp) * 8).toFixed(1) + 'px)';
+
+          var lock = E.tw(t, 2.07, 0.67, E.outCubic);
+          var bp = E.spring(t, 2.33, 185, 13);
+          badgeEl.style.opacity = E.clamp01(bp).toFixed(3);
+          badgeEl.style.transform = 'scale(' + bp.toFixed(3) + ')';
+          goodBlk.style.border = '1.5px solid rgba(5,150,105,' + (0.25 + lock * 0.75).toFixed(3) + ')';
+          goodBlk.style.boxShadow = '0 9px 22px rgba(5,150,105,' + (0.06 + lock * 0.14).toFixed(3) + ')';
+
+          for (var i = 0; i < cells.length; i++) {
+            var cl = cells[i];
+            var dl = 0.4 + cl.r * 0.17 + cl.c * 0.2 + (cl.good ? 0.27 : 0);
+            var sp = E.spring(t, dl, 185, 15);
+            cl.el.style.opacity = E.clamp01(sp).toFixed(3);
+            cl.el.style.transform = 'scale(' + (0.8 + 0.2 * sp).toFixed(4) + ')';
+            if (cl.c === 4 && lock > 0.2) {
+              cl.el.style.border = cl.good ? '1.5px solid #facc15' : '1.5px solid #ef4444';
+            } else {
+              cl.el.style.border = 'none';
+            }
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

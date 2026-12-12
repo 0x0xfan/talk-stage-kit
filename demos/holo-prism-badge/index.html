@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>全息棱镜徽章高光旋转舞台 · holo-prism-badge</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 75% 70% at 50% 53%, #172342 0%, #050811 78%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .hp-title { position: absolute; top: 36px; left: 60px; right: 60px; text-align: center; font-size: 27px; font-weight: 900; color: #f8fafc; }
+    .hp-wrap { position: absolute; left: 382.5px; top: 187.5px; width: 195px; height: 195px; perspective: 600px; z-index: 10; }
+    .hp-ring {
+      width: 100%; height: 100%; border-radius: 50%; padding: 2.5px;
+      background: conic-gradient(from 45deg, #38bdf8, #818cf8, #f472b6, #fbbf24, #34d399, #38bdf8);
+      box-shadow: 0 0 35px rgba(96,165,250,0.35);
+    }
+    .hp-inner {
+      width: 100%; height: 100%; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #1e293b 0%, #090e1a 82%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+    .hp-card {
+      position: absolute; width: 225px; height: 110px; border-radius: 12px;
+      background: rgba(15,23,42,0.92); box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+      padding: 14px 16px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var pillars = [
+        { tag: '01 资质', title: '一级官方直采通道', note: '跳过中间商加价，成本低 42%', color: '#38bdf8', x: 55, y: 115, lx: 280, ly: 170 },
+        { tag: '02 速度', title: '1.8 秒毫秒级回执', note: '高并发不卡单，体验断层领先', color: '#34d399', x: 680, y: 115, lx: 680, ly: 170 },
+        { tag: '03 风控', title: '全自动异常熔断', note: '黑号与恶意刷单秒级自动拦截', color: '#fbbf24', x: 55, y: 345, lx: 280, ly: 390 },
+        { tag: '04 复利', title: '52% 老客自然续费', note: '沉淀私域资产不靠投流续命', color: '#a78bfa', x: 680, y: 345, lx: 680, ly: 390 }
+      ];
+      var titleEl, ringEl, sheenEl, cardEls = [], lineEls = [];
+
+      DemoShell.register({
+        duration: 4.2,
+        fps: 30,
+        cues: [
+          { t: 0.3, name: 'pop', vol: 0.8 },
+          { t: 0.75, name: 'tick', vol: 0.65 },
+          { t: 1.0, name: 'tick', vol: 0.65 },
+          { t: 1.25, name: 'tick', vol: 0.65 },
+          { t: 1.5, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var svg = '<svg width="960" height="540" style="position:absolute;inset:0;pointer-events:none">';
+          var ch = '';
+          for (var i = 0; i < pillars.length; i++) {
+            var p = pillars[i];
+            svg += '<line id="hp-l-' + i + '" x1="480" y1="285" x2="480" y2="285" stroke="' + p.color + '" stroke-width="1.8" stroke-dasharray="5 3.5" opacity="0"/>';
+            ch += '<div class="hp-card" id="hp-c-' + i + '" style="left:' + p.x + 'px;top:' + p.y + 'px;border:1px solid ' + p.color + '66">' +
+              '<span style="align-self:flex-start;padding:2px 7px;border-radius:999px;background:' + p.color + '22;color:' + p.color + ';font-family:JetBrains Mono,Consolas,monospace;font-size:9.5px;font-weight:900">' + p.tag + '</span>' +
+              '<div><div style="font-size:16px;font-weight:900;color:#f8fafc">' + p.title + '</div><div style="font-size:10.5px;font-weight:600;color:#94a3b8;margin-top:4px">' + p.note + '</div></div>' +
+            '</div>';
+          }
+          svg += '</svg>';
+
+          stage.innerHTML = '<div class="hp-title" id="hp-t">这套模式真正抄不走的四道核心护城河</div>' + svg +
+            '<div class="hp-wrap"><div class="hp-ring" id="hp-rg"><div class="hp-inner">' +
+              '<div id="hp-sh" style="position:absolute;top:-30px;left:-120px;width:45px;height:260px;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.18),transparent);transform:rotate(24deg)"></div>' +
+              '<span style="font-family:JetBrains Mono,Consolas,monospace;font-size:9.5px;font-weight:900;color:#93c5fd;letter-spacing:0.1em">VERIFIED MOAT</span>' +
+              '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:32px;font-weight:900;color:#fff;margin-top:4px">4× 壁垒</div>' +
+              '<div style="font-size:11.5px;font-weight:800;color:#34d399;margin-top:4px">稳态自动护城河</div>' +
+            '</div></div></div>' + ch;
+
+          titleEl = document.getElementById('hp-t');
+          ringEl = document.getElementById('hp-rg');
+          sheenEl = document.getElementById('hp-sh');
+          for (var j = 0; j < pillars.length; j++) {
+            cardEls.push(document.getElementById('hp-c-' + j));
+            lineEls.push(document.getElementById('hp-l-' + j));
+          }
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+          titleEl.style.transform = 'translateY(' + ((1 - tp) * 8).toFixed(1) + 'px)';
+
+          var bp = E.spring(t, 0.27, 165, 14);
+          var ry = Math.sin(t * 1.95) * 11, rx = Math.cos(t * 1.5) * 6;
+          ringEl.style.opacity = E.clamp01(bp).toFixed(3);
+          ringEl.style.transform = 'scale(' + (0.75 + 0.25 * bp).toFixed(4) + ') rotateX(' + rx.toFixed(1) + 'deg) rotateY(' + ry.toFixed(1) + 'deg)';
+          sheenEl.style.left = E.lerp(-120, 210, E.tw(t, 0.67, 2.53, E.linear)).toFixed(1) + 'px';
+
+          for (var i = 0; i < pillars.length; i++) {
+            var p = pillars[i];
+            var st = 0.67 + i * 0.23;
+            var dr = E.tw(t, st, 0.6, E.outCubic);
+            lineEls[i].setAttribute('x2', (480 + (p.lx - 480) * dr).toFixed(1));
+            lineEls[i].setAttribute('y2', (285 + (p.ly - 285) * dr).toFixed(1));
+            lineEls[i].setAttribute('opacity', (dr * 0.72).toFixed(3));
+
+            var cp = E.spring(t, st + 0.07, 175, 14);
+            cardEls[i].style.opacity = E.clamp01(cp).toFixed(3);
+            cardEls[i].style.transform = 'scale(' + (0.86 + 0.14 * cp).toFixed(4) + ')';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

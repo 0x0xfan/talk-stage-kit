@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>三层纵深展架推镜穿越 · depth-blur-rack-shelf</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 80% 70% at 50% 48%, #15213a 0%, #070b14 80%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .dr-title { position: absolute; top: 36px; left: 60px; right: 60px; text-align: center; font-size: 27px; font-weight: 900; color: #f8fafc; }
+    .dr-pills { position: absolute; top: 85px; left: 50%; transform: translateX(-50%); display: flex; gap: 9px; }
+    .dr-pill { padding: 3px 10px; border-radius: 999px; font-size: 10px; font-weight: 900; }
+    .dr-card {
+      position: absolute; left: 165px; top: 165px; width: 630px; height: 260px; border-radius: 15px;
+      padding: 26px 29px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var layers = [
+        { dl: '表层 · 表面门槛', t: '发几张截图就能挂链接', m: '谁都会做', n: '90% 新手停在这一层打价格战，一天赚不到 20 块', c: '#94a3b8' },
+        { dl: '中层 · 履约效率', t: '接入 API 实现 1.8s 自动交付', m: '省力 90%', n: '彻底甩掉人工盯盘与半夜发码，单人可同时管十店', c: '#38bdf8' },
+        { dl: '底层 · 真正护城河', t: '高频刚需 + 52% 老客自然复购', m: '净利 4.8×', n: '不靠天天找新流量，靠老客每月回流滚出稳定现金流', c: '#f59e0b' }
+      ];
+      var titleEl, pillsEl, pEls = [], cEls = [];
+
+      DemoShell.register({
+        duration: 4.2,
+        fps: 30,
+        cues: [
+          { t: 0.87, name: 'whoosh', vol: 0.8 },
+          { t: 1.93, name: 'whoosh', vol: 0.8 },
+          { t: 2.75, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var ph = layers.map(function (l, i) {
+            return '<span class="dr-pill" id="dr-p-' + i + '">' + l.dl + '</span>';
+          }).join('');
+          var ch = layers.map(function (l, i) {
+            return '<div class="dr-card" id="dr-c-' + i + '">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center">' +
+                '<span style="padding:3px 10px;border-radius:999px;background:' + l.c + '22;border:1px solid ' + l.c + '66;color:' + l.c + ';font-size:11px;font-weight:900">' + l.dl + '</span>' +
+                '<span style="font-family:JetBrains Mono,Consolas,monospace;font-size:27px;font-weight:900;color:' + l.c + '">' + l.m + '</span>' +
+              '</div>' +
+              '<div><div style="font-size:26px;font-weight:900;color:#f8fafc">' + l.t + '</div><div style="font-size:14px;font-weight:600;color:#cbd5e1;margin-top:9px;line-height:1.48">' + l.n + '</div></div>' +
+            '</div>';
+          }).join('');
+
+          stage.innerHTML = '<div class="dr-title" id="dr-t">推穿三层景深，看透一门生意的真护城河</div>' +
+            '<div class="dr-pills" id="dr-ps">' + ph + '</div>' + ch;
+          titleEl = document.getElementById('dr-t');
+          pillsEl = document.getElementById('dr-ps');
+          for (var j = 0; j < 3; j++) {
+            pEls.push(document.getElementById('dr-p-' + j));
+            cEls.push(document.getElementById('dr-c-' + j));
+          }
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+          titleEl.style.transform = 'translateY(' + ((1 - tp) * 8).toFixed(1) + 'px)';
+          pillsEl.style.opacity = E.clamp01(tp).toFixed(3);
+
+          var p1 = E.tw(t, 0.87, 0.73, E.inOutCubic);
+          var p2 = E.tw(t, 1.93, 0.8, E.inOutCubic);
+          var fPos = p1 + p2;
+          var act = Math.min(2, Math.round(fPos));
+
+          for (var i = 0; i < 3; i++) {
+            var isA = i === act;
+            pEls[i].style.background = isA ? layers[i].c : 'rgba(30,41,59,0.8)';
+            pEls[i].style.color = isA ? '#0b1120' : '#94a3b8';
+
+            var rel = i - fPos;
+            var passed = rel < -0.05;
+            var pt = passed ? Math.min(1, -rel) : 0;
+            var sc = passed ? 1 + pt * 0.22 : Math.max(0.76, 1 - rel * 0.11);
+            var ty = passed ? pt * 120 : -rel * 31;
+            var blur = passed ? pt * 5 : Math.max(0, Math.abs(rel) * 3.25);
+            var op = passed ? Math.max(0, 1 - pt * 1.45) : Math.max(0.32, 1 - rel * 0.3);
+            var isS = Math.abs(rel) < 0.25;
+
+            cEls[i].style.zIndex = passed ? (30 - i) : (20 - i);
+            cEls[i].style.opacity = (op * E.clamp01(tp)).toFixed(3);
+            cEls[i].style.filter = 'blur(' + blur.toFixed(1) + 'px)';
+            cEls[i].style.transform = 'translateY(' + ty.toFixed(1) + 'px) scale(' + sc.toFixed(4) + ')';
+            cEls[i].style.background = isS ? 'linear-gradient(150deg,' + layers[i].c + '24 0%,#0f172a 75%)' : '#0f172a';
+            cEls[i].style.border = isS ? '1.5px solid ' + layers[i].c : '1px solid rgba(148,163,184,0.24)';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

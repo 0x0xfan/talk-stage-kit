@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>动态目录高亮接力翻篇 · chapter-index-toc</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: #eef2f7;
+      background-image:
+        linear-gradient(rgba(15,23,42,0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15,23,42,0.045) 1px, transparent 1px);
+      background-size: 24px 24px;
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .ci-eye { position: absolute; top: 43px; left: 80px; font-size: 14px; font-weight: 900; color: #d9481e; letter-spacing: 0.08em; }
+    .ci-bar { position: absolute; left: 80px; width: 6px; height: 59px; border-radius: 3px; background: #d9481e; box-shadow: 0 2px 8px rgba(217,72,30,0.4); }
+    .ci-row {
+      position: absolute; height: 83px; border-radius: 12px; padding: 0 22px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var chs = [
+        { num: '01', title: '选品逻辑：为什么只做高频标品', sub: '剔除低复购陷阱，锁死刚需词根' },
+        { num: '02', title: '成本算账：扒开表面价与真实底价', sub: '单笔利润率 64% 的底层拆解' },
+        { num: '03', title: '实操部署：1.8 秒全自动履约链路', sub: 'API 对接、异常风控与自动回执' },
+        { num: '04', title: '复利放大：老客续费与多店矩阵', sub: '从单店跑通到日稳百单复制' }
+      ];
+      var eyeEl, barEl, rowEls = [], numEls = [], tEls = [], sEls = [], tagEls = [];
+
+      DemoShell.register({
+        duration: 4.2,
+        fps: 30,
+        cues: [
+          { t: 0.35, name: 'pop', vol: 0.65 },
+          { t: 1.0, name: 'swipe', vol: 0.8 },
+          { t: 1.85, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var rh = chs.map(function (c, i) {
+            return '<div class="ci-row" id="ci-r-' + i + '" style="left:102px;top:' + (114 + i * 95) + 'px;width:775px">' +
+              '<div style="display:flex;align-items:center;gap:18px">' +
+                '<span id="ci-n-' + i + '" style="font-family:JetBrains Mono,Consolas,monospace;font-size:24px;font-weight:900">' + c.num + '</span>' +
+                '<div><div id="ci-tt-' + i + '" style="font-size:19px;font-weight:900">' + c.title + '</div><div id="ci-sb-' + i + '" style="font-size:11px;font-weight:600;margin-top:3px">' + c.sub + '</div></div>' +
+              '</div>' +
+              '<div id="ci-tg-' + i + '"></div>' +
+            '</div>';
+          }).join('');
+          stage.innerHTML = '<div class="ci-eye" id="ci-ey">本期实战拆解进度 · NEXT CHAPTER</div><div class="ci-bar" id="ci-br"></div>' + rh;
+          eyeEl = document.getElementById('ci-ey');
+          barEl = document.getElementById('ci-br');
+          for (var j = 0; j < chs.length; j++) {
+            rowEls.push(document.getElementById('ci-r-' + j));
+            numEls.push(document.getElementById('ci-n-' + j));
+            tEls.push(document.getElementById('ci-tt-' + j));
+            sEls.push(document.getElementById('ci-sb-' + j));
+            tagEls.push(document.getElementById('ci-tg-' + j));
+          }
+        },
+        render: function (t) {
+          var hp = E.spring(t, 0.13, 150, 18);
+          eyeEl.style.opacity = E.clamp01(hp).toFixed(3);
+          eyeEl.style.transform = 'translateY(' + ((1 - hp) * 7).toFixed(1) + 'px)';
+
+          var glide = 1 + E.tw(t, 0.93, 0.93, E.inOutCubic);
+          var lock = E.tw(t, 1.73, 0.67, E.outCubic);
+          barEl.style.opacity = E.clamp01(hp).toFixed(3);
+          barEl.style.top = (114 + glide * 95 + 12).toFixed(1) + 'px';
+
+          for (var i = 0; i < 4; i++) {
+            var rp = E.spring(t, 0.27 + i * 0.17, 165, 16);
+            var isDone = i < 2 && (i < 1 || lock > 0.35);
+            var isNext = i === 2;
+            var isCur = Math.abs(glide - i) < 0.45;
+            var sx = isNext ? lock * 17 : 0;
+
+            rowEls[i].style.left = (102 + sx).toFixed(1) + 'px';
+            rowEls[i].style.width = (775 - sx).toFixed(1) + 'px';
+            rowEls[i].style.opacity = (E.clamp01(rp) * (isCur ? 1 : (isDone ? 0.55 : 0.48))).toFixed(3);
+            rowEls[i].style.transform = 'translateY(' + ((1 - rp) * 8).toFixed(1) + 'px)';
+            rowEls[i].style.background = isCur ? '#fff' : 'rgba(255,255,255,0.52)';
+            rowEls[i].style.border = (isNext && lock > 0.25) ? '1.5px solid rgba(217,72,30,' + lock.toFixed(3) + ')' : (isCur ? '1px solid #cbd5e1' : '1px solid #e2e8f0');
+            rowEls[i].style.boxShadow = isCur ? '0 9px 23px rgba(15,23,42,0.09)' : 'none';
+
+            numEls[i].style.color = isCur ? '#d9481e' : (isDone ? '#10b981' : '#94a3b8');
+            tEls[i].style.color = isCur ? '#0f172a' : '#475569';
+            sEls[i].style.color = isCur ? '#475569' : '#94a3b8';
+
+            if (isDone) {
+              tagEls[i].innerHTML = '<span style="padding:4px 11px;border-radius:999px;background:rgba(16,185,129,0.14);color:#047857;font-size:11px;font-weight:900">✓ 已讲完</span>';
+            } else if (isNext && lock > 0.3) {
+              tagEls[i].innerHTML = '<span style="padding:5px 13px;border-radius:999px;background:#d9481e;color:#fff;font-size:11.5px;font-weight:900;box-shadow:0 4px 10px rgba(217,72,30,0.32);opacity:' + lock.toFixed(3) + '">▶ 正在进入本章</span>';
+            } else {
+              tagEls[i].innerHTML = '';
+            }
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

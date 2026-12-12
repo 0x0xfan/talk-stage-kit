@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>垂直滚动事实核查滚动条 · vertical-ticker-facts</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 80% 75% at 65% 50%, #15213b 0%, #080c17 78%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .vt-left { position: absolute; left: 55px; top: 130px; width: 280px; }
+    .vt-vp { position: absolute; left: 370px; top: 50px; width: 535px; height: 440px; overflow: hidden; }
+    .vt-focus {
+      position: absolute; left: 8px; right: 8px; top: 168.5px; height: 103px; border-radius: 13px;
+      border: 1.5px solid #facc15; background: rgba(250,204,21,0.06);
+      box-shadow: 0 0 20px rgba(250,204,21,0.14); pointer-events: none; z-index: 1;
+    }
+    .vt-item {
+      position: absolute; left: 18px; right: 18px; height: 95px; border-radius: 11px;
+      padding: 0 20px; display: flex; align-items: center; justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var facts = [
+        { tag: '实测 01', text: '单笔订单从付款到自动回执', metric: '1.8 秒' },
+        { tag: '实测 02', text: '跳过二级代理后的真实进货价', metric: '降 73%' },
+        { tag: '实测 03', text: '30 天自然复购老客贡献占比', metric: '52.0%' },
+        { tag: '实测 04', text: '人工客服日均介入处理耗时', metric: '< 10 分' },
+        { tag: '实测 05', text: '单月实收综合净利润率稳态', metric: '64.8%' }
+      ];
+      var leftEl, vpEl, cntEl, itemEls = [], tagEls = [], txEls = [], metEls = [];
+
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { t: 0.47, name: 'tick', vol: 0.6 },
+          { t: 1.13, name: 'tick', vol: 0.6 },
+          { t: 1.8, name: 'tick', vol: 0.65 },
+          { t: 2.47, name: 'tick', vol: 0.65 },
+          { t: 3.13, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var ih = facts.map(function (f, i) {
+            return '<div class="vt-item" id="vt-i-' + i + '">' +
+              '<div><span id="vt-tg-' + i + '" style="font-family:JetBrains Mono,Consolas,monospace;font-size:9.5px;font-weight:900">' + f.tag + '</span>' +
+              '<div id="vt-tx-' + i + '" style="font-weight:900;margin-top:4px">' + f.text + '</div></div>' +
+              '<div id="vt-mt-' + i + '" style="font-family:JetBrains Mono,Consolas,monospace;font-weight:900;flex-shrink:0">' + f.metric + '</div>' +
+            '</div>';
+          }).join('');
+          stage.innerHTML =
+            '<div class="vt-left" id="vt-lf">' +
+              '<span style="display:inline-block;padding:3.5px 10px;border-radius:999px;background:rgba(250,204,21,0.16);border:1px solid rgba(250,204,21,0.45);color:#facc15;font-family:JetBrains Mono,Consolas,monospace;font-size:10px;font-weight:900;letter-spacing:0.06em">FACT CHECK TICKER</span>' +
+              '<div style="font-size:30px;font-weight:900;color:#f8fafc;line-height:1.2;margin-top:12px">五组实盘核验数据，一条比一条实在</div>' +
+              '<div style="font-size:13.5px;font-weight:600;color:#94a3b8;line-height:1.55;margin-top:13px">不是拍脑袋画饼，每一条都是后台跑出来的真实数字。</div>' +
+              '<div id="vt-cn" style="margin-top:24px;font-family:JetBrains Mono,Consolas,monospace;font-size:12px;font-weight:800;color:#34d399">✓ 已核验 1 / 5 项</div>' +
+            '</div>' +
+            '<div class="vt-vp" id="vt-vp">' +
+              '<div class="vt-focus"></div>' + ih +
+              '<div style="position:absolute;left:0;right:0;top:0;height:75px;background:linear-gradient(180deg,#080c17 0%,transparent 100%);pointer-events:none;z-index:10"></div>' +
+              '<div style="position:absolute;left:0;right:0;bottom:0;height:75px;background:linear-gradient(0deg,#080c17 0%,transparent 100%);pointer-events:none;z-index:10"></div>' +
+            '</div>';
+
+          leftEl = document.getElementById('vt-lf');
+          vpEl = document.getElementById('vt-vp');
+          cntEl = document.getElementById('vt-cn');
+          for (var j = 0; j < facts.length; j++) {
+            itemEls.push(document.getElementById('vt-i-' + j));
+            tagEls.push(document.getElementById('vt-tg-' + j));
+            txEls.push(document.getElementById('vt-tx-' + j));
+            metEls.push(document.getElementById('vt-mt-' + j));
+          }
+        },
+        render: function (t) {
+          var lp = E.spring(t, 0.13, 150, 18);
+          leftEl.style.opacity = E.clamp01(lp).toFixed(3);
+          leftEl.style.transform = 'translateY(' + ((1 - lp) * 9).toFixed(1) + 'px)';
+          vpEl.style.opacity = E.clamp01(lp).toFixed(3);
+
+          var fIdx = E.tw(t, 0.47, 2.67, E.inOutCubic) * (facts.length - 1);
+          cntEl.textContent = '✓ 已核验 ' + Math.min(5, Math.round(fIdx) + 1) + ' / 5 项';
+
+          for (var i = 0; i < facts.length; i++) {
+            var delta = i - fIdx;
+            var cy = 220 + delta * 107;
+            var dist = Math.abs(delta);
+            var isF = dist < 0.45;
+            var sc = Math.max(0.88, 1.02 - dist * 0.08);
+            var op = Math.max(0.14, 1 - dist * 0.42);
+
+            itemEls[i].style.top = (cy - 47.5).toFixed(1) + 'px';
+            itemEls[i].style.opacity = op.toFixed(3);
+            itemEls[i].style.transform = 'scale(' + sc.toFixed(4) + ')';
+            itemEls[i].style.zIndex = isF ? 5 : 2;
+            itemEls[i].style.background = isF ? '#0f172a' : 'rgba(15,23,42,0.72)';
+            itemEls[i].style.border = isF ? '1px solid rgba(250,204,21,0.4)' : '1px solid rgba(148,163,184,0.16)';
+
+            tagEls[i].style.color = isF ? '#facc15' : '#64748b';
+            txEls[i].style.fontSize = isF ? '17px' : '14.5px';
+            txEls[i].style.color = isF ? '#f8fafc' : '#94a3b8';
+            metEls[i].style.fontSize = isF ? '27px' : '21px';
+            metEls[i].style.color = isF ? '#34d399' : '#64748b';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

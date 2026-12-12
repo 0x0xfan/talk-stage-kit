@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>子弹图目标达成标尺 · bullet-target-gauge</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: #f4f6fa;
+      background-image:
+        linear-gradient(rgba(15,23,42,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15,23,42,0.04) 1px, transparent 1px);
+      background-size: 24px 24px;
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .bl-title { position: absolute; top: 36px; left: 55px; right: 55px; font-size: 27px; font-weight: 900; color: #0f172a; }
+    .bl-leg { position: absolute; top: 85px; left: 255px; display: flex; align-items: center; gap: 18px; font-size: 10.5px; font-weight: 700; color: #475569; }
+    .bl-row {
+      position: absolute; left: 55px; width: 850px; height: 76px; border-radius: 11px;
+      background: #fff; border: 1px solid #dce3ee; box-shadow: 0 4px 12px rgba(15,23,42,0.04);
+    }
+    .bl-track {
+      position: absolute; left: 200px; top: 22px; width: 470px; height: 32px; border-radius: 6px;
+      overflow: hidden; background: #e2e8f0;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var items = [
+        { label: '单笔综合毛利率', sub: '目标 35%', actual: 48, target: 35, max: 60, disp: '48.0%', delta: '+13.0pp 超标' },
+        { label: '日均自动成交单', sub: '目标 40 单', actual: 62, target: 40, max: 80, disp: '62 单', delta: '+55% 超标' },
+        { label: '30 天老客复购', sub: '目标 30%', actual: 44, target: 30, max: 60, disp: '44.0%', delta: '+14.0pp 超标' },
+        { label: '售后退款率', sub: '红线 < 3.0%', actual: 1.4, target: 3.0, max: 6.0, disp: '1.4%', delta: '远低于警戒线' }
+      ];
+      var titleEl, legEl, rowEls = [], barEls = [], bdEls = [];
+
+      DemoShell.register({
+        duration: 4.2,
+        fps: 30,
+        cues: [
+          { t: 0.6, name: 'tick', vol: 0.65 },
+          { t: 1.0, name: 'tick', vol: 0.65 },
+          { t: 1.4, name: 'tick', vol: 0.7 },
+          { t: 1.8, name: 'ding', vol: 0.85 }
+        ],
+        setup: function (stage) {
+          var html = '<div class="bl-title" id="bl-t">实测第 30 天：四项经营指标对比行业基准线</div>' +
+            '<div class="bl-leg" id="bl-lg">' +
+              '<span style="display:inline-flex;align-items:center;gap:5px"><span style="width:14px;height:7px;border-radius:2px;background:#cbd5e1"></span>灰阶 = 行业区间</span>' +
+              '<span style="display:inline-flex;align-items:center;gap:5px"><span style="width:3px;height:11px;border-radius:1px;background:#ef4444"></span>红线 = 目标线</span>' +
+              '<span style="display:inline-flex;align-items:center;gap:5px"><span style="width:14px;height:7px;border-radius:2px;background:#0f172a"></span>深条 = 实测</span>' +
+            '</div>';
+          for (var i = 0; i < items.length; i++) {
+            var it = items[i];
+            var tp = (it.target / it.max * 100).toFixed(2);
+            html += '<div class="bl-row" id="bl-r-' + i + '" style="top:' + (125 + i * 91) + 'px">' +
+              '<div style="position:absolute;left:17px;top:0;bottom:0;width:170px;display:flex;flex-direction:column;justify-content:center">' +
+                '<div style="font-size:15px;font-weight:900;color:#0f172a">' + it.label + '</div>' +
+                '<div style="font-size:10.5px;font-weight:700;color:#64748b;margin-top:3px">' + it.sub + '</div>' +
+              '</div>' +
+              '<div class="bl-track">' +
+                '<div style="position:absolute;left:0;top:0;bottom:0;width:45%;background:#cbd5e1"></div>' +
+                '<div style="position:absolute;left:45%;top:0;bottom:0;width:30%;background:#dde4ee"></div>' +
+                '<div id="bl-b-' + i + '" style="position:absolute;left:0;top:8.5px;height:15px;width:0%;border-radius:3px;background:#0f172a"></div>' +
+                '<div style="position:absolute;left:' + tp + '%;top:2px;bottom:2px;width:3px;margin-left:-1.5px;border-radius:1.5px;background:#ef4444"></div>' +
+              '</div>' +
+              '<div style="position:absolute;right:18px;top:0;bottom:0;width:155px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center">' +
+                '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:20px;font-weight:900;color:#0f172a">' + it.disp + '</div>' +
+                '<div id="bl-bd-' + i + '" style="margin-top:3px;padding:2px 7px;border-radius:999px;background:rgba(16,185,129,0.14);color:#047857;font-size:10px;font-weight:900">' + it.delta + '</div>' +
+              '</div>' +
+            '</div>';
+          }
+          stage.innerHTML = html;
+          titleEl = document.getElementById('bl-t');
+          legEl = document.getElementById('bl-lg');
+          for (var j = 0; j < items.length; j++) {
+            rowEls.push(document.getElementById('bl-r-' + j));
+            barEls.push(document.getElementById('bl-b-' + j));
+            bdEls.push(document.getElementById('bl-bd-' + j));
+          }
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+          titleEl.style.transform = 'translateY(' + ((1 - tp) * 8).toFixed(1) + 'px)';
+          legEl.style.opacity = E.clamp01(tp).toFixed(3);
+
+          for (var i = 0; i < items.length; i++) {
+            var it = items[i];
+            var rp = E.spring(t, 0.27 + i * 0.23, 160, 16);
+            rowEls[i].style.opacity = E.clamp01(rp).toFixed(3);
+            rowEls[i].style.transform = 'translateY(' + ((1 - rp) * 8).toFixed(1) + 'px)';
+
+            var g = E.tw(t, 0.6 + i * 0.4, 1.0, E.outCubic);
+            barEls[i].style.width = ((it.actual / it.max) * g * 100).toFixed(2) + '%';
+            barEls[i].style.background = g > 0.7 ? 'linear-gradient(90deg,#0f172a 0%,#059669 100%)' : '#0f172a';
+
+            var bp = E.spring(t, 1.6 + i * 0.33, 190, 14);
+            bdEls[i].style.opacity = E.clamp01(bp).toFixed(3);
+            bdEls[i].style.transform = 'scale(' + (0.82 + 0.18 * bp).toFixed(4) + ')';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

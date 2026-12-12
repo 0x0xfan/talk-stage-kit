@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>订单交付节点实时履约时间线 · logistics-tracking-timeline</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: #eef2f7;
+      background-image:
+        linear-gradient(rgba(15,23,42,0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15,23,42,0.045) 1px, transparent 1px);
+      background-size: 24px 24px;
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .lt-left { position: absolute; left: 55px; top: 125px; width: 325px; }
+    .lt-card {
+      position: absolute; left: 420px; top: 54px; width: 485px; height: 432px; border-radius: 14px;
+      background: #fff; border: 1px solid #dce3ee; box-shadow: 0 12px 30px rgba(15,23,42,0.08);
+      overflow: hidden;
+    }
+    .lt-head {
+      height: 56px; background: #0f172a; padding: 0 21px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var nodes = [
+        { el: '0.0s', t: '买家付款成功 · 触发订单回调', d: '系统瞬间接收规格与充值账号信息' },
+        { el: '0.4s', t: '智能风控校验通过', d: '自动排查异常黑名单与重复拍单' },
+        { el: '1.2s', t: '源头直连通道发码回执', d: 'API 自动下发官方兑换凭证并回传单号' },
+        { el: '1.8s', t: '自动标记发货 · 净利入账归档', d: '全程零人工客服介入，自动完成台账登记', bd: '✓ 已履约完结', last: true }
+      ];
+      var leftEl, cardEl, lineEl, ndEls = [];
+
+      DemoShell.register({
+        duration: 4.2,
+        fps: 30,
+        cues: [
+          { t: 0.53, name: 'tick', vol: 0.65 },
+          { t: 1.07, name: 'tick', vol: 0.65 },
+          { t: 1.6, name: 'tick', vol: 0.7 },
+          { t: 2.13, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var nh = nodes.map(function (n, i) {
+            var dc = n.last ? '#10b981' : '#2563eb';
+            return '<div id="lt-n-' + i + '" style="display:flex;align-items:flex-start;gap:17px">' +
+              '<div style="width:56px;text-align:right;font-family:JetBrains Mono,Consolas,monospace;font-size:12.5px;font-weight:900;color:' + (n.last ? '#059669' : '#475569') + ';padding-top:3px;flex-shrink:0">+' + n.el + '</div>' +
+              '<div style="width:21px;height:21px;border-radius:50%;background:' + (n.last ? '#10b981' : '#fff') + ';border:2.5px solid ' + dc + ';box-shadow:' + (n.last ? '0 0 0 4px rgba(16,185,129,0.18)' : '0 2px 6px rgba(37,99,235,0.18)') + ';display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:' + (n.last ? '#fff' : '#2563eb') + ';flex-shrink:0;z-index:2">' + (n.last ? '✓' : '') + '</div>' +
+              '<div style="flex:1">' +
+                '<div style="display:flex;align-items:center;gap:7px"><span style="font-size:15px;font-weight:900;color:' + (n.last ? '#047857' : '#0f172a') + '">' + n.t + '</span>' +
+                (n.bd ? '<span style="padding:2px 7px;border-radius:999px;background:#059669;color:#fff;font-size:9px;font-weight:900">' + n.bd + '</span>' : '') + '</div>' +
+                '<div style="font-size:11px;font-weight:600;color:#64748b;margin-top:4px">' + n.d + '</div>' +
+              '</div>' +
+            '</div>';
+          }).join('');
+
+          stage.innerHTML =
+            '<div class="lt-left" id="lt-lf">' +
+              '<div style="display:inline-block;padding:4px 10px;border-radius:999px;background:rgba(5,150,105,0.12);color:#047857;font-size:10px;font-weight:900;margin-bottom:11px">实时履约轨迹追踪</div>' +
+              '<div style="font-size:32px;font-weight:900;color:#0f172a;line-height:1.18;letter-spacing:-0.02em">一笔订单从付款到交付，一共只要 1.8 秒</div>' +
+              '<div style="font-size:14px;font-weight:600;color:#475569;line-height:1.55;margin-top:14px">没有漫长等待，也不用半夜爬起来手动发卡密，全链路按毫秒自动闭环。</div>' +
+              '<div style="margin-top:23px;display:inline-flex;align-items:center;gap:9px;padding:9px 15px;border-radius:9px;background:#0f172a;color:#f8fafc;box-shadow:0 7px 16px rgba(15,23,42,0.18)"><span style="font-size:12px;font-weight:700;color:#94a3b8">平均端到端耗时</span><span style="font-family:JetBrains Mono,Consolas,monospace;font-size:21px;font-weight:900;color:#34d399">1.8 秒</span></div>' +
+            '</div>' +
+            '<div class="lt-card" id="lt-cd">' +
+              '<div class="lt-head"><div><div style="font-family:JetBrains Mono,Consolas,monospace;font-size:10px;font-weight:700;color:#94a3b8">订单追踪号 · NO.2026-89041</div><div style="font-size:15px;font-weight:900;color:#f8fafc;margin-top:2px">标准数字年卡 · 自动直充</div></div><div style="font-family:JetBrains Mono,Consolas,monospace;font-size:17px;font-weight:900;color:#34d399">实付 ¥168.00</div></div>' +
+              '<div style="position:relative;padding:24px 24px 20px">' +
+                '<div style="position:absolute;left:98px;top:38px;width:2.5px;height:258px;background:#e2e8f0;border-radius:1.5px"></div>' +
+                '<div id="lt-ln" style="position:absolute;left:98px;top:38px;width:2.5px;height:0px;background:linear-gradient(180deg,#38bdf8 0%,#10b981 100%);border-radius:1.5px"></div>' +
+                '<div style="display:flex;flex-direction:column;gap:29px">' + nh + '</div>' +
+              '</div>' +
+            '</div>';
+
+          leftEl = document.getElementById('lt-lf');
+          cardEl = document.getElementById('lt-cd');
+          lineEl = document.getElementById('lt-ln');
+          for (var j = 0; j < nodes.length; j++) ndEls.push(document.getElementById('lt-n-' + j));
+        },
+        render: function (t) {
+          var lp = E.spring(t, 0.13, 150, 18);
+          leftEl.style.opacity = E.clamp01(lp).toFixed(3);
+          leftEl.style.transform = 'translateY(' + ((1 - lp) * 10).toFixed(1) + 'px)';
+
+          var cp = E.spring(t, 0.27, 160, 16);
+          cardEl.style.opacity = E.clamp01(cp).toFixed(3);
+          cardEl.style.transform = 'translateX(' + ((1 - cp) * 12).toFixed(1) + 'px)';
+
+          var lg = E.tw(t, 0.53, 1.93, E.outCubic);
+          lineEl.style.height = (258 * lg).toFixed(1) + 'px';
+
+          for (var i = 0; i < nodes.length; i++) {
+            var np = E.spring(t, 0.53 + i * 0.53, 180, 14);
+            ndEls[i].style.opacity = E.clamp01(np).toFixed(3);
+            ndEls[i].style.transform = 'translateY(' + ((1 - np) * 7).toFixed(1) + 'px)';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

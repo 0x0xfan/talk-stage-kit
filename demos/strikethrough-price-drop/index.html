@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>多级划价跳水压低大字 · strikethrough-price-drop</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: #eef2f7;
+      background-image:
+        linear-gradient(rgba(15,23,42,0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15,23,42,0.045) 1px, transparent 1px);
+      background-size: 24px 24px;
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .sp-title { position: absolute; top: 38px; left: 55px; right: 55px; text-align: center; font-size: 27px; font-weight: 900; color: #0f172a; }
+    .sp-top { position: absolute; left: 110px; right: 110px; top: 105px; display: flex; justify-content: space-around; align-items: center; }
+    .sp-card {
+      width: 290px; height: 110px; border-radius: 12px; background: #fff; border: 1px solid #dce3ee;
+      box-shadow: 0 5px 14px rgba(15,23,42,0.05); display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .sp-strike { position: absolute; left: -8%; top: 48%; height: 5px; background: #ef4444; border-radius: 2.5px; transform: rotate(-8deg); }
+    .sp-bot {
+      position: absolute; left: 110px; right: 110px; top: 246px; height: 225px; border-radius: 17px;
+      background: linear-gradient(155deg, #0f172a 0%, #1e293b 100%); border: 2px solid #f59e0b;
+      box-shadow: 0 15px 36px rgba(15,23,42,0.25); display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var titleEl, c1, c2, p1, p2, s1, s2, botEl, bdEl;
+
+      DemoShell.register({
+        duration: 4.2,
+        fps: 30,
+        cues: [
+          { t: 0.27, name: 'pop', vol: 0.7 },
+          { t: 0.67, name: 'swipe', vol: 0.8 },
+          { t: 1.07, name: 'pop', vol: 0.7 },
+          { t: 1.47, name: 'swipe', vol: 0.8 },
+          { t: 2.0, name: 'stamp', vol: 0.95 },
+          { t: 2.4, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div class="sp-title" id="sp-t">层层剥掉中间商加价，真实成本到底有多低？</div>' +
+            '<div class="sp-top">' +
+              '<div class="sp-card" id="sp-c1"><div style="font-size:12.5px;font-weight:800;color:#64748b">官网前台零售价</div><div id="sp-p1" style="position:relative;font-family:JetBrains Mono,Consolas,monospace;font-size:44px;font-weight:900;margin-top:4px;line-height:1">¥199<div class="sp-strike" id="sp-s1"></div></div></div>' +
+              '<div class="sp-card" id="sp-c2"><div style="font-size:12.5px;font-weight:800;color:#64748b">二级代理批发价</div><div id="sp-p2" style="position:relative;font-family:JetBrains Mono,Consolas,monospace;font-size:44px;font-weight:900;margin-top:4px;line-height:1">¥68<div class="sp-strike" id="sp-s2"></div></div></div>' +
+            '</div>' +
+            '<div class="sp-bot" id="sp-bt">' +
+              '<div style="font-size:15px;font-weight:800;color:#cbd5e1">跳过中间商 · 官方 API 真实直采底价</div>' +
+              '<div style="display:flex;align-items:center;gap:18px;margin-top:10px">' +
+                '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:92px;font-weight:900;color:#facc15;line-height:1;letter-spacing:-0.03em">¥14.20</div>' +
+                '<div id="sp-bd" style="padding:7px 16px;border-radius:999px;background:#d9481e;color:#fff;font-size:15px;font-weight:900;box-shadow:0 5px 14px rgba(217,72,30,0.45)">成本直降 92.8%</div>' +
+              '</div>' +
+            '</div>';
+
+          titleEl = document.getElementById('sp-t');
+          c1 = document.getElementById('sp-c1');
+          c2 = document.getElementById('sp-c2');
+          p1 = document.getElementById('sp-p1');
+          p2 = document.getElementById('sp-p2');
+          s1 = document.getElementById('sp-s1');
+          s2 = document.getElementById('sp-s2');
+          botEl = document.getElementById('sp-bt');
+          bdEl = document.getElementById('sp-bd');
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+          titleEl.style.transform = 'translateY(' + ((1 - tp) * 8).toFixed(1) + 'px)';
+
+          var cp1 = E.spring(t, 0.27, 175, 14);
+          var sd1 = E.tw(t, 0.67, 0.47, E.outCubic);
+          c1.style.opacity = (cp1 * (1 - sd1 * 0.35)).toFixed(3);
+          c1.style.transform = 'scale(' + ((0.86 + 0.14 * cp1) * (1 - sd1 * 0.05)).toFixed(4) + ')';
+          p1.style.color = sd1 > 0.3 ? '#94a3b8' : '#0f172a';
+          s1.style.width = (sd1 * 116).toFixed(1) + '%';
+
+          var cp2 = E.spring(t, 1.07, 175, 14);
+          var sd2 = E.tw(t, 1.47, 0.47, E.outCubic);
+          c2.style.opacity = (cp2 * (1 - sd2 * 0.35)).toFixed(3);
+          c2.style.transform = 'scale(' + ((0.86 + 0.14 * cp2) * (1 - sd2 * 0.05)).toFixed(4) + ')';
+          p2.style.color = sd2 > 0.3 ? '#94a3b8' : '#0f172a';
+          s2.style.width = (sd2 * 116).toFixed(1) + '%';
+
+          var fp = E.spring(t, 2.0, 195, 12);
+          botEl.style.opacity = E.clamp01(fp).toFixed(3);
+          botEl.style.transform = 'translateY(' + ((1 - fp) * 16).toFixed(1) + 'px) scale(' + (0.86 + 0.14 * fp).toFixed(4) + ')';
+
+          var bp = E.spring(t, 2.4, 190, 13);
+          bdEl.style.opacity = E.clamp01(bp).toFixed(3);
+          bdEl.style.transform = 'rotate(-4deg) scale(' + bp.toFixed(3) + ')';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

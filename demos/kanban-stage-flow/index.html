@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>看板三列工单流转迁徙 · kanban-stage-flow</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 85% 75% at 50% 45%, #162038 0%, #0b1120 78%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .kb-title { position: absolute; top: 36px; left: 60px; right: 60px; font-size: 28px; font-weight: 900; color: #f8fafc; }
+    .kb-col {
+      position: absolute; top: 108px; width: 260px; height: 370px; border-radius: 12px;
+      background: rgba(15,23,42,0.85); border: 1px solid rgba(148,163,184,0.18); padding: 14px;
+    }
+    .kb-static {
+      border-radius: 9px; background: rgba(30,41,59,0.72); border: 1px solid rgba(148,163,184,0.14);
+      padding: 11px 12px; opacity: 0.78;
+    }
+    .kb-hero {
+      position: absolute; width: 232px; height: 110px; border-radius: 10px;
+      background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
+      padding: 13px 14px; display: flex; flex-direction: column; justify-content: space-between; z-index: 20;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var colX = [60, 350, 640];
+      var colNames = ['待处理队列', 'API 自动执行', '已结算入账'];
+      var colColors = ['#94a3b8', '#38bdf8', '#10b981'];
+      var statics = [
+        [{ id: '#ORD-9043', t: '企业季度批量续费', a: '+¥490.00' }, { id: '#ORD-9044', t: '基础工具包授权码', a: '+¥59.00' }],
+        [{ id: '#ORD-9041', t: '高级版自动扩容包', a: '+¥298.00' }],
+        [{ id: '#ORD-9040', t: '标准年卡权益直充', a: '+¥168.00' }, { id: '#ORD-9039', t: '团队 5 席位激活码', a: '+¥680.00' }]
+      ];
+      var titleEl, heroEl, statusEl, barEl, colEls = [], cntEls = [];
+
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { t: 0.35, name: 'pop', vol: 0.7 },
+          { t: 0.95, name: 'swipe', vol: 0.75 },
+          { t: 2.15, name: 'swipe', vol: 0.75 },
+          { t: 2.95, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var html = '<div class="kb-title" id="kb-t">一笔新订单如何 3 秒自动走完三道状态？</div>';
+          for (var c = 0; c < 3; c++) {
+            var sh = '';
+            for (var s = 0; s < statics[c].length; s++) {
+              sh += '<div class="kb-static">' +
+                '<div style="display:flex;justify-content:space-between;font-family:JetBrains Mono,Consolas,monospace;font-size:9.5px;color:#94a3b8">' +
+                  '<span>' + statics[c][s].id + '</span><span style="color:#cbd5e1;font-weight:800">' + statics[c][s].a + '</span>' +
+                '</div>' +
+                '<div style="font-size:12.5px;font-weight:800;color:#e2e8f0;margin-top:5px">' + statics[c][s].t + '</div>' +
+              '</div>';
+            }
+            html += '<div class="kb-col" id="kb-c-' + c + '" style="left:' + colX[c] + 'px">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">' +
+                '<div style="display:flex;align-items:center;gap:6px">' +
+                  '<span style="width:7px;height:7px;border-radius:50%;background:' + colColors[c] + '"></span>' +
+                  '<span style="font-size:14px;font-weight:900;color:#f1f5f9">' + colNames[c] + '</span>' +
+                '</div>' +
+                '<span id="kb-n-' + c + '" style="font-family:JetBrains Mono,Consolas,monospace;font-size:12px;font-weight:900;padding:2px 8px;border-radius:999px;background:rgba(148,163,184,0.14);color:#cbd5e1">0</span>' +
+              '</div>' +
+              '<div style="margin-top:125px;display:flex;flex-direction:column;gap:10px">' + sh + '</div>' +
+            '</div>';
+          }
+          html += '<div class="kb-hero" id="kb-h">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center">' +
+              '<span style="font-family:JetBrains Mono,Consolas,monospace;font-size:10.5px;font-weight:800;color:#94a3b8">#ORD-9042</span>' +
+              '<span style="font-family:JetBrains Mono,Consolas,monospace;font-size:14px;font-weight:900;color:#fbbf24">+¥168.00</span>' +
+            '</div>' +
+            '<div>' +
+              '<div style="font-size:15px;font-weight:900;color:#f8fafc">标准年卡权益直充</div>' +
+              '<div id="kb-st" style="font-size:10.5px;font-weight:700;margin-top:5px">等待分配</div>' +
+            '</div>' +
+            '<div style="height:4px;border-radius:2px;background:rgba(148,163,184,0.2);overflow:hidden"><div id="kb-bar" style="height:100%;width:0%;border-radius:2px"></div></div>' +
+          '</div>';
+          stage.innerHTML = html;
+          titleEl = document.getElementById('kb-t');
+          heroEl = document.getElementById('kb-h');
+          statusEl = document.getElementById('kb-st');
+          barEl = document.getElementById('kb-bar');
+          for (var j = 0; j < 3; j++) {
+            colEls.push(document.getElementById('kb-c-' + j));
+            cntEls.push(document.getElementById('kb-n-' + j));
+          }
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+          titleEl.style.transform = 'translateY(' + ((1 - tp) * 9).toFixed(1) + 'px)';
+
+          var cp = E.spring(t, 0.27, 160, 16);
+          var hop1 = E.tw(t, 0.93, 0.73, E.inOutCubic);
+          var hop2 = E.tw(t, 2.13, 0.8, E.inOutCubic);
+          var done = E.tw(t, 2.93, 0.53, E.outCubic);
+
+          var hx = colX[0] + 14 + hop1 * (colX[1] - colX[0]) + hop2 * (colX[2] - colX[1]);
+          var lift = Math.sin(hop1 * Math.PI) * -22 + Math.sin(hop2 * Math.PI) * -22;
+          var hy = 171 + lift;
+
+          var bdr = t < 1.27 ? '#64748b' : (t < 2.87 ? '#38bdf8' : '#10b981');
+          var stTxt = t < 1.27 ? '等待分配' : (t < 2.87 ? '正在校验下发…' : '✓ 履约完成已入账');
+
+          heroEl.style.left = hx.toFixed(1) + 'px';
+          heroEl.style.top = hy.toFixed(1) + 'px';
+          heroEl.style.opacity = E.clamp01(cp).toFixed(3);
+          heroEl.style.border = '1.5px solid ' + bdr;
+          heroEl.style.boxShadow = '0 12px 28px rgba(0,0,0,0.55), 0 0 14px ' + bdr + '44';
+          statusEl.textContent = stTxt;
+          statusEl.style.color = bdr;
+          barEl.style.width = Math.min(100, hop1 * 50 + hop2 * 50).toFixed(1) + '%';
+          barEl.style.background = bdr;
+
+          cntEls[0].textContent = t < 1.27 ? '3' : '2';
+          cntEls[1].textContent = t < 1.27 ? '1' : (t < 2.53 ? '2' : '1');
+          cntEls[2].textContent = t < 2.53 ? '18' : '19';
+          cntEls[2].style.color = done > 0.2 ? '#34d399' : '#cbd5e1';
+
+          for (var i = 0; i < 3; i++) {
+            colEls[i].style.opacity = E.clamp01(cp).toFixed(3);
+            colEls[i].style.transform = 'translateY(' + ((1 - cp) * 10).toFixed(1) + 'px)';
+            if (i === 2 && done > 0.2) {
+              colEls[i].style.border = '1px solid rgba(16,185,129,' + (0.3 + done * 0.55).toFixed(3) + ')';
+            }
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

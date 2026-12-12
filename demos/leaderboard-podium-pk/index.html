@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Top3 榜单领奖台揭晓 · leaderboard-podium-pk</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 80% 70% at 50% 30%, #1e293b 0%, #0b1120 78%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .lp-glow {
+      position: absolute; left: 50%; top: 110px; width: 450px; height: 300px; margin-left: -225px;
+      background: radial-gradient(circle, rgba(245,158,11,0.16) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .lp-title { position: absolute; top: 38px; left: 60px; right: 60px; text-align: center; font-size: 29px; font-weight: 900; color: #f8fafc; }
+    .lp-floor { position: absolute; left: 70px; right: 70px; top: 465px; height: 1.5px; background: linear-gradient(90deg, transparent, rgba(148,163,184,0.45), transparent); }
+    .lp-card {
+      position: absolute; width: 230px; height: 122px; border-radius: 12px;
+      padding: 13px 15px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .lp-pillar {
+      position: absolute; width: 200px; border-top-left-radius: 9px; border-top-right-radius: 9px;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .lp-rank { font-family: "JetBrains Mono", Consolas, monospace; font-weight: 900; line-height: 1; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var items = [
+        { rank: 2, x: 100, h: 125, delay: 1.0, name: '垂直效率工具脚本', metric: '毛利 78%', note: '一次性交付，需定期小修迭代', tag: 'TOP 2', bg: 'linear-gradient(180deg,#94a3b8 0%,#475569 100%)' },
+        { rank: 1, x: 365, h: 185, delay: 1.8, name: '高频品牌数字权益', metric: '复购 52%', note: '官方 API 毫秒发码，零售后扯皮', tag: 'TOP 1 · 王牌', bg: 'linear-gradient(180deg,#f59e0b 0%,#b45309 100%)' },
+        { rank: 3, x: 630, h: 88, delay: 0.47, name: '标准化模板合集', metric: '零边际成本', note: '流量稳但客单较低，靠走量补齐', tag: 'TOP 3', bg: 'linear-gradient(180deg,#d97706 0%,#78350f 100%)' }
+      ];
+      var titleEl, glowEl, cardEls = [], pilEls = [];
+
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { t: 0.47, name: 'pop', vol: 0.7 },
+          { t: 1.0, name: 'pop', vol: 0.75 },
+          { t: 1.8, name: 'stamp', vol: 0.85 },
+          { t: 2.2, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var html = '<div class="lp-glow" id="lp-g"></div><div class="lp-title" id="lp-t">实测最稳的三类自动交付品</div><div class="lp-floor"></div>';
+          for (var i = 0; i < items.length; i++) {
+            var it = items[i];
+            var is1 = it.rank === 1;
+            var tagBg = is1 ? '#f59e0b' : (it.rank === 2 ? 'rgba(148,163,184,0.22)' : 'rgba(217,119,6,0.22)');
+            var tagFg = is1 ? '#111827' : '#e2e8f0';
+            html +=
+              '<div class="lp-card" id="lp-c-' + i + '" style="left:' + it.x + 'px;background:' + (is1 ? 'linear-gradient(155deg,rgba(245,158,11,0.22) 0%,rgba(15,23,42,0.96) 70%)' : 'rgba(15,23,42,0.9)') + '">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center">' +
+                  '<span style="font-size:10px;font-weight:900;padding:2px 7px;border-radius:999px;background:' + tagBg + ';color:' + tagFg + '">' + it.tag + '</span>' +
+                  '<span style="font-family:JetBrains Mono,Consolas,monospace;font-size:17px;font-weight:900;color:' + (is1 ? '#fbbf24' : '#38bdf8') + '">' + it.metric + '</span>' +
+                '</div>' +
+                '<div>' +
+                  '<div style="font-size:17px;font-weight:900;color:#f8fafc">' + it.name + '</div>' +
+                  '<div style="font-size:11px;font-weight:600;color:#94a3b8;margin-top:4px;line-height:1.35">' + it.note + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="lp-pillar" id="lp-p-' + i + '" style="left:' + (it.x + 15) + 'px;background:' + it.bg + '">' +
+                '<span class="lp-rank" style="font-size:' + (is1 ? 75 : 55) + 'px;color:' + (is1 ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.18)') + '">' + it.rank + '</span>' +
+              '</div>';
+          }
+          stage.innerHTML = html;
+          titleEl = document.getElementById('lp-t');
+          glowEl = document.getElementById('lp-g');
+          for (var j = 0; j < items.length; j++) {
+            cardEls.push(document.getElementById('lp-c-' + j));
+            pilEls.push(document.getElementById('lp-p-' + j));
+          }
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+          titleEl.style.transform = 'translateY(' + ((1 - tp) * 9).toFixed(1) + 'px)';
+
+          var focus = E.tw(t, 2.13, 0.73, E.outCubic);
+          glowEl.style.opacity = focus.toFixed(3);
+
+          for (var i = 0; i < items.length; i++) {
+            var it = items[i];
+            var is1 = it.rank === 1;
+            var rise = E.spring(t, it.delay, 155, 14);
+            var cp = E.spring(t, it.delay + 0.27, 170, 15);
+            var dim = is1 ? 1 : (1 - focus * 0.22);
+            var curH = it.h * rise;
+
+            pilEls[i].style.top = (465 - curH).toFixed(1) + 'px';
+            pilEls[i].style.height = curH.toFixed(1) + 'px';
+            pilEls[i].style.opacity = (Math.min(1, rise * 1.4) * dim).toFixed(3);
+
+            cardEls[i].style.top = (465 - curH - 138).toFixed(1) + 'px';
+            cardEls[i].style.opacity = (E.clamp01(cp) * dim).toFixed(3);
+            cardEls[i].style.transform = 'translateY(' + ((1 - cp) * 12).toFixed(1) + 'px) scale(' + (is1 ? (1 + focus * 0.03) : 1).toFixed(4) + ')';
+            cardEls[i].style.border = is1
+              ? '1.5px solid rgba(245,158,11,' + (0.45 + focus * 0.55).toFixed(3) + ')'
+              : '1px solid rgba(148,163,184,0.24)';
+            cardEls[i].style.boxShadow = is1
+              ? '0 11px 30px rgba(245,158,11,' + (0.18 + focus * 0.22).toFixed(3) + ')'
+              : '0 7px 18px rgba(0,0,0,0.4)';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

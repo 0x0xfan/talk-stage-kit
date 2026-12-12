@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>双栏代码与配置 Diff 对比框 · code-diff-inspector</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 85% 75% at 50% 45%, #161f33 0%, #0b0f19 78%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .cdi-title { position: absolute; top: 36px; left: 55px; right: 260px; font-size: 27px; font-weight: 900; color: #f8fafc; }
+    .cdi-badge {
+      position: absolute; top: 40px; right: 55px; padding: 6px 13px; border-radius: 999px;
+      background: #059669; color: #fff; font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 12px; font-weight: 900; box-shadow: 0 4px 12px rgba(5,150,105,0.38);
+    }
+    .cdi-box {
+      position: absolute; left: 55px; top: 102px; width: 850px; height: 378px; border-radius: 12px;
+      background: #0f172a; border: 1px solid rgba(148,163,184,0.24); box-shadow: 0 14px 35px rgba(0,0,0,0.55);
+      display: flex; overflow: hidden;
+    }
+    .cdi-pane { flex: 1; display: flex; flex-direction: column; }
+    .cdi-head {
+      height: 37px; background: #1e293b; border-bottom: 1px solid rgba(148,163,184,0.16);
+      padding: 0 16px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .cdi-row {
+      height: 46px; padding: 0 16px; display: flex; align-items: center; gap: 11px;
+      font-family: "JetBrains Mono", Consolas, monospace; font-size: 13.5px;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var lines = [
+        [1, '{', '{', false],
+        [2, '  "mode": "manual_poll",', '  "mode": "webhook_push",', true],
+        [3, '  "retryLimit": 0,', '  "retryLimit": 3,', true],
+        [4, '  "timeoutMs": 1200,', '  "timeoutMs": 3500,', false],
+        [5, '  "riskGuard": false,', '  "riskGuard": "strict_ai",', true],
+        [6, '}', '}', false]
+      ];
+      var titleEl, bdEl, boxEl, rowEls = [];
+
+      DemoShell.register({
+        duration: 4.2,
+        fps: 30,
+        cues: [
+          { t: 0.35, name: 'pop', vol: 0.7 },
+          { t: 0.9, name: 'tick', vol: 0.65 },
+          { t: 1.35, name: 'tick', vol: 0.65 },
+          { t: 1.8, name: 'tick', vol: 0.65 },
+          { t: 2.2, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          function buildPane(isR) {
+            var rh = '';
+            for (var i = 0; i < lines.length; i++) {
+              var ln = lines[i];
+              var ch = ln[3];
+              var id = 'cdi-r-' + (isR ? 'r' : 'l') + '-' + i;
+              rh += '<div class="cdi-row" id="' + id + '" style="font-weight:' + (ch ? 800 : 600) + ';color:' + (ch ? (isR ? '#a7f3d0' : '#fecaca') : '#94a3b8') + '">' +
+                '<span style="width:16px;color:#475569;font-size:11px">' + ln[0] + '</span>' +
+                '<span style="width:12px;font-weight:900;color:' + (ch ? (isR ? '#34d399' : '#f87171') : '#475569') + '">' + (ch ? (isR ? '+' : '-') : ' ') + '</span>' +
+                '<span>' + (isR ? ln[2] : ln[1]) + '</span></div>';
+              rowEls.push({ id: id, i: i, ch: ch, isR: isR });
+            }
+            return '<div class="cdi-pane" style="' + (!isR ? 'border-right:1px solid rgba(148,163,184,0.2)' : '') + '">' +
+              '<div class="cdi-head">' +
+                '<span style="font-family:JetBrains Mono,Consolas,monospace;font-size:11px;font-weight:800;color:' + (isR ? '#6ee7b7' : '#fda4af') + '">' + (isR ? 'v2-autopilot.json · 稳态版' : 'legacy-config.json · 易漏单') + '</span>' +
+                '<span style="padding:2px 7px;border-radius:999px;background:' + (isR ? 'rgba(16,185,129,0.16)' : 'rgba(239,68,68,0.16)') + ';color:' + (isR ? '#34d399' : '#f87171') + ';font-size:9px;font-weight:900">' + (isR ? 'AFTER (+3)' : 'BEFORE (-3)') + '</span>' +
+              '</div>' +
+              '<div style="padding:16px 0;display:flex;flex-direction:column;gap:5px">' + rh + '</div>' +
+            '</div>';
+          }
+          stage.innerHTML = '<div class="cdi-title" id="cdi-t">只改了这 3 行核心配置，整条链路稳了十倍</div>' +
+            '<div class="cdi-badge" id="cdi-bd">丢单率 14% → 0.0%</div>' +
+            '<div class="cdi-box" id="cdi-bx">' + buildPane(false) + buildPane(true) + '</div>';
+          titleEl = document.getElementById('cdi-t');
+          bdEl = document.getElementById('cdi-bd');
+          boxEl = document.getElementById('cdi-bx');
+          for (var k = 0; k < rowEls.length; k++) rowEls[k].el = document.getElementById(rowEls[k].id);
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+          titleEl.style.transform = 'translateY(' + ((1 - tp) * 8).toFixed(1) + 'px)';
+
+          var ep = E.spring(t, 0.27, 160, 16);
+          boxEl.style.opacity = E.clamp01(ep).toFixed(3);
+          boxEl.style.transform = 'translateY(' + ((1 - ep) * 10).toFixed(1) + 'px)';
+
+          var sweep = E.tw(t, 0.67, 1.4, E.outCubic);
+          for (var j = 0; j < rowEls.length; j++) {
+            var r = rowEls[j];
+            if (!r.ch) continue;
+            var g = E.clamp01((sweep - r.i / 6) / (0.8 / 6));
+            r.el.style.background = r.isR ? 'rgba(16,185,129,' + (0.22 * g).toFixed(3) + ')' : 'rgba(239,68,68,' + (0.18 * g).toFixed(3) + ')';
+            r.el.style.borderLeft = '3px solid ' + (g > 0.2 ? (r.isR ? '#10b981' : '#ef4444') : 'transparent');
+          }
+
+          var bp = E.spring(t, 2.2, 190, 13);
+          bdEl.style.opacity = E.clamp01(bp).toFixed(3);
+          bdEl.style.transform = 'scale(' + bp.toFixed(3) + ')';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

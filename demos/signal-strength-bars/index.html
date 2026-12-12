@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>五格信号满格诊断仪 · signal-strength-bars</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 85% 75% at 50% 45%, #15213a 0%, #080c17 78%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .ss-title { position: absolute; top: 36px; left: 55px; right: 55px; text-align: center; font-size: 27px; font-weight: 900; color: #f8fafc; }
+    .ss-wrap { position: absolute; left: 60px; right: 60px; top: 102px; display: flex; justify-content: space-between; }
+    .ss-panel {
+      width: 405px; height: 365px; border-radius: 14px; padding: 20px 22px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .ss-row {
+      border-radius: 9px; background: rgba(30,41,59,0.65); border: 1px solid rgba(148,163,184,0.14);
+      padding: 10px 13px; display: flex; align-items: center; justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var lefts = [
+        { l: '货源通道稳定性', b: 1, tx: '1 格 · 随时断货' },
+        { l: '老客自然复购率', b: 1, tx: '1 格 · 买完即走' },
+        { l: '售后纠纷发生率', b: 2, tx: '2 格 · 扯皮极多' },
+        { l: '抗平台压价壁垒', b: 1, tx: '1 格 · 一卷就死' }
+      ];
+      var rights = [
+        { l: '货源通道稳定性', b: 5, tx: '5 格 · 官方直连' },
+        { l: '老客自然复购率', b: 5, tx: '5 格 · 52% 复购' },
+        { l: '履约自动化程度', b: 5, tx: '5 格 · 秒级回调' },
+        { l: '长期复利抗卷力', b: 4, tx: '4 格 · 稳态领先' }
+      ];
+      var titleEl, pL, pR, vL, vR, bars = [];
+
+      DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [
+          { t: 0.35, name: 'pop', vol: 0.7 },
+          { t: 0.8, name: 'tick', vol: 0.6 },
+          { t: 1.2, name: 'tick', vol: 0.6 },
+          { t: 1.6, name: 'tick', vol: 0.65 },
+          { t: 2.15, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          function buildP(id, isR, head, score, items, verdict) {
+            var rh = items.map(function (it, ri) {
+              var bh = '';
+              for (var k = 1; k <= 5; k++) {
+                var bid = id + '-b-' + ri + '-' + k;
+                bh += '<div id="' + bid + '" style="width:7px;height:' + (7 + k * 4) + 'px;border-radius:2px;background:rgba(148,163,184,0.16)"></div>';
+                bars.push({ id: bid, isR: isR, ri: ri, k: k, maxB: it.b });
+              }
+              return '<div class="ss-row">' +
+                '<div><div style="font-size:13px;font-weight:900;color:#f1f5f9">' + it.l + '</div><div style="font-size:10px;font-weight:700;color:' + (isR ? '#6ee7b7' : '#fca5a5') + ';margin-top:2px">' + it.tx + '</div></div>' +
+                '<div style="display:flex;align-items:flex-end;gap:4px;height:27px">' + bh + '</div></div>';
+            }).join('');
+            var bg = isR ? 'linear-gradient(155deg,rgba(16,185,129,0.16) 0%,#0f172a 78%)' : '#0f172a';
+            var bd = isR ? '1.5px solid #10b981' : '1px solid rgba(239,68,68,0.45)';
+            return '<div class="ss-panel" id="' + id + '" style="background:' + bg + ';border:' + bd + '">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:17px;font-weight:900;color:#f8fafc">' + head + '</span><span style="padding:3px 9px;border-radius:999px;background:' + (isR ? 'rgba(16,185,129,0.14)' : 'rgba(239,68,68,0.14)') + ';color:' + (isR ? '#34d399' : '#fca5a5') + ';font-family:JetBrains Mono,Consolas,monospace;font-size:10px;font-weight:900">' + score + '</span></div>' +
+              '<div style="display:flex;flex-direction:column;gap:13px">' + rh + '</div>' +
+              '<div id="' + id + '-vd" style="padding:8px 12px;border-radius:8px;background:' + (isR ? '#059669' : 'rgba(239,68,68,0.16)') + ';color:' + (isR ? '#fff' : '#fca5a5') + ';font-size:12.5px;font-weight:900;text-align:center">' + verdict + '</div>' +
+            '</div>';
+          }
+          stage.innerHTML = '<div class="ss-title" id="ss-t">四维信号体检仪：哪一种才经得起长期跑？</div>' +
+            '<div class="ss-wrap">' +
+              buildP('ss-l', false, '短命跟风杂货品', '5 / 20', lefts, '⚠ 信号极弱 · 随时断流') +
+              buildP('ss-r', true, '高频标准自动权益', '19 / 20', rights, '✓ 满格绿灯 · 稳态跑通') +
+            '</div>';
+          titleEl = document.getElementById('ss-t');
+          pL = document.getElementById('ss-l');
+          pR = document.getElementById('ss-r');
+          vL = document.getElementById('ss-l-vd');
+          vR = document.getElementById('ss-r-vd');
+          for (var j = 0; j < bars.length; j++) bars[j].el = document.getElementById(bars[j].id);
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+          titleEl.style.transform = 'translateY(' + ((1 - tp) * 8).toFixed(1) + 'px)';
+
+          var pp = E.spring(t, 0.27, 160, 16);
+          var vp = E.spring(t, 2.13, 185, 13);
+          pL.style.opacity = (E.clamp01(pp) * (1 - vp * 0.16)).toFixed(3);
+          pL.style.transform = 'translateY(' + ((1 - pp) * 10).toFixed(1) + 'px)';
+          pR.style.opacity = E.clamp01(pp).toFixed(3);
+          pR.style.transform = 'translateY(' + ((1 - pp) * 10).toFixed(1) + 'px)';
+
+          vL.style.opacity = E.clamp01(vp).toFixed(3);
+          vR.style.opacity = E.clamp01(vp).toFixed(3);
+          vR.style.transform = 'scale(' + (0.88 + 0.12 * vp).toFixed(4) + ')';
+
+          for (var i = 0; i < bars.length; i++) {
+            var b = bars[i];
+            var dl = 0.53 + b.ri * 0.27 + b.k * 0.13 + (b.isR ? 0.2 : 0);
+            var lit = t >= dl && b.k <= b.maxB;
+            b.el.style.background = lit ? (b.isR ? '#10b981' : '#ef4444') : 'rgba(148,163,184,0.16)';
+            b.el.style.boxShadow = lit ? ('0 0 5px ' + (b.isR ? '#10b98166' : '#ef444466')) : 'none';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

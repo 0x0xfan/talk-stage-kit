@@ -1,7 +1,7 @@
 {
   "name": "talk-stage-kit",
   "version": "1.0.0",
-  "description": "口播与商业拆解视频舞台组件库：100 张实战动效配方卡 · 模式 A 防撞脸机制 · 词级「开口即亮」锚点 · 双轨预览（离线 HTML + 自包含 Remotion TSX）",
+  "description": "口播与商业拆解视频舞台组件库：150 张实战动效配方卡 · 模式 A 防撞脸机制 · 词级「开口即亮」锚点 · 双轨预览（离线 HTML + 自包含 Remotion TSX）",
   "type": "module",
   "private": false,
   "scripts": {

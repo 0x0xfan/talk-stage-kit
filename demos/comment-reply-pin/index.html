@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>评论区置顶精选与作者回复 · comment-reply-pin</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: #eef2f7;
+      background-image:
+        linear-gradient(rgba(15,23,42,0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15,23,42,0.045) 1px, transparent 1px);
+      background-size: 24px 24px;
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .crp-title { position: absolute; top: 36px; left: 80px; right: 80px; font-size: 27px; font-weight: 900; color: #0f172a; }
+    .crp-card {
+      position: absolute; left: 80px; top: 99px; width: 800px; border-radius: 14px;
+      background: #fff; border: 1px solid #dce3ee; box-shadow: 0 12px 30px rgba(15,23,42,0.08);
+      padding: 24px 28px;
+    }
+    .crp-reply {
+      margin-top: 19px; margin-left: 54px; padding: 17px 20px; border-radius: 11px;
+      background: #f8fafc; border-left: 3px solid #d9481e; border-top: 1px solid #e2e8f0;
+      border-right: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var titleEl, cardEl, likeEl, replyEl, pinEl;
+
+      DemoShell.register({
+        duration: 4.2,
+        fps: 30,
+        cues: [
+          { t: 0.33, name: 'pop', vol: 0.7 },
+          { t: 1.2, name: 'pop', vol: 0.8 },
+          { t: 2.13, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div class="crp-title" id="crp-t">评论区被问爆的一个问题，今天直接置顶讲清楚</div>' +
+            '<div class="crp-card" id="crp-cd">' +
+              '<div style="display:flex;align-items:flex-start;gap:13px">' +
+                '<div style="width:41px;height:41px;border-radius:50%;background:linear-gradient(135deg,#38bdf8,#2563eb);color:#fff;font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0">杰</div>' +
+                '<div style="flex:1">' +
+                  '<div style="display:flex;justify-content:space-between;align-items:center">' +
+                    '<div style="display:flex;align-items:center;gap:8px"><span style="font-size:15px;font-weight:900;color:#0f172a">实战观察员_阿杰</span><span style="padding:2px 7px;border-radius:999px;background:#fef3c7;color:#b45309;font-size:9.5px;font-weight:900">2 小时前 · 热评第 1</span></div>' +
+                    '<div id="crp-lk" style="padding:3px 9px;border-radius:999px;background:#fef2f2;color:#ef4444;font-family:JetBrains Mono,Consolas,monospace;font-size:11.5px;font-weight:900">♥ 380</div>' +
+                  '</div>' +
+                  '<div style="font-size:18px;font-weight:800;color:#1e293b;line-height:1.48;margin-top:8px">讲得很透！但普通人不懂写代码，这套自动履约工具到底能不能直接上手用？</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="crp-reply" id="crp-rp">' +
+                '<div style="display:flex;align-items:center;gap:8px">' +
+                  '<div style="width:26px;height:26px;border-radius:50%;background:#0f172a;color:#facc15;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center">答</div>' +
+                  '<span style="font-size:14px;font-weight:900;color:#0f172a">圣矾笔记</span>' +
+                  '<span style="padding:2.5px 8px;border-radius:999px;background:#d9481e;color:#fff;font-size:9.5px;font-weight:900">作者置顶回复</span>' +
+                '</div>' +
+                '<div style="font-size:16px;font-weight:700;color:#0f172a;line-height:1.5;margin-top:9px">完全不用自己从零写代码！我已经把现成参数模板和对照表整理好了，新手按 3 步填好就能直接跑通。</div>' +
+                '<div id="crp-pn" style="margin-top:12px;padding:8px 13px;border-radius:7px;background:rgba(37,99,235,0.08);border:1px solid rgba(37,99,235,0.35);color:#1d4ed8;font-size:12.5px;font-weight:900">📌 置顶链接 · 《全自动履约模板 & 选品核对清单》</div>' +
+              '</div>' +
+            '</div>';
+
+          titleEl = document.getElementById('crp-t');
+          cardEl = document.getElementById('crp-cd');
+          likeEl = document.getElementById('crp-lk');
+          replyEl = document.getElementById('crp-rp');
+          pinEl = document.getElementById('crp-pn');
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+          titleEl.style.transform = 'translateY(' + ((1 - tp) * 8).toFixed(1) + 'px)';
+
+          var cp = E.spring(t, 0.33, 165, 15);
+          cardEl.style.opacity = E.clamp01(cp).toFixed(3);
+          cardEl.style.transform = 'translateY(' + ((1 - cp) * 11).toFixed(1) + 'px)';
+
+          var lk = Math.round(E.lerp(380, 428, E.tw(t, 0.47, 1.0, E.outCubic)));
+          likeEl.textContent = '♥ ' + lk;
+
+          var rp = E.spring(t, 1.2, 165, 15);
+          replyEl.style.opacity = E.clamp01(rp).toFixed(3);
+          replyEl.style.transform = 'translateY(' + ((1 - rp) * 10).toFixed(1) + 'px)';
+
+          var pp = E.spring(t, 2.13, 190, 13);
+          pinEl.style.opacity = E.clamp01(pp).toFixed(3);
+          pinEl.style.transform = 'scale(' + (0.92 + 0.08 * pp).toFixed(4) + ')';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

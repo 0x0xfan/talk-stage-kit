@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>百元客单成本堆叠切分柱 · stacked-bar-cost-split</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: #eef2f7;
+      background-image:
+        linear-gradient(rgba(15,23,42,0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15,23,42,0.045) 1px, transparent 1px);
+      background-size: 24px 24px;
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .sb-title { position: absolute; top: 36px; left: 55px; right: 240px; font-size: 26px; font-weight: 900; color: #0f172a; }
+    .sb-badge {
+      position: absolute; top: 41px; right: 55px; padding: 6px 13px; border-radius: 999px;
+      background: #059669; color: #fff; font-size: 12px; font-weight: 900;
+      box-shadow: 0 4px 12px rgba(5,150,105,0.32);
+    }
+    .sb-base { position: absolute; left: 80px; right: 80px; top: 430px; height: 1.5px; background: #94a3b8; }
+    .sb-ref { position: absolute; left: 80px; right: 80px; top: 125px; border-top: 1px dashed rgba(100,116,139,0.35); }
+    .sb-seg {
+      position: absolute; width: 155px; display: flex; align-items: center; justify-content: space-between;
+      padding: 0 7px; color: #fff; font-weight: 900; overflow: hidden;
+    }
+    .sb-foot { position: absolute; top: 442px; width: 210px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var cols = [
+        { name: '传统线下门店', sub: '房租人工重压', cx: 195, segs: [['房租与水电',34,'#64748b'],['员工与耗材',32,'#94a3b8'],['货源采购成本',22,'#fb7185'],['纯利润',12,'#10b981',true]] },
+        { name: '常规铺货电商', sub: '投流退货内卷', cx: 455, segs: [['投流获客费',38,'#f59e0b'],['退货与客服',18,'#94a3b8'],['货源采购成本',24,'#fb7185'],['纯利润',20,'#10b981',true]] },
+        { name: '轻量自动化标品', sub: '零房租零人工', cx: 715, hero: true, segs: [['平台技术费',12,'#64748b'],['API 直采成本',34,'#38bdf8'],['纯利润落袋',54,'#10b981',true]] }
+      ];
+      var barB = 430, maxH = 305;
+      var titleEl, bdEl, segEls = [], footEls = [];
+
+      DemoShell.register({
+        duration: 4.2,
+        fps: 30,
+        cues: [
+          { t: 0.45, name: 'pop', vol: 0.65 },
+          { t: 0.85, name: 'pop', vol: 0.7 },
+          { t: 1.25, name: 'pop', vol: 0.75 },
+          { t: 2.35, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var html = '<div class="sb-title" id="sb-t">同样卖 100 块，三种模式真正装进口袋剩多少？</div>' +
+            '<div class="sb-badge" id="sb-bd">净利空间拉出 4.5×</div>' +
+            '<div class="sb-base"></div><div class="sb-ref"></div>' +
+            '<div style="position:absolute;left:55px;top:117px;font-family:JetBrains Mono,Consolas,monospace;font-size:11px;font-weight:800;color:#64748b">100%</div>';
+
+          for (var c = 0; c < cols.length; c++) {
+            var col = cols[c];
+            for (var s = 0; s < col.segs.length; s++) {
+              var sg = col.segs[s];
+              var isLast = s === col.segs.length - 1;
+              var bg = sg[3] ? (col.hero ? 'linear-gradient(180deg,#10b981 0%,#047857 100%)' : '#10b981') : sg[2];
+              var rad = (isLast ? '9px 9px ' : '3px 3px ') + (s === 0 ? '6px 6px' : '3px 3px');
+              var id = 'sb-s-' + c + '-' + s;
+              html += '<div class="sb-seg" id="' + id + '" style="left:' + (col.cx - 77.5) + 'px;background:' + bg + ';border-radius:' + rad + ';font-size:' + (sg[3] && col.hero ? 13 : 10.5) + 'px">' +
+                '<span>' + sg[0] + '</span><span style="font-family:JetBrains Mono,Consolas,monospace">' + sg[1] + '%</span></div>';
+              segEls.push({ id: id, c: c, s: s, pct: sg[1], hero: Boolean(col.hero), profit: Boolean(sg[3]) });
+            }
+            html += '<div class="sb-foot" id="sb-f-' + c + '" style="left:' + (col.cx - 105) + 'px">' +
+              '<div style="font-size:16px;font-weight:900;color:' + (col.hero ? '#047857' : '#0f172a') + '">' + col.name + '</div>' +
+              '<div style="font-size:11px;font-weight:700;color:#64748b;margin-top:3px">' + col.sub + '</div>' +
+            '</div>';
+          }
+          stage.innerHTML = html;
+          titleEl = document.getElementById('sb-t');
+          bdEl = document.getElementById('sb-bd');
+          for (var k = 0; k < segEls.length; k++) segEls[k].el = document.getElementById(segEls[k].id);
+          for (var j = 0; j < cols.length; j++) footEls.push(document.getElementById('sb-f-' + j));
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+          titleEl.style.transform = 'translateY(' + ((1 - tp) * 8).toFixed(1) + 'px)';
+
+          var lock = E.tw(t, 2.2, 0.67, E.outCubic);
+          var bp = E.spring(t, 2.4, 190, 13);
+          bdEl.style.opacity = E.clamp01(bp).toFixed(3);
+          bdEl.style.transform = 'scale(' + bp.toFixed(3) + ')';
+
+          var acc = [0, 0, 0];
+          for (var i = 0; i < segEls.length; i++) {
+            var seg = segEls[i];
+            var g = E.tw(t, 0.47 + seg.c * 0.4, 1.33, E.outCubic);
+            var h = (seg.pct / 100) * maxH * g;
+            acc[seg.c] += h;
+            var dim = seg.hero ? 1 : (1 - lock * 0.25);
+            seg.el.style.top = (barB - acc[seg.c]).toFixed(1) + 'px';
+            seg.el.style.height = Math.max(0, h - 1.5).toFixed(1) + 'px';
+            seg.el.style.opacity = ((g > 0.05 ? 1 : 0) * dim).toFixed(3);
+            if (seg.hero && seg.profit && lock > 0.1) {
+              seg.el.style.border = '2px solid rgba(250,204,21,' + lock.toFixed(3) + ')';
+              seg.el.style.boxShadow = '0 6px 16px rgba(5,150,105,' + (0.25 * lock).toFixed(3) + ')';
+            } else {
+              seg.el.style.border = 'none';
+            }
+          }
+          for (var c = 0; c < cols.length; c++) {
+            footEls[c].style.opacity = (cols[c].hero ? 1 : (1 - lock * 0.25)).toFixed(3);
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

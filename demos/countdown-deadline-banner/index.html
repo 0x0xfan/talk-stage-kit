@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>限时窗口期红利倒计时横幅 · countdown-deadline-banner</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 80% 70% at 50% 45%, #261b16 0%, #090d16 80%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .cdb-box {
+      position: absolute; left: 80px; top: 53px; width: 800px; height: 434px; border-radius: 15px;
+      background: #0f172a; border: 1px solid rgba(245,158,11,0.5); box-shadow: 0 15px 38px rgba(0,0,0,0.6);
+      overflow: hidden; display: flex; flex-direction: column;
+    }
+    .cdb-stripe {
+      height: 8px;
+      background-image: repeating-linear-gradient(-45deg, #f59e0b 0px, #f59e0b 12px, #111827 12px, #111827 24px);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var boxEl, pctEl, barEl, cmpEl, ftEl;
+
+      DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [
+          { t: 0.3, name: 'pop', vol: 0.7 },
+          { t: 1.2, name: 'tick', vol: 0.65 },
+          { t: 2.35, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div class="cdb-box" id="cdb-bx">' +
+              '<div class="cdb-stripe"></div>' +
+              '<div style="padding:20px 32px 24px;flex:1;display:flex;flex-direction:column;justify-content:space-between">' +
+                '<div>' +
+                  '<span style="padding:3px 10px;border-radius:999px;background:rgba(245,158,11,0.18);border:1px solid rgba(245,158,11,0.5);color:#fbbf24;font-family:JetBrains Mono,Consolas,monospace;font-size:10.5px;font-weight:900;letter-spacing:0.06em">WINDOW ALERT · 红利窗口期监测</span>' +
+                  '<div style="font-size:28px;font-weight:900;color:#f8fafc;margin-top:9px">每一波信息差窗口，都在按天快速收窄</div>' +
+                '</div>' +
+                '<div style="padding:15px 18px;border-radius:11px;background:rgba(30,41,59,0.68);border:1px solid rgba(148,163,184,0.2)">' +
+                  '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px"><span style="font-size:13.5px;font-weight:800;color:#e2e8f0">当前赛道红利剩余空间</span><span id="cdb-pc" style="font-family:JetBrains Mono,Consolas,monospace;font-size:26px;font-weight:900">剩余 86%</span></div>' +
+                  '<div style="height:18px;border-radius:9px;background:rgba(15,23,42,0.9);overflow:hidden;border:1px solid rgba(148,163,184,0.2)"><div id="cdb-br" style="height:100%;width:86%;border-radius:9px"></div></div>' +
+                '</div>' +
+                '<div id="cdb-cm" style="display:flex;gap:16px">' +
+                  '<div style="flex:1;padding:14px 17px;border-radius:11px;background:rgba(16,185,129,0.14);border:1px solid rgba(52,211,153,0.55);display:flex;align-items:center;justify-content:space-between">' +
+                    '<div><div style="font-size:15px;font-weight:900;color:#6ee7b7">窗口早期入局</div><div style="font-size:10.5px;font-weight:700;color:#cbd5e1;margin-top:4px">同行少 · 客单稳 · 自然流量好拿</div></div>' +
+                    '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:36px;font-weight:900;color:#34d399">64%</div>' +
+                  '</div>' +
+                  '<div style="flex:1;padding:14px 17px;border-radius:11px;background:rgba(239,68,68,0.12);border:1px solid rgba(248,113,113,0.4);display:flex;align-items:center;justify-content:space-between">' +
+                    '<div><div style="font-size:15px;font-weight:900;color:#fca5a5">红海晚期跟风</div><div style="font-size:10.5px;font-weight:700;color:#94a3b8;margin-top:4px">全员打价格战 · 辛苦一天赚吆喝</div></div>' +
+                    '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:36px;font-weight:900;color:#f87171">12%</div>' +
+                  '</div>' +
+                '</div>' +
+                '<div id="cdb-ft" style="height:39px;border-radius:9px;background:#f59e0b;color:#090d16;font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(245,158,11,0.35)">⚡ 趁多数人还没搭起自动化，先把标准品链路跑通</div>' +
+              '</div>' +
+            '</div>';
+
+          boxEl = document.getElementById('cdb-bx');
+          pctEl = document.getElementById('cdb-pc');
+          barEl = document.getElementById('cdb-br');
+          cmpEl = document.getElementById('cdb-cm');
+          ftEl = document.getElementById('cdb-ft');
+        },
+        render: function (t) {
+          var cp = E.spring(t, 0.13, 160, 16);
+          boxEl.style.opacity = E.clamp01(cp).toFixed(3);
+          boxEl.style.transform = 'scale(' + (0.9 + 0.1 * cp).toFixed(4) + ')';
+
+          var sh = E.tw(t, 0.67, 1.67, E.inOutCubic);
+          var pct = Math.round(86 - 62 * sh);
+          var crit = pct <= 40;
+          var col = crit ? '#f97316' : '#10b981';
+
+          pctEl.textContent = '剩余 ' + pct + '%';
+          pctEl.style.color = col;
+          barEl.style.width = pct + '%';
+          barEl.style.background = crit ? 'linear-gradient(90deg,#dc2626 0%,#f97316 100%)' : 'linear-gradient(90deg,#059669 0%,#34d399 100%)';
+          barEl.style.boxShadow = '0 0 11px ' + col + '66';
+
+          var mp = E.spring(t, 1.2, 170, 15);
+          cmpEl.style.opacity = E.clamp01(mp).toFixed(3);
+          cmpEl.style.transform = 'translateY(' + ((1 - mp) * 9).toFixed(1) + 'px)';
+
+          var fp = E.spring(t, 2.33, 180, 14);
+          ftEl.style.opacity = E.clamp01(fp).toFixed(3);
+          ftEl.style.transform = 'scale(' + (0.9 + 0.1 * fp).toFixed(4) + ')';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

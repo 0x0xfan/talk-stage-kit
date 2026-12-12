@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>双开金属幕门居中拉启 · curtain-split-stage</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: #080b12;
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .cs-inner {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 75% at 50% 48%, #fffbeb 0%, #eef2f7 70%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 0 90px; text-align: center;
+    }
+    .cs-door { position: absolute; top: 0; width: 480px; height: 540px; z-index: 10; }
+    .cs-cap { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); z-index: 15; text-align: center; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var inEl, metEl, dL, dR, capEl;
+
+      DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [
+          { t: 0.8, name: 'whoosh', vol: 0.9 },
+          { t: 1.5, name: 'ding', vol: 0.95 }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div class="cs-inner" id="cs-in">' +
+              '<span style="padding:5px 14px;border-radius:999px;background:#0f172a;color:#facc15;font-family:JetBrains Mono,Consolas,monospace;font-size:11px;font-weight:900;letter-spacing:0.06em">终极底牌 · CORE UNLOCKED</span>' +
+              '<div style="font-size:35px;font-weight:900;color:#0f172a;margin-top:17px">高频标准品 × API 自动履约</div>' +
+              '<div id="cs-mt" style="margin-top:18px;padding:14px 28px;border-radius:13px;background:#d9481e;color:#fff;font-family:JetBrains Mono,Consolas,monospace;font-size:42px;font-weight:900;box-shadow:0 12px 28px rgba(217,72,30,0.35)">单人净赚 ¥4.8 万/月</div>' +
+              '<div style="font-size:15px;font-weight:700;color:#475569;margin-top:18px">省掉 90% 人工盯盘时间，把精力全砸在选品与复购上</div>' +
+            '</div>' +
+            '<div class="cs-door" id="cs-dl" style="left:0;background:linear-gradient(90deg,#0b0f1a 0%,#172033 88%,#26324b 100%);border-right:2px solid #f59e0b;box-shadow:12px 0 30px rgba(0,0,0,0.65)"></div>' +
+            '<div class="cs-door" id="cs-dr" style="left:480px;background:linear-gradient(270deg,#0b0f1a 0%,#172033 88%,#26324b 100%);border-left:2px solid #f59e0b;box-shadow:-12px 0 30px rgba(0,0,0,0.65)"></div>' +
+            '<div class="cs-cap" id="cs-cp">' +
+              '<div style="display:inline-block;padding:5px 13px;border-radius:999px;background:#f59e0b;color:#0b0f1a;font-size:11px;font-weight:900;box-shadow:0 0 12px rgba(245,158,11,0.7)">核心答案就在门后</div>' +
+              '<div style="font-size:24px;font-weight:900;color:#f8fafc;margin-top:11px;text-shadow:0 4px 12px rgba(0,0,0,0.8);white-space:nowrap">拉开这扇门，看清真正拉开十倍差距的开关</div>' +
+            '</div>';
+
+          inEl = document.getElementById('cs-in');
+          metEl = document.getElementById('cs-mt');
+          dL = document.getElementById('cs-dl');
+          dR = document.getElementById('cs-dr');
+          capEl = document.getElementById('cs-cp');
+        },
+        render: function (t) {
+          var op = E.tw(t, 0.8, 1.13, E.outQuart);
+          var shift = op * 490;
+          dL.style.left = (-shift).toFixed(1) + 'px';
+          dR.style.left = (480 + shift).toFixed(1) + 'px';
+
+          var capOp = 1 - E.tw(t, 0.73, 0.4, E.linear);
+          capEl.style.opacity = capOp.toFixed(3);
+
+          var sc = E.lerp(0.9, 1.02, E.tw(t, 0.8, 2.2, E.outCubic));
+          inEl.style.transform = 'scale(' + sc.toFixed(4) + ')';
+
+          var mp = E.spring(t, 1.47, 180, 13);
+          metEl.style.opacity = E.clamp01(mp).toFixed(3);
+          metEl.style.transform = 'scale(' + (0.82 + 0.18 * mp).toFixed(4) + ')';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

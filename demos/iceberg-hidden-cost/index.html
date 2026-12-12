@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>水面上下冰山隐性成本 · iceberg-hidden-cost</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: #e2eff8;
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .ib-ocean {
+      position: absolute; left: 0; right: 0; top: 198px; bottom: 0;
+      background: linear-gradient(180deg, #0e4a73 0%, #092d4e 42%, #05162b 100%);
+    }
+    .ib-title { position: absolute; top: 33px; left: 55px; right: 55px; font-size: 27px; font-weight: 900; color: #0f172a; }
+    .ib-surf {
+      position: absolute; left: 355px; top: 115px; padding: 9px 14px; border-radius: 9px;
+      background: #fff; border: 1px solid #7dd3fc; box-shadow: 0 5px 14px rgba(15,23,42,0.08);
+    }
+    .ib-stamp { position: absolute; left: 127.5px; top: 317.5px; width: 235px; text-align: center; }
+    .ib-card {
+      position: absolute; left: 455px; width: 445px; height: 73px; border-radius: 10px;
+      background: rgba(10,25,47,0.88); border: 1px solid rgba(248,113,113,0.42);
+      box-shadow: 0 7px 18px rgba(0,0,0,0.35); padding: 11px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var items = [
+        { title: '人工客服与扯皮耗时', metric: '42%', note: '低价客户最爱反复退换，每天耗死 3 小时' },
+        { title: '上游断货与封号赔付', metric: '26%', note: '非官方通道随时失效，一单赔穿十单利润' },
+        { title: '无效流量试错沉没费', metric: '17%', note: '没有复购机制，停手投流当天直接归零' }
+      ];
+      var titleEl, surfEl, tipEl, bodyEl, stampEl, cardEls = [], lineEls = [];
+
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { t: 0.35, name: 'pop', vol: 0.7 },
+          { t: 1.25, name: 'tick', vol: 0.7 },
+          { t: 1.65, name: 'tick', vol: 0.7 },
+          { t: 2.05, name: 'tick', vol: 0.7 },
+          { t: 2.6, name: 'stamp', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var svg = '<svg width="960" height="540" style="position:absolute;inset:0;pointer-events:none">' +
+            '<defs><linearGradient id="ib-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.48"/><stop offset="100%" stop-color="#0284c7" stop-opacity="0.18"/></linearGradient></defs>' +
+            '<g id="ib-tip"><polygon points="245,112 292.5,147.5 322.5,198 170,198 205,152.5" fill="#fff" stroke="#bae6fd" stroke-width="1.5"/><polygon points="245,112 292.5,147.5 322.5,198 247.5,198" fill="#dceefb"/></g>' +
+            '<g id="ib-body"><polygon points="170,198 322.5,198 382.5,292.5 347.5,430 257.5,495 157.5,447.5 110,312.5" fill="url(#ib-g)" stroke="rgba(125,211,252,0.35)" stroke-width="1.5"/><polygon points="247.5,198 322.5,198 382.5,292.5 347.5,430 257.5,495 240,340" fill="rgba(56,189,248,0.16)"/></g>';
+          for (var i = 0; i < items.length; i++) {
+            var ly = 257.5 + i * 87.5;
+            var x1 = i === 0 ? 345 : (i === 1 ? 365 : 330);
+            svg += '<line id="ib-l-' + i + '" x1="' + x1 + '" y1="' + ly + '" x2="' + x1 + '" y2="' + ly + '" stroke="#f87171" stroke-width="1.5" stroke-dasharray="4 3"/>';
+          }
+          svg += '<path d="M 0 198 Q 30 192 60 198 T 120 198 T 180 198 T 240 198 T 300 198 T 360 198 T 420 198 T 480 198 T 540 198 T 600 198 T 660 198 T 720 198 T 780 198 T 840 198 T 900 198 T 960 198" fill="none" stroke="#38bdf8" stroke-width="2.5"/></svg>';
+
+          var ch = '';
+          for (var j = 0; j < items.length; j++) {
+            ch += '<div class="ib-card" id="ib-c-' + j + '" style="top:' + (221 + j * 87.5) + 'px">' +
+              '<div><div style="font-size:16px;font-weight:900;color:#f8fafc">' + items[j].title + '</div><div style="font-size:11px;font-weight:600;color:#94a3b8;margin-top:4px">' + items[j].note + '</div></div>' +
+              '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:26px;font-weight:900;color:#fb7185;flex-shrink:0">' + items[j].metric + '</div>' +
+            '</div>';
+          }
+
+          stage.innerHTML = '<div class="ib-ocean"></div><div class="ib-title" id="ib-t">为什么看似便宜的方案，最后反而最烧钱？</div>' + svg +
+            '<div class="ib-surf" id="ib-sf"><div style="font-size:11px;font-weight:800;color:#0284c7">表面可见门槛（仅占 15%）</div><div style="font-size:19px;font-weight:900;color:#0f172a;margin-top:2px">¥9.9 低价进货</div></div>' +
+            '<div class="ib-stamp" id="ib-st">' +
+              '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:54px;font-weight:900;color:#f8fafc;line-height:1;text-shadow:0 4px 14px rgba(0,0,0,0.55)">85%</div>' +
+              '<div style="display:inline-block;margin-top:6px;padding:4px 11px;border-radius:999px;background:#dc2626;color:#fff;font-size:12px;font-weight:900;box-shadow:0 4px 12px rgba(220,38,38,0.4)">85% 隐性代价在水面下</div>' +
+            '</div>' + ch;
+
+          titleEl = document.getElementById('ib-t');
+          surfEl = document.getElementById('ib-sf');
+          tipEl = document.getElementById('ib-tip');
+          bodyEl = document.getElementById('ib-body');
+          stampEl = document.getElementById('ib-st');
+          for (var k = 0; k < items.length; k++) {
+            cardEls.push(document.getElementById('ib-c-' + k));
+            lineEls.push(document.getElementById('ib-l-' + k));
+          }
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+          titleEl.style.transform = 'translateY(' + ((1 - tp) * 8).toFixed(1) + 'px)';
+
+          var sp = E.spring(t, 0.33, 165, 15);
+          surfEl.style.opacity = E.clamp01(sp).toFixed(3);
+          surfEl.style.transform = 'translateX(' + ((1 - sp) * 12).toFixed(1) + 'px)';
+          tipEl.setAttribute('opacity', E.clamp01(sp).toFixed(3));
+
+          var dive = E.tw(t, 0.87, 0.93, E.outCubic);
+          bodyEl.setAttribute('opacity', dive.toFixed(3));
+
+          var stp = E.spring(t, 2.6, 190, 13);
+          stampEl.style.opacity = E.clamp01(stp).toFixed(3);
+          stampEl.style.transform = 'scale(' + (0.84 + 0.16 * stp).toFixed(4) + ')';
+
+          for (var i = 0; i < items.length; i++) {
+            var st = 1.27 + i * 0.4;
+            var cp = E.spring(t, st, 170, 14);
+            cardEls[i].style.opacity = E.clamp01(cp).toFixed(3);
+            cardEls[i].style.transform = 'translateX(' + ((1 - cp) * 16).toFixed(1) + 'px)';
+
+            var lp = E.tw(t, st, 0.53, E.outCubic);
+            var x1 = i === 0 ? 345 : (i === 1 ? 365 : 330);
+            lineEls[i].setAttribute('x2', (x1 + (455 - x1) * lp).toFixed(1));
+            lineEls[i].setAttribute('opacity', lp.toFixed(3));
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

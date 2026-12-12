@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>macOS Dock 栏工具集放大巡检 · macos-dock-magnify</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 80% 70% at 50% 45%, #16223a 0%, #080d18 80%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .md-title { position: absolute; top: 36px; left: 60px; right: 60px; text-align: center; font-size: 27px; font-weight: 900; color: #f8fafc; }
+    .md-card {
+      position: absolute; left: 165px; top: 115px; width: 630px; height: 205px; border-radius: 15px;
+      background: linear-gradient(155deg, rgba(30,41,59,0.86) 0%, rgba(15,23,42,0.96) 100%);
+      padding: 22px 26px; display: flex; align-items: center; justify-content: space-between; gap: 24px;
+    }
+    .md-tray {
+      position: absolute; height: 82px; border-radius: 18px;
+      background: rgba(30,41,59,0.58); border: 1px solid rgba(255,255,255,0.16);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.55);
+    }
+    .md-icon {
+      position: absolute; top: 383px; width: 69px; height: 69px; border-radius: 15px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: "JetBrains Mono", Consolas, monospace; font-size: 17px; font-weight: 900; color: #0b1120;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var tools = [
+        { abbr: 'SPY', name: '选品词根雷达', role: '抓取长尾蓝海词', metric: '5 分钟出表', note: '自动剔除红海高竞争大词，只留转化高的精准长尾需求', color: '#38bdf8' },
+        { abbr: 'AI', name: '智能话术助手', role: '自动生成高转化文案', metric: '点击 +42%', note: '针对不同买家痛点生成 3 套首屏钩子，无需人工瞎猜', color: '#a78bfa' },
+        { abbr: 'PRC', name: '动态毛利计算器', role: '实时比对上游底价', metric: '保底 45% 利', note: '自动扣除通道与技术费，低于安全毛利线直接预警', color: '#fbbf24' },
+        { abbr: 'BOT', name: 'API 自动履约引擎', role: '24 小时无人值守发码', metric: '1.8 秒交付', note: '核心王牌工具：买家付款瞬间自动回调核销并回执，零人工盯盘', color: '#10b981' },
+        { abbr: 'LED', name: '云端对账台账', role: '每日流水自动归档', metric: '0 漏算', note: '每笔收入成本纯利自动落账，月底不用对着表格对半天', color: '#f472b6' },
+        { abbr: 'CRM', name: '老客复购提醒器', role: '到期前自动续费触达', metric: '复购 52%', note: '在会员到期前 3 天温和提醒续费，把一锤子变成长期现金流', color: '#fb923c' }
+      ];
+      var iconBase = 69, iconGap = 21, dockW = 6 * iconBase + 5 * iconGap, dockX = (960 - dockW) / 2;
+      var titleEl, cardEl, trayEl, cAbbr, cTag, cRole, cName, cNote, cMet, icEls = [], dotEls = [];
+
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { t: 0.35, name: 'pop', vol: 0.7 },
+          { t: 0.9, name: 'tick', vol: 0.55 },
+          { t: 1.4, name: 'tick', vol: 0.55 },
+          { t: 1.9, name: 'tick', vol: 0.55 },
+          { t: 2.7, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var ih = '';
+          for (var i = 0; i < tools.length; i++) {
+            var cx = dockX + i * (iconBase + iconGap) + iconBase / 2;
+            ih += '<div class="md-icon" id="md-ic-' + i + '" style="left:' + (cx - iconBase / 2) + 'px;background:linear-gradient(145deg,' + tools[i].color + ',' + tools[i].color + 'aa)">' + tools[i].abbr + '</div>';
+            ih += '<div id="md-dt-' + i + '" style="position:absolute;left:' + (cx - 2.5) + 'px;top:464px;width:5px;height:5px;border-radius:50%"></div>';
+          }
+          stage.innerHTML = '<div class="md-title" id="md-t">整套自动化流水线，核心就靠这 6 个效率工具</div>' +
+            '<div class="md-card" id="md-cd">' +
+              '<div style="display:flex;align-items:center;gap:18px;flex:1">' +
+                '<div id="md-cab" style="width:76px;height:76px;border-radius:17px;display:flex;align-items:center;justify-content:center;font-family:JetBrains Mono,Consolas,monospace;font-size:22px;font-weight:900;color:#0b1120;flex-shrink:0"></div>' +
+                '<div>' +
+                  '<div style="display:flex;align-items:center;gap:7px"><span id="md-ctg" style="padding:2.5px 8px;border-radius:999px;font-size:10px;font-weight:900"></span><span id="md-crl" style="font-size:12px;font-weight:700;color:#94a3b8"></span></div>' +
+                  '<div id="md-cnm" style="font-size:24px;font-weight:900;color:#f8fafc;margin-top:6px"></div>' +
+                  '<div id="md-cnt" style="font-size:12.5px;font-weight:600;color:#cbd5e1;margin-top:6px;line-height:1.45"></div>' +
+                '</div>' +
+              '</div>' +
+              '<div style="text-align:right;padding-left:18px;border-left:1px solid rgba(148,163,184,0.2);flex-shrink:0">' +
+                '<div style="font-size:10.5px;font-weight:700;color:#94a3b8">实测效率增益</div>' +
+                '<div id="md-cmt" style="font-family:JetBrains Mono,Consolas,monospace;font-size:27px;font-weight:900;margin-top:5px"></div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="md-tray" id="md-tr" style="left:' + (dockX - 32) + 'px;top:396px;width:' + (dockW + 64) + 'px"></div>' + ih;
+
+          titleEl = document.getElementById('md-t');
+          cardEl = document.getElementById('md-cd');
+          trayEl = document.getElementById('md-tr');
+          cAbbr = document.getElementById('md-cab');
+          cTag = document.getElementById('md-ctg');
+          cRole = document.getElementById('md-crl');
+          cName = document.getElementById('md-cnm');
+          cNote = document.getElementById('md-cnt');
+          cMet = document.getElementById('md-cmt');
+          for (var j = 0; j < tools.length; j++) {
+            icEls.push(document.getElementById('md-ic-' + j));
+            dotEls.push(document.getElementById('md-dt-' + j));
+          }
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+          titleEl.style.transform = 'translateY(' + ((1 - tp) * 8).toFixed(1) + 'px)';
+
+          var dp = E.spring(t, 0.27, 165, 15);
+          cardEl.style.opacity = E.clamp01(dp).toFixed(3);
+          trayEl.style.opacity = E.clamp01(dp).toFixed(3);
+          trayEl.style.transform = 'translateY(' + ((1 - dp) * 16).toFixed(1) + 'px)';
+
+          var sw = t < 2.13
+            ? E.tw(t, 0.6, 1.53, E.inOutCubic) * 5
+            : 5 - E.tw(t, 2.13, 0.67, E.outCubic) * 2;
+          var actIdx = Math.max(0, Math.min(5, Math.round(sw)));
+          var tl = tools[actIdx];
+          var locked = t >= 2.73;
+
+          cardEl.style.border = '1.5px solid ' + tl.color + (locked ? 'ee' : '77');
+          cAbbr.style.background = 'linear-gradient(145deg,' + tl.color + ',' + tl.color + '99)';
+          cAbbr.textContent = tl.abbr;
+          cTag.style.background = tl.color + '22';
+          cTag.style.color = tl.color;
+          cTag.textContent = locked ? '★ 最核心引擎' : ('工具 0' + (actIdx + 1));
+          cRole.textContent = tl.role;
+          cName.textContent = tl.name;
+          cNote.textContent = tl.note;
+          cMet.textContent = tl.metric;
+          cMet.style.color = tl.color;
+
+          for (var i = 0; i < tools.length; i++) {
+            var dist = Math.abs(sw - i);
+            var wave = Math.exp(-(dist * dist) / 0.9);
+            var mag = 1 + wave * 0.44;
+            var lift = -wave * 17;
+            var isA = i === actIdx;
+            icEls[i].style.opacity = E.clamp01(dp).toFixed(3);
+            icEls[i].style.transform = 'translateY(' + ((1 - dp) * 16 + lift).toFixed(1) + 'px) scale(' + mag.toFixed(4) + ')';
+            icEls[i].style.border = isA ? '1.5px solid #fff' : '1px solid rgba(255,255,255,0.28)';
+            icEls[i].style.zIndex = isA ? 15 : 5;
+            dotEls[i].style.opacity = E.clamp01(dp).toFixed(3);
+            dotEls[i].style.background = isA ? tools[i].color : 'rgba(148,163,184,0.35)';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

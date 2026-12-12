@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>复利滚雪球指数爆发对比 · compound-snowball-curve</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 85% 75% at 65% 40%, #17233b 0%, #0b1120 78%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .cs-title { position: absolute; top: 36px; left: 60px; right: 60px; font-size: 26px; font-weight: 900; color: #f8fafc; }
+    .cs-leg { position: absolute; top: 85px; left: 80px; display: flex; gap: 22px; font-size: 11.5px; font-weight: 800; }
+    .cs-cross {
+      position: absolute; left: 238px; top: 353px; padding: 3.5px 9px; border-radius: 999px;
+      background: rgba(16,185,129,0.2); border: 1px solid #34d399; color: #6ee7b7;
+      font-size: 11px; font-weight: 900; white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var x0 = 80, x1 = 720, yB = 440, ch = 310;
+      var linPts = [], expPts = [];
+      for (var i = 0; i <= 24; i++) {
+        var u = i / 24, x = x0 + (x1 - x0) * u;
+        var yl = yB - (0.04 + u * 0.24) * ch;
+        var ye = yB - (0.02 + Math.pow(u, 2.45) * 0.94) * ch;
+        linPts.push(x.toFixed(1) + ',' + yl.toFixed(1));
+        expPts.push(x.toFixed(1) + ',' + ye.toFixed(1));
+      }
+      var areaD = 'M ' + expPts.join(' L ') + ' L ' + linPts.slice().reverse().join(' L ') + ' Z';
+      var linD = 'M ' + linPts.join(' L ');
+      var expD = 'M ' + expPts.join(' L ');
+      var crossX = x0 + (x1 - x0) * 0.31, crossY = yB - (0.04 + 0.31 * 0.24) * ch;
+      var titleEl, legEl, clipRect, hdL, hdE, crRing, crTag, endTop, endBot;
+
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { t: 0.45, name: 'whoosh', vol: 0.6 },
+          { t: 1.4, name: 'tick', vol: 0.75 },
+          { t: 2.65, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var svg = '<svg width="960" height="540" style="position:absolute;inset:0;pointer-events:none">' +
+            '<defs><linearGradient id="cs-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f59e0b" stop-opacity="0.34"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0.03"/></linearGradient>' +
+            '<clipPath id="cs-cl"><rect id="cs-rc" x="75" y="90" width="0" height="370"/></clipPath></defs>';
+          [0.25, 0.5, 0.75, 1].forEach(function (g) {
+            var gy = yB - g * ch;
+            svg += '<line x1="' + x0 + '" y1="' + gy + '" x2="' + x1 + '" y2="' + gy + '" stroke="rgba(148,163,184,0.12)" stroke-width="1"/>';
+          });
+          svg += '<line x1="' + x0 + '" y1="' + yB + '" x2="' + x1 + '" y2="' + yB + '" stroke="rgba(148,163,184,0.45)" stroke-width="1.5"/>' +
+            '<g clip-path="url(#cs-cl)">' +
+              '<path d="' + areaD + '" fill="url(#cs-a)"/>' +
+              '<path d="' + linD + '" fill="none" stroke="#64748b" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round"/>' +
+              '<path d="' + expD + '" fill="none" stroke="#facc15" stroke-width="5" stroke-linecap="round"/>' +
+            '</g>' +
+            '<circle id="cs-hl" cx="0" cy="0" r="5" fill="#94a3b8" opacity="0"/>' +
+            '<circle id="cs-he" cx="0" cy="0" r="7" fill="#fff" stroke="#f59e0b" stroke-width="3" opacity="0"/>' +
+            '<circle id="cs-cr" cx="' + crossX.toFixed(1) + '" cy="' + crossY.toFixed(1) + '" r="0" fill="none" stroke="#34d399" stroke-width="2"/>' +
+          '</svg>';
+
+          var axes = [['第 1 月', 0], ['第 4 月', 0.31], ['第 8 月', 0.66], ['第 12 月', 1]].map(function (m) {
+            return '<div style="position:absolute;left:' + (x0 + (x1 - x0) * m[1] - 30) + 'px;top:' + (yB + 11) + 'px;width:60px;text-align:center;font-size:11px;font-weight:700;color:#94a3b8">' + m[0] + '</div>';
+          }).join('');
+
+          stage.innerHTML = '<div class="cs-title" id="cs-t">为什么前 3 个月看不出差别，半年后直接拉开 6.4 倍？</div>' +
+            '<div class="cs-leg" id="cs-lg">' +
+              '<span style="display:inline-flex;align-items:center;gap:6px;color:#facc15"><span style="width:16px;height:3px;border-radius:1.5px;background:#facc15"></span>高复购自动化（复利雪球）</span>' +
+              '<span style="display:inline-flex;align-items:center;gap:6px;color:#94a3b8"><span style="width:16px;height:2.5px;border-radius:1.5px;background:#64748b"></span>无复购纯搬砖（线性封顶）</span>' +
+            '</div>' + svg + axes +
+            '<div class="cs-cross" id="cs-ct">第 4 月反超拐点</div>' +
+            '<div id="cs-et" style="position:absolute;left:734px;top:124px">' +
+              '<div style="display:inline-block;padding:3px 9px;border-radius:999px;background:#f59e0b;color:#0b1120;font-size:10.5px;font-weight:900;margin-bottom:5px">12 个月剪刀差 6.4×</div>' +
+              '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:21px;font-weight:900;color:#facc15;line-height:1.05">¥39,800 / 月</div>' +
+            '</div>' +
+            '<div id="cs-eb" style="position:absolute;left:734px;top:339px">' +
+              '<div style="font-size:10.5px;font-weight:700;color:#94a3b8">体力天花板</div>' +
+              '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:19px;font-weight:900;color:#94a3b8;margin-top:2px">¥6,200 / 月</div>' +
+            '</div>';
+
+          titleEl = document.getElementById('cs-t');
+          legEl = document.getElementById('cs-lg');
+          clipRect = document.getElementById('cs-rc');
+          hdL = document.getElementById('cs-hl');
+          hdE = document.getElementById('cs-he');
+          crRing = document.getElementById('cs-cr');
+          crTag = document.getElementById('cs-ct');
+          endTop = document.getElementById('cs-et');
+          endBot = document.getElementById('cs-eb');
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+          titleEl.style.transform = 'translateY(' + ((1 - tp) * 8).toFixed(1) + 'px)';
+          legEl.style.opacity = E.clamp01(tp).toFixed(3);
+
+          var dr = E.tw(t, 0.47, 2.2, E.inOutCubic);
+          clipRect.setAttribute('width', ((x1 - x0) * dr + 10).toFixed(1));
+          if (dr > 0.02) {
+            var hx = x0 + (x1 - x0) * dr;
+            var hyL = yB - (0.04 + dr * 0.24) * ch;
+            var hyE = yB - (0.02 + Math.pow(dr, 2.45) * 0.94) * ch;
+            hdL.setAttribute('cx', hx.toFixed(1));
+            hdL.setAttribute('cy', hyL.toFixed(1));
+            hdL.setAttribute('opacity', '1');
+            hdE.setAttribute('cx', hx.toFixed(1));
+            hdE.setAttribute('cy', hyE.toFixed(1));
+            hdE.setAttribute('opacity', '1');
+          }
+
+          var cp = E.spring(t, 1.4, 190, 14);
+          crRing.setAttribute('r', (13 * cp).toFixed(1));
+          crRing.setAttribute('opacity', E.clamp01(cp).toFixed(3));
+          crTag.style.opacity = E.clamp01(cp).toFixed(3);
+          crTag.style.transform = 'scale(' + cp.toFixed(3) + ')';
+
+          var ep = E.spring(t, 2.6, 185, 13);
+          endTop.style.opacity = E.clamp01(ep).toFixed(3);
+          endTop.style.transform = 'translateX(' + ((1 - ep) * 10).toFixed(1) + 'px)';
+          endBot.style.opacity = E.clamp01(ep).toFixed(3);
+          endBot.style.transform = 'translateX(' + ((1 - ep) * 10).toFixed(1) + 'px)';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>百叶窗光栅同步翻转切景 · louver-blinds-wipe</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: #090d16;
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .lb-persp { position: absolute; inset: 0; perspective: 1000px; }
+    .lb-strip { position: absolute; top: 0; width: 121px; height: 540px; overflow: hidden; }
+    .lb-scene {
+      position: absolute; top: 0; width: 960px; height: 540px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 0 100px; text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      function beforeHTML() {
+        return '<div class="lb-scene" style="left:0;background:radial-gradient(ellipse 80% 70% at 50% 45%,#272226 0%,#111319 80%)">' +
+          '<span style="padding:4px 12px;border-radius:999px;background:rgba(239,68,68,0.18);border:1px solid rgba(248,113,113,0.5);color:#fca5a5;font-family:JetBrains Mono,Consolas,monospace;font-size:11px;font-weight:900">BEFORE · 表面苦力玩法</span>' +
+          '<div style="font-size:32px;font-weight:900;color:#e2e8f0;margin-top:16px;line-height:1.24">盲目铺货打价格战，累死一天赚几十</div>' +
+          '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:66px;font-weight:900;color:#f87171;margin-top:20px;line-height:1">毛利 11%</div></div>';
+      }
+      function afterHTML() {
+        return '<div class="lb-scene" style="left:0;background:radial-gradient(ellipse 80% 70% at 50% 45%,#0f2b28 0%,#07131a 80%)">' +
+          '<span style="padding:5px 14px;border-radius:999px;background:rgba(16,185,129,0.2);border:1px solid #34d399;color:#34d399;font-family:JetBrains Mono,Consolas,monospace;font-size:12px;font-weight:900">AFTER · 自动化标准品</span>' +
+          '<div style="font-size:33px;font-weight:900;color:#f8fafc;margin-top:17px;line-height:1.24">卡住刚需高频词 + API 秒发，躺着稳收复购</div>' +
+          '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:73px;font-weight:900;color:#34d399;margin-top:18px;line-height:1">毛利 64%</div>' +
+          '<div style="margin-top:18px;padding:6px 16px;border-radius:999px;background:#10b981;color:#062018;font-size:13px;font-weight:900">✓ 单单自动回执 · 零囤货零客服扯皮</div></div>';
+      }
+      var stripEls = [], fullAfter, perspEl;
+
+      DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [
+          { t: 0.8, name: 'swipe', vol: 0.8 },
+          { t: 1.5, name: 'whoosh', vol: 0.75 },
+          { t: 2.5, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var sh = '';
+          for (var i = 0; i < 8; i++) {
+            sh += '<div class="lb-strip" id="lb-s-' + i + '" style="left:' + (i * 120) + 'px">' +
+              '<div id="lb-b-' + i + '" style="position:absolute;left:' + (-i * 120) + 'px;top:0;width:960px;height:540px">' + beforeHTML() + '</div>' +
+              '<div id="lb-a-' + i + '" style="position:absolute;left:' + (-i * 120) + 'px;top:0;width:960px;height:540px;display:none">' + afterHTML() + '</div>' +
+            '</div>';
+          }
+          stage.innerHTML = '<div class="lb-persp" id="lb-pr">' + sh + '</div><div id="lb-full" style="position:absolute;inset:0;display:none">' + afterHTML() + '</div>';
+          perspEl = document.getElementById('lb-pr');
+          fullAfter = document.getElementById('lb-full');
+          for (var j = 0; j < 8; j++) {
+            stripEls.push({
+              el: document.getElementById('lb-s-' + j),
+              bf: document.getElementById('lb-b-' + j),
+              af: document.getElementById('lb-a-' + j)
+            });
+          }
+        },
+        render: function (t) {
+          if (t >= 2.53) {
+            perspEl.style.display = 'none';
+            fullAfter.style.display = 'block';
+            return;
+          }
+          perspEl.style.display = 'block';
+          fullAfter.style.display = 'none';
+          for (var i = 0; i < 8; i++) {
+            var st = 0.8 + i * 0.133;
+            var fl = E.tw(t, st, 0.73, E.inOutCubic);
+            var deg = fl * 180;
+            var isB = deg >= 90;
+            stripEls[i].el.style.transform = 'rotateY(' + (isB ? deg - 180 : deg).toFixed(2) + 'deg)';
+            stripEls[i].bf.style.display = isB ? 'none' : 'block';
+            stripEls[i].af.style.display = isB ? 'block' : 'none';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

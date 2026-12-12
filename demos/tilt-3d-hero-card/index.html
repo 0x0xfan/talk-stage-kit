@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apple 风 3D 透视光影浮卡 · tilt-3d-hero-card</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 75% 65% at 50% 48%, #18233d 0%, #05070d 78%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .th-glow {
+      position: absolute; left: 50%; top: 54%; width: 560px; height: 310px; margin: -155px 0 0 -280px;
+      background: radial-gradient(ellipse, rgba(59,130,246,0.22) 0%, rgba(168,85,247,0.08) 45%, transparent 72%);
+      pointer-events: none;
+    }
+    .th-title { position: absolute; top: 36px; left: 60px; right: 60px; text-align: center; font-size: 27px; font-weight: 900; color: #f8fafc; }
+    .th-persp { position: absolute; left: 50%; top: 115px; width: 540px; height: 325px; margin-left: -270px; perspective: 900px; }
+    .th-card {
+      width: 100%; height: 100%; border-radius: 17px;
+      background: linear-gradient(145deg, rgba(30,41,59,0.92) 0%, rgba(11,17,32,0.98) 70%);
+      border: 1px solid rgba(147,197,253,0.38);
+      box-shadow: 0 21px 48px rgba(0,0,0,0.72), inset 0 1px 0 rgba(255,255,255,0.22);
+      padding: 28px 32px; display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; transform-style: preserve-3d;
+    }
+    .th-side {
+      position: absolute; width: 150px; padding: 10px 12px; border-radius: 9px;
+      background: rgba(15,23,42,0.9); color: #e2e8f0; font-size: 11.5px; font-weight: 800; line-height: 1.4;
+      box-shadow: 0 7px 18px rgba(0,0,0,0.45);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var titleEl, glowEl, cardEl, sheenEl, lNote, rNote;
+
+      DemoShell.register({
+        duration: 4.2,
+        fps: 30,
+        cues: [
+          { t: 0.35, name: 'whoosh', vol: 0.75 },
+          { t: 1.55, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div class="th-glow" id="th-gl"></div>' +
+            '<div class="th-title" id="th-t">把这 1 个王牌品做透，抵得上十个杂货铺</div>' +
+            '<div class="th-persp"><div class="th-card" id="th-cd">' +
+              '<div style="position:absolute;inset:0;border-radius:17px;overflow:hidden;pointer-events:none"><div id="th-sh" style="position:absolute;top:-60px;left:-210px;width:120px;height:460px;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.14),transparent);transform:rotate(22deg)"></div></div>' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;transform:translateZ(22px)">' +
+                '<span style="padding:4px 11px;border-radius:999px;background:rgba(59,130,246,0.22);border:1px solid rgba(147,197,253,0.5);color:#93c5fd;font-family:JetBrains Mono,Consolas,monospace;font-size:10.5px;font-weight:900">FLAGSHIP ENGINE · 王牌模型</span>' +
+                '<div style="display:flex;gap:6px"><span style="padding:4px 9px;border-radius:6px;background:rgba(15,23,42,0.8);border:1px solid rgba(148,163,184,0.25);color:#e2e8f0;font-size:10.5px;font-weight:800">0 囤货风险</span><span style="padding:4px 9px;border-radius:6px;background:rgba(15,23,42,0.8);border:1px solid rgba(148,163,184,0.25);color:#e2e8f0;font-size:10.5px;font-weight:800">1.8s 秒发</span></div>' +
+              '</div>' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:20px;transform:translateZ(34px)">' +
+                '<div style="flex:1"><div style="font-size:27px;font-weight:900;color:#fff;line-height:1.18">高频刚需 · 全自动履约标品</div><div style="font-size:13.5px;font-weight:600;color:#94a3b8;margin-top:9px;line-height:1.5">一次对接好源头 API，后面每一单都在睡后自动完成</div></div>' +
+                '<div style="padding:16px 21px;border-radius:13px;background:linear-gradient(145deg,rgba(16,185,129,0.22) 0%,rgba(15,23,42,0.92) 85%);border:1px solid rgba(52,211,153,0.55);box-shadow:0 12px 24px rgba(0,0,0,0.55);text-align:center;flex-shrink:0">' +
+                  '<div style="font-size:10.5px;font-weight:800;color:#6ee7b7">实测平均净利率</div>' +
+                  '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:44px;font-weight:900;color:#34d399;line-height:1.05;margin-top:4px">64.8%</div>' +
+                '</div>' +
+              '</div>' +
+              '<div style="border-top:1px solid rgba(148,163,184,0.18);padding-top:12px;display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;color:#cbd5e1;transform:translateZ(16px)"><span>✓ 支持多渠道同步分发</span><span style="color:#fbbf24">★ 建议优先单点打穿</span></div>' +
+            '</div></div>' +
+            '<div class="th-side" id="th-ln" style="left:42px;top:245px;border:1px solid rgba(96,165,250,0.45)">← 不需要人工客服天天盯消息</div>' +
+            '<div class="th-side" id="th-rn" style="right:42px;top:280px;border:1px solid rgba(52,211,153,0.45)">老客每月自动回来续费复购 →</div>';
+
+          titleEl = document.getElementById('th-t');
+          glowEl = document.getElementById('th-gl');
+          cardEl = document.getElementById('th-cd');
+          sheenEl = document.getElementById('th-sh');
+          lNote = document.getElementById('th-ln');
+          rNote = document.getElementById('th-rn');
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+          titleEl.style.transform = 'translateY(' + ((1 - tp) * 8).toFixed(1) + 'px)';
+
+          var ent = E.spring(t, 0.27, 135, 15);
+          glowEl.style.opacity = E.clamp01(ent).toFixed(3);
+          var rotY = E.lerp(-24, 0, ent) + Math.sin(t * 1.65) * 6;
+          var rotX = E.lerp(18, 0, ent) + Math.cos(t * 1.35) * 4;
+          cardEl.style.opacity = E.clamp01(ent).toFixed(3);
+          cardEl.style.transform = 'rotateX(' + rotX.toFixed(2) + 'deg) rotateY(' + rotY.toFixed(2) + 'deg) scale(' + (0.86 + 0.14 * ent).toFixed(4) + ')';
+
+          sheenEl.style.left = E.lerp(-210, 700, E.tw(t, 0.93, 2.13, E.inOutCubic)).toFixed(1) + 'px';
+
+          var sp = E.spring(t, 1.53, 165, 15);
+          lNote.style.opacity = E.clamp01(sp).toFixed(3);
+          lNote.style.transform = 'translateX(' + ((1 - sp) * -14).toFixed(1) + 'px)';
+          rNote.style.opacity = E.clamp01(sp).toFixed(3);
+          rNote.style.transform = 'translateX(' + ((1 - sp) * 14).toFixed(1) + 'px)';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

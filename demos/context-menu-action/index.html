@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>右键菜单精准点选触发动作 · context-menu-action</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 85% 75% at 45% 45%, #162238 0%, #0b1120 78%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .cm-title { position: absolute; top: 36px; left: 55px; right: 55px; font-size: 27px; font-weight: 900; color: #f8fafc; }
+    .cm-left {
+      position: absolute; left: 55px; top: 105px; width: 480px; height: 365px; border-radius: 12px;
+      background: #0f172a; border: 1px solid rgba(148,163,184,0.22); box-shadow: 0 11px 27px rgba(0,0,0,0.45);
+      padding: 16px 17px;
+    }
+    .cm-menu {
+      position: absolute; left: 240px; top: 235px; width: 235px; border-radius: 10px;
+      background: rgba(30,41,59,0.96); border: 1px solid rgba(148,163,184,0.35);
+      box-shadow: 0 14px 32px rgba(0,0,0,0.65); padding: 9px 7px; z-index: 15; transform-origin: top left;
+    }
+    .cm-item { height: 34px; border-radius: 6px; padding: 0 10px; display: flex; align-items: center; font-size: 12px; }
+    .cm-res {
+      position: absolute; left: 555px; top: 105px; width: 350px; height: 365px; border-radius: 12px;
+      background: linear-gradient(155deg, rgba(16,185,129,0.2) 0%, rgba(15,23,42,0.96) 72%);
+      border: 1.5px solid #10b981; box-shadow: 0 13px 32px rgba(16,185,129,0.2);
+      padding: 21px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var rows = [
+        { name: '旗舰数字年卡 · 自动发码版', cost: '¥38.00', tag: '高频刚需' },
+        { name: '专业协作工具 · 月度直充', cost: '¥14.20', tag: '推荐测算', tgt: true },
+        { name: '企业团队 5 席位 · 年付包', cost: '¥188.00', tag: '高客单' }
+      ];
+      var mItems = ['复制商品链接', '查看历史波动曲线', '⚡ 一键测算毛利并自动上架', '导出 CSV 明细表'];
+      var rRows = [['建议前端售价','¥34.10（卡在黄金心理区间）'],['自动利润锁死','每单保底净赚 ¥19.90'],['同步上架状态','✓ 已推送至 3 个自动渠道']];
+      var titleEl, leftEl, menuEl, curEl, ripEl, resEl, miEls = [];
+
+      DemoShell.register({
+        duration: 4.2,
+        fps: 30,
+        cues: [
+          { t: 0.6, name: 'pop', vol: 0.7 },
+          { t: 1.2, name: 'tick', vol: 0.6 },
+          { t: 1.67, name: 'click', vol: 0.9 },
+          { t: 2.0, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var rh = rows.map(function (r) {
+            return '<div style="height:76px;border-radius:9px;background:' + (r.tgt ? 'rgba(37,99,235,0.16)' : 'rgba(30,41,59,0.68)') + ';border:' + (r.tgt ? '1px solid #3b82f6' : '1px solid rgba(148,163,184,0.14)') + ';padding:0 14px;display:flex;align-items:center;justify-content:space-between">' +
+              '<div><span style="padding:2px 6px;border-radius:999px;background:' + (r.tgt ? '#2563eb' : 'rgba(148,163,184,0.18)') + ';color:#fff;font-size:9px;font-weight:800">' + r.tag + '</span>' +
+              '<div style="font-size:14px;font-weight:900;color:#f8fafc;margin-top:5px">' + r.name + '</div></div>' +
+              '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:19px;font-weight:900;color:' + (r.tgt ? '#60a5fa' : '#cbd5e1') + '">' + r.cost + '</div></div>';
+          }).join('');
+          var mh = mItems.map(function (m, i) {
+            return '<div class="cm-item" id="cm-i-' + i + '">' + m + '</div>';
+          }).join('');
+          var rrh = rRows.map(function (rr) {
+            return '<div style="border-radius:8px;background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.2);padding:11px 13px">' +
+              '<div style="font-size:10px;font-weight:700;color:#94a3b8">' + rr[0] + '</div>' +
+              '<div style="font-size:13px;font-weight:900;color:#f1f5f9;margin-top:3px">' + rr[1] + '</div></div>';
+          }).join('');
+
+          stage.innerHTML = '<div class="cm-title" id="cm-t">不用手动算半天，右键点一下直接自动跑完</div>' +
+            '<div class="cm-left" id="cm-l">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><span style="font-size:13.5px;font-weight:900;color:#e2e8f0">货源选品池列表</span><span style="font-size:10px;font-weight:700;color:#94a3b8">右键选中项即可触发动作</span></div>' +
+              '<div style="display:flex;flex-direction:column;gap:9px">' + rh + '</div>' +
+            '</div>' +
+            '<div class="cm-menu" id="cm-m">' + mh + '</div>' +
+            '<div id="cm-rp" style="position:absolute;width:36px;height:36px;border-radius:50%;border:2px solid #60a5fa;z-index:25;opacity:0"></div>' +
+            '<svg id="cm-cur" width="22" height="22" viewBox="0 0 24 24" style="position:absolute;z-index:30;filter:drop-shadow(0 3px 6px rgba(0,0,0,0.6));opacity:0"><path d="M4 2 L20 11 L13 13 L10 20 Z" fill="#fff" stroke="#0f172a" stroke-width="1.8"/></svg>' +
+            '<div class="cm-res" id="cm-rs">' +
+              '<div>' +
+                '<div style="display:inline-block;padding:3px 9px;border-radius:999px;background:rgba(16,185,129,0.2);border:1px solid #34d399;color:#34d399;font-size:10.5px;font-weight:900">✓ 动作触发成功</div>' +
+                '<div style="font-size:19px;font-weight:900;color:#f8fafc;margin-top:9px">自动测算与上架已执行</div>' +
+                '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:36px;font-weight:900;color:#34d399;margin-top:9px;line-height:1.05">净利率 58.4%</div>' +
+              '</div>' +
+              '<div style="display:flex;flex-direction:column;gap:10px">' + rrh + '</div>' +
+            '</div>';
+
+          titleEl = document.getElementById('cm-t');
+          leftEl = document.getElementById('cm-l');
+          menuEl = document.getElementById('cm-m');
+          curEl = document.getElementById('cm-cur');
+          ripEl = document.getElementById('cm-rp');
+          resEl = document.getElementById('cm-rs');
+          for (var j = 0; j < mItems.length; j++) miEls.push(document.getElementById('cm-i-' + j));
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+          titleEl.style.transform = 'translateY(' + ((1 - tp) * 8).toFixed(1) + 'px)';
+
+          var bp = E.spring(t, 0.27, 160, 16);
+          leftEl.style.opacity = E.clamp01(bp).toFixed(3);
+          leftEl.style.transform = 'translateY(' + ((1 - bp) * 9).toFixed(1) + 'px)';
+
+          var mp = E.spring(t, 0.6, 200, 14);
+          var mf = 1 - E.tw(t, 2.07, 0.4, E.linear) * 0.75;
+          menuEl.style.opacity = (E.clamp01(mp) * mf).toFixed(3);
+          menuEl.style.transform = 'scale(' + (0.86 + 0.14 * mp).toFixed(4) + ')';
+
+          var hStep = E.tw(t, 0.87, 0.73, E.inOutCubic) * 2;
+          var hIdx = Math.round(hStep);
+          for (var i = 0; i < mItems.length; i++) {
+            var isH = i === hIdx, isA = i === 2;
+            miEls[i].style.background = isH ? (isA ? '#2563eb' : 'rgba(148,163,184,0.16)') : 'transparent';
+            miEls[i].style.color = isH ? '#fff' : (isA ? '#93c5fd' : '#cbd5e1');
+            miEls[i].style.fontWeight = isA ? '900' : '700';
+          }
+
+          if (t >= 0.6 && t <= 2.27) {
+            var cx = 370, cy = 247 + hStep * 34 + 17;
+            curEl.style.opacity = '1';
+            curEl.style.left = cx.toFixed(1) + 'px';
+            curEl.style.top = cy.toFixed(1) + 'px';
+            var cp = (t - 1.67) / 0.53;
+            if (cp > 0 && cp < 1) {
+              ripEl.style.opacity = (1 - cp).toFixed(3);
+              ripEl.style.left = (cx - 18).toFixed(1) + 'px';
+              ripEl.style.top = (cy - 18).toFixed(1) + 'px';
+              ripEl.style.transform = 'scale(' + (0.4 + cp * 1.3).toFixed(3) + ')';
+            } else {
+              ripEl.style.opacity = '0';
+            }
+          } else {
+            curEl.style.opacity = '0';
+            ripEl.style.opacity = '0';
+          }
+
+          var rp = E.spring(t, 1.93, 175, 14);
+          resEl.style.opacity = E.clamp01(rp).toFixed(3);
+          resEl.style.transform = 'translateX(' + ((1 - rp) * 18).toFixed(1) + 'px) scale(' + (0.94 + 0.06 * rp).toFixed(4) + ')';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

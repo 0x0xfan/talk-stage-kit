@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>全链路转化折损阶梯柱 · conversion-dropoff-bars</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 85% 75% at 50% 45%, #162238 0%, #0b1120 78%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .cd-title { position: absolute; top: 36px; left: 60px; right: 60px; font-size: 27px; font-weight: 900; color: #f8fafc; }
+    .cd-base { position: absolute; left: 70px; right: 70px; top: 435px; height: 1.5px; background: rgba(148,163,184,0.35); }
+    .cd-bar { position: absolute; width: 95px; border-top-left-radius: 8px; border-top-right-radius: 8px; }
+    .cd-val { position: absolute; width: 120px; text-align: center; font-family: "JetBrains Mono", Consolas, monospace; font-size: 19px; font-weight: 900; }
+    .cd-lbl { position: absolute; top: 448px; width: 120px; text-align: center; font-size: 14px; }
+    .cd-conv {
+      position: absolute; width: 84px; text-align: center; padding: 3px 5px; border-radius: 999px;
+      font-family: "JetBrains Mono", Consolas, monospace; font-weight: 900;
+    }
+    .cd-alert {
+      position: absolute; right: 65px; top: 117.5px; padding: 9px 15px; border-radius: 9px;
+      background: rgba(220,38,38,0.18); border: 1px solid #ef4444; color: #fecaca;
+      font-size: 13.5px; font-weight: 900; box-shadow: 0 7px 18px rgba(220,38,38,0.28);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var stages = [
+        { label: '首页曝光', txt: '10,000', pct: 1.0 },
+        { label: '点击进店', txt: '1,800', pct: 0.66, conv: '18.0%' },
+        { label: '私聊咨询', txt: '180', pct: 0.30, conv: '暴跌 -90%', alert: true },
+        { label: '拍下付款', txt: '54', pct: 0.20, conv: '30.0%' },
+        { label: '二次复购', txt: '28', pct: 0.14, conv: '51.8%' }
+      ];
+      var colW = 160, chartL = 80, chartB = 435, maxH = 270;
+      var titleEl, alertEl, barEls = [], valEls = [], convEls = [], lineEls = [];
+
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { t: 0.4, name: 'pop', vol: 0.65 },
+          { t: 0.8, name: 'pop', vol: 0.65 },
+          { t: 1.2, name: 'stamp', vol: 0.85 },
+          { t: 1.6, name: 'tick', vol: 0.65 },
+          { t: 2.45, name: 'ding', vol: 0.85 }
+        ],
+        setup: function (stage) {
+          var svg = '<svg width="960" height="540" style="position:absolute;inset:0;pointer-events:none">';
+          for (var e = 0; e < stages.length - 1; e++) {
+            var x1 = chartL + e * colW + colW / 2 + 47.5;
+            var y1 = chartB - stages[e].pct * maxH + 10;
+            var x2 = chartL + (e + 1) * colW + colW / 2 - 47.5;
+            var y2 = chartB - stages[e + 1].pct * maxH + 10;
+            var isA = Boolean(stages[e + 1].alert);
+            svg += '<path id="cd-l-' + e + '" d="M ' + x1 + ' ' + y1 + ' C ' + ((x1 + x2) / 2) + ' ' + y1 + ', ' + ((x1 + x2) / 2) + ' ' + y2 + ', ' + x2 + ' ' + y2 + '" fill="none" stroke="' + (isA ? '#ef4444' : 'rgba(148,163,184,0.45)') + '" stroke-width="' + (isA ? 2.5 : 1.5) + '" stroke-dasharray="5 3" opacity="0"/>';
+          }
+          svg += '</svg>';
+
+          var html = '<div class="cd-title" id="cd-t">一万次曝光只成 54 单，流量卡死在哪一步？</div><div class="cd-base"></div>' + svg;
+          for (var i = 0; i < stages.length; i++) {
+            var s = stages[i];
+            var cx = chartL + i * colW + colW / 2;
+            var isA = Boolean(s.alert);
+            var bg = isA ? 'linear-gradient(180deg,#fb7185 0%,#dc2626 100%)' : 'linear-gradient(180deg,#38bdf8 0%,#1d4ed8 100%)';
+            if (i > 0 && s.conv) {
+              html += '<div class="cd-conv" id="cd-cv-' + i + '" style="left:' + (cx - colW / 2 - 42) + 'px;top:' + (isA ? 235 : 170 + i * 25) + 'px;background:' + (isA ? '#dc2626' : 'rgba(30,41,59,0.95)') + ';border:' + (isA ? '1px solid #fca5a5' : '1px solid rgba(148,163,184,0.35)') + ';color:' + (isA ? '#fff' : '#94a3b8') + ';font-size:' + (isA ? 11 : 10) + 'px">' + s.conv + '</div>';
+            } else {
+              html += '<span id="cd-cv-0" style="display:none"></span>';
+            }
+            html += '<div class="cd-bar" id="cd-b-' + i + '" style="left:' + (cx - 47.5) + 'px;background:' + bg + ';border:' + (isA ? '1.5px solid #fca5a5' : '1px solid rgba(255,255,255,0.18)') + '"></div>';
+            html += '<div class="cd-val" id="cd-v-' + i + '" style="left:' + (cx - 60) + 'px;color:' + (isA ? '#fda4af' : '#f8fafc') + '">' + s.txt + '</div>';
+            html += '<div class="cd-lbl" style="left:' + (cx - 60) + 'px;font-weight:' + (isA ? 900 : 700) + ';color:' + (isA ? '#fca5a5' : '#cbd5e1') + '">' + s.label + '</div>';
+          }
+          html += '<div class="cd-alert" id="cd-al">⚠ 核心断崖：进店后 90% 直接划走</div>';
+          stage.innerHTML = html;
+          titleEl = document.getElementById('cd-t');
+          alertEl = document.getElementById('cd-al');
+          for (var j = 0; j < stages.length; j++) {
+            barEls.push(document.getElementById('cd-b-' + j));
+            valEls.push(document.getElementById('cd-v-' + j));
+            convEls.push(document.getElementById('cd-cv-' + j));
+            if (j < stages.length - 1) lineEls.push(document.getElementById('cd-l-' + j));
+          }
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+          titleEl.style.transform = 'translateY(' + ((1 - tp) * 8).toFixed(1) + 'px)';
+
+          var ap = E.spring(t, 2.47, 190, 13);
+          alertEl.style.opacity = E.clamp01(ap).toFixed(3);
+          alertEl.style.transform = 'translateY(' + ((1 - ap) * 8).toFixed(1) + 'px) scale(' + (0.92 + 0.08 * ap).toFixed(4) + ')';
+
+          for (var i = 0; i < stages.length; i++) {
+            var g = E.tw(t, 0.4 + i * 0.37, 0.93, E.outCubic);
+            var h = stages[i].pct * maxH * g;
+            barEls[i].style.top = (chartB - h).toFixed(1) + 'px';
+            barEls[i].style.height = h.toFixed(1) + 'px';
+            valEls[i].style.top = (chartB - h - 28).toFixed(1) + 'px';
+            valEls[i].style.opacity = g.toFixed(3);
+
+            if (i > 0) {
+              var cp = E.spring(t, 1.0 + i * 0.37, 185, 14);
+              convEls[i].style.opacity = E.clamp01(cp).toFixed(3);
+              convEls[i].style.transform = 'scale(' + (0.8 + 0.2 * cp).toFixed(4) + ')';
+            }
+            if (i < lineEls.length) {
+              var lp = E.tw(t, 0.87 + i * 0.4, 0.67, E.outCubic);
+              lineEls[i].setAttribute('opacity', lp.toFixed(3));
+            }
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

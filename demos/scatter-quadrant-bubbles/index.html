@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>二维气泡散点蓝海定位 · scatter-quadrant-bubbles</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 85% 75% at 35% 35%, #162238 0%, #0b1120 78%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .sq-title { position: absolute; top: 36px; left: 60px; right: 60px; font-size: 27px; font-weight: 900; color: #f8fafc; }
+    .sq-sweet {
+      position: absolute; left: 110px; top: 110px; width: 385px; height: 175px;
+      border-right: 1px dashed rgba(148,163,184,0.35); border-bottom: 1px dashed rgba(148,163,184,0.35);
+    }
+    .sq-red {
+      position: absolute; left: 495px; top: 285px; width: 385px; height: 175px;
+      background: rgba(239,68,68,0.05);
+    }
+    .sq-bbl {
+      position: absolute; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      text-align: center; padding: 6px;
+    }
+    .sq-sub { position: absolute; width: 150px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var bubbles = [
+        { x: 0.78, y: 0.18, r: 41, label: '低价通用日百', sub: '内卷极重', kind: 'red' },
+        { x: 0.84, y: 0.42, r: 33, label: '铺货数码配件', sub: '比价严重', kind: 'red' },
+        { x: 0.62, y: 0.28, r: 27, label: '低客单模板包', sub: '跑量累人', kind: 'gray' },
+        { x: 0.52, y: 0.56, r: 29, label: '常规软件安装', sub: '毛利一般', kind: 'gray' },
+        { x: 0.34, y: 0.36, r: 24, label: '小众冷门工具', sub: '体量偏小', kind: 'gray' },
+        { x: 0.22, y: 0.78, r: 46, label: '垂直高频权益', sub: '低竞争 · 64% 毛利', kind: 'hero' },
+        { x: 0.39, y: 0.70, r: 34, label: '细分自动化', sub: '高复购甜区', kind: 'hero' }
+      ];
+      var chartL = 110, chartB = 460, chartW = 770, chartH = 350;
+      var titleEl, sweetEl, sweetTag, bEls = [], sEls = [], rEls = [];
+
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { t: 0.4, name: 'pop', vol: 0.6 },
+          { t: 0.9, name: 'pop', vol: 0.65 },
+          { t: 1.4, name: 'pop', vol: 0.65 },
+          { t: 1.85, name: 'pop', vol: 0.85 },
+          { t: 2.55, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var html = '<div class="sq-title" id="sq-t">选品坐标图：别卷右下角红海，盯死左上角甜区</div>' +
+            '<div class="sq-sweet" id="sq-sw"><div id="sq-swt" style="position:absolute;left:12px;top:10px;padding:3px 9px;border-radius:999px;background:rgba(16,185,129,0.2);border:1px solid rgba(52,211,153,0.55);color:#34d399;font-size:11px;font-weight:900">蓝海高毛利甜区</div></div>' +
+            '<div class="sq-red"><div style="position:absolute;right:12px;bottom:10px;font-size:11px;font-weight:800;color:rgba(248,113,113,0.6)">低毛利内卷红海区</div></div>' +
+            '<div style="position:absolute;left:110px;top:110px;width:1.5px;height:350px;background:rgba(148,163,184,0.55)"></div>' +
+            '<div style="position:absolute;left:110px;top:460px;width:770px;height:1.5px;background:rgba(148,163,184,0.55)"></div>' +
+            '<div style="position:absolute;left:110px;top:88px;font-size:11.5px;font-weight:800;color:#94a3b8">↑ 单笔综合毛利率（越高越赚）</div>' +
+            '<div style="position:absolute;right:80px;top:472px;font-size:11.5px;font-weight:800;color:#94a3b8">同行内卷程度（越右越卷）→</div>';
+
+          for (var i = 0; i < bubbles.length; i++) {
+            var b = bubbles[i];
+            var cx = chartL + b.x * chartW;
+            var cy = chartB - b.y * chartH;
+            var isH = b.kind === 'hero', isR = b.kind === 'red';
+            var fill = isH ? 'radial-gradient(circle at 35% 30%,#34d399,#059669)' : (isR ? 'radial-gradient(circle at 35% 30%,#f87171,#dc2626)' : 'radial-gradient(circle at 35% 30%,#94a3b8,#475569)');
+            if (isH) {
+              html += '<div id="sq-rg-' + i + '" style="position:absolute;left:' + (cx - b.r * 1.45) + 'px;top:' + (cy - b.r * 1.45) + 'px;width:' + (b.r * 2.9) + 'px;height:' + (b.r * 2.9) + 'px;border-radius:50%;border:1px solid rgba(52,211,153,0.5);pointer-events:none"></div>';
+            }
+            html += '<div class="sq-bbl" id="sq-b-' + i + '" style="left:' + (cx - b.r) + 'px;top:' + (cy - b.r) + 'px;width:' + (b.r * 2) + 'px;height:' + (b.r * 2) + 'px;background:' + fill + ';border:' + (isH ? '1.5px solid #a7f3d0' : '1px solid rgba(255,255,255,0.25)') + '">' +
+              '<span style="font-size:' + (isH ? 13 : 10) + 'px;font-weight:900;color:#fff;line-height:1.2">' + b.label + '</span></div>';
+            html += '<div class="sq-sub" id="sq-s-' + i + '" style="left:' + (cx - 75) + 'px;top:' + (cy + b.r + 6) + 'px;font-size:' + (isH ? 11 : 9) + 'px;font-weight:' + (isH ? 900 : 700) + ';color:' + (isH ? '#6ee7b7' : '#94a3b8') + '">' + b.sub + '</div>';
+          }
+          stage.innerHTML = html;
+          titleEl = document.getElementById('sq-t');
+          sweetEl = document.getElementById('sq-sw');
+          sweetTag = document.getElementById('sq-swt');
+          for (var j = 0; j < bubbles.length; j++) {
+            bEls.push(document.getElementById('sq-b-' + j));
+            sEls.push(document.getElementById('sq-s-' + j));
+            rEls.push(document.getElementById('sq-rg-' + j));
+          }
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+          titleEl.style.transform = 'translateY(' + ((1 - tp) * 8).toFixed(1) + 'px)';
+
+          var lock = E.tw(t, 2.4, 0.73, E.outCubic);
+          sweetEl.style.background = 'rgba(16,185,129,' + (0.06 + lock * 0.08).toFixed(3) + ')';
+          sweetTag.style.opacity = (0.4 + lock * 0.6).toFixed(3);
+          var pulse = 1 + Math.sin(t * 4.2) * 0.06;
+
+          for (var i = 0; i < bubbles.length; i++) {
+            var isH = bubbles[i].kind === 'hero';
+            var bp = E.spring(t, 0.4 + i * 0.27, 175, 13);
+            var dim = isH ? 1 : (1 - lock * 0.45);
+            bEls[i].style.opacity = (E.clamp01(bp) * dim).toFixed(3);
+            bEls[i].style.transform = 'scale(' + (bp * (isH ? (1 + lock * 0.06) : 1)).toFixed(4) + ')';
+            sEls[i].style.opacity = (E.clamp01(bp) * dim).toFixed(3);
+            if (rEls[i]) {
+              rEls[i].style.opacity = (lock * 0.75).toFixed(3);
+              rEls[i].style.transform = 'scale(' + pulse.toFixed(4) + ')';
+            }
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

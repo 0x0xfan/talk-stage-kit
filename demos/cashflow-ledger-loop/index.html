@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>资金闭环流转分账台 · cashflow-ledger-loop</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 85% 75% at 50% 45%, #122136 0%, #0b1120 78%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .cf-title { position: absolute; top: 36px; left: 55px; right: 55px; font-size: 27px; font-weight: 900; color: #f8fafc; }
+    .cf-in {
+      position: absolute; left: 55px; top: 182.5px; width: 190px; height: 120px; border-radius: 12px;
+      background: linear-gradient(155deg, rgba(56,189,248,0.18) 0%, rgba(15,23,42,0.95) 75%);
+      border: 1px solid rgba(56,189,248,0.55); box-shadow: 0 9px 22px rgba(0,0,0,0.42);
+      padding: 15px 16px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .cf-hub {
+      position: absolute; left: 350px; top: 187.5px; width: 170px; height: 110px; border-radius: 14px;
+      background: #0f172a; border: 1.5px solid rgba(148,163,184,0.4); box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px;
+    }
+    .cf-out {
+      position: absolute; left: 645px; width: 260px; height: 82.5px; border-radius: 11px;
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .cf-loop-bd {
+      position: absolute; left: 50%; top: 441px; padding: 5px 14px; border-radius: 999px;
+      background: #059669; color: #fff; font-size: 11.5px; font-weight: 900; white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(5,150,105,0.4);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var outs = [
+        { label: '上游直采结算', amt: '¥3,800', pct: '38%', color: '#60a5fa', y: 112.5 },
+        { label: '平台技术与风控', amt: '¥1,400', pct: '14%', color: '#f472b6', y: 215 },
+        { label: '净现金流落袋', amt: '¥4,800', pct: '48%', color: '#34d399', y: 317.5, net: true }
+      ];
+      var titleEl, inEl, hubEl, inPipe, pulseEl, loopEl, arrowEl, bdEl, outEls = [], pipeEls = [];
+
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { t: 0.35, name: 'pop', vol: 0.7 },
+          { t: 1.15, name: 'tick', vol: 0.65 },
+          { t: 1.5, name: 'tick', vol: 0.65 },
+          { t: 1.85, name: 'pop', vol: 0.8 },
+          { t: 2.85, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var svg = '<svg width="960" height="540" style="position:absolute;inset:0;pointer-events:none">' +
+            '<line id="cf-ip" x1="245" y1="242.5" x2="245" y2="242.5" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>';
+          for (var i = 0; i < outs.length; i++) {
+            var ey = outs[i].y + 41.25;
+            var d = 'M 520 242.5 C 582.5 242.5, 582.5 ' + ey + ', 645 ' + ey;
+            svg += '<path id="cf-p-' + i + '" d="' + d + '" fill="none" stroke="' + outs[i].color + '" stroke-width="' + (outs[i].net ? 7 : 3.5) + '" stroke-linecap="round" stroke-dasharray="210" stroke-dashoffset="210" opacity="' + (outs[i].net ? 1 : 0.72) + '"/>';
+          }
+          svg += '<path id="cf-lp" d="M 775 400 L 775 455 L 150 455 L 150 308.5" fill="none" stroke="#34d399" stroke-width="2.5" stroke-dasharray="7 5" opacity="0"/>' +
+            '<polygon id="cf-ar" points="150,306 144,318 156,318" fill="#34d399" opacity="0"/>' +
+            '<circle id="cf-pl" cx="245" cy="242.5" r="4" fill="#e0f2fe" opacity="0"/></svg>';
+
+          var oh = '';
+          for (var j = 0; j < outs.length; j++) {
+            var o = outs[j];
+            var bg = o.net ? 'linear-gradient(145deg,rgba(16,185,129,0.22) 0%,rgba(15,23,42,0.96) 75%)' : 'rgba(15,23,42,0.9)';
+            var bd = o.net ? '1.5px solid #34d399' : '1px solid ' + o.color + '55';
+            oh += '<div class="cf-out" id="cf-o-' + j + '" style="top:' + o.y + 'px;background:' + bg + ';border:' + bd + ';box-shadow:' + (o.net ? '0 9px 24px rgba(16,185,129,0.25)' : '0 6px 15px rgba(0,0,0,0.35)') + '">' +
+              '<div><div style="font-size:14px;font-weight:900;color:#f8fafc">' + o.label + '</div><div style="font-family:JetBrains Mono,Consolas,monospace;font-size:11px;font-weight:800;color:' + o.color + ';margin-top:4px">占比 ' + o.pct + '</div></div>' +
+              '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:' + (o.net ? 28 : 22) + 'px;font-weight:900;color:' + (o.net ? '#34d399' : '#e2e8f0') + '">' + o.amt + '</div>' +
+            '</div>';
+          }
+
+          stage.innerHTML = '<div class="cf-title" id="cf-t">一万块流水进来，钱是怎么转成纯现金流的？</div>' + svg +
+            '<div class="cf-in" id="cf-in">' +
+              '<div style="font-size:12px;font-weight:800;color:#7dd3fc">买家实付流水池</div>' +
+              '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:33px;font-weight:900;color:#f8fafc;line-height:1">¥10,000</div>' +
+              '<div style="font-size:10.5px;font-weight:600;color:#94a3b8">T+0 即时到账担保</div>' +
+            '</div>' +
+            '<div class="cf-hub" id="cf-hb">' +
+              '<div style="font-size:9px;font-weight:900;padding:2.5px 7px;border-radius:999px;background:rgba(56,189,248,0.16);color:#38bdf8;margin-bottom:6px">AUTO SPLIT</div>' +
+              '<div style="font-size:17px;font-weight:900;color:#f8fafc">自动分账中枢</div>' +
+              '<div style="font-size:10.5px;font-weight:600;color:#94a3b8;margin-top:4px">毫秒级拆账路由</div>' +
+            '</div>' + oh +
+            '<div class="cf-loop-bd" id="cf-bd">回流复投增长飞轮 · 账期仅 1.2 天</div>';
+
+          titleEl = document.getElementById('cf-t');
+          inEl = document.getElementById('cf-in');
+          hubEl = document.getElementById('cf-hb');
+          inPipe = document.getElementById('cf-ip');
+          pulseEl = document.getElementById('cf-pl');
+          loopEl = document.getElementById('cf-lp');
+          arrowEl = document.getElementById('cf-ar');
+          bdEl = document.getElementById('cf-bd');
+          for (var k = 0; k < outs.length; k++) {
+            outEls.push(document.getElementById('cf-o-' + k));
+            pipeEls.push(document.getElementById('cf-p-' + k));
+          }
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+          titleEl.style.transform = 'translateY(' + ((1 - tp) * 8).toFixed(1) + 'px)';
+
+          var lp = E.spring(t, 0.27, 165, 15);
+          inEl.style.opacity = E.clamp01(lp).toFixed(3);
+          inEl.style.transform = 'translateX(' + ((1 - lp) * -12).toFixed(1) + 'px)';
+
+          var hp = E.spring(t, 0.6, 170, 14);
+          hubEl.style.opacity = E.clamp01(hp).toFixed(3);
+          hubEl.style.transform = 'scale(' + (0.86 + 0.14 * hp).toFixed(4) + ')';
+
+          var ind = E.tw(t, 0.53, 0.67, E.outCubic);
+          inPipe.setAttribute('x2', (245 + 105 * ind).toFixed(1));
+          if (ind > 0.95) {
+            pulseEl.setAttribute('opacity', '1');
+            pulseEl.setAttribute('cx', (245 + 105 * ((t % 1.2) / 1.2)).toFixed(1));
+          } else {
+            pulseEl.setAttribute('opacity', '0');
+          }
+
+          for (var i = 0; i < outs.length; i++) {
+            var dr = E.tw(t, 1.07 + i * 0.33, 0.8, E.outCubic);
+            pipeEls[i].setAttribute('stroke-dashoffset', (210 * (1 - dr)).toFixed(1));
+            var op = E.spring(t, 1.33 + i * 0.33, 170, 14);
+            outEls[i].style.opacity = E.clamp01(op).toFixed(3);
+            outEls[i].style.transform = 'translateX(' + ((1 - op) * 14).toFixed(1) + 'px)';
+          }
+
+          var ldraw = E.tw(t, 2.47, 0.93, E.inOutCubic);
+          loopEl.setAttribute('opacity', (ldraw * 0.9).toFixed(3));
+          arrowEl.setAttribute('opacity', ldraw > 0.85 ? ldraw.toFixed(3) : '0');
+
+          var bp = E.spring(t, 2.87, 185, 14);
+          bdEl.style.opacity = E.clamp01(bp).toFixed(3);
+          bdEl.style.transform = 'translateX(-50%) scale(' + bp.toFixed(3) + ')';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

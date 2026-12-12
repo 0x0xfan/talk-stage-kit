@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>四联核心指标微趋势条 · sparkline-kpi-strip</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 85% 75% at 50% 45%, #162238 0%, #0b1120 78%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .sk-title { position: absolute; top: 36px; left: 55px; right: 55px; font-size: 27px; font-weight: 900; color: #f8fafc; }
+    .sk-card {
+      position: absolute; width: 412px; height: 178px; border-radius: 13px;
+      background: rgba(15,23,42,0.9); box-shadow: 0 8px 20px rgba(0,0,0,0.38);
+      padding: 16px 20px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var kpis = [
+        { label: '单日自动成交单量', num: 86, suf: ' 单', dec: 0, delta: '↑ +184%', color: '#38bdf8', pts: [0.18,0.24,0.31,0.42,0.39,0.56,0.72,0.85,0.96], sub: '近 30 天稳步爬坡趋势' },
+        { label: '单笔实收综合净利率', num: 49.4, suf: '%', dec: 1, delta: '↑ +16.2pp', color: '#34d399', pts: [0.35,0.38,0.44,0.52,0.59,0.68,0.76,0.86,0.94], sub: '剔除投流与接口成本后' },
+        { label: '单单人工介入耗时', num: 0.4, suf: ' 分', dec: 1, delta: '↓ -91% 省时', color: '#fbbf24', pts: [0.92,0.84,0.72,0.58,0.44,0.30,0.22,0.14,0.10], sub: '从 4.5 分钟降至几乎零介入' },
+        { label: '30 天老客复购占比', num: 52, suf: '%', dec: 0, delta: '↑ +2.6×', color: '#a78bfa', pts: [0.22,0.28,0.34,0.45,0.53,0.62,0.74,0.83,0.92], sub: '超过一半营收来自自然回头客' }
+      ];
+      var titleEl, cardEls = [], valEls = [], clipEls = [], dotEls = [], bdEls = [];
+
+      DemoShell.register({
+        duration: 4.2,
+        fps: 30,
+        cues: [
+          { t: 0.35, name: 'pop', vol: 0.65 },
+          { t: 0.6, name: 'pop', vol: 0.65 },
+          { t: 0.85, name: 'pop', vol: 0.65 },
+          { t: 1.1, name: 'pop', vol: 0.65 },
+          { t: 2.35, name: 'ding', vol: 0.85 }
+        ],
+        setup: function (stage) {
+          var html = '<div class="sk-title" id="sk-t">跑通自动化第 30 天，四项核心经营指标走势</div>';
+          for (var i = 0; i < kpis.length; i++) {
+            var k = kpis[i];
+            var col = i % 2, row = Math.floor(i / 2);
+            var x = 55 + col * 438, y = 105 + row * 200;
+            var sw = 370, sh = 56;
+            var coords = k.pts.map(function (p, pi) {
+              return { px: (pi / (k.pts.length - 1)) * (sw - 12) + 6, py: sh - 7 - p * (sh - 14) };
+            });
+            var lineD = 'M ' + coords.map(function (c) { return c.px.toFixed(1) + ' ' + c.py.toFixed(1); }).join(' L ');
+            var areaD = lineD + ' L ' + coords[coords.length - 1].px.toFixed(1) + ' ' + sh + ' L ' + coords[0].px.toFixed(1) + ' ' + sh + ' Z';
+            var lp = coords[coords.length - 1];
+
+            html += '<div class="sk-card" id="sk-c-' + i + '" style="left:' + x + 'px;top:' + y + 'px;border:1px solid ' + k.color + '44">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center">' +
+                '<span style="font-size:13.5px;font-weight:800;color:#cbd5e1">' + k.label + '</span>' +
+                '<span id="sk-bd-' + i + '" style="padding:3px 9px;border-radius:999px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.4);color:#34d399;font-family:JetBrains Mono,Consolas,monospace;font-size:11px;font-weight:900">' + k.delta + '</span>' +
+              '</div>' +
+              '<div style="display:flex;align-items:baseline;justify-content:space-between">' +
+                '<div id="sk-v-' + i + '" style="font-family:JetBrains Mono,Consolas,monospace;font-size:39px;font-weight:900;color:#f8fafc;line-height:1">0</div>' +
+                '<div style="font-size:10.5px;font-weight:600;color:#64748b">' + k.sub + '</div>' +
+              '</div>' +
+              '<svg width="' + sw + '" height="' + sh + '" style="overflow:visible">' +
+                '<defs><linearGradient id="skg-' + i + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + k.color + '" stop-opacity="0.34"/><stop offset="100%" stop-color="' + k.color + '" stop-opacity="0"/></linearGradient>' +
+                '<clipPath id="skc-' + i + '"><rect id="sk-cl-' + i + '" x="0" y="-5" width="0" height="' + (sh + 10) + '"/></clipPath></defs>' +
+                '<g clip-path="url(#skc-' + i + ')"><path d="' + areaD + '" fill="url(#skg-' + i + ')"/><path d="' + lineD + '" fill="none" stroke="' + k.color + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g>' +
+                '<circle id="sk-d-' + i + '" cx="' + lp.px.toFixed(1) + '" cy="' + lp.py.toFixed(1) + '" r="4.5" fill="#fff" stroke="' + k.color + '" stroke-width="2" opacity="0"/>' +
+              '</svg>' +
+            '</div>';
+          }
+          stage.innerHTML = html;
+          titleEl = document.getElementById('sk-t');
+          for (var j = 0; j < kpis.length; j++) {
+            cardEls.push(document.getElementById('sk-c-' + j));
+            valEls.push(document.getElementById('sk-v-' + j));
+            clipEls.push(document.getElementById('sk-cl-' + j));
+            dotEls.push(document.getElementById('sk-d-' + j));
+            bdEls.push(document.getElementById('sk-bd-' + j));
+          }
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+          titleEl.style.transform = 'translateY(' + ((1 - tp) * 8).toFixed(1) + 'px)';
+
+          for (var i = 0; i < kpis.length; i++) {
+            var k = kpis[i];
+            var cp = E.spring(t, 0.27 + i * 0.23, 165, 15);
+            cardEls[i].style.opacity = E.clamp01(cp).toFixed(3);
+            cardEls[i].style.transform = 'translateY(' + ((1 - cp) * 10).toFixed(1) + 'px) scale(' + (0.93 + 0.07 * cp).toFixed(4) + ')';
+
+            var dr = E.tw(t, 0.53 + i * 0.27, 1.67, E.outCubic);
+            var val = k.num * dr;
+            valEls[i].textContent = (k.dec ? val.toFixed(k.dec) : Math.round(val)) + k.suf;
+            clipEls[i].setAttribute('width', (370 * dr).toFixed(1));
+            dotEls[i].setAttribute('opacity', dr > 0.92 ? '1' : '0');
+
+            var bp = E.spring(t, 1.8 + i * 0.23, 190, 13);
+            bdEls[i].style.opacity = E.clamp01(bp).toFixed(3);
+            bdEls[i].style.transform = 'scale(' + (0.8 + 0.2 * bp).toFixed(4) + ')';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

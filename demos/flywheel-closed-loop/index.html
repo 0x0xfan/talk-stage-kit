@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>商业闭环飞轮自转图 · flywheel-closed-loop</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 85% 75% at 50% 50%, #16223a 0%, #0b1120 78%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .fw-title { position: absolute; top: 36px; left: 60px; right: 60px; text-align: center; font-size: 29px; font-weight: 900; color: #f8fafc; }
+    .fw-core {
+      position: absolute; left: 417.5px; top: 230px; width: 125px; height: 125px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #1e293b 0%, #0f172a 85%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .fw-node {
+      position: absolute; width: 220px; height: 98px; border-radius: 11px;
+      background: rgba(15,23,42,0.92); padding: 13px 15px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.42);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var nodes = [
+        { step: '01', title: '高频低门槛引流', note: '标准化刚需小单快速破冰获客', color: '#38bdf8', x: 615, y: 127.5, a0: -72, a1: -18 },
+        { step: '02', title: '秒级自动履约', note: '零人工等待拿到超预期好体验', color: '#34d399', x: 615, y: 347.5, a0: 18, a1: 72 },
+        { step: '03', title: '高好评沉淀权重', note: '自然搜索排位前移白嫖平台流量', color: '#fbbf24', x: 125, y: 347.5, a0: 108, a1: 162 },
+        { step: '04', title: '后端复购拉高净利', note: '老客续费摊薄前期拉新成本到零', color: '#fb7185', x: 125, y: 127.5, a0: 198, a1: 252 }
+      ];
+      var cx = 480, cy = 292.5, r = 125;
+      function arcPath(a0, a1) {
+        var r0 = a0 * Math.PI / 180, r1 = a1 * Math.PI / 180;
+        return 'M ' + (cx + r * Math.cos(r0)).toFixed(1) + ' ' + (cy + r * Math.sin(r0)).toFixed(1) +
+          ' A ' + r + ' ' + r + ' 0 0 1 ' + (cx + r * Math.cos(r1)).toFixed(1) + ' ' + (cy + r * Math.sin(r1)).toFixed(1);
+      }
+      var titleEl, coreEl, subEl, gearEl, arcEls = [], dotEls = [], nodeEls = [];
+
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { t: 0.45, name: 'pop', vol: 0.7 },
+          { t: 0.92, name: 'pop', vol: 0.7 },
+          { t: 1.4, name: 'pop', vol: 0.7 },
+          { t: 1.85, name: 'pop', vol: 0.75 },
+          { t: 2.6, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var svg = '<svg width="960" height="540" style="position:absolute;inset:0;pointer-events:none">' +
+            '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="9"/>' +
+            '<g id="fw-gear"><circle cx="' + cx + '" cy="' + cy + '" r="77.5" fill="none" stroke="rgba(250,204,21,0.4)" stroke-width="1.5" stroke-dasharray="8 7"/></g>';
+          for (var i = 0; i < nodes.length; i++) {
+            svg += '<path id="fw-a-' + i + '" d="' + arcPath(nodes[i].a0, nodes[i].a1) + '" fill="none" stroke="' + nodes[i].color + '" stroke-width="7" stroke-linecap="round" stroke-dasharray="125" stroke-dashoffset="125"/>';
+            svg += '<circle id="fw-d-' + i + '" cx="0" cy="0" r="5" fill="#fff" stroke="' + nodes[i].color + '" stroke-width="2" opacity="0"/>';
+          }
+          svg += '</svg>';
+
+          var nh = '';
+          for (var j = 0; j < nodes.length; j++) {
+            var n = nodes[j];
+            nh += '<div class="fw-node" id="fw-n-' + j + '" style="left:' + n.x + 'px;top:' + n.y + 'px;border:1px solid ' + n.color + '55">' +
+              '<div style="display:flex;align-items:center;gap:7px">' +
+                '<span style="font-family:JetBrains Mono,Consolas,monospace;font-size:11px;font-weight:900;color:#0b1120;background:' + n.color + ';padding:2px 6px;border-radius:5px">' + n.step + '</span>' +
+                '<span style="font-size:15.5px;font-weight:900;color:#f8fafc">' + n.title + '</span>' +
+              '</div>' +
+              '<div style="font-size:11.5px;font-weight:600;color:#cbd5e1;line-height:1.4">' + n.note + '</div>' +
+            '</div>';
+          }
+
+          stage.innerHTML = '<div class="fw-title" id="fw-t">为什么跑通之后会越做越省力？</div>' + svg +
+            '<div class="fw-core" id="fw-core">' +
+              '<div style="font-size:11px;font-weight:800;color:#94a3b8">增长闭环</div>' +
+              '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:33px;font-weight:900;color:#facc15;line-height:1.05;margin-top:2px">2.8×</div>' +
+              '<div id="fw-sub" style="font-size:10px;font-weight:800;color:#34d399;margin-top:2px">复利增速</div>' +
+            '</div>' + nh;
+
+          titleEl = document.getElementById('fw-t');
+          coreEl = document.getElementById('fw-core');
+          subEl = document.getElementById('fw-sub');
+          gearEl = document.getElementById('fw-gear');
+          for (var k = 0; k < nodes.length; k++) {
+            arcEls.push(document.getElementById('fw-a-' + k));
+            dotEls.push(document.getElementById('fw-d-' + k));
+            nodeEls.push(document.getElementById('fw-n-' + k));
+          }
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+          titleEl.style.transform = 'translateY(' + ((1 - tp) * 9).toFixed(1) + 'px)';
+
+          var lock = E.tw(t, 2.47, 0.73, E.outCubic);
+          var rot = (t / 4.5) * 140;
+          gearEl.setAttribute('transform', 'rotate(' + rot.toFixed(1) + ' ' + cx + ' ' + cy + ')');
+
+          var cp = E.spring(t, 0.27, 170, 14);
+          coreEl.style.opacity = E.clamp01(cp).toFixed(3);
+          coreEl.style.transform = 'scale(' + (cp * (1 + lock * 0.05)).toFixed(4) + ')';
+          coreEl.style.border = '1.5px solid rgba(250,204,21,' + (0.35 + lock * 0.65).toFixed(3) + ')';
+          coreEl.style.boxShadow = '0 0 ' + (20 + lock * 22).toFixed(1) + 'px rgba(250,204,21,' + (0.18 + lock * 0.25).toFixed(3) + ')';
+          subEl.style.opacity = (0.4 + lock * 0.6).toFixed(3);
+
+          for (var i = 0; i < nodes.length; i++) {
+            var st = 0.47 + i * 0.47;
+            var np = E.spring(t, st, 170, 14);
+            nodeEls[i].style.opacity = E.clamp01(np).toFixed(3);
+            nodeEls[i].style.transform = 'translateY(' + ((1 - np) * 10).toFixed(1) + 'px) scale(' + (0.92 + 0.08 * np).toFixed(4) + ')';
+
+            var dr = E.tw(t, st + 0.07, 0.6, E.outCubic);
+            arcEls[i].setAttribute('stroke-dashoffset', (125 * (1 - dr)).toFixed(1));
+            var ang = (nodes[i].a0 + (nodes[i].a1 - nodes[i].a0) * dr) * Math.PI / 180;
+            dotEls[i].setAttribute('cx', (cx + r * Math.cos(ang)).toFixed(1));
+            dotEls[i].setAttribute('cy', (cy + r * Math.sin(ang)).toFixed(1));
+            dotEls[i].setAttribute('opacity', dr > 0.12 ? '1' : '0');
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

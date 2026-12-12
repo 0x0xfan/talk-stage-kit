@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>高频痛点词云聚拢消隐 · glossy-tag-cloud</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 75% 65% at 50% 52%, #16233e 0%, #080d18 78%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .gt-glow {
+      position: absolute; left: 50%; top: 54%; width: 480px; height: 230px; margin: -115px 0 0 -240px;
+      background: radial-gradient(ellipse, rgba(245,158,11,0.22) 0%, transparent 70%); pointer-events: none;
+    }
+    .gt-title { position: absolute; top: 36px; left: 55px; right: 55px; text-align: center; font-size: 26px; font-weight: 900; color: #f8fafc; }
+    .gt-noise {
+      position: absolute; padding: 9px 17px; border-radius: 999px;
+      background: rgba(30,41,59,0.78); border: 1px solid rgba(148,163,184,0.25);
+      color: #cbd5e1; font-size: 14px; font-weight: 800; white-space: nowrap;
+    }
+    .gt-hero {
+      position: absolute; left: 50%; top: 53%; padding: 19px 33px; border-radius: 999px;
+      background: linear-gradient(135deg, rgba(245,158,11,0.28) 0%, rgba(15,23,42,0.96) 80%);
+      white-space: nowrap; z-index: 10; font-size: 28px; font-weight: 900; color: #facc15;
+    }
+    .gt-sub {
+      position: absolute; left: 50%; top: 360px; padding: 7px 18px; border-radius: 999px;
+      background: rgba(16,185,129,0.16); border: 1px solid rgba(52,211,153,0.5);
+      color: #6ee7b7; font-size: 13.5px; font-weight: 900; white-space: nowrap; z-index: 10;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var slots = [
+        { t: '重资产囤货', x: 90, y: 120, dx: -45, dy: -20 },
+        { t: '盲目打价格战', x: 380, y: 107.5, dx: 0, dy: -30 },
+        { t: '纯人工做定制', x: 680, y: 117.5, dx: 45, dy: -20 },
+        { t: '追短期热点', x: 75, y: 250, dx: -55, dy: 0 },
+        { t: '高投入烧投流', x: 705, y: 257.5, dx: 55, dy: 0 },
+        { t: '靠运气等爆单', x: 110, y: 395, dx: -45, dy: 25 },
+        { t: '低客单内卷', x: 390, y: 415, dx: 0, dy: 30 },
+        { t: '复杂线下门店', x: 675, y: 392.5, dx: 45, dy: 25 }
+      ];
+      var titleEl, glowEl, heroEl, subEl, nEls = [];
+
+      DemoShell.register({
+        duration: 4.2,
+        fps: 30,
+        cues: [
+          { t: 0.35, name: 'pop', vol: 0.65 },
+          { t: 0.8, name: 'pop', vol: 0.7 },
+          { t: 1.45, name: 'swipe', vol: 0.8 },
+          { t: 2.35, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var nh = slots.map(function (s, i) {
+            return '<div class="gt-noise" id="gt-n-' + i + '" style="left:' + s.x + 'px;top:' + s.y + 'px">' + s.t + '</div>';
+          }).join('');
+          stage.innerHTML = '<div class="gt-glow" id="gt-gl"></div>' +
+            '<div class="gt-title" id="gt-t">市面上玩法热词这么多，普通人真正能跑通的就这 1 个</div>' +
+            nh +
+            '<div class="gt-hero" id="gt-hr">★ 高频刚需 · 自动履约标品</div>' +
+            '<div class="gt-sub" id="gt-sb">✓ 低启动门槛  ·  ✓ 高老客复购  ·  ✓ 零人工盯盘</div>';
+          titleEl = document.getElementById('gt-t');
+          glowEl = document.getElementById('gt-gl');
+          heroEl = document.getElementById('gt-hr');
+          subEl = document.getElementById('gt-sb');
+          for (var j = 0; j < slots.length; j++) nEls.push(document.getElementById('gt-n-' + j));
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+          titleEl.style.transform = 'translateY(' + ((1 - tp) * 8).toFixed(1) + 'px)';
+
+          var flt = E.tw(t, 1.33, 1.13, E.inOutCubic);
+          glowEl.style.opacity = flt.toFixed(3);
+
+          for (var i = 0; i < slots.length; i++) {
+            var sl = slots[i];
+            var np = E.spring(t, 0.27 + i * 0.1, 175, 15);
+            nEls[i].style.left = (sl.x + sl.dx * flt).toFixed(1) + 'px';
+            nEls[i].style.top = (sl.y + sl.dy * flt).toFixed(1) + 'px';
+            nEls[i].style.opacity = (E.clamp01(np) * (1 - flt * 0.78)).toFixed(3);
+            nEls[i].style.transform = 'scale(' + ((0.86 + 0.14 * np) * (1 - flt * 0.12)).toFixed(4) + ')';
+            nEls[i].style.textDecoration = flt > 0.5 ? 'line-through' : 'none';
+          }
+
+          var hp = E.spring(t, 0.73, 170, 14);
+          heroEl.style.opacity = E.clamp01(hp).toFixed(3);
+          heroEl.style.transform = 'translate(-50%,-50%) scale(' + ((0.84 + 0.16 * hp) * (1 + flt * 0.28)).toFixed(4) + ')';
+          heroEl.style.border = '1.8px solid rgba(250,204,21,' + (0.4 + flt * 0.6).toFixed(3) + ')';
+          heroEl.style.boxShadow = '0 12px 32px rgba(245,158,11,' + (0.14 + flt * 0.3).toFixed(3) + ')';
+
+          var sp = E.spring(t, 2.4, 170, 15);
+          subEl.style.opacity = E.clamp01(sp).toFixed(3);
+          subEl.style.transform = 'translateX(-50%) scale(' + (0.88 + 0.12 * sp).toFixed(4) + ')';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

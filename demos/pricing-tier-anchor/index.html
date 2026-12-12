@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>三档定价锚点对比卡 · pricing-tier-anchor</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: #f4f6fa;
+      background-image: radial-gradient(rgba(15,23,42,0.06) 1px, transparent 1px);
+      background-size: 18px 18px;
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .pt-title { position: absolute; top: 37px; left: 60px; right: 60px; text-align: center; font-size: 29px; font-weight: 900; color: #0f172a; }
+    .pt-card {
+      position: absolute; top: 127px; width: 250px; height: 353px; border-radius: 14px;
+      padding: 22px 20px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .pt-badge {
+      position: absolute; top: -11px; left: 50%; background: #d9481e; color: #fff;
+      font-size: 10.5px; font-weight: 900; padding: 3.5px 12px; border-radius: 999px; white-space: nowrap;
+      box-shadow: 0 4px 11px rgba(217,72,30,0.35);
+    }
+    .pt-strike {
+      position: absolute; left: -2px; top: 50%; height: 2px; background: #ef4444;
+      transform: rotate(-8deg); border-radius: 1px;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var tiers = [
+        { name: '单次体验档', desc: '用来衬托中档很划算', price: '¥39', unit: '/ 次', cta: '低价引流垫脚石', feats: ['仅限单次基础履约', '无批量自动化额度', '无历史数据留存'] },
+        { name: '高复利年卡档', desc: '80% 客户最终都会选这档', price: '¥168', orig: '¥299', unit: '/ 年', rec: true, cta: '主力收割成交档', feats: ['全年 24h 自动发码', '专属异常兜底赔付', '送 3 套高转化模板'] },
+        { name: '高价尊享档', desc: '拉高价格心理天花板', price: '¥880', unit: '/ 年', cta: '高价锚定参照物', feats: ['包含全部年卡权益', '1v1 定制化接口对接', '独立高并发专属通道'] }
+      ];
+      var titleEl, badgeEl, strikeEl, cardEls = [];
+
+      DemoShell.register({
+        duration: 4.2,
+        fps: 30,
+        cues: [
+          { t: 0.37, name: 'pop', vol: 0.7 },
+          { t: 0.63, name: 'pop', vol: 0.7 },
+          { t: 0.9, name: 'pop', vol: 0.7 },
+          { t: 1.75, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var html = '<div class="pt-title" id="pt-t">为什么聪明商家都会设这三档报价？</div>';
+          for (var i = 0; i < tiers.length; i++) {
+            var tr = tiers[i];
+            var x = 77 + i * 278;
+            var fh = '';
+            for (var k = 0; k < tr.feats.length; k++) {
+              fh += '<div style="display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:' + (tr.rec ? '#e2e8f0' : '#334155') + '">' +
+                '<span style="width:16px;height:16px;border-radius:50%;background:' + (tr.rec ? 'rgba(52,211,153,0.2)' : 'rgba(15,23,42,0.08)') + ';color:' + (tr.rec ? '#34d399' : '#475569') + ';display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:900;flex-shrink:0">✓</span>' +
+                '<span>' + tr.feats[k] + '</span></div>';
+            }
+            html += '<div class="pt-card" id="pt-c-' + i + '" style="left:' + x + 'px;background:' + (tr.rec ? 'linear-gradient(165deg,#0f172a 0%,#1e293b 100%)' : '#fff') + ';border:' + (tr.rec ? '1.5px solid #d9481e' : '1px solid #dce3ee') + '">' +
+              (tr.rec ? '<div class="pt-badge" id="pt-bd">锚点主推 · 转化最高</div>' : '') +
+              '<div>' +
+                '<div style="font-size:17px;font-weight:900;color:' + (tr.rec ? '#f8fafc' : '#0f172a') + '">' + tr.name + '</div>' +
+                '<div style="font-size:11px;font-weight:600;color:' + (tr.rec ? '#94a3b8' : '#64748b') + ';margin-top:4px">' + tr.desc + '</div>' +
+                '<div style="margin-top:17px;padding-bottom:14px;border-bottom:1px solid ' + (tr.rec ? 'rgba(148,163,184,0.22)' : '#e2e8f0') + ';display:flex;align-items:baseline;gap:7px">' +
+                  '<span style="font-family:JetBrains Mono,Consolas,monospace;font-size:' + (tr.rec ? 41 : 35) + 'px;font-weight:900;color:' + (tr.rec ? '#fbbf24' : '#0f172a') + ';line-height:1">' + tr.price + '</span>' +
+                  '<span style="font-size:12px;font-weight:700;color:' + (tr.rec ? '#cbd5e1' : '#64748b') + '">' + tr.unit + '</span>' +
+                  (tr.orig ? '<span style="position:relative;font-family:JetBrains Mono,Consolas,monospace;font-size:15px;font-weight:800;color:#94a3b8;margin-left:4px">' + tr.orig + '<span class="pt-strike" id="pt-st"></span></span>' : '') +
+                '</div>' +
+              '</div>' +
+              '<div style="display:flex;flex-direction:column;gap:11px">' + fh + '</div>' +
+              '<div style="height:34px;border-radius:8px;background:' + (tr.rec ? '#d9481e' : '#f1f5f9') + ';color:' + (tr.rec ? '#fff' : '#475569') + ';font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center">' + tr.cta + '</div>' +
+            '</div>';
+          }
+          stage.innerHTML = html;
+          titleEl = document.getElementById('pt-t');
+          badgeEl = document.getElementById('pt-bd');
+          strikeEl = document.getElementById('pt-st');
+          for (var j = 0; j < tiers.length; j++) cardEls.push(document.getElementById('pt-c-' + j));
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+          titleEl.style.transform = 'translateY(' + ((1 - tp) * 8).toFixed(1) + 'px)';
+
+          var focus = E.tw(t, 1.53, 0.73, E.outCubic);
+          var bp = E.spring(t, 1.73, 195, 13);
+          badgeEl.style.opacity = E.clamp01(bp).toFixed(3);
+          badgeEl.style.transform = 'translateX(-50%) scale(' + bp.toFixed(3) + ')';
+
+          var sd = E.tw(t, 1.87, 0.53, E.outCubic);
+          strikeEl.style.width = (sd * 108).toFixed(1) + '%';
+
+          for (var i = 0; i < tiers.length; i++) {
+            var isRec = Boolean(tiers[i].rec);
+            var cp = E.spring(t, 0.37 + i * 0.27, 165, 15);
+            var dim = isRec ? 1 : (1 - focus * 0.24);
+            var lift = isRec ? focus * -11 : 0;
+            var sc = (0.9 + 0.1 * cp) * (isRec ? 1 + focus * 0.045 : 1);
+            cardEls[i].style.opacity = (E.clamp01(cp) * dim).toFixed(3);
+            cardEls[i].style.transform = 'translateY(' + ((1 - cp) * 14 + lift).toFixed(1) + 'px) scale(' + sc.toFixed(4) + ')';
+            if (isRec) {
+              cardEls[i].style.boxShadow = '0 14px 32px rgba(217,72,30,' + (0.14 + focus * 0.2).toFixed(3) + ')';
+            }
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

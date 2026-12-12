@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D 纵深斜列卡片抽屉轮巡 · perspective-stack-deck</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 80% 75% at 68% 50%, #17233c 0%, #080c17 78%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .pd-left { position: absolute; left: 55px; top: 105px; width: 295px; }
+    .pd-stage { position: absolute; left: 400px; top: 95px; width: 490px; height: 350px; perspective: 900px; }
+    .pd-card {
+      position: absolute; left: 0; top: 45px; width: 410px; height: 270px; border-radius: 15px;
+      padding: 24px 27px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var cards = [
+        { step: 'STAGE 01', title: '锁定高频标品', metric: '选品降维', note: '只做用户每月自然复购的标准化数字刚需品', color: '#38bdf8' },
+        { step: 'STAGE 02', title: '接入直采接口', metric: '成本砍半', note: '绕开二级代理加价，直接拿源头 API 结算底价', color: '#a78bfa' },
+        { step: 'STAGE 03', title: '配置自动履约', metric: '1.8s 发码', note: '买家拍下秒级回调完成交付，彻底解放双手', color: '#34d399' },
+        { step: 'STAGE 04', title: '复购矩阵放大', metric: '净利 4.2×', note: '单店跑通即一键复制到多平台多店放大收益', color: '#f59e0b' }
+      ];
+      var leftEl, eyeEl, dotEls = [], txtEls = [], cardEls = [];
+
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { t: 0.67, name: 'swipe', vol: 0.75 },
+          { t: 1.47, name: 'swipe', vol: 0.75 },
+          { t: 2.27, name: 'swipe', vol: 0.8 },
+          { t: 2.85, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var ih = cards.map(function (c, i) {
+            return '<div style="display:flex;align-items:center;gap:8px">' +
+              '<span id="pd-d-' + i + '" style="height:7px;border-radius:3.5px"></span>' +
+              '<span id="pd-t-' + i + '" style="font-size:12px">' + c.title + '</span></div>';
+          }).join('');
+          var ch = cards.map(function (c, i) {
+            return '<div class="pd-card" id="pd-c-' + i + '">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center">' +
+                '<span style="font-family:JetBrains Mono,Consolas,monospace;font-size:11px;font-weight:900;padding:3px 9px;border-radius:999px;background:' + c.color + '26;color:' + c.color + '">' + c.step + '</span>' +
+                '<span style="font-family:JetBrains Mono,Consolas,monospace;font-size:21px;font-weight:900;color:' + c.color + '">' + c.metric + '</span>' +
+              '</div>' +
+              '<div><div style="font-size:27px;font-weight:900;color:#f8fafc">' + c.title + '</div><div style="font-size:14px;font-weight:600;color:#cbd5e1;margin-top:9px;line-height:1.5">' + c.note + '</div></div>' +
+              '<div style="border-top:1px solid rgba(148,163,184,0.18);padding-top:10px;display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;color:#94a3b8"><span>核心能力节点</span><span style="color:' + c.color + '">第 ' + (i + 1) + ' / 4 阶</span></div>' +
+            '</div>';
+          }).join('');
+
+          stage.innerHTML =
+            '<div class="pd-left" id="pd-lf">' +
+              '<div id="pd-ey" style="font-family:JetBrains Mono,Consolas,monospace;font-size:10.5px;font-weight:900;letter-spacing:0.06em">3D DECK SEQUENCE · 01 / 04</div>' +
+              '<div style="font-size:29px;font-weight:900;color:#f8fafc;line-height:1.2;margin-top:9px">四层纵深进化，把小副业做成自动赚钱系统</div>' +
+              '<div style="font-size:13.5px;font-weight:600;color:#94a3b8;line-height:1.5;margin-top:12px">每推开一层，利润率和省心程度就跃升一个台阶</div>' +
+              '<div style="display:flex;flex-direction:column;gap:8px;margin-top:22px">' + ih + '</div>' +
+            '</div>' +
+            '<div class="pd-stage">' + ch + '</div>';
+
+          leftEl = document.getElementById('pd-lf');
+          eyeEl = document.getElementById('pd-ey');
+          for (var j = 0; j < cards.length; j++) {
+            dotEls.push(document.getElementById('pd-d-' + j));
+            txtEls.push(document.getElementById('pd-t-' + j));
+            cardEls.push(document.getElementById('pd-c-' + j));
+          }
+        },
+        render: function (t) {
+          var lp = E.spring(t, 0.13, 150, 18);
+          leftEl.style.opacity = E.clamp01(lp).toFixed(3);
+          leftEl.style.transform = 'translateY(' + ((1 - lp) * 9).toFixed(1) + 'px)';
+
+          var p1 = E.tw(t, 0.67, 0.6, E.inOutCubic);
+          var p2 = E.tw(t, 1.47, 0.6, E.inOutCubic);
+          var p3 = E.tw(t, 2.27, 0.6, E.inOutCubic);
+          var pIdx = p1 + p2 + p3;
+          var act = Math.min(3, Math.round(pIdx));
+
+          eyeEl.style.color = cards[act].color;
+          eyeEl.textContent = '3D DECK SEQUENCE · 0' + (act + 1) + ' / 04';
+
+          for (var i = 0; i < cards.length; i++) {
+            var isA = i === act;
+            dotEls[i].style.width = isA ? '19px' : '7px';
+            dotEls[i].style.background = isA ? cards[i].color : '#475569';
+            txtEls[i].style.fontWeight = isA ? '900' : '700';
+            txtEls[i].style.color = isA ? '#f8fafc' : '#94a3b8';
+
+            var rel = i - pIdx;
+            var dis = rel < -0.02;
+            var fly = dis ? Math.min(1, -rel) : 0;
+            var tx = dis ? fly * 110 : rel * 46;
+            var ty = dis ? fly * -170 : -rel * 19;
+            var sc = dis ? 1 + fly * 0.08 : Math.max(0.68, 1 - rel * 0.09);
+            var ry = dis ? fly * 14 : -rel * 5;
+            var rz = dis ? fly * 8 : 0;
+            var op = dis ? Math.max(0, 1 - fly * 1.45) : Math.max(0.25, 1 - rel * 0.24);
+            var isF = Math.abs(rel) < 0.25;
+
+            cardEls[i].style.zIndex = dis ? (30 - i) : (20 - i);
+            cardEls[i].style.opacity = (op * E.clamp01(lp)).toFixed(3);
+            cardEls[i].style.transform = 'translate3d(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0) scale(' + sc.toFixed(4) + ') rotateY(' + ry.toFixed(1) + 'deg) rotateZ(' + rz.toFixed(1) + 'deg)';
+            cardEls[i].style.background = isF ? 'linear-gradient(145deg,' + cards[i].color + '26 0%,#0f172a 72%)' : '#0f172a';
+            cardEls[i].style.border = isF ? '1.5px solid ' + cards[i].color : '1px solid rgba(148,163,184,0.28)';
+            cardEls[i].style.boxShadow = isF ? '0 16px 36px rgba(0,0,0,0.65), 0 0 18px ' + cards[i].color + '30' : '0 9px 20px rgba(0,0,0,0.45)';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

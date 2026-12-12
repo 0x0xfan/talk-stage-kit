@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D 折纸对折展开揭示画面 · origami-fold-reveal</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 85% 75% at 50% 45%, #16223a 0%, #090e19 78%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .of-title { position: absolute; top: 36px; left: 60px; right: 60px; text-align: center; font-size: 27px; font-weight: 900; color: #f8fafc; }
+    .of-persp { position: absolute; inset: 0; perspective: 1100px; }
+    .of-panel {
+      position: absolute; top: 115px; width: 270px; height: 330px;
+      padding: 22px 20px; display: flex; flex-direction: column; justify-content: space-between;
+      backface-visibility: hidden; overflow: hidden;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var panels = [
+        { tag: '第 1 折 · 流量端', title: '高频低门槛破冰', metric: '¥19.9', note: '用刚需小单吃进搜索自然流，获客零广告费', accent: '#38bdf8' },
+        { tag: '第 2 折 · 交付端', title: 'API 秒级自动履约', metric: '1.8 秒', note: '不囤货、不雇客服，系统 24h 自动发码回执', accent: '#a78bfa' },
+        { tag: '第 3 折 · 利润端', title: '高客单复购落袋', metric: '+¥138', note: '老客自然转化年卡与企业包，净利率稳在 62%', accent: '#10b981' }
+      ];
+      var titleEl, pL, pC, pR, shL, shR;
+
+      DemoShell.register({
+        duration: 4.2,
+        fps: 30,
+        cues: [
+          { t: 0.3, name: 'pop', vol: 0.7 },
+          { t: 0.7, name: 'swipe', vol: 0.8 },
+          { t: 1.2, name: 'swipe', vol: 0.8 },
+          { t: 2.35, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          function inner(p) {
+            return '<div><span style="display:inline-block;padding:3px 9px;border-radius:999px;background:' + p.accent + '22;border:1px solid ' + p.accent + '66;color:' + p.accent + ';font-size:10.5px;font-weight:900">' + p.tag + '</span>' +
+              '<div style="font-size:21px;font-weight:900;color:#f8fafc;margin-top:11px;line-height:1.2">' + p.title + '</div></div>' +
+              '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:41px;font-weight:900;color:' + p.accent + ';line-height:1">' + p.metric + '</div>' +
+              '<div style="border-top:1px solid rgba(148,163,184,0.18);padding-top:11px;font-size:12px;font-weight:600;color:#cbd5e1;line-height:1.5">' + p.note + '</div>';
+          }
+          stage.innerHTML = '<div class="of-title" id="of-t">摊开这张商业三折页，整条利润链路就通了</div>' +
+            '<div class="of-persp">' +
+              '<div class="of-panel" id="of-l" style="left:75px;border-top-left-radius:13px;border-bottom-left-radius:13px;background:linear-gradient(155deg,#162238 0%,#0f172a 100%);border:1px solid rgba(148,163,184,0.28);transform-origin:right center;box-shadow:0 13px 30px rgba(0,0,0,0.5)">' + inner(panels[0]) + '<div id="of-sl" style="position:absolute;inset:0;pointer-events:none"></div></div>' +
+              '<div class="of-panel" id="of-c" style="left:345px;background:linear-gradient(180deg,#1b2842 0%,#0f172a 100%);border-top:1px solid rgba(148,163,184,0.32);border-bottom:1px solid rgba(148,163,184,0.32);box-shadow:0 15px 35px rgba(0,0,0,0.55);z-index:5">' + inner(panels[1]) + '</div>' +
+              '<div class="of-panel" id="of-r" style="left:615px;border-top-right-radius:13px;border-bottom-right-radius:13px;transform-origin:left center">' + inner(panels[2]) + '<div id="of-sr" style="position:absolute;inset:0;pointer-events:none"></div></div>' +
+            '</div>';
+          titleEl = document.getElementById('of-t');
+          pL = document.getElementById('of-l');
+          pC = document.getElementById('of-c');
+          pR = document.getElementById('of-r');
+          shL = document.getElementById('of-sl');
+          shR = document.getElementById('of-sr');
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+          titleEl.style.transform = 'translateY(' + ((1 - tp) * 8).toFixed(1) + 'px)';
+
+          var cp = E.spring(t, 0.27, 155, 16);
+          pC.style.opacity = E.clamp01(cp).toFixed(3);
+          pC.style.transform = 'scale(' + (0.88 + 0.12 * cp).toFixed(4) + ')';
+
+          var lu = E.tw(t, 0.67, 1.07, E.outCubic);
+          var ru = E.tw(t, 1.13, 1.07, E.outCubic);
+          var lock = E.tw(t, 2.27, 0.6, E.outCubic);
+
+          pL.style.opacity = (cp * (lu > 0.02 ? 1 : 0)).toFixed(3);
+          pL.style.transform = 'rotateY(' + ((1 - lu) * 88).toFixed(2) + 'deg)';
+          shL.style.background = 'rgba(0,0,0,' + ((1 - lu) * 0.65).toFixed(3) + ')';
+
+          pR.style.opacity = (cp * (ru > 0.02 ? 1 : 0)).toFixed(3);
+          pR.style.transform = 'rotateY(' + (-(1 - ru) * 88).toFixed(2) + 'deg)';
+          pR.style.background = 'linear-gradient(155deg,rgba(16,185,129,' + (0.12 + lock * 0.16).toFixed(3) + ') 0%,#0f172a 78%)';
+          pR.style.border = '1px solid rgba(52,211,153,' + (0.28 + lock * 0.72).toFixed(3) + ')';
+          pR.style.boxShadow = '0 13px 32px rgba(16,185,129,' + (0.08 + lock * 0.2).toFixed(3) + ')';
+          shR.style.background = 'rgba(0,0,0,' + ((1 - ru) * 0.65).toFixed(3) + ')';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

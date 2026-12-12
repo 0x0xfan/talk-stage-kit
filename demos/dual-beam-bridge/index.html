@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>双侧设备流光粒子桥接 · dual-beam-bridge</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 75% 70% at 50% 50%, #15213b 0%, #060a13 80%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .db-title { position: absolute; top: 36px; left: 55px; right: 55px; text-align: center; font-size: 27px; font-weight: 900; color: #f8fafc; }
+    .db-node {
+      position: absolute; width: 195px; height: 76px; border-radius: 11px;
+      background: rgba(15,23,42,0.92); box-shadow: 0 7px 18px rgba(0,0,0,0.42);
+      padding: 12px 14px; display: flex;
+    }
+    .db-hub {
+      position: absolute; left: 412.5px; top: 202.5px; width: 135px; height: 135px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #1e3a8a 0%, #0f172a 82%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    }
+    .db-foot {
+      position: absolute; left: 50%; bottom: 36px; padding: 6px 15px; border-radius: 999px;
+      background: #059669; color: #fff; font-size: 11.5px; font-weight: 900; white-space: nowrap;
+      box-shadow: 0 5px 14px rgba(5,150,105,0.42);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var lefts = [
+        { t: '搜索自然流入口', s: '长尾词精准进店' },
+        { t: '内容主页挂车端', s: '短直联动引流' },
+        { t: '老客私域复购口', s: '到期提醒回流' }
+      ];
+      var rights = [
+        { t: '自动发码通道', s: '1.8s 毫秒回执', m: '99.4%' },
+        { t: '云端记账台账', s: '成本净利实时落账', m: '0 误差' },
+        { t: '异常风控熔断', s: '拦截高危刷单请求', m: '0 封号' }
+      ];
+      var ys = [120, 232, 344];
+      function cubicAt(p0, p1, p2, p3, t) {
+        var u = 1 - t;
+        return [
+          u*u*u*p0[0] + 3*u*u*t*p1[0] + 3*u*t*t*p2[0] + t*t*t*p3[0],
+          u*u*u*p0[1] + 3*u*u*t*p1[1] + 3*u*t*t*p2[1] + t*t*t*p3[1]
+        ];
+      }
+      var titleEl, hubEl, footEl, lEls = [], rEls = [], lpEls = [], rpEls = [], ldEls = [], rdEls = [];
+      var lPts = [], rPts = [];
+
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { t: 0.35, name: 'pop', vol: 0.7 },
+          { t: 1.0, name: 'whoosh', vol: 0.75 },
+          { t: 1.9, name: 'whoosh', vol: 0.8 },
+          { t: 2.8, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var svg = '<svg width="960" height="540" style="position:absolute;inset:0;pointer-events:none">';
+          for (var i = 0; i < 3; i++) {
+            var p0 = [250, ys[i] + 38], p3 = [417.5, 270 + (i - 1) * 16];
+            var p1 = [p0[0] + 82.5, p0[1]], p2 = [p3[0] - 82.5, p3[1]];
+            lPts.push([p0, p1, p2, p3]);
+            var d = 'M ' + p0[0] + ' ' + p0[1] + ' C ' + p1[0] + ' ' + p1[1] + ', ' + p2[0] + ' ' + p2[1] + ', ' + p3[0] + ' ' + p3[1];
+            svg += '<path d="' + d + '" fill="none" stroke="rgba(56,189,248,0.18)" stroke-width="2.5"/>';
+            svg += '<path id="db-lp-' + i + '" d="' + d + '" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="240" stroke-dashoffset="240" stroke-linecap="round"/>';
+            svg += '<circle id="db-ld-' + i + '" cx="0" cy="0" r="4.5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2" opacity="0"/>';
+
+            var q0 = [542.5, 270 + (i - 1) * 16], q3 = [710, ys[i] + 38];
+            var q1 = [q0[0] + 82.5, q0[1]], q2 = [q3[0] - 82.5, q3[1]];
+            rPts.push([q0, q1, q2, q3]);
+            var rd = 'M ' + q0[0] + ' ' + q0[1] + ' C ' + q1[0] + ' ' + q1[1] + ', ' + q2[0] + ' ' + q2[1] + ', ' + q3[0] + ' ' + q3[1];
+            svg += '<path d="' + rd + '" fill="none" stroke="rgba(52,211,153,0.18)" stroke-width="2.5"/>';
+            svg += '<path id="db-rp-' + i + '" d="' + rd + '" fill="none" stroke="#34d399" stroke-width="2.5" stroke-dasharray="240" stroke-dashoffset="240" stroke-linecap="round"/>';
+            svg += '<circle id="db-rd-' + i + '" cx="0" cy="0" r="4.5" fill="#ecfdf5" stroke="#10b981" stroke-width="2" opacity="0"/>';
+          }
+          svg += '</svg>';
+
+          var nh = '';
+          for (var j = 0; j < 3; j++) {
+            nh += '<div class="db-node" id="db-l-' + j + '" style="left:55px;top:' + ys[j] + 'px;border:1px solid rgba(56,189,248,0.4);flex-direction:column;justify-content:center">' +
+              '<div style="font-size:15px;font-weight:900;color:#f8fafc">' + lefts[j].t + '</div>' +
+              '<div style="font-size:10.5px;font-weight:600;color:#7dd3fc;margin-top:4px">' + lefts[j].s + '</div></div>';
+            nh += '<div class="db-node" id="db-r-' + j + '" style="left:710px;top:' + ys[j] + 'px;border:1px solid rgba(52,211,153,0.4);align-items:center;justify-content:space-between">' +
+              '<div><div style="font-size:14px;font-weight:900;color:#f8fafc">' + rights[j].t + '</div><div style="font-size:10px;font-weight:600;color:#94a3b8;margin-top:4px">' + rights[j].s + '</div></div>' +
+              '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:15px;font-weight:900;color:#34d399;flex-shrink:0">' + rights[j].m + '</div></div>';
+          }
+
+          stage.innerHTML = '<div class="db-title" id="db-t">一个中央调度核，同时接通三端获客与三路交付</div>' + svg + nh +
+            '<div class="db-hub" id="db-hb">' +
+              '<span style="font-family:JetBrains Mono,Consolas,monospace;font-size:9px;font-weight:900;color:#93c5fd;letter-spacing:0.08em">CORE ROUTER</span>' +
+              '<div style="font-size:19px;font-weight:900;color:#fff;margin-top:4px">AI 调度核</div>' +
+              '<div style="font-size:10px;font-weight:700;color:#cbd5e1;margin-top:4px">鉴权 · 算价 · 路由</div>' +
+            '</div>' +
+            '<div class="db-foot" id="db-ft">✓ 双向并发吞吐 2,400+ 单/日 · 零人工盯盘</div>';
+
+          titleEl = document.getElementById('db-t');
+          hubEl = document.getElementById('db-hb');
+          footEl = document.getElementById('db-ft');
+          for (var k = 0; k < 3; k++) {
+            lEls.push(document.getElementById('db-l-' + k));
+            rEls.push(document.getElementById('db-r-' + k));
+            lpEls.push(document.getElementById('db-lp-' + k));
+            rpEls.push(document.getElementById('db-rp-' + k));
+            ldEls.push(document.getElementById('db-ld-' + k));
+            rdEls.push(document.getElementById('db-rd-' + k));
+          }
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+          titleEl.style.transform = 'translateY(' + ((1 - tp) * 8).toFixed(1) + 'px)';
+
+          var lb = E.tw(t, 0.67, 1.2, E.inOutCubic);
+          var rb = E.tw(t, 1.73, 1.2, E.inOutCubic);
+          var loopT = (t % 1.5) / 1.5;
+
+          var hp = E.spring(t, 0.33, 170, 14);
+          hubEl.style.opacity = E.clamp01(hp).toFixed(3);
+          hubEl.style.transform = 'scale(' + (0.82 + 0.18 * hp).toFixed(4) + ')';
+          hubEl.style.border = '1.5px solid rgba(96,165,250,' + (0.45 + rb * 0.55).toFixed(3) + ')';
+          hubEl.style.boxShadow = '0 0 ' + (20 + rb * 20).toFixed(1) + 'px rgba(59,130,246,' + (0.28 + rb * 0.25).toFixed(3) + ')';
+
+          for (var i = 0; i < 3; i++) {
+            var lp = E.spring(t, 0.27 + i * 0.2, 170, 15);
+            lEls[i].style.opacity = E.clamp01(lp).toFixed(3);
+            lEls[i].style.transform = 'translateX(' + ((1 - lp) * -11).toFixed(1) + 'px)';
+
+            var rp = E.spring(t, 1.8 + i * 0.27, 175, 14);
+            rEls[i].style.opacity = E.clamp01(rp).toFixed(3);
+            rEls[i].style.transform = 'translateX(' + ((1 - rp) * 12).toFixed(1) + 'px)';
+
+            lpEls[i].setAttribute('stroke-dashoffset', (240 * (1 - lb)).toFixed(1));
+            var lPt = cubicAt(lPts[i][0], lPts[i][1], lPts[i][2], lPts[i][3], lb >= 0.99 ? loopT : lb);
+            ldEls[i].setAttribute('cx', lPt[0].toFixed(1));
+            ldEls[i].setAttribute('cy', lPt[1].toFixed(1));
+            ldEls[i].setAttribute('opacity', lb > 0.04 ? '1' : '0');
+
+            rpEls[i].setAttribute('stroke-dashoffset', (240 * (1 - rb)).toFixed(1));
+            var rPt = cubicAt(rPts[i][0], rPts[i][1], rPts[i][2], rPts[i][3], rb >= 0.99 ? loopT : rb);
+            rdEls[i].setAttribute('cx', rPt[0].toFixed(1));
+            rdEls[i].setAttribute('cy', rPt[1].toFixed(1));
+            rdEls[i].setAttribute('opacity', rb > 0.04 ? '1' : '0');
+          }
+
+          var fp = E.spring(t, 2.8, 185, 14);
+          footEl.style.opacity = E.clamp01(fp).toFixed(3);
+          footEl.style.transform = 'translateX(-50%) scale(' + fp.toFixed(3) + ')';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

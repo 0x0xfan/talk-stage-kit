@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>盈亏平衡交叉拐点图 · break-even-cross-chart</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: #eef2f7;
+      background-image:
+        linear-gradient(rgba(15,23,42,0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15,23,42,0.045) 1px, transparent 1px);
+      background-size: 24px 24px;
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .be-title { position: absolute; top: 36px; left: 55px; right: 55px; font-size: 27px; font-weight: 900; color: #0f172a; }
+    .be-leg { position: absolute; top: 84px; left: 110px; display: flex; gap: 22px; font-size: 11.5px; font-weight: 800; }
+    .be-pill {
+      position: absolute; width: 160px; text-align: center; padding: 6px 10px; border-radius: 999px;
+      background: #0f172a; color: #facc15; font-size: 12px; font-weight: 900;
+      box-shadow: 0 6px 14px rgba(15,23,42,0.28);
+    }
+    .be-prof {
+      position: absolute; left: 605px; top: 190px; padding: 6px 13px; border-radius: 8px;
+      background: #059669; color: #fff; font-size: 13.5px; font-weight: 900;
+      box-shadow: 0 6px 14px rgba(5,150,105,0.32);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var x0 = 110, x1 = 860, yB = 440, yT = 120;
+      var cY0 = 355, cY1 = 230, rY0 = 440, rY1 = 125;
+      var uCross = 170 / 380;
+      var cx = x0 + (x1 - x0) * uCross, cy = cY0 + (cY1 - cY0) * uCross;
+      var titleEl, legEl, clipRc, dropL, crDot, tipEl, pillEl, lossEl, profEl;
+
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { t: 0.45, name: 'whoosh', vol: 0.6 },
+          { t: 1.4, name: 'pop', vol: 0.8 },
+          { t: 2.6, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var svg = '<svg width="960" height="540" style="position:absolute;inset:0;pointer-events:none">' +
+            '<defs><clipPath id="be-cl"><rect id="be-rc" x="105" y="110" width="0" height="350"/></clipPath></defs>';
+          [0.25, 0.5, 0.75, 1].forEach(function (g) {
+            var gy = yB - g * (yB - yT);
+            svg += '<line x1="' + x0 + '" y1="' + gy + '" x2="' + x1 + '" y2="' + gy + '" stroke="rgba(15,23,42,0.08)" stroke-width="1"/>';
+          });
+          svg += '<line x1="' + x0 + '" y1="' + yT + '" x2="' + x0 + '" y2="' + yB + '" stroke="#64748b" stroke-width="1.5"/>' +
+            '<line x1="' + x0 + '" y1="' + yB + '" x2="' + x1 + '" y2="' + yB + '" stroke="#64748b" stroke-width="1.5"/>' +
+            '<g clip-path="url(#be-cl)">' +
+              '<polygon points="' + x0 + ',' + cY0 + ' ' + cx.toFixed(1) + ',' + cy.toFixed(1) + ' ' + x0 + ',' + rY0 + '" fill="rgba(239,68,68,0.14)"/>' +
+              '<polygon points="' + cx.toFixed(1) + ',' + cy.toFixed(1) + ' ' + x1 + ',' + rY1 + ' ' + x1 + ',' + cY1 + '" fill="rgba(16,185,129,0.2)"/>' +
+              '<line x1="' + x0 + '" y1="' + cY0 + '" x2="' + x1 + '" y2="' + cY1 + '" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round"/>' +
+              '<line x1="' + x0 + '" y1="' + rY0 + '" x2="' + x1 + '" y2="' + rY1 + '" stroke="#10b981" stroke-width="4.5" stroke-linecap="round"/>' +
+            '</g>' +
+            '<line id="be-dl" x1="' + cx.toFixed(1) + '" y1="' + cy.toFixed(1) + '" x2="' + cx.toFixed(1) + '" y2="' + yB + '" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="5 4" opacity="0"/>' +
+            '<circle id="be-cd" cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="0" fill="#fff" stroke="#0f172a" stroke-width="3"/>' +
+            '<circle id="be-tp" cx="0" cy="0" r="5.5" fill="#10b981" opacity="0"/>' +
+          '</svg>';
+
+          var ticks = [['0 单', 0], ['24 单（回本）', uCross], ['50 单', 0.72], ['80 单', 1]].map(function (tk, idx) {
+            return '<div style="position:absolute;left:' + (x0 + (x1 - x0) * tk[1] - 45) + 'px;top:' + (yB + 11) + 'px;width:90px;text-align:center;font-family:JetBrains Mono,Consolas,monospace;font-size:11px;font-weight:' + (idx === 1 ? 900 : 700) + ';color:' + (idx === 1 ? '#0f172a' : '#64748b') + '">' + tk[0] + '</div>';
+          }).join('');
+
+          stage.innerHTML = '<div class="be-title" id="be-t">多少单能回本？跨过盈亏交叉点后每单纯赚</div>' +
+            '<div class="be-leg" id="be-lg">' +
+              '<span style="display:inline-flex;align-items:center;gap:6px;color:#047857"><span style="width:16px;height:3px;border-radius:1.5px;background:#10b981"></span>累计总营收（单价 ¥89）</span>' +
+              '<span style="display:inline-flex;align-items:center;gap:6px;color:#dc2626"><span style="width:16px;height:3px;border-radius:1.5px;background:#ef4444"></span>累计总成本（固定投入 + 拿货）</span>' +
+            '</div>' + svg + ticks +
+            '<div id="be-ls" style="position:absolute;left:140px;top:360px;font-size:12px;font-weight:900;color:#dc2626">回本爬坡期</div>' +
+            '<div class="be-prof" id="be-pf">纯利释放区（+68% 净利）</div>' +
+            '<div class="be-pill" id="be-pl" style="left:' + (cx - 80).toFixed(1) + 'px;top:' + (cy - 55).toFixed(1) + 'px">第 24 单 · 正式回本</div>';
+
+          titleEl = document.getElementById('be-t');
+          legEl = document.getElementById('be-lg');
+          clipRc = document.getElementById('be-rc');
+          dropL = document.getElementById('be-dl');
+          crDot = document.getElementById('be-cd');
+          tipEl = document.getElementById('be-tp');
+          pillEl = document.getElementById('be-pl');
+          lossEl = document.getElementById('be-ls');
+          profEl = document.getElementById('be-pf');
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+          titleEl.style.transform = 'translateY(' + ((1 - tp) * 8).toFixed(1) + 'px)';
+          legEl.style.opacity = E.clamp01(tp).toFixed(3);
+
+          var dr = E.tw(t, 0.47, 2.13, E.inOutCubic);
+          clipRc.setAttribute('width', ((x1 - x0) * dr + 10).toFixed(1));
+          if (dr > 0.02) {
+            tipEl.setAttribute('opacity', '1');
+            tipEl.setAttribute('cx', (x0 + (x1 - x0) * dr).toFixed(1));
+            tipEl.setAttribute('cy', (rY0 + (rY1 - rY0) * dr).toFixed(1));
+          }
+          lossEl.style.opacity = dr > 0.25 ? '0.9' : '0';
+
+          var cp = E.spring(t, 1.4, 185, 13);
+          dropL.setAttribute('opacity', E.clamp01(cp).toFixed(3));
+          crDot.setAttribute('r', (8 * cp).toFixed(1));
+          pillEl.style.opacity = E.clamp01(cp).toFixed(3);
+          pillEl.style.transform = 'scale(' + cp.toFixed(3) + ')';
+
+          var ep = E.spring(t, 2.6, 175, 14);
+          profEl.style.opacity = E.clamp01(ep).toFixed(3);
+          profEl.style.transform = 'scale(' + (0.86 + 0.14 * ep).toFixed(4) + ')';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
