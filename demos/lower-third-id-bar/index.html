@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>极简质感身份线索角标条 · lower-third-id-bar</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 85% 75% at 60% 35%, #1e293b 0%, #0b1120 80%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .lt-bg {
+      position: absolute; inset: 45px; border-radius: 14px; border: 1px dashed rgba(148,163,184,0.2);
+      display: flex; align-items: center; justify-content: center; color: rgba(148,163,184,0.28); font-size: 17px; font-weight: 700;
+    }
+    .lt-wrap { position: absolute; left: 60px; bottom: 84px; height: 88px; display: flex; align-items: stretch; }
+    .lt-bar { width: 7px; border-radius: 4px; background: #d9481e; box-shadow: 0 0 12px rgba(217,72,30,0.45); flex-shrink: 0; }
+    .lt-plate {
+      border-radius: 10px; background: rgba(15,23,42,0.92); border: 1px solid rgba(255,255,255,0.16);
+      box-shadow: 0 11px 27px rgba(0,0,0,0.5); padding: 12px 22px; display: flex; flex-direction: column; justify-content: center; gap: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var barEl, plateEl, t1, t2, t3;
+
+      DemoShell.register({
+        duration: 3.6,
+        fps: 30,
+        cues: [
+          { t: 0.15, name: 'pop', vol: 0.7 },
+          { t: 0.33, name: 'whoosh', vol: 0.75 },
+          { t: 2.8, name: 'swipe', vol: 0.65 }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div class="lt-bg">[ 底层实拍 / 录屏主画面安全透出区 ]</div>' +
+            '<div class="lt-wrap">' +
+              '<div class="lt-bar" id="lt-b"></div>' +
+              '<div style="overflow:hidden;margin-left:8px;display:flex">' +
+                '<div class="lt-plate" id="lt-p">' +
+                  '<div id="lt-t1" style="font-size:12px;font-weight:900;color:#facc15">真实案例出处 · 实操窗口</div>' +
+                  '<div id="lt-t2" style="font-size:22px;font-weight:900;color:#ffffff;white-space:nowrap">自动化垂直效率工具月度营收拆解</div>' +
+                  '<div id="lt-t3" style="font-size:13px;font-weight:600;color:#cbd5e1;white-space:nowrap">单人轻量化运维 · 日均稳定处理 80+ 订单</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+          barEl = document.getElementById('lt-b');
+          plateEl = document.getElementById('lt-p');
+          t1 = document.getElementById('lt-t1');
+          t2 = document.getElementById('lt-t2');
+          t3 = document.getElementById('lt-t3');
+        },
+        render: function (t) {
+          var bIn = E.spring(t, 0.13, 185, 16);
+          var bOut = E.tw(t, 3.0, 0.53, function (x) { return x * x * x; });
+          barEl.style.transform = 'scaleY(' + Math.max(0, bIn - bOut).toFixed(4) + ')';
+
+          var pIn = E.tw(t, 0.33, 0.6, E.outCubic);
+          var pOut = E.tw(t, 2.8, 0.53, function (x) { return x * x * x; });
+          var pp = Math.max(0, pIn - pOut);
+          plateEl.style.transform = 'translateX(' + ((1 - pp) * -102).toFixed(1) + '%)';
+          plateEl.style.opacity = pp > 0.02 ? '1' : '0';
+
+          var to = Math.max(0, E.tw(t, 0.46, 0.53, E.outCubic) - pOut * 1.2);
+          t1.style.opacity = to.toFixed(3);
+          t2.style.opacity = to.toFixed(3);
+          t3.style.opacity = to.toFixed(3);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

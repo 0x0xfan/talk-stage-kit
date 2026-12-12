@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>线框草图扫码蜕变成品页 · wireframe-to-live-ui</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 85% 75% at 50% 45%, #162238 0%, #090e1a 80%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .wl-title { position: absolute; top: 40px; left: 110px; right: 110px; font-size: 28px; font-weight: 900; color: #f8fafc; }
+    .wl-box { position: absolute; left: 110px; top: 102px; width: 740px; height: 300px; border-radius: 13px; overflow: hidden; box-shadow: 0 15px 40px rgba(0,0,0,0.52); }
+    .wl-wire { position: absolute; inset: 0; background: #0f1a2e; border: 1px dashed rgba(56,189,248,0.45); border-radius: 13px; padding: 24px 28px; display: flex; justify-content: space-between; gap: 24px; }
+    .wl-live { position: absolute; inset: 0; background: linear-gradient(135deg,#faf9f4 0%,#ede9df 100%); padding: 24px 28px; display: flex; justify-content: space-between; gap: 24px; }
+    .wl-beam { position: absolute; top: 0; bottom: 0; width: 3px; background: #facc15; box-shadow: 0 0 14px 4px rgba(250,204,21,0.55); z-index: 20; }
+    .wl-lift { position: absolute; left: 110px; right: 110px; top: 421px; height: 46px; border-radius: 9px; background: rgba(16,185,129,0.16); border: 1px solid #34d399; display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 900; color: #facc15; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var titleEl, boxEl, liveEl, beamEl, liftEl;
+
+      DemoShell.register({
+        duration: 4.2,
+        fps: 30,
+        cues: [
+          { t: 0.3, name: 'pop', vol: 0.65 },
+          { t: 0.7, name: 'whoosh', vol: 0.85 },
+          { t: 2.6, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var bars = [38, 52, 65, 84, 100, 128, 165].map(function (h, i) {
+            return '<div style="flex:1;height:' + (h * 0.625).toFixed(1) + 'px;border-radius:4px;background:' + (i >= 5 ? 'linear-gradient(180deg,#facc15 0%,#d9481e 100%)' : '#334155') + '"></div>';
+          }).join('');
+          stage.innerHTML =
+            '<div class="wl-title" id="wl-t">同样的产品，改完首屏结构转化翻三倍</div>' +
+            '<div class="wl-box" id="wl-box">' +
+              '<div class="wl-wire">' +
+                '<div style="flex:1;display:flex;flex-direction:column;justify-content:space-between">' +
+                  '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:12px;font-weight:800;color:#38bdf8">改造前：堆砌文字无焦点</div>' +
+                  '<div style="width:85%;height:38px;border:1px dashed rgba(56,189,248,0.45);border-radius:6px;display:flex;align-items:center;padding-left:12px;font-family:JetBrains Mono,Consolas,monospace;font-size:12px;color:rgba(56,189,248,0.7)">[ 标题线框占位 · 640×76 ]</div>' +
+                  '<div style="width:62%;height:55px;border:1px dashed rgba(56,189,248,0.45);border-radius:6px;display:flex;align-items:center;padding-left:12px;font-family:JetBrains Mono,Consolas,monospace;font-size:12px;color:rgba(56,189,248,0.7)">[ 价格数字占位 ]</div>' +
+                  '<div style="width:170px;height:38px;border:1px dashed rgba(56,189,248,0.5);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:JetBrains Mono,Consolas,monospace;font-size:11px;color:rgba(56,189,248,0.75)">[ CTA 按钮 ]</div>' +
+                '</div>' +
+                '<div style="width:260px;height:100%;border:1px dashed rgba(56,189,248,0.45);border-radius:10px;position:relative;display:flex;align-items:center;justify-content:center">' +
+                  '<svg width="260" height="250" style="position:absolute;inset:0"><line x1="0" y1="0" x2="260" y2="250" stroke="rgba(56,189,248,0.2)" stroke-width="1"/><line x1="260" y1="0" x2="0" y2="250" stroke="rgba(56,189,248,0.2)" stroke-width="1"/></svg>' +
+                  '<span style="font-family:JetBrains Mono,Consolas,monospace;font-size:13px;color:#38bdf8">520 × 500 视图框</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="wl-live" id="wl-live">' +
+                '<div style="flex:1;display:flex;flex-direction:column;justify-content:space-between">' +
+                  '<div style="display:inline-block;align-self:flex-start;padding:4px 10px;border-radius:999px;background:#15803d;color:#fff;font-size:12px;font-weight:900">改造后：首屏大数字 + 行动钩子</div>' +
+                  '<div style="font-size:32px;font-weight:900;color:#18181b;line-height:1.1">极速自动交付引擎</div>' +
+                  '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:54px;font-weight:900;line-height:1;color:#d9481e">¥0.08 / 次</div>' +
+                  '<div style="width:190px;height:38px;border-radius:8px;background:#18181b;color:#facc15;font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:center">立即开通自动对接</div>' +
+                '</div>' +
+                '<div style="width:260px;height:100%;border-radius:10px;background:#18181b;padding:18px;display:flex;flex-direction:column;justify-content:space-between">' +
+                  '<div style="font-size:13px;font-weight:800;color:#94a3b8">近 30 天自动成交趋势</div>' +
+                  '<div style="display:flex;align-items:flex-end;gap:9px;height:110px">' + bars + '</div>' +
+                  '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:16px;font-weight:900;color:#34d399">稳定交付率 99.8%</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="wl-beam" id="wl-beam"></div>' +
+            '</div>' +
+            '<div class="wl-lift" id="wl-lift">首屏点击转化率：1.2% → 4.6%</div>';
+          titleEl = document.getElementById('wl-t');
+          boxEl = document.getElementById('wl-box');
+          liveEl = document.getElementById('wl-live');
+          beamEl = document.getElementById('wl-beam');
+          liftEl = document.getElementById('wl-lift');
+        },
+        render: function (t) {
+          var ep = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(ep).toFixed(3);
+          boxEl.style.opacity = E.clamp01(ep).toFixed(3);
+          boxEl.style.transform = 'scale(' + (0.95 + 0.05 * ep).toFixed(4) + ')';
+
+          var sp = E.tw(t, 0.66, 1.8, E.inOutCubic);
+          var sx = sp * 740;
+          liveEl.style.clipPath = 'inset(0 ' + (740 - sx).toFixed(1) + 'px 0 0)';
+          beamEl.style.left = (sx - 1.5).toFixed(1) + 'px';
+          beamEl.style.display = sp > 0.01 && sp < 0.99 ? 'block' : 'none';
+
+          var lp = E.spring(t, 2.6, 180, 14);
+          liftEl.style.opacity = E.clamp01(lp).toFixed(3);
+          liftEl.style.transform = 'translateY(' + ((1 - lp) * 7).toFixed(1) + 'px)';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

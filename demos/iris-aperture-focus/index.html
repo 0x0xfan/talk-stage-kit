@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>相机光圈缩孔聚光切入 · iris-aperture-focus</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(circle at 50% 50%, #1e293b 0%, #090d16 70%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .ia-reveal {
+      position: absolute; inset: 0;
+      background: linear-gradient(155deg, #faf9f4 0%, #efece3 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 0 110px; text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var revEl, headEl, metEl, noteEl, ringG, c1, c2;
+
+      DemoShell.register({
+        duration: 3.6,
+        fps: 30,
+        cues: [
+          { t: 0.1, name: 'click', vol: 0.75 },
+          { t: 0.8, name: 'whoosh', vol: 0.9 },
+          { t: 1.25, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div class="ia-reveal" id="ia-rev">' +
+              '<div style="padding:5px 14px;border-radius:999px;background:#18181b;color:#facc15;font-size:14px;font-weight:900;margin-bottom:17px">聚焦核心答案</div>' +
+              '<div id="ia-h" style="font-size:41px;font-weight:900;color:#18181b;line-height:1.18">把 80% 精力收拢到高复购单品</div>' +
+              '<div id="ia-m" style="margin-top:19px;font-family:JetBrains Mono,Consolas,monospace;font-size:60px;font-weight:900;line-height:1;color:#d9481e">ROI 4.6×</div>' +
+              '<div id="ia-n" style="margin-top:14px;font-size:17px;font-weight:700;color:#475569">少做泛流量杂活，只做刚需垂直深耕</div>' +
+            '</div>' +
+            '<svg width="960" height="540" style="position:absolute;inset:0;pointer-events:none">' +
+              '<g id="ia-rg">' +
+                '<circle id="ia-c1" cx="480" cy="270" r="220" fill="none" stroke="rgba(250,204,21,0.72)" stroke-width="2" stroke-dasharray="12 7"/>' +
+                '<circle id="ia-c2" cx="480" cy="270" r="210" fill="none" stroke="rgba(24,24,27,0.35)" stroke-width="1.5"/>' +
+              '</g>' +
+            '</svg>';
+          revEl = document.getElementById('ia-rev');
+          headEl = document.getElementById('ia-h');
+          metEl = document.getElementById('ia-m');
+          noteEl = document.getElementById('ia-n');
+          ringG = document.getElementById('ia-rg');
+          c1 = document.getElementById('ia-c1');
+          c2 = document.getElementById('ia-c2');
+        },
+        render: function (t) {
+          var irisR;
+          if (t < 0.8) {
+            irisR = E.lerp(220, 77.5, E.tw(t, 0, 0.73, E.inOutCubic));
+          } else {
+            irisR = E.lerp(77.5, 590, E.tw(t, 0.8, 1.0, E.outQuart));
+          }
+          revEl.style.clipPath = 'circle(' + irisR.toFixed(1) + 'px at 480px 270px)';
+          var rot = 75 * E.tw(t, 0, 1.8, E.inOutCubic);
+          ringG.setAttribute('transform', 'rotate(' + rot.toFixed(1) + ' 480 270)');
+          c1.setAttribute('r', (irisR + 6).toFixed(1));
+          c2.setAttribute('r', Math.max(20, irisR - 4).toFixed(1));
+
+          var hp = E.spring(t, 1.13, 165, 16);
+          headEl.style.opacity = E.clamp01(hp).toFixed(3);
+          headEl.style.transform = 'scale(' + (0.9 + 0.1 * hp).toFixed(4) + ')';
+          metEl.style.opacity = E.clamp01(hp).toFixed(3);
+          metEl.style.transform = 'translateY(' + ((1 - hp) * 10).toFixed(1) + 'px)';
+          noteEl.style.opacity = E.clamp01(hp).toFixed(3);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

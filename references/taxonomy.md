@@ -1,15 +1,15 @@
-# 口播舞台动效分类体系与 60 卡总清单（Taxonomy）
+# 口播舞台动效分类体系与 100 卡总清单（Taxonomy）
 
-本库共收录 **6 大类 · 60 张实战动效配方卡**。每张卡均包含：
+本库共收录 **6 大类 · 100 张实战动效配方卡**。每张卡均包含：
 - **配方卡文档**：`references/cards/<slug>.md`（意图、动效结构、参数表、已知坑）
 - **自包含 Remotion TSX**：`template/cards/<slug>.tsx`（仅依赖 `react` 与 `remotion`，复制单文件即用）
 - **离线 HTML 演示**：`demos/<slug>/index.html`（`960×540` 离线可播、带配乐拟音与参数化节奏）
 
 ---
 
-## 一、按类别总览（60 张）
+## 一、按类别总览（100 张）
 
-### 1. 逻辑版式（`logic` · 10 张）
+### 1. 逻辑版式（`logic` · 16 张）
 | Slug | 标题 | 优先级 | 适用口播语义 | 输入 |
 | :--- | :--- | :---: | :--- | :--- |
 | `funnel-tiers` | 递进漏斗三层级 | P0 | 入口流量 → 中间转化 → 后端高客单复利递进 | 文 |
@@ -22,8 +22,14 @@
 | `diagonal-split-vs` | 对角斜切双阵营对峙 | P0 | 锐利斜切光刃撕裂画面，强反差对比两条商业路径 | 数 + 文 |
 | `text-rewrite-diff` | 话术删改重写实时对照 | P0 | 上卡外行原文红线划掉压暗，下卡绿色内行话术逐字打字吐出 | 文 |
 | `agent-workflow-steps` | 自动化多步勾选与结论流 | P0 | 逐行加载旋转变绿勾亮结果 Tag，底部卡片流式吐出结论 | 文 |
+| `bento-grid-build` | Bento 模块逐格拼装墙 | P0 | 不对称大小网格错峰弹簧拼装，流光扫描锁定唯一核心利润格 | 文 |
+| `venn-merge-insight` | 双圆交集破局合流 | P0 | 左右两个能力/需求圆环推入重合，中心交集爆亮弹出破局定位 | 文 |
+| `branch-decision-tree` | 树状分叉路线推演 | P1 | 同一起点推演两条分叉结局，劣质分支红叉灰化淘汰 | 文 |
+| `roadmap-timeline-rail` | 横向里程碑时间轴推进 | P0 | 水平轨道推进光条依次点亮上下错落 4 个阶段里程碑 | 文 |
+| `domino-chain-reaction` | 多米诺连锁杠杆推倒 | P1 | 4 块递增立牌依次受撞倾倒，末端砸出指数级放大倍数 | 数 + 文 |
+| `accordion-focus-stack` | 手风琴折叠逐条展开 | P1 | 4 条要点纵向手风琴接力展开详注，前条平滑折叠让位 | 文 |
 
-### 2. 数据算账（`data` · 11 张）
+### 2. 数据算账（`data` · 20 张）
 | Slug | 标题 | 优先级 | 适用口播语义 | 输入 |
 | :--- | :--- | :---: | :--- | :--- |
 | `minimal-equation` | 暖纸无框对照算式 | P0 | 价格差/成本差直观推导（A − B = 净利） | 数 + 文 |
@@ -37,8 +43,17 @@
 | `chip-select-price` | 单选压黑原价划线结算 | P0 | 标签单选灰闪反黑其余压暗，下方红线划掉原价放大底价 | 数 + 文 |
 | `heatmap-calendar` | 三十五天收益热力日历 | P1 | 35 格热力矩阵按对角波浪弹亮，峰值格发光并出汇总大数 | 数 + 文 |
 | `clock-peak-wheel` | 24 小时高峰分布轮盘 | P1 | 24 格环形时钟轮盘指针扫过点亮高峰黄金时段扇区 | 数 + 文 |
+| `waterfall-profit-bridge` | 瀑布流利润拆解桥 | P0 | 总售价柱立起后逐级悬空扣除各项成本，末柱落地封顶净利 | 数 + 文 |
+| `sankey-flow-split` | 桑基图资金流量分流 | P0 | 左侧 100% 总盘口按真实比例分叉成三条贝塞尔流量丝带 | 数 + 文 |
+| `radar-six-dimension` | 六维雷达能力对比图 | P1 | 灰虚线旧方案与高光新方案六维蛛网弹性张开全面对比 | 数 + 文 |
+| `dumbbell-before-after` | 哑铃图前后跨度对比 | P1 | 左侧旧起点拉长连杆拽出右侧高亮终点圆与差值徽章 | 数 + 文 |
+| `slope-trend-shock` | 折线突破坐标轴飙升 | P0 | 曲线越过拐点冲破原天花板，坐标轴自动重缩放让位飙升 | 数 + 文 |
+| `donut-share-breakdown` | 环形饼图占比逐段切分 | P0 | 圆环扇区顺时针扫出比例，核心主扇区弹出带动圆心大字 | 数 + 文 |
+| `treemap-budget-blocks` | 矩形树图盘子切块对比 | P1 | 行业盘子按面积切分成大小悬殊矩形块，高亮细分利基肥肉 | 数 + 文 |
+| `tally-marks-volume` | 正字划道高速计数冲击 | P1 | 20 组四竖一斜划道矩阵高速连划铺满，右侧总数同步飙升 | 数 + 文 |
+| `unit-grid-proportion` | 百格点阵比例可视化 | P0 | 10×10 百格矩阵按目标比例逐格反色点亮，具象化幸存者比例 | 数 + 文 |
 
-### 3. 证据推拉（`evidence` · 17 张）
+### 3. 证据推拉（`evidence` · 23 张）
 | Slug | 标题 | 优先级 | 适用口播语义 | 输入 |
 | :--- | :--- | :---: | :--- | :--- |
 | `spotlight-zoom-split` | 左大字右单窗推拉 | P0 | 右侧浏览器/手机截图连续平滑推拉聚焦 + 左侧大字结论 | 图 + 文 |
@@ -58,8 +73,14 @@
 | `search-dropdown-demo` | 模拟搜索下拉词筛选 | P1 | 搜索框自动键入词根弹出联想词，光标点击锁定蓝海词 | 数 + 文 |
 | `screen-zoom-cursor` | 录屏网页变焦点击特写 | P0 | 录屏或网页配同源模糊底床零黑边 2.2x 变焦 + 光标点击波纹 | 图 + 文 |
 | `phone-stack-showcase` | 三端手机 3D 错落切换 | P0 | 3 部竖屏真机框 3D 错落叠放依次推中高亮，框外独立短注 | 图 + 文 |
+| `browser-tab-switch` | 浏览器多标签切换抓包 | P0 | 拟真浏览器顶栏 3 个标签页被光标依次点切滑出证据页 | 图 + 文 |
+| `receipt-invoice-print` | 热敏小票逐行打印盖章 | P0 | 锯齿热敏结算单从出纸槽逐顿吐出明细行并砸落核验印章 | 数 + 文 |
+| `table-filter-narrow` | 多行数据表动态筛选收敛 | P0 | 顶部筛选胶囊依次激活，杂音行折叠淘汰只留蓝海高毛利行 | 图 + 文 |
+| `terminal-command-trace` | 终端命令行实时执行抓包 | P1 | 暗黑终端窗口命令逐字敲入回车后日志弹现并汇总人话结果 | 文 |
+| `wireframe-to-live-ui` | 线框草图扫码蜕变成品页 | P1 | 蓝图线框草稿被发光扫描光刃横扫实时镀金蜕变为成品页面 | 图 + 文 |
+| `pip-corner-commentary` | 画中画角落双视窗协同 | P1 | 主界面缓推同时右下角弹出高亮画中画小窗，连线展示同步反馈 | 图 + 文 |
 
-### 4. 空间光学（`cinema` · 9 张）
+### 4. 空间光学（`cinema` · 15 张）
 | Slug | 标题 | 优先级 | 适用口播语义 | 输入 |
 | :--- | :--- | :---: | :--- | :--- |
 | `perspective-plane-3d` | 3D 透视平面舞台 | P0 | 暗房 3D 倾角浮动视窗 + 聚光压暗周围区域 | 图 |
@@ -71,8 +92,14 @@
 | `mosaic-grid-reframe` | 多图网格推近聚焦 | P1 | 4~6 图网格矩阵 3D 推近锁定唯一主角，配角灰化退后 | 图 + 文 |
 | `fly-through-words` | Z轴穿越文字空间 | P1 | 3~5 层关键词沿 Z 轴纵深排布，高速穿越定格金句 | 文 |
 | `bezier-converge` | 多源贝塞尔飞线汇聚池 | P0 | 左侧 3~5 个来源沿发光贝塞尔曲线发射脉冲汇聚进核心大池 | 数 + 文 |
+| `exploded-layer-stack` | 3D 轴测页面构件爆炸分解 | P0 | 3/4 轴测平面沿 Z 轴法线错峰炸开拆解四层架构再合体扫光 | 图 + 文 |
+| `drone-dive-target` | 高空全景俯冲砸进单点特写 | P0 | 高空俯瞰 12 赛道矩阵随后无人机俯冲减速定格唯一突破口 | 图 + 文 |
+| `orbit-ring-ecosystem` | 中心核心多卫星轨道公转 | P1 | 中心主引擎脉冲锚定，外围 4 颗卫星沿双环轨道顺时针公转 | 文 |
+| `iris-aperture-focus` | 相机光圈缩孔聚光切入 | P1 | 机械光圈先收缩对焦中心再疾速绽放铺开明亮主舞台 | 图 + 文 |
+| `fluted-glass-reveal` | 长虹玻璃折射扫过显影 | P1 | 竖向压花长虹玻璃棱镜幕布向右滑移褪去，背后高清真相锐利显影 | 图 + 文 |
+| `quad-montage-grid` | 四宫格错拍并行蒙太奇 | P0 | 2×2 棋盘格四线微动效错开 4~6 帧并行轰炸制造副歌高潮 | 图 + 文 |
 
-### 5. 标题标注（`typography` · 8 张）
+### 5. 标题标注（`typography` · 15 张）
 | Slug | 标题 | 优先级 | 适用口播语义 | 输入 |
 | :--- | :--- | :---: | :--- | :--- |
 | `chapter-slate-minimal` | 极简留白章节切屏 | P0 | 大幕切换，85% 呼吸留白 + 超大编号与精炼章节名 | 文 |
@@ -83,8 +110,15 @@
 | `spotlight-tv-off` | 聚光灯金句+电视关机收束 | P1 | 顶部聚光灯摇摆照亮核心金句，片尾荧光横线关机收束 | 文 |
 | `split-flap-board` | 机场机械翻牌大字 | P0 | 带中缝铰链翻牌格错峰翻折，拍停亮出核心金额或结论 | 数 + 文 |
 | `title-demote-stage` | 大字标题缩退让位主舞台 | P0 | 巨字居中停留 0.6s 后缩小退居左上角眉题，无缝衔接正文要点 | 图 + 文 |
+| `word-slot-cycle` | 句中词槽垂直滚轮替换 | P0 | 固定句架稳住重心，高亮胶囊词槽垂直滚轮连续切换 4 场景词 | 文 |
+| `slab-impact-stack` | 重磅粗体大字逐行砸落堆叠 | P0 | 3 行超大粗字重音砸落堆叠，末行横扫反色色带定调金句 | 文 |
+| `bracket-reticle-callout` | 四角取景框线收缩锁定 | P1 | 四枚 L 型高亮角标向中心目标条款精准收缩咬合并扫光确认 | 文 |
+| `typewriter-error-fix` | 打字退格涂改纠偏金句 | P0 | 句中先敲出误区词再红线划除退格抹掉，高速打出高光正解 | 文 |
+| `text-as-window-mask` | 巨型文字镂空透视窗 | P1 | 暗幕巨型镂空字内流动渐变纹理，镜头穿字放大打开新舞台 | 图 + 文 |
+| `neon-marquee-ribbon` | 双轨对向斜角跑马灯宣言 | P1 | 上下微倾双跑马灯反向匀速滚动夹出中央黑金核心主卡 | 文 |
+| `countdown-arc-burst` | 圆弧倒计时收口炸开 | P1 | 圆弧进度环配合 `3→2→1` 脉冲扫完，归零扩圈爆出核心结论 | 数 + 文 |
 
-### 6. 警示互动（`signals` · 5 张）
+### 6. 警示互动（`signals` · 11 张）
 | Slug | 标题 | 优先级 | 适用口播语义 | 输入 |
 | :--- | :--- | :---: | :--- | :--- |
 | `hazard-redline-board` | 黄黑警戒红线清单 | P0 | 避坑三条铁律 / 合规红线快速提醒（紧凑 <=4s） | 文 |
@@ -92,6 +126,12 @@
 | `visual-collage-beat` | 大主角节拍串讲台 | P1 | 连续点名 3~4 个品牌/工具/案例的卡点大主角串讲 | 图标 + 文 |
 | `chat-flow-dialogue` | 拟真聊单对话流 | P0 | 还原真实聊单谈判界面，含对方正在输入三点跳动指示 | 文 |
 | `crumple-toss-away` | 打叉揉纸团抛飞淘汰 | P1 | 错误玩法先打粗红叉再定格揉成纸团抛飞，浮现正解 | 图 + 文 |
+| `notification-toast-stack` | 连环消息弹窗堆叠提醒 | P0 | 系统推送横幅从顶部依次弹入把旧提醒下推，营造爆单/警报实感 | 文 |
+| `danmu-consensus-stream` | 实感弹幕评论共鸣墙 | P1 | 三轨道弹幕气泡错速飘过，核心高频质疑居停放大并出正面回答 | 文 |
+| `live-status-pulse` | 实时系统状态灯巡检条 | P1 | 24 格心跳监控竖条对比稳定全绿通道与频发红灯脆弱链路 | 文 |
+| `coupon-checkout-stamp` | 优惠核销支付确认卡 | P0 | 优惠券滑入吸附后实付价滚降，光标点击确认支付变绿成功 | 数 + 文 |
+| `voice-waveform-callout` | 声波律动同步重点卡 | P1 | 24 根确定性声波柱随进度起伏，上方原声金句同步涂亮关键词 | 文 |
+| `lower-third-id-bar` | 极简质感身份线索角标条 | P0 | 实拍/录屏底幕左下极简双行铭牌，带进出完整伸展收合动画 | 文 |
 
 ---
 
@@ -99,16 +139,17 @@
 
 | 我现在要讲的内容 | 首选卡 | 备选卡（防连续撞脸） |
 | :--- | :--- | :--- |
-| **抛出惊人核心数字** | `full-bleed-number` | `slot-machine-price` / `split-flap-board` / `minimal-equation` |
-| **拆一笔单价/毛利账** | `tactile-calculator` | `gauge-meter-surge` / `counter-compare-bars` |
-| **对比 A/B 两种路线优劣** | `vs-split-verdict` | `diagonal-split-vs` / `text-rewrite-diff` / `rack-focus-pair` |
-| **揭穿表面报价与真实底价** | `xray-scan-reveal` | `cube-flip-90` / `paper-tear-split` / `chip-select-price` / `split-compare-slider` |
-| **证明一个网页或录屏实操是真的** | `screen-zoom-cursor` | `spotlight-zoom-split` / `echo-blur-bed` / `perspective-plane-3d` |
-| **多端/多组实证图里对比或锁定主角** | `phone-stack-showcase` | `gallery-wall-dolly` / `mosaic-grid-reframe` / `carousel-3d-ring` |
-| **多源汇流 / 数据排位赛跑 / 时空分布** | `bezier-converge` | `bar-chart-race` / `heatmap-calendar` / `clock-peak-wheel` |
-| **从长图/长表格里挑出 3 个重点** | `phone-scroll-callout` | `polaroid-toss-desk` / `vox-paper-clash` |
-| **拆自动化流程 / 还原聊单与搜索** | `agent-workflow-steps` | `chat-flow-dialogue` / `search-dropdown-demo` |
-| **总结 3 条零门槛优势或原则** | `checklist-stamps` | `rolodex-flip-cards` / `left-verdict-rows` / `redact-reveal-bars` |
-| **先否定踩坑玩法再给正解** | `crumple-toss-away` | `hazard-redline-board` / `crosshair-quadrant` |
-| **章节缩退转场 / 金句收尾** | `title-demote-stage` | `spotlight-tv-off` / `fly-through-words` / `chapter-slate-minimal` |
-| **号召观众点赞/关注/收藏** | `triple-charge-overlay` | — |
+| **抛出惊人核心数字** | `full-bleed-number` | `slot-machine-price` / `split-flap-board` / `unit-grid-proportion` / `tally-marks-volume` |
+| **拆一笔单价/毛利/扣费账** | `waterfall-profit-bridge` | `receipt-invoice-print` / `tactile-calculator` / `minimal-equation` |
+| **拆盘子占比/二八结构/流量分配** | `donut-share-breakdown` | `sankey-flow-split` / `treemap-budget-blocks` / `unit-grid-proportion` |
+| **对比 A/B 路线优劣与多维差距** | `vs-split-verdict` | `radar-six-dimension` / `dumbbell-before-after` / `diagonal-split-vs` / `branch-decision-tree` |
+| **展现拐点爆发或赛道反超** | `slope-trend-shock` | `bar-chart-race` / `gauge-meter-surge` / `domino-chain-reaction` |
+| **揭穿表面报价与真实底价** | `xray-scan-reveal` | `fluted-glass-reveal` / `wireframe-to-live-ui` / `cube-flip-90` / `paper-tear-split` |
+| **证明网页/录屏/命令实操是真的** | `screen-zoom-cursor` | `browser-tab-switch` / `terminal-command-trace` / `pip-corner-commentary` / `spotlight-zoom-split` |
+| **多端/多组实证图对比或盘点模块** | `bento-grid-build` | `phone-stack-showcase` / `gallery-wall-dolly` / `exploded-layer-stack` / `quad-montage-grid` |
+| **多源汇流 / 生态飞轮 / 俯冲聚焦** | `bezier-converge` | `orbit-ring-ecosystem` / `drone-dive-target` / `iris-aperture-focus` |
+| **从长图/列表里筛选蓝海重点** | `table-filter-narrow` | `phone-scroll-callout` / `search-dropdown-demo` / `accordion-focus-stack` |
+| **推翻误区/话术改写/一法多用** | `typewriter-error-fix` | `text-rewrite-diff` / `word-slot-cycle` / `venn-merge-insight` |
+| **总结优势/时间轴/红线与三连** | `roadmap-timeline-rail` | `checklist-stamps` / `hazard-redline-board` / `bracket-reticle-callout` / `triple-charge-overlay` |
+| **爆单提醒/弹幕抢答/声波/铭牌** | `notification-toast-stack` | `danmu-consensus-stream` / `live-status-pulse` / `coupon-checkout-stamp` / `voice-waveform-callout` / `lower-third-id-bar` |
+| **高能金句宣言/倒数/缩退转场** | `slab-impact-stack` | `text-as-window-mask` / `neon-marquee-ribbon` / `countdown-arc-burst` / `title-demote-stage` |

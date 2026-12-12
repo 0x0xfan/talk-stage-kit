@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>百格点阵比例可视化 · unit-grid-proportion</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 85% 75% at 38% 50%, #162238 0%, #0b1120 78%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .ug-title { position: absolute; top: 42px; left: 70px; right: 70px; font-size: 29px; font-weight: 900; color: #f8fafc; }
+    .ug-grid { position: absolute; left: 70px; top: 115px; display: grid; grid-template-columns: repeat(10, 24px); gap: 7px; }
+    .ug-cell { width: 24px; height: 24px; border-radius: 5px; }
+    .ug-right { position: absolute; left: 455px; right: 70px; top: 124px; display: flex; flex-direction: column; gap: 14px; }
+    .ug-verd { margin-top: 5px; padding: 14px 17px; border-radius: 10px; background: rgba(30,41,59,0.85); border-left: 3px solid #d9481e; font-size: 16px; font-weight: 800; color: #e2e8f0; line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var target = 18;
+      var titleEl, gridEl, pctEl, subEl, verdEl, cellEls = [];
+
+      DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [
+          { t: 0.35, name: 'pop', vol: 0.65 },
+          { t: 1.0, name: 'tick', vol: 0.7 },
+          { t: 2.15, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var cellsHtml = '';
+          for (var i = 0; i < 100; i++) cellsHtml += '<div class="ug-cell" id="ug-c-' + i + '"></div>';
+          stage.innerHTML =
+            '<div class="ug-title" id="ug-t">100 家同类店铺里，真正赚钱的只有 18 家</div>' +
+            '<div class="ug-grid" id="ug-g">' + cellsHtml + '</div>' +
+            '<div class="ug-right">' +
+              '<div style="display:flex;align-items:baseline;gap:6px">' +
+                '<span id="ug-pct" style="font-family:JetBrains Mono,Consolas,monospace;font-size:86px;font-weight:900;line-height:0.95;color:#facc15;font-variant-numeric:tabular-nums">0%</span>' +
+                '<span id="ug-sub" style="font-size:19px;font-weight:800;color:#94a3b8">（0 / 100）</span>' +
+              '</div>' +
+              '<div style="display:flex;flex-direction:column;gap:9px">' +
+                '<div style="display:flex;align-items:center;gap:8px"><span style="width:14px;height:14px;border-radius:4px;background:linear-gradient(135deg,#facc15 0%,#d9481e 100%);flex-shrink:0"></span><span style="font-size:17px;font-weight:900;color:#f8fafc">跑通自动复购（高毛利）</span></div>' +
+                '<div style="display:flex;align-items:center;gap:8px"><span style="width:14px;height:14px;border-radius:4px;background:rgba(148,163,184,0.24);flex-shrink:0"></span><span style="font-size:15px;font-weight:700;color:#94a3b8">死磕首单低价内卷</span></div>' +
+              '</div>' +
+              '<div class="ug-verd" id="ug-v">超过 80% 的账号，都卡在了只会引流不会做后端复利</div>' +
+            '</div>';
+          titleEl = document.getElementById('ug-t');
+          gridEl = document.getElementById('ug-g');
+          pctEl = document.getElementById('ug-pct');
+          subEl = document.getElementById('ug-sub');
+          verdEl = document.getElementById('ug-v');
+          for (var j = 0; j < 100; j++) cellEls.push(document.getElementById('ug-c-' + j));
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+          var gp = E.spring(t, 0.26, 155, 18);
+          gridEl.style.opacity = E.clamp01(gp).toFixed(3);
+          gridEl.style.transform = 'scale(' + (0.92 + 0.08 * gp).toFixed(4) + ')';
+
+          var fp = E.tw(t, 0.6, 1.6, E.outCubic);
+          var act = fp * target;
+          var shown = Math.round(act);
+          pctEl.textContent = shown + '%';
+          subEl.textContent = '（' + shown + ' / 100）';
+
+          for (var i = 0; i < 100; i++) {
+            var lit = E.clamp01(act - i);
+            var isL = lit > 0.15;
+            cellEls[i].style.background = isL ? 'linear-gradient(135deg,#facc15 0%,#d9481e 100%)' : 'rgba(148,163,184,0.16)';
+            cellEls[i].style.border = isL ? '1px solid #fef08a' : '1px solid rgba(148,163,184,0.2)';
+            cellEls[i].style.boxShadow = isL ? '0 4px 10px rgba(217,72,30,0.35)' : 'none';
+            cellEls[i].style.transform = 'scale(' + (1 + lit * 0.08).toFixed(3) + ')';
+          }
+
+          var vp = E.spring(t, 2.06, 165, 15);
+          verdEl.style.opacity = E.clamp01(vp).toFixed(3);
+          verdEl.style.transform = 'translateY(' + ((1 - vp) * 8).toFixed(1) + 'px)';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

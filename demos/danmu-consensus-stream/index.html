@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>实感弹幕评论共鸣墙 · danmu-consensus-stream</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 85% 75% at 50% 45%, #162238 0%, #070a12 80%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .dm-title { position: absolute; top: 42px; left: 80px; right: 80px; text-align: center; font-size: 27px; font-weight: 900; color: #f8fafc; }
+    .dm-amb {
+      position: absolute; padding: 9px 17px; border-radius: 999px;
+      background: rgba(30,41,59,0.78); border: 1px solid rgba(148,163,184,0.25);
+      font-size: 16px; font-weight: 700; color: #cbd5e1; white-space: nowrap;
+    }
+    .dm-hq {
+      position: absolute; width: 640px; padding: 15px 22px; border-radius: 14px;
+      background: #1e293b; border: 1.5px solid #f59e0b; box-shadow: 0 12px 32px rgba(245,158,11,0.28);
+      display: flex; align-items: center; justify-content: center; text-align: center;
+      font-size: 22px; font-weight: 900; color: #fef08a; z-index: 10;
+    }
+    .dm-ans {
+      position: absolute; left: 130px; right: 130px; top: 272px; padding: 22px 28px; border-radius: 14px;
+      background: linear-gradient(135deg,#faf9f4 0%,#efece3 100%); border: 1.5px solid #10b981;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.5); z-index: 12;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var ambs = [
+        { text: '新手没技术背景能跑通吗？', row: 0, sx: 810, sp: 310 },
+        { text: '同行已经卷成那样还有肉吃？', row: 2, sx: 870, sp: 340 },
+        { text: '前期需要投多少推广预算？', row: 0, sx: 1190, sp: 310 },
+        { text: '这套流程会不会很快失效？', row: 2, sx: 1240, sp: 340 }
+      ];
+      var rows = [114, 196, 305];
+      var titleEl, hqEl, ansEl, ambEls = [];
+
+      DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [
+          { t: 0.35, name: 'whoosh', vol: 0.65 },
+          { t: 1.46, name: 'pop', vol: 0.85 },
+          { t: 1.8, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var ah = '';
+          for (var i = 0; i < ambs.length; i++) {
+            ah += '<div class="dm-amb" id="dm-a-' + i + '" style="top:' + rows[ambs[i].row] + 'px">' + ambs[i].text + '</div>';
+          }
+          stage.innerHTML =
+            '<div class="dm-title" id="dm-t">评论区被问爆的一个真实顾虑</div>' + ah +
+            '<div class="dm-hq" id="dm-hq">“同行已经这么多了，现在做是不是早就晚了？”</div>' +
+            '<div class="dm-ans" id="dm-ans">' +
+              '<div style="display:inline-block;padding:3px 10px;border-radius:999px;background:#15803d;color:#fff;font-size:12px;font-weight:900;margin-bottom:9px">实战结论直答</div>' +
+              '<div style="font-size:22px;font-weight:900;color:#18181b;line-height:1.38">卷的是纯体力搬运，把交付做成标准化工具，每天都有新缺口</div>' +
+            '</div>';
+          titleEl = document.getElementById('dm-t');
+          hqEl = document.getElementById('dm-hq');
+          ansEl = document.getElementById('dm-ans');
+          for (var j = 0; j < ambs.length; j++) ambEls.push(document.getElementById('dm-a-' + j));
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+          var fade = 1 - 0.86 * E.tw(t, 1.4, 0.67, E.linear);
+          for (var i = 0; i < ambs.length; i++) {
+            ambEls[i].style.left = (ambs[i].sx - t * ambs[i].sp).toFixed(1) + 'px';
+            ambEls[i].style.opacity = fade.toFixed(3);
+          }
+
+          var qs = E.tw(t, 0.33, 1.13, E.outCubic);
+          var ql = E.spring(t, 1.46, 185, 14);
+          hqEl.style.left = E.lerp(960, 160, qs).toFixed(1) + 'px';
+          hqEl.style.top = (rows[1] - ql * 28).toFixed(1) + 'px';
+          hqEl.style.transform = 'scale(' + (1 + ql * 0.04).toFixed(4) + ')';
+
+          var ap = E.spring(t, 1.8, 170, 15);
+          ansEl.style.opacity = E.clamp01(ap).toFixed(3);
+          ansEl.style.transform = 'translateY(' + ((1 - ap) * 15).toFixed(1) + 'px)';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

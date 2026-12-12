@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>实时系统状态灯巡检条 · live-status-pulse</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 85% 75% at 50% 45%, #162238 0%, #070a12 80%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .ls-title { position: absolute; top: 40px; left: 75px; right: 75px; font-size: 27px; font-weight: 900; color: #f8fafc; }
+    .ls-panel {
+      position: absolute; left: 75px; right: 75px; height: 128px; border-radius: 12px;
+      padding: 16px 22px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .ls-bars { display: flex; gap: 6px; height: 46px; align-items: center; }
+    .ls-bar { flex: 1; border-radius: 4px; }
+    .ls-verd {
+      position: absolute; left: 75px; right: 75px; top: 402px; height: 49px; border-radius: 10px;
+      background: #18181b; border: 1px solid #f59e0b; display: flex; align-items: center; justify-content: center;
+      font-size: 17px; font-weight: 900; color: #facc15;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var good = new Array(24).fill('ok');
+      var bad = ['ok','ok','warn','fail','fail','ok','ok','warn','fail','ok','ok','ok','fail','fail','warn','ok','fail','ok','warn','fail','fail','ok','warn','fail'];
+      var titleEl, p1, p2, verdEl, gBars = [], bBars = [];
+
+      function buildPanel(id, top, name, tag, rate, isG) {
+        var bs = '';
+        for (var i = 0; i < 24; i++) bs += '<div class="ls-bar" id="' + id + '-b-' + i + '"></div>';
+        return '<div class="ls-panel" id="' + id + '" style="top:' + top + 'px;background:' + (isG ? 'rgba(16,185,129,0.08)' : 'rgba(239,68,68,0.08)') + ';border:1px solid ' + (isG ? 'rgba(52,211,153,0.48)' : 'rgba(239,68,68,0.42)') + '">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center">' +
+            '<div style="display:flex;align-items:center;gap:9px">' +
+              '<span style="width:9px;height:9px;border-radius:50%;background:' + (isG ? '#10b981' : '#ef4444') + ';box-shadow:0 0 8px ' + (isG ? '#10b981' : '#ef4444') + '"></span>' +
+              '<span style="font-size:18px;font-weight:900;color:#f8fafc">' + name + '</span>' +
+              '<span style="padding:2.5px 8px;border-radius:999px;background:' + (isG ? 'rgba(16,185,129,0.18)' : 'rgba(239,68,68,0.18)') + ';color:' + (isG ? '#34d399' : '#fca5a5') + ';font-size:11px;font-weight:800">' + tag + '</span>' +
+            '</div>' +
+            '<span style="font-family:JetBrains Mono,Consolas,monospace;font-size:26px;font-weight:900;color:' + (isG ? '#34d399' : '#f87171') + '">' + rate + '</span>' +
+          '</div>' +
+          '<div class="ls-bars">' + bs + '</div>' +
+        '</div>';
+      }
+
+      DemoShell.register({
+        duration: 3.8,
+        fps: 30,
+        cues: [
+          { t: 0.45, name: 'tick', vol: 0.65 },
+          { t: 1.25, name: 'tick', vol: 0.7 },
+          { t: 2.2, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div class="ls-title" id="ls-t">稳定性决定复购：两种供货通道 24 小时心跳对比</div>' +
+            buildPanel('ls-p1', 102, '正规源头直连通道', '0 漏单 · 秒级自动响应', '99.98%', true) +
+            buildPanel('ls-p2', 247, '低价转手脆弱通道', '频繁超时掉单 · 售后爆炸', '61.50%', false) +
+            '<div class="ls-verd" id="ls-v">贪便宜省下 2 块钱，一次大规模掉单就能赔光整周利润</div>';
+          titleEl = document.getElementById('ls-t');
+          p1 = document.getElementById('ls-p1');
+          p2 = document.getElementById('ls-p2');
+          verdEl = document.getElementById('ls-v');
+          for (var i = 0; i < 24; i++) {
+            gBars.push(document.getElementById('ls-p1-b-' + i));
+            bBars.push(document.getElementById('ls-p2-b-' + i));
+          }
+        },
+        render: function (t) {
+          var ep = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(ep).toFixed(3);
+          p1.style.opacity = E.clamp01(ep).toFixed(3);
+          p2.style.opacity = E.clamp01(ep).toFixed(3);
+
+          var lit = E.tw(t, 0.46, 1.8, E.outCubic) * 24;
+          for (var i = 0; i < 24; i++) {
+            var act = lit >= i + 0.5;
+            gBars[i].style.background = act ? '#10b981' : 'rgba(148,163,184,0.16)';
+            gBars[i].style.height = (act ? 44 : 22) + 'px';
+
+            var bs = bad[i];
+            bBars[i].style.background = !act ? 'rgba(148,163,184,0.16)' : bs === 'ok' ? '#10b981' : bs === 'warn' ? '#f59e0b' : '#ef4444';
+            bBars[i].style.height = (!act ? 22 : bs === 'fail' ? 46 : bs === 'warn' ? 34 : 44) + 'px';
+          }
+          var vp = E.spring(t, 2.2, 165, 15);
+          verdEl.style.opacity = E.clamp01(vp).toFixed(3);
+          verdEl.style.transform = 'translateY(' + ((1 - vp) * 8).toFixed(1) + 'px)';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

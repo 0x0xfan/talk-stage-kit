@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>中心核心多卫星轨道公转 · orbit-ring-ecosystem</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 75% 65% at 50% 52%, #18233a 0%, #070a12 80%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .ob-title { position: absolute; top: 40px; left: 70px; right: 70px; text-align: center; font-size: 29px; font-weight: 900; color: #f8fafc; }
+    .ob-hub {
+      position: absolute; left: 392.5px; top: 230px; width: 175px; height: 115px; border-radius: 18px;
+      background: linear-gradient(145deg,#f59e0b 0%,#d9481e 100%); border: 1.5px solid #fef08a;
+      box-shadow: 0 12px 35px rgba(245,158,11,0.38); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; z-index: 10;
+    }
+    .ob-sat {
+      position: absolute; width: 150px; height: 61px; border-radius: 10px; background: rgba(15,23,42,0.94);
+      box-shadow: 0 7px 18px rgba(0,0,0,0.45); padding: 9px 12px; display: flex; flex-direction: column; justify-content: center; gap: 3px;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var sats = [
+        { label: '自然搜索词', sub: '精准承接主动需求', color: '#38BDF8' },
+        { label: '内容短切片', sub: '持续放大信任背书', color: '#34D399' },
+        { label: '老客转介绍', sub: '零成本口碑裂变', color: '#FACC15' },
+        { label: '后端复购包', sub: '拉升单客终生价值', color: '#FB7185' }
+      ];
+      var cx = 480, cy = 287.5, rx = 250, ry = 127.5;
+      var titleEl, hubEl, r1, r2, spEls = [], satEls = [];
+
+      DemoShell.register({
+        duration: 4.2,
+        fps: 30,
+        cues: [
+          { t: 0.25, name: 'pop', vol: 0.75 },
+          { t: 0.65, name: 'pop', vol: 0.65 },
+          { t: 1.0, name: 'pop', vol: 0.65 },
+          { t: 1.35, name: 'ding', vol: 0.85 }
+        ],
+        setup: function (stage) {
+          var spSvg = '', satHtml = '';
+          for (var i = 0; i < sats.length; i++) {
+            var s = sats[i];
+            spSvg += '<line id="ob-sp-' + i + '" x1="' + cx + '" y1="' + cy + '" x2="' + cx + '" y2="' + cy + '" stroke="' + s.color + '" stroke-width="1" stroke-dasharray="3 3"/>';
+            satHtml += '<div class="ob-sat" id="ob-sat-' + i + '" style="border:1px solid ' + s.color + '">' +
+              '<div style="display:flex;align-items:center;gap:5px"><span style="width:6px;height:6px;border-radius:50%;background:' + s.color + ';flex-shrink:0"></span><span style="font-size:15px;font-weight:900;color:#f8fafc">' + s.label + '</span></div>' +
+              '<div style="font-size:11px;font-weight:600;color:#94a3b8">' + s.sub + '</div>' +
+            '</div>';
+          }
+          stage.innerHTML =
+            '<div class="ob-title" id="ob-t">以核心交付引擎为轴心的增长飞轮</div>' +
+            '<svg width="960" height="540" style="position:absolute;inset:0;pointer-events:none">' +
+              '<ellipse id="ob-r1" cx="' + cx + '" cy="' + cy + '" rx="0" ry="0" fill="none" stroke="rgba(56,189,248,0.34)" stroke-width="1.5" stroke-dasharray="6 5"/>' +
+              '<ellipse id="ob-r2" cx="' + cx + '" cy="' + cy + '" rx="0" ry="0" fill="none" stroke="rgba(250,204,21,0.22)" stroke-width="1"/>' +
+              spSvg +
+            '</svg>' +
+            '<div class="ob-hub" id="ob-hub"><div style="font-size:20px;font-weight:900;color:#fff">核心交付引擎</div><div style="font-size:12px;font-weight:800;color:#fef08a">标准化 · 低边际</div></div>' +
+            satHtml;
+          titleEl = document.getElementById('ob-t');
+          hubEl = document.getElementById('ob-hub');
+          r1 = document.getElementById('ob-r1');
+          r2 = document.getElementById('ob-r2');
+          for (var j = 0; j < sats.length; j++) {
+            spEls.push(document.getElementById('ob-sp-' + j));
+            satEls.push(document.getElementById('ob-sat-' + j));
+          }
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          var rp = E.spring(t, 0.26, 145, 16);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+          hubEl.style.opacity = E.clamp01(rp).toFixed(3);
+          hubEl.style.transform = 'scale(' + rp.toFixed(4) + ')';
+          r1.setAttribute('rx', (rx * rp).toFixed(1));
+          r1.setAttribute('ry', (ry * rp).toFixed(1));
+          r2.setAttribute('rx', (rx * 0.62 * rp).toFixed(1));
+          r2.setAttribute('ry', (ry * 0.62 * rp).toFixed(1));
+
+          var deg = (t / 4.2) * 38;
+          for (var i = 0; i < sats.length; i++) {
+            var ang = ((-45 + i * 90 + deg) * Math.PI) / 180;
+            var sx = cx + Math.cos(ang) * rx, sy = cy + Math.sin(ang) * ry;
+            var sp = E.spring(t, 0.53 + i * 0.23, 175, 14);
+            spEls[i].setAttribute('x2', sx.toFixed(1));
+            spEls[i].setAttribute('y2', sy.toFixed(1));
+            spEls[i].setAttribute('stroke-opacity', (0.35 * sp).toFixed(3));
+            satEls[i].style.left = (sx - 75).toFixed(1) + 'px';
+            satEls[i].style.top = (sy - 30.5).toFixed(1) + 'px';
+            satEls[i].style.opacity = E.clamp01(sp).toFixed(3);
+            satEls[i].style.transform = 'scale(' + (0.75 + 0.25 * sp).toFixed(4) + ')';
+            satEls[i].style.zIndex = sy > cy ? '15' : '5';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

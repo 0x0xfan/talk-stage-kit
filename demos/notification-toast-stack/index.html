@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>连环消息弹窗堆叠提醒 · notification-toast-stack</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 85% 75% at 50% 35%, #162238 0%, #070a12 80%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .nt-title { position: absolute; top: 42px; left: 100px; right: 100px; text-align: center; font-size: 27px; font-weight: 900; color: #f8fafc; }
+    .nt-card {
+      position: absolute; left: 170px; right: 170px; height: 71px; border-radius: 12px;
+      padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var toasts = [
+        { title: '新订单自动回调完成', detail: '买家已收货确认 · 零人工介入', amt: '+¥39.00', time: '刚刚' },
+        { title: '复购老客续费到账', detail: '年度升级套餐自动开通', amt: '+¥198.00', time: '1 分钟前' },
+        { title: '长尾词自然搜索成交', detail: '脚本 2.1 秒下发数字凭证', amt: '+¥59.00', time: '3 分钟前' },
+        { title: '今日自动结算突破千单节点', detail: '系统运行稳定 · 异常拦截 0 漏单', amt: '+¥320.00', time: '4 分钟前' }
+      ];
+      var trigs = [0.46, 1.13, 1.8, 2.46];
+      var titleEl, cEls = [], icoEls = [], amtEls = [];
+
+      DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [
+          { t: 0.46, name: 'pop', vol: 0.75 },
+          { t: 1.13, name: 'pop', vol: 0.8 },
+          { t: 1.8, name: 'pop', vol: 0.8 },
+          { t: 2.46, name: 'ding', vol: 0.95 }
+        ],
+        setup: function (stage) {
+          var html = '<div class="nt-title" id="nt-t">跑通自动交付后，提醒就是这样一条条弹出来的</div>';
+          for (var i = 0; i < toasts.length; i++) {
+            var it = toasts[i];
+            html += '<div class="nt-card" id="nt-c-' + i + '" style="z-index:' + (10 + i) + '">' +
+              '<div style="display:flex;align-items:center;gap:12px">' +
+                '<div id="nt-i-' + i + '" style="width:34px;height:34px;border-radius:9px;font-size:16px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0">¥</div>' +
+                '<div>' +
+                  '<div style="display:flex;align-items:center;gap:7px"><span style="font-size:17px;font-weight:900;color:#f8fafc">' + it.title + '</span><span style="font-size:11px;font-weight:700;color:#94a3b8">· ' + it.time + '</span></div>' +
+                  '<div style="font-size:12.5px;font-weight:600;color:#cbd5e1;margin-top:3px">' + it.detail + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div id="nt-a-' + i + '" style="font-family:JetBrains Mono,Consolas,monospace;font-size:22px;font-weight:900;flex-shrink:0">' + it.amt + '</div>' +
+            '</div>';
+          }
+          stage.innerHTML = html;
+          titleEl = document.getElementById('nt-t');
+          for (var j = 0; j < toasts.length; j++) {
+            cEls.push(document.getElementById('nt-c-' + j));
+            icoEls.push(document.getElementById('nt-i-' + j));
+            amtEls.push(document.getElementById('nt-a-' + j));
+          }
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+
+          for (var i = 0; i < toasts.length; i++) {
+            var tr = trigs[i];
+            if (t < tr) { cEls[i].style.display = 'none'; continue; }
+            cEls[i].style.display = 'flex';
+            var en = E.spring(t, tr, 185, 15);
+            var push = 0;
+            for (var j = i + 1; j < toasts.length; j++) {
+              push += E.spring(t, trigs[j], 170, 16);
+            }
+            var y = 107.5 + push * 83;
+            var sc = (1 - push * 0.045) * (0.86 + 0.14 * en);
+            var newest = push < 0.3;
+            var op = E.clamp01(en) * Math.max(0.45, 1 - push * 0.16);
+
+            cEls[i].style.top = y.toFixed(1) + 'px';
+            cEls[i].style.opacity = op.toFixed(3);
+            cEls[i].style.transform = 'scale(' + sc.toFixed(4) + ') translateY(' + ((1 - en) * -18).toFixed(1) + 'px)';
+            cEls[i].style.background = newest ? 'linear-gradient(135deg,#1e293b 0%,#0f172a 100%)' : 'rgba(30,41,59,0.86)';
+            cEls[i].style.border = newest ? '1.5px solid #10b981' : '1px solid rgba(148,163,184,0.2)';
+            cEls[i].style.boxShadow = newest ? '0 11px 27px rgba(16,185,129,0.28)' : '0 5px 13px rgba(0,0,0,0.35)';
+            icoEls[i].style.background = newest ? '#10b981' : 'rgba(16,185,129,0.2)';
+            icoEls[i].style.color = newest ? '#052e16' : '#34d399';
+            amtEls[i].style.color = newest ? '#facc15' : '#34d399';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

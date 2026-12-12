@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>哑铃图前后跨度对比 · dumbbell-before-after</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: linear-gradient(155deg, #f7f9fc 0%, #eef2f7 55%, #e3eaf3 100%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .db-head { position: absolute; top: 42px; left: 65px; right: 65px; display: flex; align-items: center; justify-content: space-between; }
+    .db-title { font-size: 27px; font-weight: 900; color: #18181b; }
+    .db-leg { display: flex; gap: 14px; font-size: 13px; }
+    .db-lbl { position: absolute; left: 65px; width: 145px; text-align: right; font-size: 17px; font-weight: 900; color: #1e293b; }
+    .db-trk { position: absolute; left: 230px; width: 460px; height: 3px; border-radius: 999px; background: rgba(100,116,139,0.16); }
+    .db-seg { position: absolute; height: 7px; border-radius: 999px; background: linear-gradient(90deg, #94a3b8 0%, #10b981 100%); }
+    .db-dot1 { position: absolute; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 3px solid #64748b; }
+    .db-dot2 { position: absolute; width: 22px; height: 22px; border-radius: 50%; background: #10b981; border: 3px solid #fff; box-shadow: 0 5px 13px rgba(16,185,129,0.36); }
+    .db-v1 { position: absolute; width: 70px; text-align: center; font-family: "JetBrains Mono", Consolas, monospace; font-size: 14px; font-weight: 800; color: #64748b; }
+    .db-v2 { position: absolute; width: 80px; text-align: center; font-family: "JetBrains Mono", Consolas, monospace; font-size: 17px; font-weight: 900; color: #065f46; }
+    .db-bdg { position: absolute; left: 714px; width: 110px; height: 30px; border-radius: 8px; background: #18181b; color: #facc15; font-family: "JetBrains Mono", Consolas, monospace; font-size: 17px; font-weight: 900; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 14px rgba(24,24,27,0.2); }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var rows = [
+        { label: '首单转化率', bp: 18, ap: 74, bt: '1.4%', at: '5.6%', tag: '4.0×' },
+        { label: '单均耗时', bp: 22, ap: 88, bt: '42 分', at: '3 分', tag: '-93%' },
+        { label: '30 日复购率', bp: 24, ap: 68, bt: '16%', at: '44%', tag: '+28pp' },
+        { label: '单人日承载量', bp: 14, ap: 92, bt: '20 单', at: '160 单', tag: '8.0×' }
+      ];
+      var headEl, els = [];
+
+      DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [
+          { t: 0.35, name: 'pop', vol: 0.65 },
+          { t: 0.85, name: 'whoosh', vol: 0.7 },
+          { t: 1.6, name: 'ding', vol: 0.85 },
+          { t: 2.35, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var html = '<div class="db-head" id="db-h"><div class="db-title">流程标准化前后，四项核心指标的跨度</div><div class="db-leg"><span style="color:#64748b;font-weight:700">● 优化前</span><span style="color:#059669;font-weight:800">● 优化后</span></div></div>';
+          for (var i = 0; i < rows.length; i++) {
+            var y = 135 + i * 81;
+            var r = rows[i];
+            var x1 = 230 + (r.bp / 100) * 460;
+            html +=
+              '<div class="db-lbl" id="db-l-' + i + '" style="top:' + (y - 11) + 'px">' + r.label + '</div>' +
+              '<div class="db-trk" id="db-t-' + i + '" style="top:' + (y - 1.5) + 'px"></div>' +
+              '<div class="db-seg" id="db-s-' + i + '" style="left:' + x1 + 'px;top:' + (y - 3.5) + 'px;width:0px"></div>' +
+              '<div class="db-dot1" id="db-d1-' + i + '" style="left:' + (x1 - 9) + 'px;top:' + (y - 9) + 'px"></div>' +
+              '<div class="db-v1" id="db-v1-' + i + '" style="left:' + (x1 - 35) + 'px;top:' + (y - 32) + 'px">' + r.bt + '</div>' +
+              '<div class="db-dot2" id="db-d2-' + i + '" style="top:' + (y - 11) + 'px"></div>' +
+              '<div class="db-v2" id="db-v2-' + i + '" style="top:' + (y - 36) + 'px">' + r.at + '</div>' +
+              '<div class="db-bdg" id="db-b-' + i + '" style="top:' + (y - 15) + 'px">' + r.tag + '</div>';
+          }
+          stage.innerHTML = html;
+          headEl = document.getElementById('db-h');
+          for (var j = 0; j < rows.length; j++) {
+            els.push({
+              l: document.getElementById('db-l-' + j),
+              t: document.getElementById('db-t-' + j),
+              s: document.getElementById('db-s-' + j),
+              d1: document.getElementById('db-d1-' + j),
+              v1: document.getElementById('db-v1-' + j),
+              d2: document.getElementById('db-d2-' + j),
+              v2: document.getElementById('db-v2-' + j),
+              b: document.getElementById('db-b-' + j)
+            });
+          }
+        },
+        render: function (t) {
+          var hp = E.spring(t, 0.13, 150, 18);
+          headEl.style.opacity = E.clamp01(hp).toFixed(3);
+          for (var i = 0; i < rows.length; i++) {
+            var r = rows[i], o = els[i];
+            var bp = E.spring(t, 0.33 + i * 0.16, 170, 16);
+            var pull = E.tw(t, 0.66 + i * 0.26, 0.86, E.outCubic);
+            var bdg = E.spring(t, 1.6 + i * 0.26, 190, 13);
+            var x1 = 230 + (r.bp / 100) * 460;
+            var x2 = 230 + (r.ap / 100) * 460;
+            var cx2 = x1 + (x2 - x1) * pull;
+
+            o.l.style.opacity = E.clamp01(bp).toFixed(3);
+            o.t.style.opacity = E.clamp01(bp).toFixed(3);
+            o.d1.style.transform = 'scale(' + bp.toFixed(3) + ')';
+            o.v1.style.opacity = E.clamp01(bp).toFixed(3);
+            o.s.style.width = Math.max(0, cx2 - x1).toFixed(1) + 'px';
+            o.d2.style.left = (cx2 - 11).toFixed(1) + 'px';
+            o.d2.style.opacity = pull > 0.05 ? '1' : '0';
+            o.v2.style.left = (cx2 - 40).toFixed(1) + 'px';
+            o.v2.style.opacity = pull.toFixed(3);
+            o.b.style.opacity = E.clamp01(bdg).toFixed(3);
+            o.b.style.transform = 'scale(' + (0.75 + 0.25 * bdg).toFixed(4) + ')';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

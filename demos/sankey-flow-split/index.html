@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>桑基图资金流量分流 · sankey-flow-split</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 85% 75% at 50% 45%, #162238 0%, #0b1120 78%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .sk-title { position: absolute; top: 42px; left: 55px; right: 55px; font-size: 29px; font-weight: 900; color: #f8fafc; }
+    .sk-src {
+      position: absolute; left: 120px; top: 135px; width: 32px; height: 280px; border-radius: 7px;
+      background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+      border: 1px solid rgba(147,197,253,0.5); box-shadow: 0 8px 20px rgba(37,99,235,0.3);
+    }
+    .sk-dst { position: absolute; left: 615px; width: 24px; border-radius: 6px; transform-origin: left center; }
+    .sk-lbl { position: absolute; left: 655px; width: 260px; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var branches = [
+        { label: '高客单复购池', pct: 22, detail: '贡献 74% 净利', color: '#F59E0B', hi: true },
+        { label: '平价走量成交', pct: 36, detail: '微利跑量稳盘', color: '#38BDF8' },
+        { label: '无效比价流失', pct: 42, detail: '纯耗客服需过滤', color: '#64748B' }
+      ];
+      var titleEl, srcEl, srcText, clipRect, dstEls = [], lblEls = [], pctEls = [];
+
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { t: 0.3, name: 'pop', vol: 0.7 },
+          { t: 0.8, name: 'whoosh', vol: 0.75 },
+          { t: 1.9, name: 'ding', vol: 0.85 }
+        ],
+        setup: function (stage) {
+          var srcX = 120, srcW = 32, srcTop = 135, srcH = 280, dstX = 615, gap = 23, startY = 115;
+          var sy = srcTop, dy = startY, paths = '', dstHtml = '';
+          for (var i = 0; i < branches.length; i++) {
+            var b = branches[i];
+            var ratio = b.pct / 100;
+            var h = srcH * ratio;
+            var sy0 = sy, sy1 = sy + h; sy = sy1;
+            var dy0 = dy + i * gap, dy1 = dy0 + Math.max(23, srcH * ratio); dy += srcH * ratio;
+            var x0 = srcX + srcW, x1 = dstX, cx1 = x0 + (x1 - x0) * 0.48, cx2 = x0 + (x1 - x0) * 0.52;
+            var d = 'M ' + x0 + ' ' + sy0 + ' C ' + cx1 + ' ' + sy0 + ', ' + cx2 + ' ' + dy0 + ', ' + x1 + ' ' + dy0 +
+                    ' L ' + x1 + ' ' + dy1 + ' C ' + cx2 + ' ' + dy1 + ', ' + cx1 + ' ' + sy1 + ', ' + x0 + ' ' + sy1 + ' Z';
+            paths += '<path d="' + d + '" fill="' + b.color + '" fill-opacity="' + (b.hi ? '0.56' : '0.28') + '" stroke="' + b.color + '" stroke-opacity="' + (b.hi ? '0.95' : '0.45') + '" stroke-width="1"/>';
+            var dh = dy1 - dy0;
+            dstHtml += '<div class="sk-dst" id="sk-d-' + i + '" style="top:' + dy0 + 'px;height:' + dh + 'px;background:' + b.color + ';"></div>';
+            dstHtml += '<div class="sk-lbl" id="sk-l-' + i + '" style="top:' + (dy0 + dh / 2 - 23) + 'px;">' +
+              '<div style="display:flex;align-items:baseline;gap:9px;">' +
+                '<span id="sk-p-' + i + '" style="font-family:JetBrains Mono,Consolas,monospace;font-size:' + (b.hi ? 29 : 23) + 'px;font-weight:900;color:' + (b.hi ? '#facc15' : '#f8fafc') + '">0%</span>' +
+                '<span style="font-size:' + (b.hi ? 19 : 16) + 'px;font-weight:900;color:' + (b.hi ? '#fef3c7' : '#e2e8f0') + '">' + b.label + '</span>' +
+              '</div>' +
+              '<div style="font-size:13px;font-weight:600;color:' + (b.hi ? '#fde68a' : '#94a3b8') + ';margin-top:2px;">' + b.detail + '</div>' +
+            '</div>';
+          }
+          stage.innerHTML =
+            '<div class="sk-title" id="sk-t">100% 流量进来，真正赚到钱的是哪一块？</div>' +
+            '<div class="sk-src" id="sk-src"></div>' +
+            '<div id="sk-stxt" style="position:absolute;left:35px;top:246px;width:75px;text-align:right;">' +
+              '<div style="font-size:14px;font-weight:800;color:#94a3b8">总咨询盘子</div>' +
+              '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:27px;font-weight:900;color:#f8fafc;margin-top:3px">100%</div>' +
+            '</div>' +
+            '<svg width="960" height="540" style="position:absolute;inset:0;pointer-events:none">' +
+              '<defs><clipPath id="sk-clip"><rect id="sk-cr" x="152" y="0" width="0" height="540"/></clipPath></defs>' +
+              '<g clip-path="url(#sk-clip)">' + paths + '</g>' +
+            '</svg>' + dstHtml;
+
+          titleEl = document.getElementById('sk-t');
+          srcEl = document.getElementById('sk-src');
+          srcText = document.getElementById('sk-stxt');
+          clipRect = document.getElementById('sk-cr');
+          for (var j = 0; j < branches.length; j++) {
+            dstEls.push(document.getElementById('sk-d-' + j));
+            lblEls.push(document.getElementById('sk-l-' + j));
+            pctEls.push(document.getElementById('sk-p-' + j));
+          }
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+          var sp = E.spring(t, 0.3, 165, 16);
+          srcEl.style.opacity = E.clamp01(sp).toFixed(3);
+          srcEl.style.transform = 'scaleY(' + sp.toFixed(4) + ')';
+          srcText.style.opacity = E.clamp01(sp).toFixed(3);
+
+          var fp = E.tw(t, 0.6, 1.73, E.inOutCubic);
+          clipRect.setAttribute('width', (463 * fp).toFixed(1));
+
+          for (var i = 0; i < branches.length; i++) {
+            var dp = E.spring(t, 1.8 + i * 0.26, 175, 14);
+            dstEls[i].style.opacity = E.clamp01(dp).toFixed(3);
+            dstEls[i].style.transform = 'scaleX(' + dp.toFixed(4) + ')';
+            lblEls[i].style.opacity = E.clamp01(dp).toFixed(3);
+            lblEls[i].style.transform = 'translateX(' + ((1 - dp) * 10).toFixed(1) + 'px)';
+            pctEls[i].textContent = Math.round(branches[i].pct * dp) + '%';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

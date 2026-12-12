@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>重磅粗体大字逐行砸落堆叠 · slab-impact-stack</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 80% 70% at 50% 45%, #161e2e 0%, #070a12 80%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 0 70px 30px; gap: 14px;
+    }
+    .si-line { position: relative; padding: 2px 8px; overflow: hidden; }
+    .si-line.last { padding: 7px 24px; border-radius: 11px; }
+    .si-bg { position: absolute; inset: 0; background: #d9481e; border-radius: 11px; transform-origin: left center; }
+    .si-txt { position: relative; font-size: 62px; font-weight: 900; line-height: 1.06; letter-spacing: -0.02em; white-space: nowrap; }
+    .si-cap { margin-top: 11px; font-size: 17px; font-weight: 700; color: #94a3b8; letter-spacing: 0.08em; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var lines = ['不卷低价。', '不压库存。', '只赚自动化差价。'];
+      var hits = [0.13, 0.73, 1.4];
+      var lEls = [], bgEl, capEl;
+
+      DemoShell.register({
+        duration: 3.5,
+        fps: 30,
+        cues: [
+          { t: 0.13, name: 'stamp', vol: 0.8 },
+          { t: 0.73, name: 'stamp', vol: 0.85 },
+          { t: 1.4, name: 'stamp', vol: 0.95 },
+          { t: 1.85, name: 'ding', vol: 0.8 }
+        ],
+        setup: function (stage) {
+          var html = '';
+          for (var i = 0; i < lines.length; i++) {
+            var isL = i === 2;
+            html += '<div class="si-line' + (isL ? ' last' : '') + '" id="si-l-' + i + '">' +
+              (isL ? '<div class="si-bg" id="si-bg"></div>' : '') +
+              '<div class="si-txt" style="font-size:' + (isL ? 66 : 62) + 'px;color:' + (isL ? '#fff' : i === 0 ? '#e2e8f0' : '#facc15') + '">' + lines[i] + '</div>' +
+            '</div>';
+          }
+          html += '<div class="si-cap" id="si-cap">选品大于努力 · 结构决定毛利上限</div>';
+          stage.innerHTML = html;
+          for (var j = 0; j < 3; j++) lEls.push(document.getElementById('si-l-' + j));
+          bgEl = document.getElementById('si-bg');
+          capEl = document.getElementById('si-cap');
+        },
+        render: function (t) {
+          for (var i = 0; i < 3; i++) {
+            var p = E.spring(t, hits[i], 210, 14);
+            var sc = 1.28 - 0.28 * p;
+            lEls[i].style.opacity = E.clamp01(p).toFixed(3);
+            lEls[i].style.transform = 'scale(' + sc.toFixed(4) + ') translateY(' + ((1 - p) * -16).toFixed(1) + 'px)';
+          }
+          var sw = E.tw(t, 1.46, 0.53, E.outCubic);
+          bgEl.style.transform = 'scaleX(' + sw.toFixed(4) + ')';
+          var cp = E.spring(t, 1.86, 155, 18);
+          capEl.style.opacity = E.clamp01(cp).toFixed(3);
+          capEl.style.transform = 'translateY(' + ((1 - cp) * 7).toFixed(1) + 'px)';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

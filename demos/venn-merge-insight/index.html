@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>双圆交集破局合流 · venn-merge-insight</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: linear-gradient(155deg, #f7f9fc 0%, #eef2f7 55%, #e3eaf3 100%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .vm-dots {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(24,24,27,0.08) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .vm-title {
+      position: absolute;
+      top: 42px;
+      left: 60px;
+      right: 60px;
+      text-align: center;
+      font-size: 30px;
+      font-weight: 900;
+      color: #18181b;
+    }
+    .vm-lbl {
+      position: absolute;
+      width: 155px;
+      text-align: center;
+    }
+    .vm-lbl-t { font-size: 20px; font-weight: 900; }
+    .vm-lbl-s { font-size: 13px; font-weight: 600; color: #475569; margin-top: 5px; }
+    .vm-pill {
+      position: absolute;
+      left: 405px;
+      top: 244px;
+      width: 150px;
+      height: 42px;
+      border-radius: 999px;
+      background: #18181b;
+      color: #facc15;
+      border: 1.5px solid #f59e0b;
+      box-shadow: 0 9px 22px rgba(24,24,27,0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      font-weight: 900;
+    }
+    .vm-note {
+      position: absolute;
+      bottom: 65px;
+      left: 100px;
+      right: 100px;
+      text-align: center;
+      font-size: 17px;
+      font-weight: 800;
+      color: #1e293b;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var titleEl, svgGroup, cLeft, cRight, cInter, cInterGroup, lblL, lblR, pillEl, noteEl;
+
+      DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [
+          { t: 0.3, name: 'pop', vol: 0.65 },
+          { t: 0.9, name: 'whoosh', vol: 0.7 },
+          { t: 1.55, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div class="vm-dots"></div>' +
+            '<div class="vm-title" id="vm-t">真正赚钱的缝隙在交叉点</div>' +
+            '<svg width="960" height="540" style="position:absolute;inset:0;pointer-events:none">' +
+              '<defs><clipPath id="vm-clip"><circle id="vm-clip-c" cx="315" cy="265" r="125"/></clipPath></defs>' +
+              '<g id="vm-g">' +
+                '<circle id="vm-cl" cx="315" cy="265" r="125" fill="rgba(37,99,235,0.14)" stroke="#2563EB" stroke-width="2"/>' +
+                '<circle id="vm-cr" cx="645" cy="265" r="125" fill="rgba(217,72,30,0.14)" stroke="#D9481E" stroke-width="2"/>' +
+                '<g clip-path="url(#vm-clip)" id="vm-ig"><circle id="vm-ci" cx="645" cy="265" r="125" fill="rgba(245,158,11,0.34)" stroke="#F59E0B" stroke-width="2.5"/></g>' +
+              '</g>' +
+            '</svg>' +
+            '<div class="vm-lbl" id="vm-ll" style="top:231px;width:140px"><div class="vm-lbl-t" style="color:#2563EB">高频刚需痛点</div><div class="vm-lbl-s">客户急着解决、愿付溢价</div></div>' +
+            '<div class="vm-lbl" id="vm-lr" style="top:231px;width:140px"><div class="vm-lbl-t" style="color:#D9481E">零边际自动化</div><div class="vm-lbl-s">脚本批量交付、边际成本近零</div></div>' +
+            '<div class="vm-pill" id="vm-pill">高毛利缝隙</div>' +
+            '<div class="vm-note" id="vm-note">避开纯体力红海，只做两条曲线重合的交叉带</div>';
+          titleEl = document.getElementById('vm-t');
+          svgGroup = document.getElementById('vm-g');
+          cLeft = document.getElementById('vm-cl');
+          cRight = document.getElementById('vm-cr');
+          cInter = document.getElementById('vm-ci');
+          cInterGroup = document.getElementById('vm-ig');
+          lblL = document.getElementById('vm-ll');
+          lblR = document.getElementById('vm-lr');
+          pillEl = document.getElementById('vm-pill');
+          noteEl = document.getElementById('vm-note');
+        },
+        render: function (t) {
+          var te = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(te).toFixed(3);
+          titleEl.style.transform = 'translateY(' + ((1 - te) * 9).toFixed(1) + 'px)';
+
+          var re = E.spring(t, 0.33, 135, 16);
+          svgGroup.setAttribute('opacity', E.clamp01(re).toFixed(3));
+
+          var merge = E.tw(t, 0.8, 0.93, E.inOutCubic);
+          var spread = 165 - merge * 72.5;
+          var lx = 480 - spread;
+          var rx = 480 + spread;
+          cLeft.setAttribute('cx', lx.toFixed(1));
+          document.getElementById('vm-clip-c').setAttribute('cx', lx.toFixed(1));
+          cRight.setAttribute('cx', rx.toFixed(1));
+          cInter.setAttribute('cx', rx.toFixed(1));
+          cInterGroup.setAttribute('opacity', merge.toFixed(3));
+
+          lblL.style.left = (lx - 122).toFixed(1) + 'px';
+          lblL.style.opacity = E.clamp01(re).toFixed(3);
+          lblR.style.left = (rx - 18).toFixed(1) + 'px';
+          lblR.style.opacity = E.clamp01(re).toFixed(3);
+
+          var cp = E.spring(t, 1.53, 185, 13);
+          pillEl.style.opacity = E.clamp01(cp).toFixed(3);
+          pillEl.style.transform = 'scale(' + (0.65 + 0.35 * cp).toFixed(4) + ')';
+
+          var np = E.spring(t, 2.0, 150, 18);
+          noteEl.style.opacity = E.clamp01(np).toFixed(3);
+          noteEl.style.transform = 'translateY(' + ((1 - np) * 8).toFixed(1) + 'px)';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

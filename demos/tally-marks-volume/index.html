@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>正字划道高速计数冲击 · tally-marks-volume</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 86% 76% at 50% 40%, #faf9f4 0%, #eae5d9 88%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .tmv-title { position: absolute; top: 42px; left: 65px; right: 65px; font-size: 29px; font-weight: 900; color: #18181b; }
+    .tmv-right { position: absolute; left: 570px; right: 65px; top: 155px; display: flex; flex-direction: column; gap: 10px; }
+    .tmv-pill { margin-top: 7px; padding: 11px 14px; border-radius: 9px; background: #18181b; color: #facc15; font-size: 15px; font-weight: 800; transform-origin: left center; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var titleEl, svgEl, numEl, pillEl, lines = [];
+
+      DemoShell.register({
+        duration: 3.8,
+        fps: 30,
+        cues: [
+          { t: 0.4, name: 'tick', vol: 0.6 },
+          { t: 0.9, name: 'tick', vol: 0.65 },
+          { t: 1.4, name: 'tick', vol: 0.7 },
+          { t: 2.2, name: 'stamp', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var cols = 5, rows = 4, lHtml = '';
+          for (var g = 0; g < cols * rows; g++) {
+            var gx = (g % cols) * 92.5, gy = Math.floor(g / cols) * 81;
+            for (var s = 0; s < 4; s++) {
+              var sx = gx + s * 14 + 5;
+              lHtml += '<line id="tmv-s-' + (g * 5 + s) + '" x1="' + sx + '" y1="' + (gy + 7) + '" x2="' + sx + '" y2="' + (gy + 7) + '" stroke="#18181b" stroke-width="4.5" stroke-linecap="round"/>';
+            }
+            lHtml += '<line id="tmv-s-' + (g * 5 + 4) + '" x1="' + (gx - 2) + '" y1="' + (gy + 48) + '" x2="' + (gx - 2) + '" y2="' + (gy + 48) + '" stroke="#d9481e" stroke-width="5" stroke-linecap="round"/>';
+          }
+          stage.innerHTML =
+            '<div class="tmv-title" id="tmv-t">一单接着一单滚出的稳定基本盘</div>' +
+            '<svg id="tmv-svg" width="480" height="340" style="position:absolute;left:65px;top:115px;overflow:visible">' + lHtml + '</svg>' +
+            '<div class="tmv-right">' +
+              '<div style="font-size:15px;font-weight:800;color:#64748b">累计真实交付量</div>' +
+              '<div style="display:flex;align-items:baseline;gap:8px">' +
+                '<span id="tmv-num" style="font-family:JetBrains Mono,Consolas,monospace;font-size:84px;font-weight:900;line-height:0.95;color:#18181b;font-variant-numeric:tabular-nums">0</span>' +
+                '<span style="font-size:23px;font-weight:900;color:#18181b">单</span>' +
+              '</div>' +
+              '<div class="tmv-pill" id="tmv-pill">30 天累计自动交付 · 复购贡献 42%</div>' +
+            '</div>';
+          titleEl = document.getElementById('tmv-t');
+          svgEl = document.getElementById('tmv-svg');
+          numEl = document.getElementById('tmv-num');
+          pillEl = document.getElementById('tmv-pill');
+          for (var i = 0; i < 100; i++) lines.push(document.getElementById('tmv-s-' + i));
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+          var p = E.tw(t, 0.33, 1.87, E.outCubic);
+          var drawn = p * 100;
+          for (var g = 0; g < 20; g++) {
+            var gx = (g % 5) * 92.5, gy = Math.floor(g / 5) * 81;
+            for (var s = 0; s < 4; s++) {
+              var idx = g * 5 + s;
+              var sp = E.clamp01(drawn - idx);
+              lines[idx].setAttribute('opacity', sp > 0 ? '1' : '0');
+              lines[idx].setAttribute('y2', (gy + 7 + 46 * sp).toFixed(1));
+            }
+            var slIdx = g * 5 + 4;
+            var slp = E.clamp01(drawn - slIdx);
+            lines[slIdx].setAttribute('opacity', slp > 0 ? '1' : '0');
+            lines[slIdx].setAttribute('x2', (gx - 2 + 57 * slp).toFixed(1));
+            lines[slIdx].setAttribute('y2', (gy + 48 - 36 * slp).toFixed(1));
+          }
+          numEl.textContent = Math.round(1240 * p).toLocaleString('zh-CN');
+          numEl.style.color = t >= 2.2 ? '#d9481e' : '#18181b';
+          var pp = E.spring(t, 2.2, 200, 12);
+          pillEl.style.opacity = E.clamp01(pp).toFixed(3);
+          pillEl.style.transform = 'scale(' + (0.86 + 0.14 * pp).toFixed(4) + ')';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

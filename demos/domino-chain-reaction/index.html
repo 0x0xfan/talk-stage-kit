@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>多米诺连锁杠杆推倒 · domino-chain-reaction</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 85% 75% at 60% 45%, #1e293b 0%, #0b1120 78%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .dc-title { position: absolute; top: 42px; left: 55px; right: 55px; font-size: 29px; font-weight: 900; color: #f8fafc; }
+    .dc-line { position: absolute; left: 90px; top: 415px; width: 780px; height: 2px; background: rgba(148,163,184,0.28); border-radius: 2px; }
+    .dc-block {
+      position: absolute; border-radius: 9px; transform-origin: bottom right;
+      display: flex; flex-direction: column; justify-content: space-between; padding: 10px 9px;
+    }
+    .dc-lbl { position: absolute; text-align: center; font-size: 14px; font-weight: 800; }
+    .dc-res { position: absolute; right: 60px; top: 170px; width: 205px; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var blocks = [
+        { tag: '第 1 环', label: '单品低价破冰', x: 130, w: 55, h: 90 },
+        { tag: '第 2 环', label: '自动引导好评', x: 255, w: 67, h: 130 },
+        { tag: '第 3 环', label: '触发自然搜量', x: 395, w: 79, h: 178 },
+        { tag: '第 4 环', label: '高毛利复购收割', x: 555, w: 92, h: 232, last: true }
+      ];
+      var titleEl, resEl, bEls = [], lEls = [], tEls = [];
+
+      DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [
+          { t: 0.53, name: 'tick', vol: 0.7 },
+          { t: 1.0, name: 'tick', vol: 0.75 },
+          { t: 1.46, name: 'tick', vol: 0.8 },
+          { t: 1.93, name: 'stamp', vol: 0.85 },
+          { t: 2.3, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var html = '<div class="dc-title" id="dc-t">一个微小切口引发的连锁放大</div><div class="dc-line"></div>';
+          for (var i = 0; i < blocks.length; i++) {
+            var b = blocks[i];
+            html += '<div class="dc-block" id="dc-b-' + i + '" style="left:' + b.x + 'px;top:' + (415 - b.h) + 'px;width:' + b.w + 'px;height:' + b.h + 'px;">' +
+              '<div id="dc-tag-' + i + '" style="font-family:JetBrains Mono,Consolas,monospace;font-size:11px;font-weight:900;">' + b.tag + '</div>' +
+              '<div style="width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,0.28);align-self:center;"></div>' +
+            '</div>';
+            html += '<div class="dc-lbl" id="dc-l-' + i + '" style="left:' + (b.x - 20) + 'px;top:' + (415 - b.h - 38) + 'px;width:' + (b.w + 40) + 'px;">' + b.label + '</div>';
+          }
+          html += '<div class="dc-res" id="dc-res">' +
+            '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:84px;font-weight:900;line-height:0.95;color:#facc15;">10×</div>' +
+            '<div style="font-size:17px;font-weight:900;color:#f8fafc;margin-top:9px;">总产出放大倍数</div>' +
+            '<div style="font-size:13px;font-weight:600;color:#94a3b8;margin-top:7px;line-height:1.4;">前期只需推倒第一块标准动作，后面每一步都在借力放大</div>' +
+          '</div>';
+          stage.innerHTML = html;
+          titleEl = document.getElementById('dc-t');
+          resEl = document.getElementById('dc-res');
+          for (var j = 0; j < blocks.length; j++) {
+            bEls.push(document.getElementById('dc-b-' + j));
+            lEls.push(document.getElementById('dc-l-' + j));
+            tEls.push(document.getElementById('dc-tag-' + j));
+          }
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+
+          for (var i = 0; i < blocks.length; i++) {
+            var hit = 0.53 + i * 0.46;
+            var ep = E.spring(t, 0.13 + i * 0.1, 170, 16);
+            var tilt = E.tw(t, hit, 0.46, E.outBack);
+            var angle = tilt * (blocks[i].last ? 18 : 26);
+            var act = t >= hit;
+            bEls[i].style.opacity = E.clamp01(ep).toFixed(3);
+            bEls[i].style.transform = 'scaleY(' + ep.toFixed(3) + ') rotate(' + angle.toFixed(2) + 'deg)';
+            bEls[i].style.background = blocks[i].last
+              ? 'linear-gradient(180deg,#f97316 0%,#d9481e 100%)'
+              : act ? 'linear-gradient(180deg,#38bdf8 0%,#2563eb 100%)' : '#1e293b';
+            bEls[i].style.border = blocks[i].last
+              ? '1.5px solid #facc15'
+              : act ? '1px solid #93c5fd' : '1px solid rgba(148,163,184,0.28)';
+            tEls[i].style.color = act ? '#fef08a' : '#94a3b8';
+            lEls[i].style.color = act ? '#f8fafc' : '#64748b';
+            lEls[i].style.opacity = E.clamp01(ep).toFixed(3);
+          }
+
+          var fp = E.spring(t, 2.26, 190, 12);
+          resEl.style.opacity = E.clamp01(fp).toFixed(3);
+          resEl.style.transform = 'scale(' + (0.75 + 0.25 * fp).toFixed(4) + ')';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

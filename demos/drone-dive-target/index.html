@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>高空全景俯冲砸进单点特写 · drone-dive-target</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 80% 70% at 50% 45%, #162038 0%, #070a12 80%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      perspective: 800px;
+    }
+    .dd-title { position: absolute; top: 38px; left: 70px; right: 70px; text-align: center; font-size: 28px; font-weight: 900; color: #f8fafc; z-index: 20; }
+    .dd-world { position: absolute; inset: 0; }
+    .dd-cell { position: absolute; width: 180px; height: 105px; border-radius: 9px; padding: 11px 13px; display: flex; flex-direction: column; justify-content: space-between; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var labels = ['常规日用','低价零食','服饰尾货','平价百货','普通教程','大众影音','垂直自动化工具','泛娱乐号','本地团购','手工代工','数码配件','传统搬运'];
+      var targetIdx = 6, cw = 180, ch = 105, gap = 14;
+      var gl = (960 - (4 * cw + 3 * gap)) / 2, gt = (540 - (3 * ch + 2 * gap)) / 2 + 20;
+      var tcx = gl + 2 * (cw + gap) + cw / 2, tcy = gt + 1 * (ch + gap) + ch / 2;
+      var titleEl, worldEl, noteEl, cellEls = [];
+
+      DemoShell.register({
+        duration: 3.8,
+        fps: 30,
+        cues: [
+          { t: 0.25, name: 'pop', vol: 0.65 },
+          { t: 0.7, name: 'whoosh', vol: 0.9 },
+          { t: 2.35, name: 'ding', vol: 0.85 }
+        ],
+        setup: function (stage) {
+          var html = '<div class="dd-title" id="dd-t">俯瞰全盘，只扎进这一个高毛利突破口</div><div class="dd-world" id="dd-w" style="transform-origin:' + tcx + 'px ' + tcy + 'px">';
+          for (var i = 0; i < labels.length; i++) {
+            var x = gl + (i % 4) * (cw + gap), y = gt + Math.floor(i / 4) * (ch + gap);
+            var isT = i === targetIdx;
+            html += '<div class="dd-cell" id="dd-c-' + i + '" style="left:' + x + 'px;top:' + y + 'px;background:' + (isT ? 'linear-gradient(145deg,#1e293b,#0f172a)' : 'rgba(30,41,59,0.72)') + ';border:' + (isT ? '1.5px solid #f59e0b' : '1px solid rgba(148,163,184,0.2)') + ';box-shadow:' + (isT ? '0 11px 30px rgba(245,158,11,0.35)' : '0 4px 11px rgba(0,0,0,0.3)') + '">' +
+              '<div style="font-size:' + (isT ? 13 : 12) + 'px;font-weight:900;color:' + (isT ? '#fef08a' : '#94a3b8') + '">' + labels[i] + '</div>' +
+              (isT
+                ? '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:24px;font-weight:900;line-height:1;color:#f59e0b">毛利 78%</div><div id="dd-note" style="font-size:8px;font-weight:700;color:#cbd5e1">零库存交付 · 高频刚需 · 复购稳定</div>'
+                : '<div style="width:65%;height:4px;border-radius:2px;background:rgba(148,163,184,0.22)"></div>') +
+            '</div>';
+          }
+          html += '</div>';
+          stage.innerHTML = html;
+          titleEl = document.getElementById('dd-t');
+          worldEl = document.getElementById('dd-w');
+          noteEl = document.getElementById('dd-note');
+          for (var j = 0; j < labels.length; j++) cellEls.push(document.getElementById('dd-c-' + j));
+        },
+        render: function (t) {
+          var ep = E.spring(t, 0.13, 150, 18);
+          var dive = E.tw(t, 0.66, 1.73, E.outQuart);
+          var dp = E.spring(t, 2.2, 165, 16);
+          var zm = E.lerp(0.92, 2.35, dive);
+          var rx = E.lerp(36, 0, dive);
+          var tx = (480 - tcx) * dive, ty = (270 - tcy) * dive;
+
+          titleEl.style.opacity = (E.clamp01(ep) * (1 - E.clamp01(dive / 0.35))).toFixed(3);
+          worldEl.style.opacity = E.clamp01(ep).toFixed(3);
+          worldEl.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0) scale(' + zm.toFixed(4) + ') rotateX(' + rx.toFixed(2) + 'deg)';
+          if (noteEl) noteEl.style.opacity = E.clamp01(dp).toFixed(3);
+          for (var i = 0; i < cellEls.length; i++) {
+            if (i !== targetIdx) cellEls[i].style.opacity = (1 - dive * 0.78).toFixed(3);
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>矩形树图盘子切块对比 · treemap-budget-blocks</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 85% 75% at 60% 55%, #162238 0%, #0b1120 78%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .tm-title { position: absolute; top: 42px; left: 70px; right: 70px; font-size: 29px; font-weight: 900; color: #f8fafc; }
+    .tm-b { position: absolute; border-radius: 11px; display: flex; flex-direction: column; justify-content: space-between; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var blocks = [
+        { title: '头部大厂通吃红海', pct: '58%', note: '重资金烧投流打价格战，新人进场即炮灰', x: 70, y: 108, w: 475, h: 340, ps: 48, ts: 22, bg: '#1e293b' },
+        { title: '腰部常规标准化产品', pct: '22%', note: '比价严重，毛利被压到不足 10%', x: 555, y: 108, w: 335, h: 172, ps: 31, ts: 17, bg: '#162033' },
+        { title: '垂直刚需细分切口', pct: '14%', note: '客单稳 · 净利超 60%', x: 555, y: 290, w: 226, h: 158, ps: 37, ts: 18, hi: true, bg: 'linear-gradient(145deg,#d97706 0%,#b45309 100%)' },
+        { title: '长尾零散定制', pct: '6%', note: '', x: 791, y: 290, w: 99, h: 158, ps: 22, ts: 12, tiny: true, bg: '#162033' }
+      ];
+      var titleEl, bEls = [];
+
+      DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [
+          { t: 0.35, name: 'pop', vol: 0.7 },
+          { t: 0.7, name: 'pop', vol: 0.7 },
+          { t: 1.0, name: 'pop', vol: 0.75 },
+          { t: 1.85, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var html = '<div class="tm-title" id="tm-t">别去大盘硬刚，吃下这块 14% 的肥肉就够了</div>';
+          for (var i = 0; i < blocks.length; i++) {
+            var b = blocks[i];
+            html += '<div class="tm-b" id="tm-b-' + i + '" style="left:' + b.x + 'px;top:' + b.y + 'px;width:' + b.w + 'px;height:' + b.h + 'px;background:' + b.bg + ';padding:' + (b.tiny ? '12px 9px' : '17px 19px') + ';border:' + (b.hi ? '2px solid #facc15' : '1px solid rgba(148,163,184,0.22)') + ';z-index:' + (b.hi ? 10 : 1) + '">' +
+              '<div><div style="font-family:JetBrains Mono,Consolas,monospace;font-size:' + b.ps + 'px;font-weight:900;line-height:1;color:' + (b.hi ? '#fef08a' : '#94a3b8') + '">' + b.pct + '</div>' +
+              '<div style="font-size:' + b.ts + 'px;font-weight:900;color:' + (b.hi ? '#fff' : '#e2e8f0') + ';margin-top:7px;line-height:1.2">' + b.title + '</div></div>' +
+              (!b.tiny ? '<div style="font-size:' + (b.hi ? 13 : 14) + 'px;font-weight:600;color:' + (b.hi ? '#fef3c7' : '#94a3b8') + ';line-height:1.35">' + b.note + '</div>' : '') +
+            '</div>';
+          }
+          stage.innerHTML = html;
+          titleEl = document.getElementById('tm-t');
+          for (var j = 0; j < blocks.length; j++) bEls.push(document.getElementById('tm-b-' + j));
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+          var focus = E.tw(t, 1.8, 0.67, E.outCubic);
+          for (var i = 0; i < blocks.length; i++) {
+            var pop = E.spring(t, 0.33 + i * 0.3, 165, 15);
+            var isH = blocks[i].hi;
+            var op = E.clamp01(pop) * (isH ? 1 : (1 - focus * 0.42));
+            var sc = (0.9 + 0.1 * pop) * (isH ? (1 + focus * 0.04) : 1);
+            bEls[i].style.opacity = op.toFixed(3);
+            bEls[i].style.transform = 'scale(' + sc.toFixed(4) + ')';
+            if (isH) {
+              bEls[i].style.boxShadow = '0 12px 32px rgba(245,158,11,' + (0.22 + focus * 0.25).toFixed(3) + ')';
+            }
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>横向里程碑时间轴推进 · roadmap-timeline-rail</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: linear-gradient(155deg, #f7f9fc 0%, #eef2f7 55%, #e3eaf3 100%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .rm-grid {
+      position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(24,24,27,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(24,24,27,0.04) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .rm-title { position: absolute; top: 42px; left: 55px; right: 55px; font-size: 29px; font-weight: 900; color: #18181b; }
+    .rm-rail-bg { position: absolute; left: 110px; top: 268px; width: 740px; height: 4px; border-radius: 999px; background: rgba(100,116,139,0.22); }
+    .rm-rail-fg { position: absolute; left: 110px; top: 268px; width: 0px; height: 4px; border-radius: 999px; background: linear-gradient(90deg, #2563eb 0%, #d9481e 100%); box-shadow: 0 0 9px rgba(37,99,235,0.35); }
+    .rm-card { position: absolute; width: 205px; border-radius: 10px; background: #fff; border: 1px solid rgba(24,24,27,0.1); box-shadow: 0 7px 18px rgba(15,23,42,0.08); padding: 12px 14px; }
+    .rm-card.hero { background: #18181b; border: 1.5px solid #d9481e; box-shadow: 0 11px 27px rgba(217,72,30,0.22); }
+    .rm-dot { position: absolute; border-radius: 50%; }
+    .rm-stem { position: absolute; width: 2px; border-radius: 2px; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var items = [
+        { time: '第 1 天', title: '跑通最小原型', detail: '选定刚需切口，零库存验证成交' },
+        { time: '第 7 天', title: '固定转化话术', detail: '沉淀高频问答模板，点击率翻倍' },
+        { time: '第 14 天', title: '接入自动交付', detail: '脚本替代人工发货，释放 90% 时间' },
+        { time: '第 30 天', title: '稳定复利放量', detail: '老客复购占比突破 45%', hero: true }
+      ];
+      var titleEl, railFg, cardEls = [], dotEls = [], stemEls = [];
+
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { t: 0.48, name: 'pop', vol: 0.7 },
+          { t: 1.2, name: 'pop', vol: 0.7 },
+          { t: 1.95, name: 'pop', vol: 0.75 },
+          { t: 2.7, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var html = '<div class="rm-grid"></div><div class="rm-title" id="rm-t">从冷启动到稳定盈利的四步时间轴</div><div class="rm-rail-bg"></div><div class="rm-rail-fg" id="rm-fg"></div>';
+          for (var i = 0; i < items.length; i++) {
+            var it = items[i];
+            var nx = 110 + (740 * i) / (items.length - 1);
+            var isTop = i % 2 === 0;
+            var cx = Math.max(40, Math.min(710, nx - 102));
+            var cy = isTop ? 125 : 326;
+            html += '<div class="rm-stem" id="rm-s-' + i + '" style="left:' + (nx - 1) + 'px;top:' + (isTop ? 222 : 280) + 'px;height:38px;"></div>';
+            html += '<div class="rm-dot" id="rm-d-' + i + '" style="left:' + (nx - (it.hero ? 11 : 8)) + 'px;top:' + (270 - (it.hero ? 11 : 8)) + 'px;width:' + (it.hero ? 22 : 16) + 'px;height:' + (it.hero ? 22 : 16) + 'px;"></div>';
+            html += '<div class="rm-card' + (it.hero ? ' hero' : '') + '" id="rm-c-' + i + '" style="left:' + cx + 'px;top:' + cy + 'px;">' +
+              '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:12px;font-weight:900;color:' + (it.hero ? '#facc15' : '#2563eb') + '">' + it.time + '</div>' +
+              '<div style="font-size:17px;font-weight:900;color:' + (it.hero ? '#fff' : '#18181b') + ';margin-top:3px">' + it.title + '</div>' +
+              '<div style="font-size:12px;font-weight:600;color:' + (it.hero ? '#cbd5e1' : '#475569') + ';margin-top:4px;line-height:1.35">' + it.detail + '</div>' +
+            '</div>';
+          }
+          stage.innerHTML = html;
+          titleEl = document.getElementById('rm-t');
+          railFg = document.getElementById('rm-fg');
+          for (var j = 0; j < items.length; j++) {
+            cardEls.push(document.getElementById('rm-c-' + j));
+            dotEls.push(document.getElementById('rm-d-' + j));
+            stemEls.push(document.getElementById('rm-s-' + j));
+          }
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+          var rp = E.tw(t, 0.46, 2.33, E.inOutCubic);
+          railFg.style.width = (740 * rp).toFixed(1) + 'px';
+
+          for (var i = 0; i < items.length; i++) {
+            var frac = i / (items.length - 1);
+            var trig = 0.46 + frac * 2.2;
+            var np = E.spring(t, trig, 185, 14);
+            var reached = rp >= frac - 0.02;
+            var color = items[i].hero ? '#d9481e' : '#2563eb';
+            var isTop = i % 2 === 0;
+            stemEls[i].style.height = (38 * np).toFixed(1) + 'px';
+            stemEls[i].style.background = reached ? color : 'rgba(148,163,184,0.35)';
+            dotEls[i].style.background = reached ? color : '#ffffff';
+            dotEls[i].style.border = '2.5px solid ' + (reached ? '#ffffff' : '#cbd5e1');
+            dotEls[i].style.transform = 'scale(' + (0.8 + 0.25 * np).toFixed(3) + ')';
+            cardEls[i].style.opacity = E.clamp01(np).toFixed(3);
+            cardEls[i].style.transform = 'translateY(' + ((1 - np) * (isTop ? 9 : -9)).toFixed(1) + 'px)';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

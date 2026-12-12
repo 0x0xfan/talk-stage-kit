@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>双轨对向斜角跑马灯宣言 · neon-marquee-ribbon</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 80% 70% at 50% 50%, #171f30 0%, #07090f 80%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .nm-rib { position: absolute; left: -80px; right: -80px; height: 41px; display: flex; align-items: center; overflow: hidden; }
+    .nm-txt { white-space: nowrap; font-size: 17px; font-weight: 900; letter-spacing: 0.04em; }
+    .nm-card {
+      position: absolute; left: 120px; right: 120px; top: 145px; height: 225px; border-radius: 16px;
+      background: linear-gradient(145deg,#18181b 0%,#0f172a 100%); border: 1.5px solid #facc15;
+      box-shadow: 0 17px 45px rgba(0,0,0,0.72); display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 0 42px; text-align: center; gap: 14px; z-index: 10;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var topS = '高频刚需  ✦  零边际成本  ✦  自动交付  ✦  稳定复购  ✦  '.repeat(4);
+      var botS = '拒绝低价内卷  ✦  不做重资产  ✦  放大结构优势  ✦  '.repeat(4);
+      var rTop, rBot, tTop, tBot, cardEl;
+
+      DemoShell.register({
+        duration: 3.8,
+        fps: 30,
+        cues: [
+          { t: 0.15, name: 'whoosh', vol: 0.7 },
+          { t: 0.48, name: 'stamp', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div class="nm-rib" id="nm-rt" style="top:54px;background:#facc15;transform:rotate(-3.2deg)"><div class="nm-txt" id="nm-tt" style="color:#18181b">' + topS + '</div></div>' +
+            '<div class="nm-rib" id="nm-rb" style="bottom:60px;background:#d9481e;transform:rotate(3.2deg)"><div class="nm-txt" id="nm-tb" style="color:#ffffff">' + botS + '</div></div>' +
+            '<div class="nm-card" id="nm-c">' +
+              '<div style="padding:4px 12px;border-radius:999px;background:rgba(250,204,21,0.14);border:1px solid rgba(250,204,21,0.5);color:#facc15;font-size:13px;font-weight:900">核心底层心法</div>' +
+              '<div style="font-size:37px;font-weight:900;color:#ffffff;line-height:1.2">用系统代替人力，才是唯一解法</div>' +
+              '<div style="font-size:17px;font-weight:700;color:#94a3b8">标准化程度越高，单位时间产出的杠杆就越大</div>' +
+            '</div>';
+          rTop = document.getElementById('nm-rt');
+          rBot = document.getElementById('nm-rb');
+          tTop = document.getElementById('nm-tt');
+          tBot = document.getElementById('nm-tb');
+          cardEl = document.getElementById('nm-c');
+        },
+        render: function (t) {
+          var rp = E.spring(t, 0.06, 155, 18);
+          var cp = E.spring(t, 0.46, 180, 14);
+          rTop.style.opacity = E.clamp01(rp).toFixed(3);
+          rBot.style.opacity = E.clamp01(rp).toFixed(3);
+          tTop.style.transform = 'translateX(' + (-(t / 3.8) * 270).toFixed(1) + 'px)';
+          tBot.style.transform = 'translateX(' + (-270 + (t / 3.8) * 270).toFixed(1) + 'px)';
+          cardEl.style.opacity = E.clamp01(cp).toFixed(3);
+          cardEl.style.transform = 'scale(' + (0.86 + 0.14 * cp).toFixed(4) + ')';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

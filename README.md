@@ -5,15 +5,15 @@
 <h1>talk-stage-kit</h1>
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-%E5%9C%A8%E7%BA%BF%E4%BA%A4%E4%BA%92%E7%94%BB%E5%BB%8A-2563EB?style=for-the-badge)](https://0x0xfan.github.io/talk-stage-kit/)
-[![Gallery](https://img.shields.io/badge/Cards-60%20%E5%BC%A0%E5%AE%9E%E6%88%98%E5%8A%A8%E6%95%88%E5%8D%A1-0F766E?style=for-the-badge)](#-60-%E5%BC%A0%E5%AE%9E%E6%88%98%E5%8A%A8%E6%95%88%E5%8D%A1%E5%85%A8%E5%9B%BE%E9%89%B4%E6%8C%89-6-%E5%A4%A7%E7%B1%BB%E9%A2%84%E8%A7%88)
+[![Gallery](https://img.shields.io/badge/Cards-100%20%E5%BC%A0%E5%AE%9E%E6%88%98%E5%8A%A8%E6%95%88%E5%8D%A1-0F766E?style=for-the-badge)](#-100-%E5%BC%A0%E5%AE%9E%E6%88%98%E5%8A%A8%E6%95%88%E5%8D%A1%E5%85%A8%E5%9B%BE%E9%89%B4%E6%8C%89-6-%E5%A4%A7%E7%B1%BB%E9%A2%84%E8%A7%88)
 [![Remotion](https://img.shields.io/badge/Remotion-TSX%20%E5%8D%95%E6%96%87%E4%BB%B6%E5%8F%AF%E5%A4%8D%E5%88%B6-18181B?style=for-the-badge)](template/cards/)
 [![Mode A](https://img.shields.io/badge/%E7%94%BB%E9%9D%A2%E4%B8%B0%E5%AF%8C%E5%BA%A6-%E6%A8%A1%E5%BC%8F%20A%2080%2F20-D9481E?style=for-the-badge)](references/visual-variety-playbook.md)
 [![License](https://img.shields.io/badge/License-MIT-15803D?style=for-the-badge)](LICENSE)
 
 **面向口播与商业拆解视频的舞台组件库 & Agent Skill**  
-**60 张实战动效配方卡 · 模式 A 防撞脸机制 · 词级「开口即亮」锚点 · 离线交互画廊 + 自包含 Remotion TSX**
+**100 张实战动效配方卡 · 模式 A 防撞脸机制 · 词级「开口即亮」锚点 · 离线交互画廊 + 自包含 Remotion TSX**
 
-🚀 **[点击在线体验 60 张动效交互画廊（GitHub Pages）→](https://0x0xfan.github.io/talk-stage-kit/)**
+🚀 **[点击在线体验 100 张动效交互画廊（GitHub Pages）→](https://0x0xfan.github.io/talk-stage-kit/)**
 
 <a href="https://0x0xfan.github.io/talk-stage-kit/">
   <img src="assets/previews/gallery-hero.png" alt="talk-stage-kit 在线交互画廊预览" width="100%" />
@@ -23,7 +23,7 @@
 
 ---
 
-**talk-stage-kit** 是一套由 **圣矾 (Shengfan)** 在高频知识科普与商业拆解长视频实战中沉淀出的开源视觉组件库与 AI Agent 制作方法论，设计理念对标 [video-talkcraft](https://github.com/Vincentwei1021/video-talkcraft)。
+**talk-stage-kit** 是一套由 **圣矾 (Shengfan)** 在高频知识科普与商业拆解长视频实战中沉淀出的开源视觉组件库与 AI Agent 制作方法论，设计理念对标 [video-talkcraft](https://github.com/Vincentwei1021/video-talkcraft)，并融合 `video-shotcraft`、`remocn`、`remotion-bits`、`remotion-scenes`、`motion-canvas`、`magicui` 等 GitHub 高星开源工程的构图与动效节奏。
 
 它解决的不是「做一个炫酷片头」，而是中长口播视频最致命的三个工程痛点：
 1. **怎么摆脱全片套同一个横排三箭头的 PPT 感？** → 内置「模式 A」画面丰富度体系（80% 按口播语义防撞脸轮换 + 20% 每期新造 1~2 个题材专属视觉道具反哺入库）。
@@ -100,275 +100,712 @@
 
 ---
 
-## 🖼 60 张实战动效卡全图鉴（按 6 大类预览）
+## 🖼 100 张实战动效卡全图鉴（按 6 大类预览）
 
-### 1. 逻辑版式（10 张）
+### 1. 逻辑版式（16 张）
 
 <table>
   <tr>
     <td align="center" width="33%">
-      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/funnel-tiers/"><img src="assets/previews/cards/funnel-tiers.png" width="260" alt="递进漏斗三层级" /></a><br/>
-      <b>递进漏斗三层级</b> · <code>funnel-tiers</code><br/>
-      <sub>入口流量 → 中间转化 → 后端高客单复利递进</sub><br/>
-      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/funnel-tiers/">▶ 演示</a> · <a href="template/cards/funnel-tiers.tsx">TSX</a> · <a href="references/cards/funnel-tiers.md">配方</a>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/agent-workflow-steps/"><img src="assets/previews/cards/agent-workflow-steps.png" width="260" alt="自动化多步勾选与结论流" /></a><br/>
+      <b>自动化多步勾选与结论流</b> · <code>agent-workflow-steps</code><br/>
+      <sub>逐条展示四步自动化排查或利润测算任务，每一步从旋转加载弧变为绿色打勾…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/agent-workflow-steps/">▶ 演示</a> · <a href="template/cards/agent-workflow-steps.tsx">TSX</a> · <a href="references/cards/agent-workflow-steps.md">配方</a>
     </td>
     <td align="center" width="33%">
-      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/vs-split-verdict/"><img src="assets/previews/cards/vs-split-verdict.png" width="260" alt="红绿路线二选一" /></a><br/>
-      <b>红绿路线二选一</b> · <code>vs-split-verdict</code><br/>
-      <sub>错误踩坑方案 ❌ vs 正确高性价比方案 ✅</sub><br/>
-      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/vs-split-verdict/">▶ 演示</a> · <a href="template/cards/vs-split-verdict.tsx">TSX</a> · <a href="references/cards/vs-split-verdict.md">配方</a>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/bento-grid-build/"><img src="assets/previews/cards/bento-grid-build.png" width="260" alt="Bento 模块逐格拼装墙" /></a><br/>
+      <b>Bento 模块逐格拼装墙</b> · <code>bento-grid-build</code><br/>
+      <sub>不对称大小网格按错峰弹簧拼装落位，外框流光扫描锁定唯一核心利润模块，…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/bento-grid-build/">▶ 演示</a> · <a href="template/cards/bento-grid-build.tsx">TSX</a> · <a href="references/cards/bento-grid-build.md">配方</a>
     </td>
     <td align="center" width="33%">
       <a href="https://0x0xfan.github.io/talk-stage-kit/demos/checklist-stamps/"><img src="assets/previews/cards/checklist-stamps.png" width="260" alt="三列敲章优势墙" /></a><br/>
       <b>三列敲章优势墙</b> · <code>checklist-stamps</code><br/>
-      <sub>零门槛、并列 3 项核心优势（无箭头敲章）</sub><br/>
+      <sub>无箭头三栏独立卡逐列亮起并落下绿色敲章，专治并列优势与零门槛盘点</sub><br/>
       <a href="https://0x0xfan.github.io/talk-stage-kit/demos/checklist-stamps/">▶ 演示</a> · <a href="template/cards/checklist-stamps.tsx">TSX</a> · <a href="references/cards/checklist-stamps.md">配方</a>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/left-verdict-rows/"><img src="assets/previews/cards/left-verdict-rows.png" width="260" alt="左论断右三行点亮" /></a><br/>
-      <b>左论断右三行点亮</b> · <code>left-verdict-rows</code><br/>
-      <sub>1 句核心判断 + 3 条并列事实论据逐行亮起</sub><br/>
-      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/left-verdict-rows/">▶ 演示</a> · <a href="template/cards/left-verdict-rows.tsx">TSX</a> · <a href="references/cards/left-verdict-rows.md">配方</a>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/diagonal-split-vs/"><img src="assets/previews/cards/diagonal-split-vs.png" width="260" alt="对角斜切双阵营对峙" /></a><br/>
+      <b>对角斜切双阵营对峙</b> · <code>diagonal-split-vs</code><br/>
+      <sub>锐利斜切光刃将画面斜劈为深浅双阵营，从左右斜向切入并列定格，强反差对…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/diagonal-split-vs/">▶ 演示</a> · <a href="template/cards/diagonal-split-vs.tsx">TSX</a> · <a href="references/cards/diagonal-split-vs.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/funnel-tiers/"><img src="assets/previews/cards/funnel-tiers.png" width="260" alt="递进漏斗三层级" /></a><br/>
+      <b>递进漏斗三层级</b> · <code>funnel-tiers</code><br/>
+      <sub>上宽下窄三层漏斗逐级点亮，把低价引流到高客单复利的递进逻辑一眼看穿</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/funnel-tiers/">▶ 演示</a> · <a href="template/cards/funnel-tiers.tsx">TSX</a> · <a href="references/cards/funnel-tiers.md">配方</a>
     </td>
     <td align="center" width="33%">
       <a href="https://0x0xfan.github.io/talk-stage-kit/demos/horizontal-flow-chain/"><img src="assets/previews/cards/horizontal-flow-chain.png" width="260" alt="三步动作链路流" /></a><br/>
       <b>三步动作链路流</b> · <code>horizontal-flow-chain</code><br/>
-      <sub>真实先后发生的三步自动化或交付链路</sub><br/>
+      <sub>三大动作节点配合虚线弧形箭头描边推进，终点手机实时亮出毫秒级结果回执</sub><br/>
       <a href="https://0x0xfan.github.io/talk-stage-kit/demos/horizontal-flow-chain/">▶ 演示</a> · <a href="template/cards/horizontal-flow-chain.tsx">TSX</a> · <a href="references/cards/horizontal-flow-chain.md">配方</a>
     </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/roadmap-timeline-rail/"><img src="assets/previews/cards/roadmap-timeline-rail.png" width="260" alt="横向里程碑时间轴推进" /></a><br/>
+      <b>横向里程碑时间轴推进</b> · <code>roadmap-timeline-rail</code><br/>
+      <sub>水平时间轨道从左向右推进发光进度条，依次点亮上下错落的 4 个里程碑…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/roadmap-timeline-rail/">▶ 演示</a> · <a href="template/cards/roadmap-timeline-rail.tsx">TSX</a> · <a href="references/cards/roadmap-timeline-rail.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/text-rewrite-diff/"><img src="assets/previews/cards/text-rewrite-diff.png" width="260" alt="话术删改重写实时对照" /></a><br/>
+      <b>话术删改重写实时对照</b> · <code>text-rewrite-diff</code><br/>
+      <sub>上方外行自嗨文案先被红线斜划否定压暗，下方绿色内行爆款卡片随之逐字打…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/text-rewrite-diff/">▶ 演示</a> · <a href="template/cards/text-rewrite-diff.tsx">TSX</a> · <a href="references/cards/text-rewrite-diff.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/venn-merge-insight/"><img src="assets/previews/cards/venn-merge-insight.png" width="260" alt="双圆交集破局合流" /></a><br/>
+      <b>双圆交集破局合流</b> · <code>venn-merge-insight</code><br/>
+      <sub>左右两个能力/需求圆环相向推入重合，中心交集区域爆亮并弹出唯一破局标…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/venn-merge-insight/">▶ 演示</a> · <a href="template/cards/venn-merge-insight.tsx">TSX</a> · <a href="references/cards/venn-merge-insight.md">配方</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/vs-split-verdict/"><img src="assets/previews/cards/vs-split-verdict.png" width="260" alt="红绿路线二选一" /></a><br/>
+      <b>红绿路线二选一</b> · <code>vs-split-verdict</code><br/>
+      <sub>左侧红卡踩坑警示与右侧绿卡稳妥方案同屏对峙，右侧出场时左侧自动压暗退…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/vs-split-verdict/">▶ 演示</a> · <a href="template/cards/vs-split-verdict.tsx">TSX</a> · <a href="references/cards/vs-split-verdict.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/accordion-focus-stack/"><img src="assets/previews/cards/accordion-focus-stack.png" width="260" alt="手风琴折叠逐条展开" /></a><br/>
+      <b>手风琴折叠逐条展开</b> · <code>accordion-focus-stack</code><br/>
+      <sub>四条要点如手风琴条带纵向堆叠，说到哪一条就丝滑撑开显示详注，同时将前…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/accordion-focus-stack/">▶ 演示</a> · <a href="template/cards/accordion-focus-stack.tsx">TSX</a> · <a href="references/cards/accordion-focus-stack.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/branch-decision-tree/"><img src="assets/previews/cards/branch-decision-tree.png" width="260" alt="树状分叉路线推演" /></a><br/>
+      <b>树状分叉路线推演</b> · <code>branch-decision-tree</code><br/>
+      <sub>同一起点沿贝塞尔分支向右推演出两条结局路径，劣质分支红叉灰化退场，高…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/branch-decision-tree/">▶ 演示</a> · <a href="template/cards/branch-decision-tree.tsx">TSX</a> · <a href="references/cards/branch-decision-tree.md">配方</a>
+    </td>
+  </tr>
+  <tr>
     <td align="center" width="33%">
       <a href="https://0x0xfan.github.io/talk-stage-kit/demos/crosshair-quadrant/"><img src="assets/previews/cards/crosshair-quadrant.png" width="260" alt="十字四象限聚焦诊断" /></a><br/>
       <b>十字四象限聚焦诊断</b> · <code>crosshair-quadrant</code><br/>
-      <sub>四种常见卡点诊断与对应解法，唯一象限凸显</sub><br/>
+      <sub>1.5px 极细十字轴分割四象限，当前诊断象限 100% 荧光划重点…</sub><br/>
       <a href="https://0x0xfan.github.io/talk-stage-kit/demos/crosshair-quadrant/">▶ 演示</a> · <a href="template/cards/crosshair-quadrant.tsx">TSX</a> · <a href="references/cards/crosshair-quadrant.md">配方</a>
     </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/domino-chain-reaction/"><img src="assets/previews/cards/domino-chain-reaction.png" width="260" alt="多米诺连锁杠杆推倒" /></a><br/>
+      <b>多米诺连锁杠杆推倒</b> · <code>domino-chain-reaction</code><br/>
+      <sub>4 块高度递增的立牌像多米诺骨牌一样依次受撞倾倒推开下一级，末端大牌…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/domino-chain-reaction/">▶ 演示</a> · <a href="template/cards/domino-chain-reaction.tsx">TSX</a> · <a href="references/cards/domino-chain-reaction.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/left-verdict-rows/"><img src="assets/previews/cards/left-verdict-rows.png" width="260" alt="左论断右三行点亮" /></a><br/>
+      <b>左论断右三行点亮</b> · <code>left-verdict-rows</code><br/>
+      <sub>左侧竖线定调一句硬核论断，右侧三条横向实证卡片逐行右滑点亮支撑</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/left-verdict-rows/">▶ 演示</a> · <a href="template/cards/left-verdict-rows.tsx">TSX</a> · <a href="references/cards/left-verdict-rows.md">配方</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/rolodex-flip-cards/"><img src="assets/previews/cards/rolodex-flip-cards.png" width="260" alt="名片滚轮 3D 翻页清单" /></a><br/>
+      <b>名片滚轮 3D 翻页清单</b> · <code>rolodex-flip-cards</code><br/>
+      <sub>复古机械名片滚轮槽带左右轴孔与中缝折痕，将三到四条核心红线与结论像翻…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/rolodex-flip-cards/">▶ 演示</a> · <a href="template/cards/rolodex-flip-cards.tsx">TSX</a> · <a href="references/cards/rolodex-flip-cards.md">配方</a>
+    </td>
+    <td width="33%"></td>
+    <td width="33%"></td>
   </tr>
 </table>
 
-> **新增入库（+4 张）**：
-> - **名片滚轮 3D 翻页清单** `rolodex-flip-cards` — 机械轴孔翻页槽 3D 上下翻出核心红线清单（[▶ 演示](demos/rolodex-flip-cards/index.html) · [TSX](template/cards/rolodex-flip-cards.tsx) · [配方](references/cards/rolodex-flip-cards.md)）
-> - **对角斜切双阵营对峙** `diagonal-split-vs` — 锐利斜切光刃撕裂深浅双阵营强对比（[▶ 演示](demos/diagonal-split-vs/index.html) · [TSX](template/cards/diagonal-split-vs.tsx) · [配方](references/cards/diagonal-split-vs.md)）
-> - **话术删改重写实时对照** `text-rewrite-diff` — 上卡外行原文红线划掉压暗，下卡绿色内行爆款话术实时打字重写（[▶ 演示](demos/text-rewrite-diff/index.html) · [TSX](template/cards/text-rewrite-diff.tsx) · [配方](references/cards/text-rewrite-diff.md)）
-> - **自动化多步勾选与结论流** `agent-workflow-steps` — 四步任务从旋转加载变绿勾亮结果 Tag，底部卡片流式吐出结论（[▶ 演示](demos/agent-workflow-steps/index.html) · [TSX](template/cards/agent-workflow-steps.tsx) · [配方](references/cards/agent-workflow-steps.md)）
-
-### 2. 数据算账（11 张）
+### 2. 数据算账（20 张）
 
 <table>
   <tr>
     <td align="center" width="33%">
-      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/minimal-equation/"><img src="assets/previews/cards/minimal-equation.png" width="260" alt="暖纸无框对照算式" /></a><br/>
-      <b>暖纸无框对照算式</b> · <code>minimal-equation</code><br/>
-      <sub>价格差/成本差直观推导（A − B = 净利）</sub><br/>
-      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/minimal-equation/">▶ 演示</a> · <a href="template/cards/minimal-equation.tsx">TSX</a> · <a href="references/cards/minimal-equation.md">配方</a>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/bar-chart-race/"><img src="assets/previews/cards/bar-chart-race.png" width="260" alt="动态排位赛跑条形图" /></a><br/>
+      <b>动态排位赛跑条形图</b> · <code>bar-chart-race</code><br/>
+      <sub>多个细分赛道或同行店铺在数周关键帧间平滑伸长并实时换位反超，右下角阶…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/bar-chart-race/">▶ 演示</a> · <a href="template/cards/bar-chart-race.tsx">TSX</a> · <a href="references/cards/bar-chart-race.md">配方</a>
     </td>
     <td align="center" width="33%">
-      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/tactile-calculator/"><img src="assets/previews/cards/tactile-calculator.png" width="260" alt="拟真物理按键计算器" /></a><br/>
-      <b>拟真物理按键计算器</b> · <code>tactile-calculator</code><br/>
-      <sub>逐笔累加收入/扣除成本，按一下算出一行账</sub><br/>
-      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/tactile-calculator/">▶ 演示</a> · <a href="template/cards/tactile-calculator.tsx">TSX</a> · <a href="references/cards/tactile-calculator.md">配方</a>
-    </td>
-    <td align="center" width="33%">
-      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/balance-scale-lever/"><img src="assets/previews/cards/balance-scale-lever.png" width="260" alt="动态物理天平杠杆" /></a><br/>
-      <b>动态物理天平杠杆</b> · <code>balance-scale-lever</code><br/>
-      <sub>单次小利 vs 复购总量杠杆失衡倾斜对比</sub><br/>
-      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/balance-scale-lever/">▶ 演示</a> · <a href="template/cards/balance-scale-lever.tsx">TSX</a> · <a href="references/cards/balance-scale-lever.md">配方</a>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="33%">
-      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/full-bleed-number/"><img src="assets/previews/cards/full-bleed-number.png" width="260" alt="斜带冲击全屏巨字" /></a><br/>
-      <b>斜带冲击全屏巨字</b> · <code>full-bleed-number</code><br/>
-      <sub>抛出一记震撼核心数据（如 84.6%、3.2 倍）</sub><br/>
-      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/full-bleed-number/">▶ 演示</a> · <a href="template/cards/full-bleed-number.tsx">TSX</a> · <a href="references/cards/full-bleed-number.md">配方</a>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/chip-select-price/"><img src="assets/previews/cards/chip-select-price.png" width="260" alt="单选压黑原价划线结算" /></a><br/>
+      <b>单选压黑原价划线结算</b> · <code>chip-select-price</code><br/>
+      <sub>多个选项胶囊整齐展示，选中项瞬间灰闪反黑锁定且其余项原地压暗不重排，…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/chip-select-price/">▶ 演示</a> · <a href="template/cards/chip-select-price.tsx">TSX</a> · <a href="references/cards/chip-select-price.md">配方</a>
     </td>
     <td align="center" width="33%">
       <a href="https://0x0xfan.github.io/talk-stage-kit/demos/counter-compare-bars/"><img src="assets/previews/cards/counter-compare-bars.png" width="260" alt="双栏滚轮柱状对比" /></a><br/>
       <b>双栏滚轮柱状对比</b> · <code>counter-compare-bars</code><br/>
-      <sub>两组核心数值同台滚动增长与柱高对比</sub><br/>
+      <sub>左右双栏标题过冲滑入，等宽数字滚轮与柱状高度同步拉升对比，收尾敲章定…</sub><br/>
       <a href="https://0x0xfan.github.io/talk-stage-kit/demos/counter-compare-bars/">▶ 演示</a> · <a href="template/cards/counter-compare-bars.tsx">TSX</a> · <a href="references/cards/counter-compare-bars.md">配方</a>
     </td>
+  </tr>
+  <tr>
     <td align="center" width="33%">
-      <sub>更多数据算账道具可按「模式 A」每期新造反哺入库</sub><br/>
-      <a href="references/visual-variety-playbook.md">📖 查看模式 A 造件规范</a>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/donut-share-breakdown/"><img src="assets/previews/cards/donut-share-breakdown.png" width="260" alt="环形饼图占比逐段切分" /></a><br/>
+      <b>环形饼图占比逐段切分</b> · <code>donut-share-breakdown</code><br/>
+      <sub>多彩圆环扇区顺时针逐段扫出构成比例，核心主扇区向外微弹出并带动圆心大…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/donut-share-breakdown/">▶ 演示</a> · <a href="template/cards/donut-share-breakdown.tsx">TSX</a> · <a href="references/cards/donut-share-breakdown.md">配方</a>
     </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/full-bleed-number/"><img src="assets/previews/cards/full-bleed-number.png" width="260" alt="斜带冲击全屏巨字" /></a><br/>
+      <b>斜带冲击全屏巨字</b> · <code>full-bleed-number</code><br/>
+      <sub>全幅斜角背景带横扫铺开，巨字数据伴随数字滚轮与震屏冲击落定，底部粗横…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/full-bleed-number/">▶ 演示</a> · <a href="template/cards/full-bleed-number.tsx">TSX</a> · <a href="references/cards/full-bleed-number.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/minimal-equation/"><img src="assets/previews/cards/minimal-equation.png" width="260" alt="暖纸无框对照算式" /></a><br/>
+      <b>暖纸无框对照算式</b> · <code>minimal-equation</code><br/>
+      <sub>暖纸大留白中三项算式依口播重心逐项弹入、水平重心自动回中，配合荧光笔…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/minimal-equation/">▶ 演示</a> · <a href="template/cards/minimal-equation.tsx">TSX</a> · <a href="references/cards/minimal-equation.md">配方</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/sankey-flow-split/"><img src="assets/previews/cards/sankey-flow-split.png" width="260" alt="桑基图资金流量分流" /></a><br/>
+      <b>桑基图资金流量分流</b> · <code>sankey-flow-split</code><br/>
+      <sub>左侧 100% 总盘口按真实比例分叉成三条宽度不等的三次贝塞尔丝带，…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/sankey-flow-split/">▶ 演示</a> · <a href="template/cards/sankey-flow-split.tsx">TSX</a> · <a href="references/cards/sankey-flow-split.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/slope-trend-shock/"><img src="assets/previews/cards/slope-trend-shock.png" width="260" alt="折线突破坐标轴飙升" /></a><br/>
+      <b>折线突破坐标轴飙升</b> · <code>slope-trend-shock</code><br/>
+      <sub>折线起初沿平缓刻度稳步爬坡，越过关键拐点后曲线突然冲破原坐标轴天花板…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/slope-trend-shock/">▶ 演示</a> · <a href="template/cards/slope-trend-shock.tsx">TSX</a> · <a href="references/cards/slope-trend-shock.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/slot-machine-price/"><img src="assets/previews/cards/slot-machine-price.png" width="260" alt="价格滚轮错峰急停" /></a><br/>
+      <b>价格滚轮错峰急停</b> · <code>slot-machine-price</code><br/>
+      <sub>每一位价格数字独立在机械圆柱滚筒中高速飞转，从左到右错峰急停回弹，闪…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/slot-machine-price/">▶ 演示</a> · <a href="template/cards/slot-machine-price.tsx">TSX</a> · <a href="references/cards/slot-machine-price.md">配方</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/tactile-calculator/"><img src="assets/previews/cards/tactile-calculator.png" width="260" alt="拟真物理按键计算器" /></a><br/>
+      <b>拟真物理按键计算器</b> · <code>tactile-calculator</code><br/>
+      <sub>左侧立体物理按键按口播逐键下陷高亮并同步刷新 LCD 屏，右侧裸字逐…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/tactile-calculator/">▶ 演示</a> · <a href="template/cards/tactile-calculator.tsx">TSX</a> · <a href="references/cards/tactile-calculator.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/unit-grid-proportion/"><img src="assets/previews/cards/unit-grid-proportion.png" width="260" alt="百格点阵比例可视化" /></a><br/>
+      <b>百格点阵比例可视化</b> · <code>unit-grid-proportion</code><br/>
+      <sub>10×10 百格矩阵铺开代表全体样本，随后目标比例方格依次高亮反色，…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/unit-grid-proportion/">▶ 演示</a> · <a href="template/cards/unit-grid-proportion.tsx">TSX</a> · <a href="references/cards/unit-grid-proportion.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/waterfall-profit-bridge/"><img src="assets/previews/cards/waterfall-profit-bridge.png" width="260" alt="瀑布流利润拆解桥" /></a><br/>
+      <b>瀑布流利润拆解桥</b> · <code>waterfall-profit-bridge</code><br/>
+      <sub>总售价柱率先立起，随后各项成本像瀑布一样悬空往下逐级扣除，最后一柱落…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/waterfall-profit-bridge/">▶ 演示</a> · <a href="template/cards/waterfall-profit-bridge.tsx">TSX</a> · <a href="references/cards/waterfall-profit-bridge.md">配方</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/balance-scale-lever/"><img src="assets/previews/cards/balance-scale-lever.png" width="260" alt="动态物理天平杠杆" /></a><br/>
+      <b>动态物理天平杠杆</b> · <code>balance-scale-lever</code><br/>
+      <sub>物理支点杠杆在静态微晃后受右侧复购总量驱动大幅下沉倾斜，并伴随底层拍…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/balance-scale-lever/">▶ 演示</a> · <a href="template/cards/balance-scale-lever.tsx">TSX</a> · <a href="references/cards/balance-scale-lever.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/clock-peak-wheel/"><img src="assets/previews/cards/clock-peak-wheel.png" width="260" alt="24 小时高峰分布轮盘" /></a><br/>
+      <b>24 小时高峰分布轮盘</b> · <code>clock-peak-wheel</code><br/>
+      <sub>二十四格环形时钟轮盘随亮黄指针顺时针扫过逐小时点亮热度扇区，晚间高峰…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/clock-peak-wheel/">▶ 演示</a> · <a href="template/cards/clock-peak-wheel.tsx">TSX</a> · <a href="references/cards/clock-peak-wheel.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/dumbbell-before-after/"><img src="assets/previews/cards/dumbbell-before-after.png" width="260" alt="哑铃图前后跨度对比" /></a><br/>
+      <b>哑铃图前后跨度对比</b> · <code>dumbbell-before-after</code><br/>
+      <sub>左侧旧状态圆点落定后，连线向右猛然拉长拽出高亮新状态圆点与差值徽章，…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/dumbbell-before-after/">▶ 演示</a> · <a href="template/cards/dumbbell-before-after.tsx">TSX</a> · <a href="references/cards/dumbbell-before-after.md">配方</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/gauge-meter-surge/"><img src="assets/previews/cards/gauge-meter-surge.png" width="260" alt="弹簧超调仪表盘飙升" /></a><br/>
+      <b>弹簧超调仪表盘飙升</b> · <code>gauge-meter-surge</code><br/>
+      <sub>三色渐变圆弧仪表盘配合低阻尼弹簧指针猛然飙升并轻微超调回落，同步跳动…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/gauge-meter-surge/">▶ 演示</a> · <a href="template/cards/gauge-meter-surge.tsx">TSX</a> · <a href="references/cards/gauge-meter-surge.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/heatmap-calendar/"><img src="assets/previews/cards/heatmap-calendar.png" width="260" alt="三十五天收益热力日历" /></a><br/>
+      <b>三十五天收益热力日历</b> · <code>heatmap-calendar</code><br/>
+      <sub>左侧三十五格收益热力矩阵按对角波浪依次点亮并让峰值格发出脉冲金光，右…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/heatmap-calendar/">▶ 演示</a> · <a href="template/cards/heatmap-calendar.tsx">TSX</a> · <a href="references/cards/heatmap-calendar.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/radar-six-dimension/"><img src="assets/previews/cards/radar-six-dimension.png" width="260" alt="六维雷达能力对比图" /></a><br/>
+      <b>六维雷达能力对比图</b> · <code>radar-six-dimension</code><br/>
+      <sub>蛛网底盘先展开，旧方案灰虚线多边形先落位，新方案亮色多边形由中心弹性…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/radar-six-dimension/">▶ 演示</a> · <a href="template/cards/radar-six-dimension.tsx">TSX</a> · <a href="references/cards/radar-six-dimension.md">配方</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/tally-marks-volume/"><img src="assets/previews/cards/tally-marks-volume.png" width="260" alt="正字划道高速计数冲击" /></a><br/>
+      <b>正字划道高速计数冲击</b> · <code>tally-marks-volume</code><br/>
+      <sub>左侧阵列的五笔划道计数（四竖一斜）如手工刻录般高速连划铺满，右侧超大…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/tally-marks-volume/">▶ 演示</a> · <a href="template/cards/tally-marks-volume.tsx">TSX</a> · <a href="references/cards/tally-marks-volume.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/treemap-budget-blocks/"><img src="assets/previews/cards/treemap-budget-blocks.png" width="260" alt="矩形树图盘子切块对比" /></a><br/>
+      <b>矩形树图盘子切块对比</b> · <code>treemap-budget-blocks</code><br/>
+      <sub>整块行业蛋糕按真实比例被刀切分割成面积悬殊的矩形块，红海巨头旁亮出高…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/treemap-budget-blocks/">▶ 演示</a> · <a href="template/cards/treemap-budget-blocks.tsx">TSX</a> · <a href="references/cards/treemap-budget-blocks.md">配方</a>
+    </td>
+    <td width="33%"></td>
   </tr>
 </table>
 
-> **新增入库（+6 张）**：
-> - **价格滚轮错峰急停** `slot-machine-price` — 老虎机机械滚筒从左到右错峰急停回弹锁死底价（[▶ 演示](demos/slot-machine-price/index.html) · [TSX](template/cards/slot-machine-price.tsx) · [配方](references/cards/slot-machine-price.md)）
-> - **弹簧超调仪表盘飙升** `gauge-meter-surge` — 三色圆弧刻度盘配合低阻尼弹簧指针超调飙升（[▶ 演示](demos/gauge-meter-surge/index.html) · [TSX](template/cards/gauge-meter-surge.tsx) · [配方](references/cards/gauge-meter-surge.md)）
-> - **动态排位赛跑条形图** `bar-chart-race` — 多赛道在关键帧间平滑换位反超与实时数字递增（[▶ 演示](demos/bar-chart-race/index.html) · [TSX](template/cards/bar-chart-race.tsx) · [配方](references/cards/bar-chart-race.md)）
-> - **单选压黑原价划线结算** `chip-select-price` — 选项灰闪反黑其余压暗，下方红线划掉原价放大底价（[▶ 演示](demos/chip-select-price/index.html) · [TSX](template/cards/chip-select-price.tsx) · [配方](references/cards/chip-select-price.md)）
-> - **三十五天收益热力日历** `heatmap-calendar` — 热力矩阵对角波浪点亮并脉冲标出峰值，右侧输出总大数（[▶ 演示](demos/heatmap-calendar/index.html) · [TSX](template/cards/heatmap-calendar.tsx) · [配方](references/cards/heatmap-calendar.md)）
-> - **24 小时高峰分布轮盘** `clock-peak-wheel` — 24 格环形时钟轮盘指针扫过点亮黄金时段扇区（[▶ 演示](demos/clock-peak-wheel/index.html) · [TSX](template/cards/clock-peak-wheel.tsx) · [配方](references/cards/clock-peak-wheel.md)）
-
-### 3. 证据推拉（17 张）
+### 3. 证据推拉（23 张）
 
 <table>
   <tr>
     <td align="center" width="33%">
-      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/spotlight-zoom-split/"><img src="assets/previews/cards/spotlight-zoom-split.png" width="260" alt="左大字右单窗推拉" /></a><br/>
-      <b>左大字右单窗推拉</b> · <code>spotlight-zoom-split</code><br/>
-      <sub>右侧截图连续平滑推拉聚焦 + 左侧大字结论</sub><br/>
-      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/spotlight-zoom-split/">▶ 演示</a> · <a href="template/cards/spotlight-zoom-split.tsx">TSX</a> · <a href="references/cards/spotlight-zoom-split.md">配方</a>
-    </td>
-    <td align="center" width="33%">
-      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/vox-paper-clash/"><img src="assets/previews/cards/vox-paper-clash.png" width="260" alt="相纸荧光水彩对撞" /></a><br/>
-      <b>相纸荧光水彩对撞</b> · <code>vox-paper-clash</code><br/>
-      <sub>微倾白边相纸逐行荧光涂抹 + 右侧价差大字</sub><br/>
-      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/vox-paper-clash/">▶ 演示</a> · <a href="template/cards/vox-paper-clash.tsx">TSX</a> · <a href="references/cards/vox-paper-clash.md">配方</a>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/browser-tab-switch/"><img src="assets/previews/cards/browser-tab-switch.png" width="260" alt="浏览器多标签切换抓包" /></a><br/>
+      <b>浏览器多标签切换抓包</b> · <code>browser-tab-switch</code><br/>
+      <sub>拟真浏览器顶栏三个标签页依次被光标点亮切换，下方视窗横滑切出对应证据…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/browser-tab-switch/">▶ 演示</a> · <a href="template/cards/browser-tab-switch.tsx">TSX</a> · <a href="references/cards/browser-tab-switch.md">配方</a>
     </td>
     <td align="center" width="33%">
       <a href="https://0x0xfan.github.io/talk-stage-kit/demos/dual-phone-clash/"><img src="assets/previews/cards/dual-phone-clash.png" width="260" alt="双手机左右硬对比" /></a><br/>
       <b>双手机左右硬对比</b> · <code>dual-phone-clash</code><br/>
-      <sub>两个方案/两种商品手机界面同屏左右硬对比</sub><br/>
+      <sub>两台钛金属灵动岛手机左右先后入场，先聚焦左机基础版再切到右机企业版，…</sub><br/>
       <a href="https://0x0xfan.github.io/talk-stage-kit/demos/dual-phone-clash/">▶ 演示</a> · <a href="template/cards/dual-phone-clash.tsx">TSX</a> · <a href="references/cards/dual-phone-clash.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/phone-scroll-callout/"><img src="assets/previews/cards/phone-scroll-callout.png" width="260" alt="竖滑视窗牵引标注" /></a><br/>
+      <b>竖滑视窗牵引标注</b> · <code>phone-scroll-callout</code><br/>
+      <sub>居中钛金属手机视窗平滑向上滚动长清单，依次在 3 个关键条目停靠并在…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/phone-scroll-callout/">▶ 演示</a> · <a href="template/cards/phone-scroll-callout.tsx">TSX</a> · <a href="references/cards/phone-scroll-callout.md">配方</a>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/phone-scroll-callout/"><img src="assets/previews/cards/phone-scroll-callout.png" width="260" alt="竖滑视窗牵引标注" /></a><br/>
-      <b>竖滑视窗牵引标注</b> · <code>phone-scroll-callout</code><br/>
-      <sub>长清单/长报表在屏幕内平滑下滑并左右牵引标签</sub><br/>
-      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/phone-scroll-callout/">▶ 演示</a> · <a href="template/cards/phone-scroll-callout.tsx">TSX</a> · <a href="references/cards/phone-scroll-callout.md">配方</a>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/phone-stack-showcase/"><img src="assets/previews/cards/phone-stack-showcase.png" width="260" alt="三端手机 3D 错落切换" /></a><br/>
+      <b>三端手机 3D 错落切换</b> · <code>phone-stack-showcase</code><br/>
+      <sub>三部竖屏真机框以 3D 透视错落叠放排开，依次推至正中放大高亮并配框…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/phone-stack-showcase/">▶ 演示</a> · <a href="template/cards/phone-stack-showcase.tsx">TSX</a> · <a href="references/cards/phone-stack-showcase.md">配方</a>
     </td>
     <td align="center" width="33%">
-      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/optical-loupe-inspect/"><img src="assets/previews/cards/optical-loupe-inspect.png" width="260" alt="实体光学放大镜巡检" /></a><br/>
-      <b>实体光学放大镜巡检</b> · <code>optical-loupe-inspect</code><br/>
-      <sub>金属光学放大镜在文档/数据表上巡游折射放大</sub><br/>
-      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/optical-loupe-inspect/">▶ 演示</a> · <a href="template/cards/optical-loupe-inspect.tsx">TSX</a> · <a href="references/cards/optical-loupe-inspect.md">配方</a>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/receipt-invoice-print/"><img src="assets/previews/cards/receipt-invoice-print.png" width="260" alt="热敏小票逐行打印盖章" /></a><br/>
+      <b>热敏小票逐行打印盖章</b> · <code>receipt-invoice-print</code><br/>
+      <sub>带锯齿撕口的热敏结算小票从上方出纸槽逐顿吐出明细行，最后红色/绿色实…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/receipt-invoice-print/">▶ 演示</a> · <a href="template/cards/receipt-invoice-print.tsx">TSX</a> · <a href="references/cards/receipt-invoice-print.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/screen-zoom-cursor/"><img src="assets/previews/cards/screen-zoom-cursor.png" width="260" alt="录屏网页变焦点击特写" /></a><br/>
+      <b>录屏网页变焦点击特写</b> · <code>screen-zoom-cursor</code><br/>
+      <sub>网页截图或真实录屏视频套用同源模糊底床零黑边展示，2.2x 镜头平滑…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/screen-zoom-cursor/">▶ 演示</a> · <a href="template/cards/screen-zoom-cursor.tsx">TSX</a> · <a href="references/cards/screen-zoom-cursor.md">配方</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/spotlight-zoom-split/"><img src="assets/previews/cards/spotlight-zoom-split.png" width="260" alt="左大字右单窗推拉" /></a><br/>
+      <b>左大字右单窗推拉</b> · <code>spotlight-zoom-split</code><br/>
+      <sub>左侧纯裸大字结论随停靠点切换，右侧浏览器视窗对高密度报表平滑推拉聚焦…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/spotlight-zoom-split/">▶ 演示</a> · <a href="template/cards/spotlight-zoom-split.tsx">TSX</a> · <a href="references/cards/spotlight-zoom-split.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/table-filter-narrow/"><img src="assets/previews/cards/table-filter-narrow.png" width="260" alt="多行数据表动态筛选收敛" /></a><br/>
+      <b>多行数据表动态筛选收敛</b> · <code>table-filter-narrow</code><br/>
+      <sub>顶部筛选胶囊条件依次点亮，杂乱数据行平滑折叠淘汰，只留下高毛利蓝海目…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/table-filter-narrow/">▶ 演示</a> · <a href="template/cards/table-filter-narrow.tsx">TSX</a> · <a href="references/cards/table-filter-narrow.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/vox-paper-clash/"><img src="assets/previews/cards/vox-paper-clash.png" width="260" alt="相纸荧光水彩对撞" /></a><br/>
+      <b>相纸荧光水彩对撞</b> · <code>vox-paper-clash</code><br/>
+      <sub>左侧微倾白边相纸呈现研究报告摘要，两道荧光黄水彩先后扫过关键数据，碳…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/vox-paper-clash/">▶ 演示</a> · <a href="template/cards/vox-paper-clash.tsx">TSX</a> · <a href="references/cards/vox-paper-clash.md">配方</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/card-fan-spread/"><img src="assets/previews/cards/card-fan-spread.png" width="260" alt="叠放卡堆扇形展开高亮" /></a><br/>
+      <b>叠放卡堆扇形展开高亮</b> · <code>card-fan-spread</code><br/>
+      <sub>叠成一沓的案例卡片像扑克一样扇形弹开，随后目标卡片上浮居中高亮给出短…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/card-fan-spread/">▶ 演示</a> · <a href="template/cards/card-fan-spread.tsx">TSX</a> · <a href="references/cards/card-fan-spread.md">配方</a>
     </td>
     <td align="center" width="33%">
       <a href="https://0x0xfan.github.io/talk-stage-kit/demos/dropdown-formula-split/"><img src="assets/previews/cards/dropdown-formula-split.png" width="260" alt="词表荧光提取公式" /></a><br/>
       <b>词表荧光提取公式</b> · <code>dropdown-formula-split</code><br/>
-      <sub>左侧词表逐条荧光涂抹 + 右侧提炼出公式组合</sub><br/>
+      <sub>左侧搜索下拉词表相纸逐条荧光黄涂抹，右侧同步提炼出“核心场景词 + …</sub><br/>
       <a href="https://0x0xfan.github.io/talk-stage-kit/demos/dropdown-formula-split/">▶ 演示</a> · <a href="template/cards/dropdown-formula-split.tsx">TSX</a> · <a href="references/cards/dropdown-formula-split.md">配方</a>
     </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/echo-blur-bed/"><img src="assets/previews/cards/echo-blur-bed.png" width="260" alt="同源模糊底床主图缓推" /></a><br/>
+      <b>同源模糊底床主图缓推</b> · <code>echo-blur-bed</code><br/>
+      <sub>用同一张证据图放大模糊做满屏底床消除黑边，前景清晰单据配合大字结论缓…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/echo-blur-bed/">▶ 演示</a> · <a href="template/cards/echo-blur-bed.tsx">TSX</a> · <a href="references/cards/echo-blur-bed.md">配方</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/gallery-wall-dolly/"><img src="assets/previews/cards/gallery-wall-dolly.png" width="260" alt="3D 照片墙横扫聚焦" /></a><br/>
+      <b>3D 照片墙横扫聚焦</b> · <code>gallery-wall-dolly</code><br/>
+      <sub>三到五张实证截图排成微弧形 3D 展墙，镜头匀速横扫后弹簧锁定高亮关…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/gallery-wall-dolly/">▶ 演示</a> · <a href="template/cards/gallery-wall-dolly.tsx">TSX</a> · <a href="references/cards/gallery-wall-dolly.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/optical-loupe-inspect/"><img src="assets/previews/cards/optical-loupe-inspect.png" width="260" alt="实体光学放大镜巡检" /></a><br/>
+      <b>实体光学放大镜巡检</b> · <code>optical-loupe-inspect</code><br/>
+      <sub>桌面平铺高密度服务协议明细单，黄铜实体光学放大镜带手柄平滑巡游，镜片…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/optical-loupe-inspect/">▶ 演示</a> · <a href="template/cards/optical-loupe-inspect.tsx">TSX</a> · <a href="references/cards/optical-loupe-inspect.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/paper-tear-split/"><img src="assets/previews/cards/paper-tear-split.png" width="260" alt="锯齿撕纸揭示底层真相" /></a><br/>
+      <b>锯齿撕纸揭示底层真相</b> · <code>paper-tear-split</code><br/>
+      <sub>上层包装话术纸面先蓄力微震，随锯齿撕裂线从顶到底劈开并向两侧 3D …</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/paper-tear-split/">▶ 演示</a> · <a href="template/cards/paper-tear-split.tsx">TSX</a> · <a href="references/cards/paper-tear-split.md">配方</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/pip-corner-commentary/"><img src="assets/previews/cards/pip-corner-commentary.png" width="260" alt="画中画角落双视窗协同" /></a><br/>
+      <b>画中画角落双视窗协同</b> · <code>pip-corner-commentary</code><br/>
+      <sub>主界面缓推展示全局，中途右下角平滑弹出高对比画中画特写窗并引出牵引连…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/pip-corner-commentary/">▶ 演示</a> · <a href="template/cards/pip-corner-commentary.tsx">TSX</a> · <a href="references/cards/pip-corner-commentary.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/polaroid-toss-desk/"><img src="assets/previews/cards/polaroid-toss-desk.png" width="260" alt="拍立得连甩落桌" /></a><br/>
+      <b>拍立得连甩落桌</b> · <code>polaroid-toss-desk</code><br/>
+      <sub>三到四张带白色相框与底栏手写短注的实拍证据图，带着斜向惯性与倾角依次…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/polaroid-toss-desk/">▶ 演示</a> · <a href="template/cards/polaroid-toss-desk.tsx">TSX</a> · <a href="references/cards/polaroid-toss-desk.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/rack-focus-pair/"><img src="assets/previews/cards/rack-focus-pair.png" width="260" alt="左右双卡焦点接力" /></a><br/>
+      <b>左右双卡焦点接力</b> · <code>rack-focus-pair</code><br/>
+      <sub>左右两张证据卡通过电影机变焦感景深虚实切换，先看表面说法，再切焦锁定…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/rack-focus-pair/">▶ 演示</a> · <a href="template/cards/rack-focus-pair.tsx">TSX</a> · <a href="references/cards/rack-focus-pair.md">配方</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/search-dropdown-demo/"><img src="assets/previews/cards/search-dropdown-demo.png" width="260" alt="模拟搜索下拉词筛选" /></a><br/>
+      <b>模拟搜索下拉词筛选</b> · <code>search-dropdown-demo</code><br/>
+      <sub>仿真搜索框逐字键入词根，弹性弹出联想词下拉列表，光标滑向目标蓝海词完…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/search-dropdown-demo/">▶ 演示</a> · <a href="template/cards/search-dropdown-demo.tsx">TSX</a> · <a href="references/cards/search-dropdown-demo.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/split-compare-slider/"><img src="assets/previews/cards/split-compare-slider.png" width="260" alt="发光中线拉帘对比" /></a><br/>
+      <b>发光中线拉帘对比</b> · <code>split-compare-slider</code><br/>
+      <sub>经典 Before/After 发光拉杆滑轨配合同源模糊放大底床与侧…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/split-compare-slider/">▶ 演示</a> · <a href="template/cards/split-compare-slider.tsx">TSX</a> · <a href="references/cards/split-compare-slider.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/terminal-command-trace/"><img src="assets/previews/cards/terminal-command-trace.png" width="260" alt="终端命令行实时执行抓包" /></a><br/>
+      <b>终端命令行实时执行抓包</b> · <code>terminal-command-trace</code><br/>
+      <sub>暗黑终端窗口内命令逐字敲入并回车，系统日志逐行飞出实时汇总结果，结尾…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/terminal-command-trace/">▶ 演示</a> · <a href="template/cards/terminal-command-trace.tsx">TSX</a> · <a href="references/cards/terminal-command-trace.md">配方</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/wireframe-to-live-ui/"><img src="assets/previews/cards/wireframe-to-live-ui.png" width="260" alt="线框草图扫码蜕变成品页" /></a><br/>
+      <b>线框草图扫码蜕变成品页</b> · <code>wireframe-to-live-ui</code><br/>
+      <sub>蓝图线框草图先带着尺寸辅助线入场，发光竖直扫描光刃自左向右扫过，光刃…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/wireframe-to-live-ui/">▶ 演示</a> · <a href="template/cards/wireframe-to-live-ui.tsx">TSX</a> · <a href="references/cards/wireframe-to-live-ui.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/xray-scan-reveal/"><img src="assets/previews/cards/xray-scan-reveal.png" width="260" alt="X光透视扫描揭底价" /></a><br/>
+      <b>X光透视扫描揭底价</b> · <code>xray-scan-reveal</code><br/>
+      <sub>发光 X 光扫描束平滑扫过前台标价面板，光束所过之处实时显露出底层真…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/xray-scan-reveal/">▶ 演示</a> · <a href="template/cards/xray-scan-reveal.tsx">TSX</a> · <a href="references/cards/xray-scan-reveal.md">配方</a>
+    </td>
+    <td width="33%"></td>
   </tr>
 </table>
 
-> **新增入库（+11 张）**：
-> - **同源模糊底床主图缓推** `echo-blur-bed` — 同源背景虚化铺满画幅消除黑边，前景清晰单据缓推（[▶ 演示](demos/echo-blur-bed/index.html) · [TSX](template/cards/echo-blur-bed.tsx) · [配方](references/cards/echo-blur-bed.md)）
-> - **3D 照片墙横扫聚焦** `gallery-wall-dolly` — 3~5 张实证截图排成微弧展墙横扫锁定焦点卡（[▶ 演示](demos/gallery-wall-dolly/index.html) · [TSX](template/cards/gallery-wall-dolly.tsx) · [配方](references/cards/gallery-wall-dolly.md)）
-> - **叠放卡堆扇形展开高亮** `card-fan-spread` — 叠放卡堆扑克式扇形展开并抽出目标卡片高亮（[▶ 演示](demos/card-fan-spread/index.html) · [TSX](template/cards/card-fan-spread.tsx) · [配方](references/cards/card-fan-spread.md)）
-> - **左右双卡焦点接力** `rack-focus-pair` — 左右双卡电影变焦景深切换先抑后扬反转（[▶ 演示](demos/rack-focus-pair/index.html) · [TSX](template/cards/rack-focus-pair.tsx) · [配方](references/cards/rack-focus-pair.md)）
-> - **发光中线拉帘对比** `split-compare-slider` — 同源模糊放大底床 + 侧翼价签配合发光中线往复拉帘对比（[▶ 演示](demos/split-compare-slider/index.html) · [TSX](template/cards/split-compare-slider.tsx) · [配方](references/cards/split-compare-slider.md)）
-> - **X光透视扫描揭底价** `xray-scan-reveal` — 发光扫描光束穿透前台报价层实时露出底层底价（[▶ 演示](demos/xray-scan-reveal/index.html) · [TSX](template/cards/xray-scan-reveal.tsx) · [配方](references/cards/xray-scan-reveal.md)）
-> - **锯齿撕纸揭示底层真相** `paper-tear-split` — 表层纸面蓄力微震后沿锯齿向两侧撕开露底牌（[▶ 演示](demos/paper-tear-split/index.html) · [TSX](template/cards/paper-tear-split.tsx) · [配方](references/cards/paper-tear-split.md)）
-> - **拍立得连甩落桌** `polaroid-toss-desk` — 3~4 张带手写短注的白边实拍相纸依次甩落桌面（[▶ 演示](demos/polaroid-toss-desk/index.html) · [TSX](template/cards/polaroid-toss-desk.tsx) · [配方](references/cards/polaroid-toss-desk.md)）
-> - **模拟搜索下拉词筛选** `search-dropdown-demo` — 仿真搜索框逐字键入弹出联想词并点击锁定蓝海词（[▶ 演示](demos/search-dropdown-demo/index.html) · [TSX](template/cards/search-dropdown-demo.tsx) · [配方](references/cards/search-dropdown-demo.md)）
-> - **录屏网页变焦点击特写** `screen-zoom-cursor` — 支持真机录屏/截图 2.2x 变焦跟焦与光标波纹点击特写（[▶ 演示](demos/screen-zoom-cursor/index.html) · [TSX](template/cards/screen-zoom-cursor.tsx) · [配方](references/cards/screen-zoom-cursor.md)）
-> - **三端手机 3D 错落切换** `phone-stack-showcase` — 3 部竖屏真机框 3D 错落叠放依次推中高亮与外置短注（[▶ 演示](demos/phone-stack-showcase/index.html) · [TSX](template/cards/phone-stack-showcase.tsx) · [配方](references/cards/phone-stack-showcase.md)）
-
-### 4. 空间光学（9 张）
-
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/perspective-plane-3d/"><img src="assets/previews/cards/perspective-plane-3d.png" width="340" alt="3D 透视平面舞台" /></a><br/>
-      <b>3D 透视平面舞台</b> · <code>perspective-plane-3d</code><br/>
-      <sub>暗房 3D 倾角浮动视窗 + 聚光压暗周围区域</sub><br/>
-      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/perspective-plane-3d/">▶ 演示</a> · <a href="template/cards/perspective-plane-3d.tsx">TSX</a> · <a href="references/cards/perspective-plane-3d.md">配方</a>
-    </td>
-    <td align="center" width="50%">
-      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/parallax-layer-stack/"><img src="assets/previews/cards/parallax-layer-stack.png" width="340" alt="多层空间景深视差" /></a><br/>
-      <b>多层空间景深视差</b> · <code>parallax-layer-stack</code><br/>
-      <sub>背景纹理、主视窗、前景数据卡片 Z 轴错位视差漂移</sub><br/>
-      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/parallax-layer-stack/">▶ 演示</a> · <a href="template/cards/parallax-layer-stack.tsx">TSX</a> · <a href="references/cards/parallax-layer-stack.md">配方</a>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
-      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/split-blade-wipe/"><img src="assets/previews/cards/split-blade-wipe.png" width="340" alt="斜刀双幕光学切景" /></a><br/>
-      <b>斜刀双幕光学切景</b> · <code>split-blade-wipe</code><br/>
-      <sub>斜角光刃裁切转场，把旧场景丝滑斜切进新场景</sub><br/>
-      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/split-blade-wipe/">▶ 演示</a> · <a href="template/cards/split-blade-wipe.tsx">TSX</a> · <a href="references/cards/split-blade-wipe.md">配方</a>
-    </td>
-    <td align="center" width="50%">
-      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/whip-pan-transition/"><img src="assets/previews/cards/whip-pan-transition.png" width="340" alt="无停顿甩镜推进" /></a><br/>
-      <b>无停顿甩镜推进</b> · <code>whip-pan-transition</code><br/>
-      <sub>快节奏镜头甩切与微推拉衔接，消除场间死停顿</sub><br/>
-      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/whip-pan-transition/">▶ 演示</a> · <a href="template/cards/whip-pan-transition.tsx">TSX</a> · <a href="references/cards/whip-pan-transition.md">配方</a>
-    </td>
-  </tr>
-</table>
-
-> **新增入库（+5 张）**：
-> - **3D 旋转木马展架** `carousel-3d-ring` — 3~5 张卡片沿 3D 圆环匀速飞转并弹簧锁死目标核心卡（[▶ 演示](demos/carousel-3d-ring/index.html) · [TSX](template/cards/carousel-3d-ring.tsx) · [配方](references/cards/carousel-3d-ring.md)）
-> - **3D 立方体 90° 翻面** `cube-flip-90` — 浅色表面卖点随 3D 立方体翻转 90° 切入深色真实底价（[▶ 演示](demos/cube-flip-90/index.html) · [TSX](template/cards/cube-flip-90.tsx) · [配方](references/cards/cube-flip-90.md)）
-> - **多图网格推近聚焦** `mosaic-grid-reframe` — 4~6 张证据图矩阵推近重组锁定唯一核心证据（[▶ 演示](demos/mosaic-grid-reframe/index.html) · [TSX](template/cards/mosaic-grid-reframe.tsx) · [配方](references/cards/mosaic-grid-reframe.md)）
-> - **Z轴穿越文字空间** `fly-through-words` — 3~5 层关键词沿 Z 轴纵深排布高速穿越定格金句（[▶ 演示](demos/fly-through-words/index.html) · [TSX](template/cards/fly-through-words.tsx) · [配方](references/cards/fly-through-words.md)）
-> - **多源贝塞尔飞线汇聚池** `bezier-converge` — 左侧多条来源沿发光贝塞尔弧线发射脉冲汇聚撞击核心大池（[▶ 演示](demos/bezier-converge/index.html) · [TSX](template/cards/bezier-converge.tsx) · [配方](references/cards/bezier-converge.md)）
-
-### 5. 标题标注（8 张）
-
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/chapter-slate-minimal/"><img src="assets/previews/cards/chapter-slate-minimal.png" width="340" alt="极简留白章节切屏" /></a><br/>
-      <b>极简留白章节切屏</b> · <code>chapter-slate-minimal</code><br/>
-      <sub>大幕切换，85% 呼吸留白 + 超大编号与精炼章节名</sub><br/>
-      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/chapter-slate-minimal/">▶ 演示</a> · <a href="template/cards/chapter-slate-minimal.tsx">TSX</a> · <a href="references/cards/chapter-slate-minimal.md">配方</a>
-    </td>
-    <td align="center" width="50%">
-      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/mask-reveal-headline/"><img src="assets/previews/cards/mask-reveal-headline.png" width="340" alt="编辑部遮罩破土标题" /></a><br/>
-      <b>编辑部遮罩破土标题</b> · <code>mask-reveal-headline</code><br/>
-      <sub>隐形行高遮罩内大字破土升起 + 胶片微颗粒呼吸</sub><br/>
-      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/mask-reveal-headline/">▶ 演示</a> · <a href="template/cards/mask-reveal-headline.tsx">TSX</a> · <a href="references/cards/mask-reveal-headline.md">配方</a>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
-      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/hand-drawn-markers/"><img src="assets/previews/cards/hand-drawn-markers.png" width="340" alt="手绘圈选与下划线标注" /></a><br/>
-      <b>手绘圈选与下划线标注</b> · <code>hand-drawn-markers</code><br/>
-      <sub>荧光/红笔手绘圆圈、波浪下划线、弯箭头、叉号生长</sub><br/>
-      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/hand-drawn-markers/">▶ 演示</a> · <a href="template/cards/hand-drawn-markers.tsx">TSX</a> · <a href="references/cards/hand-drawn-markers.md">配方</a>
-    </td>
-    <td align="center" width="50%">
-      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/kinetic-caption-styles/"><img src="assets/previews/cards/kinetic-caption-styles.png" width="340" alt="无框动态字幕四式" /></a><br/>
-      <b>无框动态字幕四式</b> · <code>kinetic-caption-styles</code><br/>
-      <sub>马克笔涂抹 / KTV 逐词弹跳 / 编辑部下划线 / 打字印章</sub><br/>
-      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/kinetic-caption-styles/">▶ 演示</a> · <a href="template/cards/kinetic-caption-styles.tsx">TSX</a> · <a href="references/cards/kinetic-caption-styles.md">配方</a>
-    </td>
-  </tr>
-</table>
-
-> **新增入库（+4 张）**：
-> - **机密黑条依次拉开解密** `redact-reveal-bars` — 档案黑条逐条向右收缩拉开揭晓底价与内幕词（[▶ 演示](demos/redact-reveal-bars/index.html) · [TSX](template/cards/redact-reveal-bars.tsx) · [配方](references/cards/redact-reveal-bars.md)）
-> - **聚光灯金句+电视关机收束** `spotlight-tv-off` — 顶部聚光灯摇摆锁心照亮金句，收尾复古电视关机荧光收束（[▶ 演示](demos/spotlight-tv-off/index.html) · [TSX](template/cards/spotlight-tv-off.tsx) · [配方](references/cards/spotlight-tv-off.md)）
-> - **机场机械翻牌大字** `split-flap-board` — 带中缝铰链翻牌格错峰上下翻折拍停亮出核心结论（[▶ 演示](demos/split-flap-board/index.html) · [TSX](template/cards/split-flap-board.tsx) · [配方](references/cards/split-flap-board.md)）
-> - **大字标题缩退让位主舞台** `title-demote-stage` — 章节大字居中停留 0.6s 后缩小退居左上角眉题，无缝让位正文要点（[▶ 演示](demos/title-demote-stage/index.html) · [TSX](template/cards/title-demote-stage.tsx) · [配方](references/cards/title-demote-stage.md)）
-
-### 6. 警示互动（5 张）
+### 4. 空间光学（15 张）
 
 <table>
   <tr>
     <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/bezier-converge/"><img src="assets/previews/cards/bezier-converge.png" width="260" alt="多源贝塞尔飞线汇聚池" /></a><br/>
+      <b>多源贝塞尔飞线汇聚池</b> · <code>bezier-converge</code><br/>
+      <sub>左侧三到五个渠道或流量来源沿着发光 SVG 三次贝塞尔曲线发射脉冲光…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/bezier-converge/">▶ 演示</a> · <a href="template/cards/bezier-converge.tsx">TSX</a> · <a href="references/cards/bezier-converge.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/cube-flip-90/"><img src="assets/previews/cards/cube-flip-90.png" width="260" alt="3D 立方体 90° 翻面" /></a><br/>
+      <b>3D 立方体 90° 翻面</b> · <code>cube-flip-90</code><br/>
+      <sub>白色表面卖点卡悬在空间正中，随 3D 立方体利落旋转 90° 切入深…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/cube-flip-90/">▶ 演示</a> · <a href="template/cards/cube-flip-90.tsx">TSX</a> · <a href="references/cards/cube-flip-90.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/drone-dive-target/"><img src="assets/previews/cards/drone-dive-target.png" width="260" alt="高空全景俯冲砸进单点特写" /></a><br/>
+      <b>高空全景俯冲砸进单点特写</b> · <code>drone-dive-target</code><br/>
+      <sub>相机先从高空垂直俯瞰全盘 12 个赛道矩阵，随后像无人机俯冲般急拉并…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/drone-dive-target/">▶ 演示</a> · <a href="template/cards/drone-dive-target.tsx">TSX</a> · <a href="references/cards/drone-dive-target.md">配方</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/exploded-layer-stack/"><img src="assets/previews/cards/exploded-layer-stack.png" width="260" alt="3D 轴测页面构件爆炸分解" /></a><br/>
+      <b>3D 轴测页面构件爆炸分解</b> · <code>exploded-layer-stack</code><br/>
+      <sub>整套系统面板以 3D 轴测平躺，四层结构沿 Z 轴法线错峰炸开悬浮并…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/exploded-layer-stack/">▶ 演示</a> · <a href="template/cards/exploded-layer-stack.tsx">TSX</a> · <a href="references/cards/exploded-layer-stack.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/perspective-plane-3d/"><img src="assets/previews/cards/perspective-plane-3d.png" width="260" alt="3D 透视平面舞台" /></a><br/>
+      <b>3D 透视平面舞台</b> · <code>perspective-plane-3d</code><br/>
+      <sub>暗房氛围下带 3D 空间倾角悬浮的后台数据面板，配合聚光灯压暗周围区…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/perspective-plane-3d/">▶ 演示</a> · <a href="template/cards/perspective-plane-3d.tsx">TSX</a> · <a href="references/cards/perspective-plane-3d.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/quad-montage-grid/"><img src="assets/previews/cards/quad-montage-grid.png" width="260" alt="四宫格错拍并行蒙太奇" /></a><br/>
+      <b>四宫格错拍并行蒙太奇</b> · <code>quad-montage-grid</code><br/>
+      <sub>2×2 明暗棋盘四宫格同步跑各自微动画（搜索/打勾/增长/弹出），重…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/quad-montage-grid/">▶ 演示</a> · <a href="template/cards/quad-montage-grid.tsx">TSX</a> · <a href="references/cards/quad-montage-grid.md">配方</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/whip-pan-transition/"><img src="assets/previews/cards/whip-pan-transition.png" width="260" alt="无停顿甩镜推进" /></a><br/>
+      <b>无停顿甩镜推进</b> · <code>whip-pan-transition</code><br/>
+      <sub>两幕画面之间通过横向甩镜加速推入与结尾微缩出无缝衔接，彻底消除传统 …</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/whip-pan-transition/">▶ 演示</a> · <a href="template/cards/whip-pan-transition.tsx">TSX</a> · <a href="references/cards/whip-pan-transition.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/carousel-3d-ring/"><img src="assets/previews/cards/carousel-3d-ring.png" width="260" alt="3D 旋转木马展架" /></a><br/>
+      <b>3D 旋转木马展架</b> · <code>carousel-3d-ring</code><br/>
+      <sub>多张证据卡片沿 3D 圆环排成立体展架匀速飞转，随纵深远近渐隐后弹簧…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/carousel-3d-ring/">▶ 演示</a> · <a href="template/cards/carousel-3d-ring.tsx">TSX</a> · <a href="references/cards/carousel-3d-ring.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/fluted-glass-reveal/"><img src="assets/previews/cards/fluted-glass-reveal.png" width="260" alt="长虹玻璃折射扫过显影" /></a><br/>
+      <b>长虹玻璃折射扫过显影</b> · <code>fluted-glass-reveal</code><br/>
+      <sub>竖向长虹压花玻璃棱镜幕布遮罩在画面前方形成光学折射模糊，随后棱镜幕向…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/fluted-glass-reveal/">▶ 演示</a> · <a href="template/cards/fluted-glass-reveal.tsx">TSX</a> · <a href="references/cards/fluted-glass-reveal.md">配方</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/fly-through-words/"><img src="assets/previews/cards/fly-through-words.png" width="260" alt="Z轴穿越文字空间" /></a><br/>
+      <b>Z轴穿越文字空间</b> · <code>fly-through-words</code><br/>
+      <sub>三到四层中文关键词沿 Z 轴纵深排列在暗色聚光空间，镜头高速穿过前几…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/fly-through-words/">▶ 演示</a> · <a href="template/cards/fly-through-words.tsx">TSX</a> · <a href="references/cards/fly-through-words.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/iris-aperture-focus/"><img src="assets/previews/cards/iris-aperture-focus.png" width="260" alt="相机光圈缩孔聚光切入" /></a><br/>
+      <b>相机光圈缩孔聚光切入</b> · <code>iris-aperture-focus</code><br/>
+      <sub>相机八叶光圈叶片先收缩锁定中心亮眼，随后疾速绽放铺开明亮主舞台，干脆…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/iris-aperture-focus/">▶ 演示</a> · <a href="template/cards/iris-aperture-focus.tsx">TSX</a> · <a href="references/cards/iris-aperture-focus.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/mosaic-grid-reframe/"><img src="assets/previews/cards/mosaic-grid-reframe.png" width="260" alt="多图网格推近聚焦" /></a><br/>
+      <b>多图网格推近聚焦</b> · <code>mosaic-grid-reframe</code><br/>
+      <sub>四到六张实测截图排成整齐矩阵，随后镜头带 3D 纵深推近锁定唯一核心…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/mosaic-grid-reframe/">▶ 演示</a> · <a href="template/cards/mosaic-grid-reframe.tsx">TSX</a> · <a href="references/cards/mosaic-grid-reframe.md">配方</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/orbit-ring-ecosystem/"><img src="assets/previews/cards/orbit-ring-ecosystem.png" width="260" alt="中心核心多卫星轨道公转" /></a><br/>
+      <b>中心核心多卫星轨道公转</b> · <code>orbit-ring-ecosystem</code><br/>
+      <sub>中心主引擎发光脉冲锚定舞台中央，外围四颗业务/流量卫星沿双环虚线轨道…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/orbit-ring-ecosystem/">▶ 演示</a> · <a href="template/cards/orbit-ring-ecosystem.tsx">TSX</a> · <a href="references/cards/orbit-ring-ecosystem.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/parallax-layer-stack/"><img src="assets/previews/cards/parallax-layer-stack.png" width="260" alt="多层空间景深视差" /></a><br/>
+      <b>多层空间景深视差</b> · <code>parallax-layer-stack</code><br/>
+      <sub>背景坐标点阵、中景主数据看板与前景悬浮标签卡沿 Z 轴错位视差滑动，…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/parallax-layer-stack/">▶ 演示</a> · <a href="template/cards/parallax-layer-stack.tsx">TSX</a> · <a href="references/cards/parallax-layer-stack.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/split-blade-wipe/"><img src="assets/previews/cards/split-blade-wipe.png" width="260" alt="斜刀双幕光学切景" /></a><br/>
+      <b>斜刀双幕光学切景</b> · <code>split-blade-wipe</code><br/>
+      <sub>暗调旧现状被 14 度斜切光刃从左向右丝滑揭开，揭示浅色编辑部新场景…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/split-blade-wipe/">▶ 演示</a> · <a href="template/cards/split-blade-wipe.tsx">TSX</a> · <a href="references/cards/split-blade-wipe.md">配方</a>
+    </td>
+  </tr>
+</table>
+
+### 5. 标题标注（15 张）
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/chapter-slate-minimal/"><img src="assets/previews/cards/chapter-slate-minimal.png" width="260" alt="极简留白章节切屏" /></a><br/>
+      <b>极简留白章节切屏</b> · <code>chapter-slate-minimal</code><br/>
+      <sub>85% 极简呼吸留白底床配合超大章节号 02 与精炼主标题破土滑入，…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/chapter-slate-minimal/">▶ 演示</a> · <a href="template/cards/chapter-slate-minimal.tsx">TSX</a> · <a href="references/cards/chapter-slate-minimal.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/hand-drawn-markers/"><img src="assets/previews/cards/hand-drawn-markers.png" width="260" alt="手绘圈选与下划线标注" /></a><br/>
+      <b>手绘圈选与下划线标注</b> · <code>hand-drawn-markers</code><br/>
+      <sub>在干净报告摘要卡上依次生长出荧光红圈、波浪双层下划线、斜劈叉号与手绘…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/hand-drawn-markers/">▶ 演示</a> · <a href="template/cards/hand-drawn-markers.tsx">TSX</a> · <a href="references/cards/hand-drawn-markers.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/kinetic-caption-styles/"><img src="assets/previews/cards/kinetic-caption-styles.png" width="260" alt="无框动态字幕四式" /></a><br/>
+      <b>无框动态字幕四式</b> · <code>kinetic-caption-styles</code><br/>
+      <sub>960×540 舞台分四格同屏演示四种无框高对比字幕风格，词级开口同…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/kinetic-caption-styles/">▶ 演示</a> · <a href="template/cards/kinetic-caption-styles.tsx">TSX</a> · <a href="references/cards/kinetic-caption-styles.md">配方</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/mask-reveal-headline/"><img src="assets/previews/cards/mask-reveal-headline.png" width="260" alt="编辑部遮罩破土标题" /></a><br/>
+      <b>编辑部遮罩破土标题</b> · <code>mask-reveal-headline</code><br/>
+      <sub>暗房呼吸微颗粒底床上，三行重磅观点大字从隐形行高遮罩中破土升起并错峰…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/mask-reveal-headline/">▶ 演示</a> · <a href="template/cards/mask-reveal-headline.tsx">TSX</a> · <a href="references/cards/mask-reveal-headline.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/slab-impact-stack/"><img src="assets/previews/cards/slab-impact-stack.png" width="260" alt="重磅粗体大字逐行砸落堆叠" /></a><br/>
+      <b>重磅粗体大字逐行砸落堆叠</b> · <code>slab-impact-stack</code><br/>
+      <sub>三行超大粗体短句按口播重音错峰从天而降砸落堆叠，最后一行亮起全幅反色…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/slab-impact-stack/">▶ 演示</a> · <a href="template/cards/slab-impact-stack.tsx">TSX</a> · <a href="references/cards/slab-impact-stack.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/split-flap-board/"><img src="assets/previews/cards/split-flap-board.png" width="260" alt="机场机械翻牌大字" /></a><br/>
+      <b>机场机械翻牌大字</b> · <code>split-flap-board</code><br/>
+      <sub>模拟机场航站楼机械翻牌牌面，各字格带中缝铰链错峰上下翻折滚动，最终齐…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/split-flap-board/">▶ 演示</a> · <a href="template/cards/split-flap-board.tsx">TSX</a> · <a href="references/cards/split-flap-board.md">配方</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/title-demote-stage/"><img src="assets/previews/cards/title-demote-stage.png" width="260" alt="大字标题缩退让位主舞台" /></a><br/>
+      <b>大字标题缩退让位主舞台</b> · <code>title-demote-stage</code><br/>
+      <sub>超大章节标题居中停留 0.6s 冲击立锚，随即丝滑缩小退居左上角变为…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/title-demote-stage/">▶ 演示</a> · <a href="template/cards/title-demote-stage.tsx">TSX</a> · <a href="references/cards/title-demote-stage.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/typewriter-error-fix/"><img src="assets/previews/cards/typewriter-error-fix.png" width="260" alt="打字退格涂改纠偏金句" /></a><br/>
+      <b>打字退格涂改纠偏金句</b> · <code>typewriter-error-fix</code><br/>
+      <sub>在句中主语位置先逐字敲出常见误区词，停顿一拍后红色斜线划掉并退格清空…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/typewriter-error-fix/">▶ 演示</a> · <a href="template/cards/typewriter-error-fix.tsx">TSX</a> · <a href="references/cards/typewriter-error-fix.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/word-slot-cycle/"><img src="assets/previews/cards/word-slot-cycle.png" width="260" alt="句中词槽垂直滚轮替换" /></a><br/>
+      <b>句中词槽垂直滚轮替换</b> · <code>word-slot-cycle</code><br/>
+      <sub>固定句式左右两端稳稳托住，句中高亮胶囊词槽垂直滚轮连续翻换 4 个适…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/word-slot-cycle/">▶ 演示</a> · <a href="template/cards/word-slot-cycle.tsx">TSX</a> · <a href="references/cards/word-slot-cycle.md">配方</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/bracket-reticle-callout/"><img src="assets/previews/cards/bracket-reticle-callout.png" width="260" alt="四角取景框线收缩锁定" /></a><br/>
+      <b>四角取景框线收缩锁定</b> · <code>bracket-reticle-callout</code><br/>
+      <sub>四枚 L 型高亮取景角标从外扩位置向中心目标文字精准收缩咬合，配细激…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/bracket-reticle-callout/">▶ 演示</a> · <a href="template/cards/bracket-reticle-callout.tsx">TSX</a> · <a href="references/cards/bracket-reticle-callout.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/countdown-arc-burst/"><img src="assets/previews/cards/countdown-arc-burst.png" width="260" alt="圆弧倒计时收口炸开" /></a><br/>
+      <b>圆弧倒计时收口炸开</b> · <code>countdown-arc-burst</code><br/>
+      <sub>粗圆弧进度环顺时针高速扫完 `3 → 2 → 1` 脉冲倒数，归零瞬…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/countdown-arc-burst/">▶ 演示</a> · <a href="template/cards/countdown-arc-burst.tsx">TSX</a> · <a href="references/cards/countdown-arc-burst.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/neon-marquee-ribbon/"><img src="assets/previews/cards/neon-marquee-ribbon.png" width="260" alt="双轨对向斜角跑马灯宣言" /></a><br/>
+      <b>双轨对向斜角跑马灯宣言</b> · <code>neon-marquee-ribbon</code><br/>
+      <sub>上下两条微倾高对比跑马灯文字带反向匀速滚过，正中独立黑金主卡片猛然弹…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/neon-marquee-ribbon/">▶ 演示</a> · <a href="template/cards/neon-marquee-ribbon.tsx">TSX</a> · <a href="references/cards/neon-marquee-ribbon.md">配方</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/redact-reveal-bars/"><img src="assets/previews/cards/redact-reveal-bars.png" width="260" alt="机密黑条依次拉开解密" /></a><br/>
+      <b>机密黑条依次拉开解密</b> · <code>redact-reveal-bars</code><br/>
+      <sub>档案卡片上两到五条黑色机密遮挡条依次向右唰地收缩拉开，逐句露底价、复…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/redact-reveal-bars/">▶ 演示</a> · <a href="template/cards/redact-reveal-bars.tsx">TSX</a> · <a href="references/cards/redact-reveal-bars.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/spotlight-tv-off/"><img src="assets/previews/cards/spotlight-tv-off.png" width="260" alt="聚光灯金句+电视关机收束" /></a><br/>
+      <b>聚光灯金句+电视关机收束</b> · <code>spotlight-tv-off</code><br/>
+      <sub>顶部柔光聚光灯从左向右扫过再弹簧锁定中心金句，收尾模拟老式 CRT …</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/spotlight-tv-off/">▶ 演示</a> · <a href="template/cards/spotlight-tv-off.tsx">TSX</a> · <a href="references/cards/spotlight-tv-off.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/text-as-window-mask/"><img src="assets/previews/cards/text-as-window-mask.png" width="260" alt="巨型文字镂空透视窗" /></a><br/>
+      <b>巨型文字镂空透视窗</b> · <code>text-as-window-mask</code><br/>
+      <sub>暗色幕布上镂空出巨型粗体核心词，透过笔画内部看到流动的彩色数据网格，…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/text-as-window-mask/">▶ 演示</a> · <a href="template/cards/text-as-window-mask.tsx">TSX</a> · <a href="references/cards/text-as-window-mask.md">配方</a>
+    </td>
+  </tr>
+</table>
+
+### 6. 警示互动（11 张）
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/chat-flow-dialogue/"><img src="assets/previews/cards/chat-flow-dialogue.png" width="260" alt="拟真聊单对话流" /></a><br/>
+      <b>拟真聊单对话流</b> · <code>chat-flow-dialogue</code><br/>
+      <sub>还原真实手机聊单界面，对方消息前自动播放“正在输入…”三点跳动气泡，…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/chat-flow-dialogue/">▶ 演示</a> · <a href="template/cards/chat-flow-dialogue.tsx">TSX</a> · <a href="references/cards/chat-flow-dialogue.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/coupon-checkout-stamp/"><img src="assets/previews/cards/coupon-checkout-stamp.png" width="260" alt="优惠核销支付确认卡" /></a><br/>
+      <b>优惠核销支付确认卡</b> · <code>coupon-checkout-stamp</code><br/>
+      <sub>结算卡片内优惠券标签滑入吸附，原价划除同时应付金额跳降至底价，光标点…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/coupon-checkout-stamp/">▶ 演示</a> · <a href="template/cards/coupon-checkout-stamp.tsx">TSX</a> · <a href="references/cards/coupon-checkout-stamp.md">配方</a>
+    </td>
+    <td align="center" width="33%">
       <a href="https://0x0xfan.github.io/talk-stage-kit/demos/hazard-redline-board/"><img src="assets/previews/cards/hazard-redline-board.png" width="260" alt="黄黑警戒红线清单" /></a><br/>
       <b>黄黑警戒红线清单</b> · <code>hazard-redline-board</code><br/>
-      <sub>避坑三条铁律 / 合规红线快速提醒（紧凑 <=4s）</sub><br/>
+      <sub>黄黑斜纹警戒牌重锤压阵，下方 01/02/03 无框大字铁律逐行硬核…</sub><br/>
       <a href="https://0x0xfan.github.io/talk-stage-kit/demos/hazard-redline-board/">▶ 演示</a> · <a href="template/cards/hazard-redline-board.tsx">TSX</a> · <a href="references/cards/hazard-redline-board.md">配方</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/lower-third-id-bar/"><img src="assets/previews/cards/lower-third-id-bar.png" width="260" alt="极简质感身份线索角标条" /></a><br/>
+      <b>极简质感身份线索角标条</b> · <code>lower-third-id-bar</code><br/>
+      <sub>贴于实拍/录屏底幕左下方的极简双行铭牌条，竖向亮色标尺率先伸展，随后…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/lower-third-id-bar/">▶ 演示</a> · <a href="template/cards/lower-third-id-bar.tsx">TSX</a> · <a href="references/cards/lower-third-id-bar.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/notification-toast-stack/"><img src="assets/previews/cards/notification-toast-stack.png" width="260" alt="连环消息弹窗堆叠提醒" /></a><br/>
+      <b>连环消息弹窗堆叠提醒</b> · <code>notification-toast-stack</code><br/>
+      <sub>仿系统推送通知横幅从上方依次弹入堆叠，新提醒入场时旧提醒丝滑下移微缩…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/notification-toast-stack/">▶ 演示</a> · <a href="template/cards/notification-toast-stack.tsx">TSX</a> · <a href="references/cards/notification-toast-stack.md">配方</a>
     </td>
     <td align="center" width="33%">
       <a href="https://0x0xfan.github.io/talk-stage-kit/demos/triple-charge-overlay/"><img src="assets/previews/cards/triple-charge-overlay.png" width="260" alt="居中柔焦三连互动卡" /></a><br/>
       <b>居中柔焦三连互动卡</b> · <code>triple-charge-overlay</code><br/>
-      <sub>中段/片头引导点赞、关注、收藏三连，不断流覆盖</sub><br/>
+      <sub>保留底层微网格/内容连续性的柔焦暗底之上弹出居中磨砂白卡，拟真光标依…</sub><br/>
       <a href="https://0x0xfan.github.io/talk-stage-kit/demos/triple-charge-overlay/">▶ 演示</a> · <a href="template/cards/triple-charge-overlay.tsx">TSX</a> · <a href="references/cards/triple-charge-overlay.md">配方</a>
     </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/crumple-toss-away/"><img src="assets/previews/cards/crumple-toss-away.png" width="260" alt="打叉揉纸团抛飞淘汰" /></a><br/>
+      <b>打叉揉纸团抛飞淘汰</b> · <code>crumple-toss-away</code><br/>
+      <sub>先在错误玩法卡上干脆利落打上双笔粗红叉，随即整张卡片定格感揉皱成多面…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/crumple-toss-away/">▶ 演示</a> · <a href="template/cards/crumple-toss-away.tsx">TSX</a> · <a href="references/cards/crumple-toss-away.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/danmu-consensus-stream/"><img src="assets/previews/cards/danmu-consensus-stream.png" width="260" alt="实感弹幕评论共鸣墙" /></a><br/>
+      <b>实感弹幕评论共鸣墙</b> · <code>danmu-consensus-stream</code><br/>
+      <sub>多条真实弹幕与评论气泡分三层轨道从右向左错速飘过，最核心那条高频疑问…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/danmu-consensus-stream/">▶ 演示</a> · <a href="template/cards/danmu-consensus-stream.tsx">TSX</a> · <a href="references/cards/danmu-consensus-stream.md">配方</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/live-status-pulse/"><img src="assets/previews/cards/live-status-pulse.png" width="260" alt="实时系统状态灯巡检条" /></a><br/>
+      <b>实时系统状态灯巡检条</b> · <code>live-status-pulse</code><br/>
+      <sub>仿服务健康监控面板的 24 格心跳竖条从左向右依次点亮，对比正常通道…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/live-status-pulse/">▶ 演示</a> · <a href="template/cards/live-status-pulse.tsx">TSX</a> · <a href="references/cards/live-status-pulse.md">配方</a>
+    </td>
+  </tr>
+  <tr>
     <td align="center" width="33%">
       <a href="https://0x0xfan.github.io/talk-stage-kit/demos/visual-collage-beat/"><img src="assets/previews/cards/visual-collage-beat.png" width="260" alt="大主角节拍串讲台" /></a><br/>
       <b>大主角节拍串讲台</b> · <code>visual-collage-beat</code><br/>
-      <sub>连续点名 3~4 个品牌/工具/案例的卡点大主角串讲</sub><br/>
+      <sub>取消小字堆砌的纯正中大主角串讲舞台，每拍仅高亮一个高识别 SVG 图…</sub><br/>
       <a href="https://0x0xfan.github.io/talk-stage-kit/demos/visual-collage-beat/">▶ 演示</a> · <a href="template/cards/visual-collage-beat.tsx">TSX</a> · <a href="references/cards/visual-collage-beat.md">配方</a>
     </td>
+    <td align="center" width="33%">
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/voice-waveform-callout/"><img src="assets/previews/cards/voice-waveform-callout.png" width="260" alt="声波律动同步重点卡" /></a><br/>
+      <b>声波律动同步重点卡</b> · <code>voice-waveform-callout</code><br/>
+      <sub>24 根确定性律动声波柱随进度条起伏推进，上方同期逐词点亮核心原声金…</sub><br/>
+      <a href="https://0x0xfan.github.io/talk-stage-kit/demos/voice-waveform-callout/">▶ 演示</a> · <a href="template/cards/voice-waveform-callout.tsx">TSX</a> · <a href="references/cards/voice-waveform-callout.md">配方</a>
+    </td>
+    <td width="33%"></td>
   </tr>
 </table>
-
-> **新增入库（+2 张）**：
-> - **拟真聊单对话流** `chat-flow-dialogue` — 还原真实手机聊单界面，带对方正在输入三点跳动气泡（[▶ 演示](demos/chat-flow-dialogue/index.html) · [TSX](template/cards/chat-flow-dialogue.tsx) · [配方](references/cards/chat-flow-dialogue.md)）
-> - **打叉揉纸团抛飞淘汰** `crumple-toss-away` — 错误玩法先打粗红叉再定格揉成纸团抛飞浮现正解（[▶ 演示](demos/crumple-toss-away/index.html) · [TSX](template/cards/crumple-toss-away.tsx) · [配方](references/cards/crumple-toss-away.md)）
 
 ---
 
@@ -386,7 +823,7 @@
    git clone https://github.com/0x0xfan/talk-stage-kit.git
    cd talk-stage-kit
    ```
-2. **直接用浏览器打开** [`gallery/index.html`](gallery/index.html)（无需 `npm install`，无需启动服务器，`file://` 下全部 60 个动效交互演示离线即播）。
+2. **直接用浏览器打开** [`gallery/index.html`](gallery/index.html)（无需 `npm install`，无需启动服务器，`file://` 下全部 100 个动效交互演示离线即播）。
 3. 或使用本地 HTTP 服务：
    ```bash
    npx serve .
@@ -425,18 +862,18 @@ talk-stage-kit/
 │   ├── logo.svg                      # 项目矢量标识
 │   └── previews/                     # README 预览截图、静态图与代表 GIF
 ├── references/
-│   ├── taxonomy.md                   # 6 大类 60 张卡总索引（含语义与输入映射）
+│   ├── taxonomy.md                   # 6 大类 100 张卡总索引（含语义与输入映射）
 │   ├── visual-variety-playbook.md    # 「模式 A」80/20 画面丰富度与词级锚点手册
 │   ├── design-language.md            # 双视觉语言令牌、安全区与中性卡蒙皮契约
 │   ├── demo-spec.md                  # 配方卡 / TSX / HTML Demo 编写与校验规范
-│   └── cards/                        # 60 份配方卡 Markdown（意图、参数表、已知坑）
+│   └── cards/                        # 100 份配方卡 Markdown（意图、参数表、已知坑）
 ├── template/
-│   ├── cards/                        # 60 份单文件自包含 Remotion TSX（复制即用）
+│   ├── cards/                        # 100 份单文件自包含 Remotion TSX（复制即用）
 │   ├── motion-systems/               # 词级锚点、3D 透视/放大镜/光刃物理算子、甩镜过渡
 │   └── components/                   # 底部字幕条、四式无框动态字幕、顶部章节进度条
 ├── demos/
 │   ├── _lib/                         # 离线演示外壳（demo-shell.css/js + WebAudio sfx.js）
-│   └── <slug>/index.html             # 60 个可离线独立播放的 16:9 HTML/CSS/SVG 演示
+│   └── <slug>/index.html             # 100 个可离线独立播放的 16:9 HTML/CSS/SVG 演示
 ├── gallery/
 │   ├── index.html                    # 单页交互画廊（暗/亮主题、实时播放、源码复制）
 │   ├── catalog.js                    # file:// 离线直读目录数据（由脚本自动生成）
@@ -469,7 +906,7 @@ npm run typecheck
 HTML Demo 让人「打开网页就能秒看效果、拖进度条、听拟音」，无需安装 Node/Remotion 环境；Remotion TSX 则保证「零外部依赖、纯帧号驱动（`useCurrentFrame()`）、可直接进工程渲染 4K/1080p 成片」。
 
 **3. 复用 `template/cards/` 里的 TSX 需要改哪些依赖？**  
-不需要改任何内部路径！`template/cards/` 下所有 60 个 TSX 文件均只 `import` 了 `"react"` 和 `"remotion"`，内置了演示用的 SVG 占位图与模拟数据，复制单个文件到你的 Remotion 工程即可跑通，随后替换顶部 `CONFIG` 常量与真实图片路径即可。
+不需要改任何内部路径！`template/cards/` 下所有 100 个 TSX 文件均只 `import` 了 `"react"` 和 `"remotion"`，内置了演示用的 SVG 占位图与模拟数据，复制单个文件到你的 Remotion 工程即可跑通，随后替换顶部 `CONFIG` 常量与真实图片路径即可。
 
 ---
 

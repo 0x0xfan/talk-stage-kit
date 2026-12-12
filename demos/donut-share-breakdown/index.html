@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>环形饼图占比逐段切分 · donut-share-breakdown</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: linear-gradient(155deg, #f7f9fc 0%, #eef2f7 55%, #e3eaf3 100%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .dn-title { position: absolute; top: 42px; left: 65px; right: 65px; font-size: 29px; font-weight: 900; color: #18181b; }
+    .dn-center { position: absolute; left: 190px; top: 244px; width: 180px; text-align: center; }
+    .dn-side { position: absolute; left: 500px; top: 127px; right: 65px; display: flex; flex-direction: column; gap: 12px; }
+    .dn-card { border-radius: 10px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var segs = [
+        { label: '老客自动复购', pct: 54, note: '零投流纯利润基本盘', color: '#D9481E', hi: true },
+        { label: '搜索自然成交', pct: 24, note: '长尾蓝海词免费流量', color: '#2563EB' },
+        { label: '老带新转介绍', pct: 14, note: '交付口碑自然裂变', color: '#15803D' },
+        { label: '付费测试流量', pct: 8, note: '仅用于新品前期测款', color: '#64748B' }
+      ];
+      var cx = 280, cy = 285, r = 120, circ = 2 * Math.PI * r, gap = 5;
+      var titleEl, centerEl, arcEls = [], cardEls = [];
+
+      DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [
+          { t: 0.4, name: 'whoosh', vol: 0.7 },
+          { t: 1.1, name: 'pop', vol: 0.7 },
+          { t: 2.15, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var acc = 0, arcSvg = '', sideHtml = '';
+          for (var i = 0; i < segs.length; i++) {
+            var s = segs[i];
+            s.frac = s.pct / 100;
+            s.startFrac = acc;
+            acc += s.frac;
+            arcSvg += '<circle id="dn-a-' + i + '" cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + s.color + '" stroke-width="' + (s.hi ? 44 : 38) + '" stroke-dasharray="0 ' + circ.toFixed(2) + '"/>';
+            sideHtml += '<div class="dn-card" id="dn-c-' + i + '" style="background:' + (s.hi ? '#18181b' : '#fff') + ';border:' + (s.hi ? '1.5px solid ' + s.color : '1px solid rgba(24,24,27,0.08)') + ';box-shadow:' + (s.hi ? '0 10px 22px rgba(217,72,30,0.22)' : '0 4px 12px rgba(15,23,42,0.06)') + '">' +
+              '<div style="display:flex;align-items:center;gap:9px">' +
+                '<span style="width:11px;height:27px;border-radius:4px;background:' + s.color + ';flex-shrink:0"></span>' +
+                '<div><div style="font-size:17px;font-weight:900;color:' + (s.hi ? '#fff' : '#18181b') + '">' + s.label + '</div><div style="font-size:12px;font-weight:600;color:' + (s.hi ? '#cbd5e1' : '#64748b') + ';margin-top:2px">' + s.note + '</div></div>' +
+              '</div>' +
+              '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:24px;font-weight:900;color:' + (s.hi ? '#facc15' : s.color) + ';flex-shrink:0">' + s.pct + '%</div>' +
+            '</div>';
+          }
+          stage.innerHTML =
+            '<div class="dn-title" id="dn-t">高利润盘子的真实构成比例</div>' +
+            '<svg width="960" height="540" style="position:absolute;inset:0;pointer-events:none">' +
+              '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="rgba(100,116,139,0.14)" stroke-width="39"/>' +
+              arcSvg +
+            '</svg>' +
+            '<div class="dn-center" id="dn-cen"><div style="font-family:JetBrains Mono,Consolas,monospace;font-size:49px;font-weight:900;line-height:1;color:#18181b">78%</div><div style="font-size:14px;font-weight:800;color:#475569;margin-top:5px">零投流自然净利</div></div>' +
+            '<div class="dn-side">' + sideHtml + '</div>';
+          titleEl = document.getElementById('dn-t');
+          centerEl = document.getElementById('dn-cen');
+          for (var j = 0; j < segs.length; j++) {
+            arcEls.push(document.getElementById('dn-a-' + j));
+            cardEls.push(document.getElementById('dn-c-' + j));
+          }
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+          var sweep = E.tw(t, 0.4, 1.6, E.inOutCubic);
+          var popOut = E.spring(t, 2.13, 175, 14);
+          centerEl.style.opacity = E.clamp01(sweep * 1.4).toFixed(3);
+
+          for (var i = 0; i < segs.length; i++) {
+            var s = segs[i];
+            var vf = Math.max(0, Math.min(s.frac, sweep - s.startFrac));
+            var rawLen = Math.max(0, vf * circ - (vf > 0.01 ? gap : 0));
+            var rot = -90 + s.startFrac * 360;
+            var mid = ((-90 + (s.startFrac + s.frac / 2) * 360) * Math.PI) / 180;
+            var push = s.hi ? popOut * 11 : 0;
+            var ox = cx + Math.cos(mid) * push, oy = cy + Math.sin(mid) * push;
+            arcEls[i].setAttribute('cx', ox.toFixed(1));
+            arcEls[i].setAttribute('cy', oy.toFixed(1));
+            arcEls[i].setAttribute('stroke-dasharray', rawLen.toFixed(2) + ' ' + circ.toFixed(2));
+            arcEls[i].setAttribute('transform', 'rotate(' + rot.toFixed(2) + ' ' + ox.toFixed(1) + ' ' + oy.toFixed(1) + ')');
+
+            var cp = E.spring(t, 0.53 + i * 0.33, 170, 16);
+            cardEls[i].style.opacity = E.clamp01(cp).toFixed(3);
+            cardEls[i].style.transform = 'translateX(' + ((1 - cp) * 14).toFixed(1) + 'px)';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

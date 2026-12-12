@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>六维雷达能力对比图 · radar-six-dimension</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 85% 75% at 38% 50%, #162238 0%, #0b1120 78%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .rd-title { position: absolute; top: 42px; left: 55px; right: 55px; font-size: 29px; font-weight: 900; color: #f8fafc; }
+    .rd-ax { position: absolute; width: 100px; text-align: center; font-size: 15px; font-weight: 800; color: #e2e8f0; }
+    .rd-side { position: absolute; left: 560px; top: 115px; right: 60px; display: flex; flex-direction: column; gap: 14px; }
+    .rd-card { border-radius: 10px; background: rgba(30,41,59,0.85); border: 1px solid rgba(245,158,11,0.35); padding: 13px 16px; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var axes = ['毛利率', '交付速度', '抗风控', '复购率', '上手门槛', '收入上限'];
+      var baseV = [44, 32, 48, 30, 56, 38];
+      var heroV = [90, 94, 86, 88, 82, 95];
+      var highs = [
+        { label: '交付效率', delta: '+62 分', note: '脚本自动闭环，摆脱人盯人' },
+        { label: '复购留存', delta: '+58 分', note: '标准化体验稳定承接续费' },
+        { label: '收入天花板', delta: '+57 分', note: '边际成本归零支持并发放大' }
+      ];
+      var cx = 310, cy = 292, maxR = 138;
+      var pt = function (i, r) {
+        var a = -Math.PI / 2 + (i * Math.PI * 2) / 6;
+        return { x: cx + Math.cos(a) * maxR * r, y: cy + Math.sin(a) * maxR * r };
+      };
+      var poly = function (vals, p) {
+        return axes.map(function (_, i) {
+          var q = pt(i, (vals[i] / 100) * p);
+          return q.x.toFixed(1) + ',' + q.y.toFixed(1);
+        }).join(' ');
+      };
+      var titleEl, gridG, basePoly, heroPoly, dots = [], axEls = [], legEl, cardEls = [];
+
+      DemoShell.register({
+        duration: 4.2,
+        fps: 30,
+        cues: [
+          { t: 0.6, name: 'pop', vol: 0.7 },
+          { t: 1.25, name: 'whoosh', vol: 0.8 },
+          { t: 2.0, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var rings = [0.33, 0.66, 1].map(function (r, idx) {
+            return '<polygon points="' + poly([100,100,100,100,100,100], r) + '" fill="none" stroke="rgba(148,163,184,0.24)" stroke-width="' + (idx === 2 ? 1.5 : 1) + '"/>';
+          }).join('');
+          var lines = axes.map(function (_, i) {
+            var p = pt(i, 1);
+            return '<line x1="' + cx + '" y1="' + cy + '" x2="' + p.x.toFixed(1) + '" y2="' + p.y.toFixed(1) + '" stroke="rgba(148,163,184,0.22)" stroke-width="1"/>';
+          }).join('');
+          var dotSvg = axes.map(function (_, i) {
+            return '<circle id="rd-dot-' + i + '" cx="' + cx + '" cy="' + cy + '" r="4" fill="#facc15" stroke="#0b1120" stroke-width="1.5"/>';
+          }).join('');
+          var axHtml = axes.map(function (lbl, i) {
+            var p = pt(i, 1.2);
+            return '<div class="rd-ax" id="rd-ax-' + i + '" style="left:' + (p.x - 50).toFixed(1) + 'px;top:' + (p.y - 12).toFixed(1) + 'px">' + lbl + '</div>';
+          }).join('');
+          var sideHtml = '<div id="rd-leg" style="display:flex;gap:18px;">' +
+            '<div style="display:flex;align-items:center;gap:6px"><span style="width:11px;height:11px;border-radius:3px;background:#f59e0b;display:inline-block"></span><span style="font-size:15px;font-weight:900;color:#fef3c7">自动化标准方案</span></div>' +
+            '<div style="display:flex;align-items:center;gap:6px"><span style="width:11px;height:11px;border-radius:3px;border:1.5px dashed #64748b;display:inline-block"></span><span style="font-size:14px;font-weight:700;color:#94a3b8">纯人工老路子</span></div>' +
+          '</div>';
+          for (var i = 0; i < highs.length; i++) {
+            sideHtml += '<div class="rd-card" id="rd-c-' + i + '">' +
+              '<div style="display:flex;align-items:baseline;justify-content:space-between"><span style="font-size:17px;font-weight:900;color:#f8fafc">' + highs[i].label + '</span><span style="font-family:JetBrains Mono,Consolas,monospace;font-size:20px;font-weight:900;color:#facc15">' + highs[i].delta + '</span></div>' +
+              '<div style="font-size:12.5px;font-weight:600;color:#94a3b8;margin-top:4px">' + highs[i].note + '</div>' +
+            '</div>';
+          }
+          stage.innerHTML =
+            '<div class="rd-title" id="rd-t">新旧两种打法的六维能力碾压</div>' +
+            '<svg width="960" height="540" style="position:absolute;inset:0;pointer-events:none">' +
+              '<g id="rd-grid">' + rings + lines + '</g>' +
+              '<polygon id="rd-bp" points="" fill="rgba(100,116,139,0.2)" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 3.5"/>' +
+              '<polygon id="rd-hp" points="" fill="rgba(245,158,11,0.28)" stroke="#f59e0b" stroke-width="2.2"/>' +
+              dotSvg +
+            '</svg>' + axHtml + '<div class="rd-side">' + sideHtml + '</div>';
+
+          titleEl = document.getElementById('rd-t');
+          gridG = document.getElementById('rd-grid');
+          basePoly = document.getElementById('rd-bp');
+          heroPoly = document.getElementById('rd-hp');
+          legEl = document.getElementById('rd-leg');
+          for (var j = 0; j < 6; j++) {
+            dots.push(document.getElementById('rd-dot-' + j));
+            axEls.push(document.getElementById('rd-ax-' + j));
+          }
+          for (var k = 0; k < highs.length; k++) cardEls.push(document.getElementById('rd-c-' + k));
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+          var gp = E.spring(t, 0.26, 145, 18);
+          gridG.setAttribute('opacity', E.clamp01(gp).toFixed(3));
+          for (var a = 0; a < 6; a++) axEls[a].style.opacity = E.clamp01(gp).toFixed(3);
+
+          var bp = E.spring(t, 0.6, 155, 16);
+          basePoly.setAttribute('points', poly(baseV, bp));
+          basePoly.setAttribute('opacity', E.clamp01(bp).toFixed(3));
+          legEl.style.opacity = E.clamp01(bp).toFixed(3);
+
+          var hp = E.spring(t, 1.2, 165, 13);
+          heroPoly.setAttribute('points', poly(heroV, hp));
+          heroPoly.setAttribute('opacity', E.clamp01(hp).toFixed(3));
+          for (var j = 0; j < 6; j++) {
+            var q = pt(j, (heroV[j] / 100) * hp);
+            dots[j].setAttribute('cx', q.x.toFixed(1));
+            dots[j].setAttribute('cy', q.y.toFixed(1));
+            dots[j].setAttribute('opacity', E.clamp01(hp).toFixed(3));
+          }
+          for (var k = 0; k < highs.length; k++) {
+            var cp = E.spring(t, 1.8 + k * 0.3, 165, 16);
+            cardEls[k].style.opacity = E.clamp01(cp).toFixed(3);
+            cardEls[k].style.transform = 'translateX(' + ((1 - cp) * 14).toFixed(1) + 'px)';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

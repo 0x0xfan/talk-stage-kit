@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>声波律动同步重点卡 · voice-waveform-callout</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 85% 75% at 50% 45%, #18233a 0%, #070a12 80%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      display: flex; align-items: center; justify-content: center; padding: 0 90px 28px;
+    }
+    .vw-card {
+      width: 100%; border-radius: 16px; background: #111827; border: 1px solid rgba(245,158,11,0.42);
+      box-shadow: 0 16px 42px rgba(0,0,0,0.56); padding: 30px 36px; display: flex; flex-direction: column; gap: 21px;
+    }
+    .vw-wave { height: 60px; border-radius: 10px; background: #0b1120; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 7px; }
+    .vw-bar { flex: 1; border-radius: 999px; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var cardEl, hiEl, barEls = [];
+
+      DemoShell.register({
+        duration: 3.8,
+        fps: 30,
+        cues: [
+          { t: 0.25, name: 'pop', vol: 0.7 },
+          { t: 1.3, name: 'ding', vol: 0.85 }
+        ],
+        setup: function (stage) {
+          var bs = '';
+          for (var i = 0; i < 24; i++) bs += '<div class="vw-bar" id="vw-b-' + i + '"></div>';
+          stage.innerHTML =
+            '<div class="vw-card" id="vw-c">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center">' +
+                '<div style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:50%;background:#10b981;box-shadow:0 0 7px #10b981"></span><span style="font-size:15px;font-weight:900;color:#facc15">一线店长复盘原声 · 稳定运行第 6 个月</span></div>' +
+                '<span style="font-family:JetBrains Mono,Consolas,monospace;font-size:14px;font-weight:800;color:#94a3b8">00:14</span>' +
+              '</div>' +
+              '<div style="font-size:29px;font-weight:900;color:#f8fafc;line-height:1.4">' +
+                '<span>真正把流程跑顺之后才发现，</span>' +
+                '<span id="vw-hi" style="padding:2px 5px;border-radius:5px">选对高频复购切口，比天天硬找新客轻松十倍</span>' +
+              '</div>' +
+              '<div class="vw-wave">' + bs + '</div>' +
+            '</div>';
+          cardEl = document.getElementById('vw-c');
+          hiEl = document.getElementById('vw-hi');
+          for (var j = 0; j < 24; j++) barEls.push(document.getElementById('vw-b-' + j));
+        },
+        render: function (t, p, frame) {
+          var cp = E.spring(t, 0.13, 155, 18);
+          cardEl.style.opacity = E.clamp01(cp).toFixed(3);
+          cardEl.style.transform = 'scale(' + (0.92 + 0.08 * cp).toFixed(4) + ')';
+
+          var playP = E.tw(t, 0.46, 2.33, E.inOutCubic);
+          var hp = E.tw(t, 1.26, 1.0, E.outCubic);
+          hiEl.style.background = 'linear-gradient(90deg, rgba(245,158,11,0.34) ' + (hp * 100).toFixed(1) + '%, transparent ' + (hp * 100).toFixed(1) + '%)';
+          hiEl.style.color = hp > 0.25 ? '#fef08a' : '#e2e8f0';
+          hiEl.style.borderBottom = '2px solid ' + (hp > 0.1 ? '#f59e0b' : 'transparent');
+
+          var act = playP * 24;
+          for (var i = 0; i < 24; i++) {
+            var w = 0.35 + 0.35 * Math.abs(Math.sin(i * 0.68 + frame * 0.18)) + 0.3 * Math.abs(Math.cos(i * 1.15 - frame * 0.12));
+            barEls[i].style.height = Math.round(12 + w * 32) + 'px';
+            barEls[i].style.background = i < act ? 'linear-gradient(180deg,#facc15 0%,#d9481e 100%)' : 'rgba(148,163,184,0.28)';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>巨型文字镂空透视窗 · text-as-window-mask</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: #090b10;
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .tw-grad {
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, #1e3a8a 0%, #d9481e 52%, #f59e0b 100%);
+    }
+    .tw-stripes {
+      position: absolute; inset: -100px;
+      background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.08) 0px, rgba(255,255,255,0.08) 12px, transparent 12px, transparent 28px);
+    }
+    .tw-reveal {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 85% 75% at 50% 45%, #faf9f4 0%, #eae4d7 90%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 0 100px 27px; text-align: center; gap: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var stripesEl, revEl, revH, revM, revE, svgEl, holeG;
+
+      DemoShell.register({
+        duration: 3.8,
+        fps: 30,
+        cues: [
+          { t: 0.1, name: 'pop', vol: 0.7 },
+          { t: 1.25, name: 'whoosh', vol: 0.95 },
+          { t: 2.2, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div class="tw-grad">' +
+              '<div class="tw-stripes" id="tw-str"></div>' +
+              '<div class="tw-reveal" id="tw-rev">' +
+                '<div id="tw-e" style="padding:5px 14px;border-radius:999px;background:#18181b;color:#facc15;font-size:14px;font-weight:900">穿破表面噪音 · 直达核心</div>' +
+                '<div id="tw-h" style="font-size:39px;font-weight:900;color:#18181b;line-height:1.2">所有暴利生意的本质，都是结构性信息差</div>' +
+                '<div id="tw-m" style="font-family:JetBrains Mono,Consolas,monospace;font-size:54px;font-weight:900;color:#d9481e;line-height:1">毛利差 5.8×</div>' +
+              '</div>' +
+            '</div>' +
+            '<svg id="tw-svg" width="960" height="540" style="position:absolute;inset:0;pointer-events:none">' +
+              '<defs><mask id="tw-mask">' +
+                '<rect width="960" height="540" fill="#fff"/>' +
+                '<g id="tw-hg" transform="translate(480,270) scale(1)">' +
+                  '<text x="0" y="68" text-anchor="middle" fill="#000" font-family="Noto Sans SC,HarmonyOS Sans SC,PingFang SC,Microsoft YaHei,sans-serif" font-size="205" font-weight="900" letter-spacing="0.06em">差价</text>' +
+                '</g>' +
+              '</mask></defs>' +
+              '<rect width="960" height="540" fill="#090b10" mask="url(#tw-mask)"/>' +
+            '</svg>';
+          stripesEl = document.getElementById('tw-str');
+          revEl = document.getElementById('tw-rev');
+          revE = document.getElementById('tw-e');
+          revH = document.getElementById('tw-h');
+          revM = document.getElementById('tw-m');
+          svgEl = document.getElementById('tw-svg');
+          holeG = document.getElementById('tw-hg');
+        },
+        render: function (t) {
+          var ep = E.spring(t, 0, 150, 18);
+          var zt = E.tw(t, 1.26, 1.0, function (x) { return x * x * x; });
+          var ms = 1 + Math.pow(zt, 2.2) * 22;
+          var mop = 1 - E.tw(t, 2.06, 0.34, E.linear);
+          var flow = 90 * E.tw(t, 0, 2.4, E.linear);
+
+          stripesEl.style.transform = 'translateX(' + flow.toFixed(1) + 'px)';
+          revEl.style.opacity = zt.toFixed(3);
+          svgEl.style.opacity = mop.toFixed(3);
+          svgEl.style.display = mop > 0.01 ? 'block' : 'none';
+          holeG.setAttribute('transform', 'translate(480,270) scale(' + (ms * ep).toFixed(3) + ')');
+
+          var rp = E.spring(t, 2.13, 165, 16);
+          revE.style.opacity = E.clamp01(rp).toFixed(3);
+          revH.style.opacity = E.clamp01(rp).toFixed(3);
+          revH.style.transform = 'scale(' + (0.92 + 0.08 * rp).toFixed(4) + ')';
+          revM.style.opacity = E.clamp01(rp).toFixed(3);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

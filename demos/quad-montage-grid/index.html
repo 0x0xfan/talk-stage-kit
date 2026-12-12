@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>四宫格错拍并行蒙太奇 · quad-montage-grid</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: #0d1017;
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .qm-grid {
+      position: absolute; inset: 0; padding: 22px 22px 54px;
+      display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 10px;
+    }
+    .qm-cell { border-radius: 13px; padding: 22px 26px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+    .qm-chip { padding: 8px 15px; border-radius: 999px; font-size: 15px; font-weight: 900; }
+    .qm-word { font-size: 39px; font-weight: 900; line-height: 1.05; }
+    .qm-btn { height: 56px; border-radius: 10px; color: #fff; font-size: 22px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var gridEl, cntEl, btnEl, chipEls = [], wordEls = [];
+
+      DemoShell.register({
+        duration: 3.5,
+        fps: 30,
+        cues: [
+          { t: 0.26, name: 'pop', vol: 0.65 },
+          { t: 0.6, name: 'tick', vol: 0.7 },
+          { t: 1.06, name: 'pop', vol: 0.75 },
+          { t: 1.53, name: 'stamp', vol: 0.9 },
+          { t: 2.0, name: 'ding', vol: 0.85 }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div class="qm-grid" id="qm-g">' +
+              '<div class="qm-cell" style="background:#faf6ee">' +
+                '<div style="font-size:21px;font-weight:900;color:#18181b">词根自动捕获</div>' +
+                '<div style="display:flex;flex-wrap:wrap;gap:8px">' +
+                  '<div class="qm-chip" id="qm-c0" style="background:#18181b;color:#facc15">高转化长尾</div>' +
+                  '<div class="qm-chip" id="qm-c1" style="background:#18181b;color:#facc15">低竞争蓝海</div>' +
+                  '<div class="qm-chip" id="qm-c2" style="background:#d9481e;color:#fff">刚需搜索词</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="qm-cell" style="background:#131a29;border:1px solid rgba(56,189,248,0.28)">' +
+                '<div style="font-size:16px;font-weight:800;color:#38bdf8">今日自动交付订单</div>' +
+                '<div id="qm-cnt" style="font-family:JetBrains Mono,Consolas,monospace;font-size:68px;font-weight:900;line-height:0.95;color:#facc15;font-variant-numeric:tabular-nums">0</div>' +
+              '</div>' +
+              '<div class="qm-cell" style="background:linear-gradient(135deg,#d9481e 0%,#b91c1c 100%);justify-content:center;gap:7px;padding:19px 26px">' +
+                '<div class="qm-word" id="qm-w0" style="color:#fff">零囤货</div>' +
+                '<div class="qm-word" id="qm-w1" style="color:#fff">秒交付</div>' +
+                '<div class="qm-word" id="qm-w2" style="color:#fef08a">高复购</div>' +
+              '</div>' +
+              '<div class="qm-cell" style="background:#e8eef5">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:19px;font-weight:900;color:#18181b">全自动履约节点</span><span style="font-size:13px;font-weight:800;color:#475569">平均响应 0.3 秒</span></div>' +
+                '<div class="qm-btn" id="qm-btn">等待指令</div>' +
+              '</div>' +
+            '</div>';
+          gridEl = document.getElementById('qm-g');
+          cntEl = document.getElementById('qm-cnt');
+          btnEl = document.getElementById('qm-btn');
+          for (var i = 0; i < 3; i++) {
+            chipEls.push(document.getElementById('qm-c' + i));
+            wordEls.push(document.getElementById('qm-w' + i));
+          }
+        },
+        render: function (t) {
+          var gp = E.spring(t, 0, 170, 18);
+          gridEl.style.opacity = E.clamp01(gp).toFixed(3);
+          for (var i = 0; i < 3; i++) {
+            var cp = E.spring(t, 0.26 + i * 0.26, 185, 14);
+            chipEls[i].style.opacity = E.clamp01(cp).toFixed(3);
+            chipEls[i].style.transform = 'scale(' + (0.75 + 0.25 * cp).toFixed(4) + ')';
+
+            var wp = E.spring(t, 0.6 + i * 0.46, 200, 13);
+            wordEls[i].style.opacity = E.clamp01(wp).toFixed(3);
+            wordEls[i].style.transform = 'translateY(' + ((1 - wp) * -14).toFixed(1) + 'px)';
+          }
+          var cnt = Math.round(3214 * E.tw(t, 0.4, 1.73, E.outCubic));
+          cntEl.textContent = cnt.toLocaleString('zh-CN');
+
+          var done = t >= 1.53;
+          var bp = E.spring(t, 1.53, 210, 12);
+          btnEl.textContent = done ? '✓ 全部闭环' : '等待指令';
+          btnEl.style.background = done ? '#15803d' : '#18181b';
+          btnEl.style.transform = 'scale(' + (done ? (0.96 + 0.04 * bp).toFixed(4) : '1') + ')';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

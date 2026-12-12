@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>热敏小票逐行打印盖章 · receipt-invoice-print</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 85% 75% at 65% 45%, #1e293b 0%, #090d16 80%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .rc-left { position: absolute; left: 70px; top: 130px; width: 360px; }
+    .rc-slot { position: absolute; left: 515px; top: 60px; width: 370px; height: 14px; border-radius: 7px; background: linear-gradient(180deg,#334155 0%,#0f172a 100%); border: 1px solid rgba(148,163,184,0.35); box-shadow: 0 7px 15px rgba(0,0,0,0.6); z-index: 20; }
+    .rc-clip { position: absolute; left: 530px; top: 67px; width: 340px; overflow: hidden; z-index: 10; }
+    .rc-paper { position: absolute; left: 0; bottom: 7px; width: 340px; height: 370px; background: #faf8f2; color: #18181b; padding: 23px 24px; box-shadow: 0 12px 30px rgba(0,0,0,0.48); display: flex; flex-direction: column; justify-content: space-between; }
+    .rc-stamp { position: absolute; right: 24px; top: 60px; padding: 5px 12px; border-radius: 6px; border: 2px solid #d9481e; color: #d9481e; font-size: 16px; font-weight: 900; background: rgba(250,248,242,0.92); }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var rows = [
+        { name: '客户实付订单金额', amt: '¥59.90', ded: false },
+        { name: '源头接口结算成本', amt: '-¥11.80', ded: true },
+        { name: '平台技术服务费', amt: '-¥3.50', ded: true },
+        { name: '云端自动履约分摊', amt: '-¥2.00', ded: true }
+      ];
+      var leftEl, clipEl, stampEl, rowEls = [];
+
+      DemoShell.register({
+        duration: 4.2,
+        fps: 30,
+        cues: [
+          { t: 0.35, name: 'tick', vol: 0.6 },
+          { t: 0.9, name: 'tick', vol: 0.65 },
+          { t: 1.45, name: 'tick', vol: 0.7 },
+          { t: 2.0, name: 'tick', vol: 0.7 },
+          { t: 2.6, name: 'stamp', vol: 0.95 }
+        ],
+        setup: function (stage) {
+          var rh = '';
+          for (var i = 0; i < rows.length; i++) {
+            rh += '<div id="rc-r-' + i + '" style="display:flex;justify-content:space-between;align-items:center">' +
+              '<span style="font-size:15px;font-weight:700;color:#334155">' + rows[i].name + '</span>' +
+              '<span style="font-family:JetBrains Mono,Consolas,monospace;font-size:16px;font-weight:900;color:' + (rows[i].ded ? '#dc2626' : '#18181b') + '">' + rows[i].amt + '</span>' +
+            '</div>';
+          }
+          var saw = '';
+          for (var k = 0; k <= 24; k++) {
+            saw += (k === 0 ? 'M ' : 'L ') + (k * (340 / 24)).toFixed(1) + ' ' + (k % 2 === 0 ? 0 : 7) + ' ';
+          }
+          stage.innerHTML =
+            '<div class="rc-left" id="rc-l">' +
+              '<div style="display:inline-block;padding:4px 11px;border-radius:999px;background:rgba(250,204,21,0.14);border:1px solid rgba(250,204,21,0.45);color:#facc15;font-size:13px;font-weight:900;margin-bottom:14px">逐笔透明核账</div>' +
+              '<div style="font-size:32px;font-weight:900;color:#f8fafc;line-height:1.24">把每一分成本扒干净，实收多少一目了然</div>' +
+              '<div style="font-size:16px;font-weight:600;color:#94a3b8;margin-top:14px;line-height:1.5">每一笔数字都经得起逐行打票核对，不靠模糊估算画饼</div>' +
+            '</div>' +
+            '<div class="rc-slot"></div>' +
+            '<div class="rc-clip" id="rc-clip">' +
+              '<div class="rc-paper">' +
+                '<div>' +
+                  '<div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5px dashed #cbd5e1;padding-bottom:12px">' +
+                    '<span style="font-size:18px;font-weight:900">自动化订单结算凭据</span>' +
+                    '<span style="font-family:JetBrains Mono,Consolas,monospace;font-size:12px;font-weight:700;color:#64748b">NO.2026-0894</span>' +
+                  '</div>' +
+                  '<div style="display:flex;flex-direction:column;gap:12px;margin-top:16px">' + rh + '</div>' +
+                '</div>' +
+                '<div style="border-top:1.5px dashed #18181b;padding-top:14px;display:flex;justify-content:space-between;align-items:baseline">' +
+                  '<span style="font-size:17px;font-weight:900;color:#18181b">单笔实收纯利</span>' +
+                  '<span style="font-family:JetBrains Mono,Consolas,monospace;font-size:36px;font-weight:900;color:#15803d">¥42.60</span>' +
+                '</div>' +
+                '<div class="rc-stamp" id="rc-st">已核验结算</div>' +
+              '</div>' +
+              '<svg width="340" height="8" style="position:absolute;left:0;bottom:0"><path d="' + saw + 'L 340 0 L 0 0 Z" fill="#faf8f2"/></svg>' +
+            '</div>';
+          leftEl = document.getElementById('rc-l');
+          clipEl = document.getElementById('rc-clip');
+          stampEl = document.getElementById('rc-st');
+          for (var j = 0; j < rows.length; j++) rowEls.push(document.getElementById('rc-r-' + j));
+        },
+        render: function (t) {
+          var lp = E.spring(t, 0.13, 150, 18);
+          leftEl.style.opacity = E.clamp01(lp).toFixed(3);
+          leftEl.style.transform = 'translateY(' + ((1 - lp) * 10).toFixed(1) + 'px)';
+
+          var fp = 0.14 + 0.86 * E.tw(t, 0.33, 2.13, E.outCubic);
+          clipEl.style.height = (370 * fp + 12).toFixed(1) + 'px';
+
+          for (var i = 0; i < rows.length; i++) {
+            var rp = E.spring(t, 0.6 + i * 0.36, 170, 18);
+            rowEls[i].style.opacity = E.clamp01(rp).toFixed(3);
+            rowEls[i].style.transform = 'translateY(' + ((1 - rp) * 5).toFixed(1) + 'px)';
+          }
+
+          var sp = E.spring(t, 2.6, 220, 10);
+          stampEl.style.opacity = E.clamp01(sp).toFixed(3);
+          stampEl.style.transform = 'rotate(-11deg) scale(' + (1.5 - 0.5 * sp).toFixed(3) + ')';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

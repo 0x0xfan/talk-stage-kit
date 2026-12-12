@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>浏览器多标签切换抓包 · browser-tab-switch</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 85% 75% at 50% 42%, #17233b 0%, #0a0f1a 80%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .bt-title { position: absolute; top: 38px; left: 80px; right: 80px; font-size: 27px; font-weight: 900; color: #f8fafc; }
+    .bt-win { position: absolute; left: 80px; top: 95px; width: 800px; height: 370px; border-radius: 12px; background: #111827; border: 1px solid rgba(148,163,184,0.24); box-shadow: 0 16px 42px rgba(0,0,0,0.56); overflow: hidden; }
+    .bt-strip { height: 41px; background: #0b1120; border-bottom: 1px solid rgba(148,163,184,0.16); display: flex; align-items: flex-end; padding: 0 14px; gap: 7px; }
+    .bt-tab { width: 158px; height: 31px; border-radius: 8px 8px 0 0; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+    .bt-addr { height: 31px; background: #1e293b; border-bottom: 1px solid rgba(148,163,184,0.14); display: flex; align-items: center; padding: 0 14px; gap: 9px; }
+    .bt-url { flex: 1; height: 20px; border-radius: 5px; background: #0f172a; padding: 0 9px; display: flex; align-items: center; font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; color: #94a3b8; }
+    .bt-bdg { padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 900; color: #0b1120; }
+    .bt-track { display: flex; width: 2400px; height: 298px; }
+    .bt-pane { width: 800px; height: 298px; padding: 27px 36px; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
+    .bt-mock { width: 310px; height: 220px; border-radius: 10px; background: #0b1120; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; flex-shrink: 0; }
+    .bt-cur { position: absolute; pointer-events: none; filter: drop-shadow(0 3px 7px rgba(0,0,0,0.5)); }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var tabs = [
+        { name: '前台商品页', url: 'shop.example.com/item/8921', head: '前台对客零售报价', metric: '¥68.00', note: '标准套餐月销 1,400+，用户默认按此价下单', badge: '表面售价', acc: '#3B82F6' },
+        { name: '源头供货后台', url: 'supply.example.com/wholesale', head: 'API 批量直采结算价', metric: '¥11.50', note: '同源官方直充通道，无中间加价环节', badge: '真实底价', acc: '#F59E0B' },
+        { name: '近 7 天利润流水', url: 'console.example.com/analytics', head: '扣除渠道费后实收毛利', metric: '+83.1%', note: '单单净赚 ¥56.50，自动化回调零人工介入', badge: '利润实证', acc: '#10B981' }
+      ];
+      var titleEl, winEl, trackEl, urlEl, bdgEl, curEl, rip1, rip2, tabEls = [];
+
+      DemoShell.register({
+        duration: 4.2,
+        fps: 30,
+        cues: [
+          { t: 0.25, name: 'pop', vol: 0.7 },
+          { t: 1.2, name: 'click', vol: 0.85 },
+          { t: 2.53, name: 'click', vol: 0.85 },
+          { t: 2.8, name: 'ding', vol: 0.85 }
+        ],
+        setup: function (stage) {
+          var th = '<div style="display:flex;gap:5px;align-self:center;margin-right:11px"><span style="width:7px;height:7px;border-radius:50%;background:#ef4444"></span><span style="width:7px;height:7px;border-radius:50%;background:#f59e0b"></span><span style="width:7px;height:7px;border-radius:50%;background:#10b981"></span></div>';
+          var ph = '';
+          for (var i = 0; i < tabs.length; i++) {
+            var tb = tabs[i];
+            th += '<div class="bt-tab" id="bt-tb-' + i + '"><span id="bt-tbn-' + i + '">' + tb.name + '</span><span id="bt-tbd-' + i + '" style="width:5px;height:5px;border-radius:50%"></span></div>';
+            ph += '<div class="bt-pane">' +
+              '<div style="flex:1;display:flex;flex-direction:column;gap:11px">' +
+                '<div style="font-size:17px;font-weight:800;color:' + tb.acc + '">' + tb.head + '</div>' +
+                '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:68px;font-weight:900;line-height:1;color:#f8fafc">' + tb.metric + '</div>' +
+                '<div style="font-size:16px;font-weight:600;color:#cbd5e1;line-height:1.45">' + tb.note + '</div>' +
+              '</div>' +
+              '<div class="bt-mock" style="border:1px solid ' + tb.acc + '55">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;font-weight:800;color:#94a3b8">页面核心条目摘录</span><span style="font-family:JetBrains Mono,Consolas,monospace;font-size:11px;font-weight:800;color:' + tb.acc + '">' + tb.badge + '</span></div>' +
+                [0.44, 0.36, 0.48].map(function (w, r) {
+                  return '<div style="height:34px;border-radius:6px;background:' + (r === 1 ? tb.acc + '22' : 'rgba(30,41,59,0.7)') + ';border:' + (r === 1 ? '1px solid ' + tb.acc : '1px solid rgba(148,163,184,0.14)') + ';display:flex;align-items:center;justify-content:space-between;padding:0 12px">' +
+                    '<div style="width:' + Math.round(w * 100) + '%;height:7px;border-radius:3.5px;background:' + (r === 1 ? '#f8fafc' : 'rgba(148,163,184,0.35)') + '"></div>' +
+                    '<span style="font-family:JetBrains Mono,Consolas,monospace;font-size:13px;font-weight:900;color:' + (r === 1 ? tb.acc : '#64748b') + '">' + (r === 1 ? tb.metric : '---') + '</span>' +
+                  '</div>';
+                }).join('') +
+              '</div>' +
+            '</div>';
+          }
+          stage.innerHTML =
+            '<div class="bt-title" id="bt-t">三个标签页，看穿前后台真实差价</div>' +
+            '<div class="bt-win" id="bt-w">' +
+              '<div class="bt-strip">' + th + '</div>' +
+              '<div class="bt-addr"><div class="bt-url" id="bt-u"></div><div class="bt-bdg" id="bt-b"></div></div>' +
+              '<div style="width:800px;height:298px;overflow:hidden"><div class="bt-track" id="bt-tr">' + ph + '</div></div>' +
+            '</div>' +
+            '<div id="bt-r1" style="position:absolute;border-radius:50%;border:1.5px solid #facc15;pointer-events:none"></div>' +
+            '<div id="bt-r2" style="position:absolute;border-radius:50%;border:1.5px solid #facc15;pointer-events:none"></div>' +
+            '<svg class="bt-cur" id="bt-cur" width="21" height="24" viewBox="0 0 28 32"><path d="M2 2 L24 14 L14 17 L10 27 Z" fill="#fff" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+
+          titleEl = document.getElementById('bt-t');
+          winEl = document.getElementById('bt-w');
+          trackEl = document.getElementById('bt-tr');
+          urlEl = document.getElementById('bt-u');
+          bdgEl = document.getElementById('bt-b');
+          curEl = document.getElementById('bt-cur');
+          rip1 = document.getElementById('bt-r1');
+          rip2 = document.getElementById('bt-r2');
+          for (var j = 0; j < tabs.length; j++) {
+            tabEls.push({ box: document.getElementById('bt-tb-' + j), txt: document.getElementById('bt-tbn-' + j), dot: document.getElementById('bt-tbd-' + j) });
+          }
+        },
+        render: function (t) {
+          var wp = E.spring(t, 0.13, 155, 18);
+          titleEl.style.opacity = E.clamp01(wp).toFixed(3);
+          winEl.style.opacity = E.clamp01(wp).toFixed(3);
+          winEl.style.transform = 'scale(' + (0.94 + 0.06 * wp).toFixed(4) + ')';
+
+          var s1 = E.tw(t, 1.13, 0.4, E.inOutCubic);
+          var s2 = E.tw(t, 2.46, 0.4, E.inOutCubic);
+          trackEl.style.transform = 'translateX(' + (-(s1 + s2) * 800).toFixed(1) + 'px)';
+
+          var act = t >= 2.6 ? 2 : t >= 1.26 ? 1 : 0;
+          urlEl.textContent = tabs[act].url;
+          bdgEl.textContent = tabs[act].badge;
+          bdgEl.style.background = tabs[act].acc;
+          for (var i = 0; i < tabs.length; i++) {
+            var isA = i === act;
+            tabEls[i].box.style.background = isA ? '#1e293b' : 'rgba(30,41,59,0.35)';
+            tabEls[i].box.style.borderTop = '2px solid ' + (isA ? tabs[i].acc : 'transparent');
+            tabEls[i].txt.style.fontWeight = isA ? '900' : '700';
+            tabEls[i].txt.style.color = isA ? '#f8fafc' : '#64748b';
+            tabEls[i].dot.style.background = isA ? tabs[i].acc : 'transparent';
+          }
+
+          var c1 = E.tw(t, 0.66, 0.5, E.outCubic);
+          var c2 = E.tw(t, 2.0, 0.5, E.outCubic);
+          var cx = 197.5 + 165 * c1 + 165 * c2;
+          var cy = t < 0.66 ? 210 : t < 1.2 ? 210 - 84 * c1 : t < 2.0 ? 126 + (t - 1.2) * 18 : 126 + 14 * (1 - c2);
+          curEl.style.left = cx.toFixed(1) + 'px';
+          curEl.style.top = cy.toFixed(1) + 'px';
+          curEl.style.opacity = E.clamp01(wp).toFixed(3);
+
+          var r1 = E.tw(t, 1.2, 0.53, E.outCubic);
+          rip1.style.display = r1 > 0 && r1 < 1 ? 'block' : 'none';
+          rip1.style.left = (362.5 - 18 * r1).toFixed(1) + 'px';
+          rip1.style.top = (117.5 - 18 * r1).toFixed(1) + 'px';
+          rip1.style.width = (36 * r1).toFixed(1) + 'px';
+          rip1.style.height = (36 * r1).toFixed(1) + 'px';
+          rip1.style.opacity = (1 - r1).toFixed(3);
+
+          var r2 = E.tw(t, 2.53, 0.53, E.outCubic);
+          rip2.style.display = r2 > 0 && r2 < 1 ? 'block' : 'none';
+          rip2.style.left = (527.5 - 18 * r2).toFixed(1) + 'px';
+          rip2.style.top = (117.5 - 18 * r2).toFixed(1) + 'px';
+          rip2.style.width = (36 * r2).toFixed(1) + 'px';
+          rip2.style.height = (36 * r2).toFixed(1) + 'px';
+          rip2.style.opacity = (1 - r2).toFixed(3);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

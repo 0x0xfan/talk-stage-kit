@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>瀑布流利润拆解桥 · waterfall-profit-bridge</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 85% 75% at 50% 45%, #162238 0%, #0b1120 78%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .wf-title { position: absolute; top: 42px; left: 70px; right: 70px; font-size: 29px; font-weight: 900; color: #f8fafc; }
+    .wf-base { position: absolute; left: 70px; top: 425px; width: 820px; height: 2px; background: rgba(148,163,184,0.3); }
+    .wf-bar { position: absolute; border-radius: 7px; }
+    .wf-val { position: absolute; text-align: center; font-family: "JetBrains Mono", Consolas, monospace; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .wf-lbl { position: absolute; text-align: center; font-size: 15px; }
+    .wf-badge { position: absolute; display: flex; justify-content: center; }
+    .wf-badge span { background: #facc15; color: #18181b; font-size: 12px; font-weight: 900; padding: 3px 9px; border-radius: 999px; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var steps = [
+        { label: '单笔实付', delta: 298, kind: 'total', from: 0, to: 298 },
+        { label: '拿货成本', delta: -68, kind: 'minus', from: 298, to: 230 },
+        { label: '投流获客', delta: -54, kind: 'minus', from: 230, to: 176 },
+        { label: '平台与售后', delta: -30, kind: 'minus', from: 176, to: 146 },
+        { label: '实收净利', delta: 146, kind: 'net', from: 0, to: 146 }
+      ];
+      var maxVal = 298, chartL = 85, colW = 158, barW = 88, chartB = 425, chartH = 260;
+      var yOf = function (v) { return chartB - (v / maxVal) * chartH; };
+      var titleEl, badgeEl, barEls = [], valEls = [], brEls = [];
+
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { t: 0.35, name: 'pop', vol: 0.7 },
+          { t: 0.85, name: 'tick', vol: 0.7 },
+          { t: 1.32, name: 'tick', vol: 0.7 },
+          { t: 1.8, name: 'tick', vol: 0.7 },
+          { t: 2.3, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var svg = '<svg width="960" height="540" style="position:absolute;inset:0;pointer-events:none">';
+          for (var k = 0; k < steps.length - 1; k++) {
+            var by = yOf(steps[k].to);
+            var x1 = chartL + k * colW + (colW + barW) / 2;
+            svg += '<line id="wf-br-' + k + '" x1="' + x1 + '" y1="' + by + '" x2="' + x1 + '" y2="' + by + '" stroke="rgba(148,163,184,0.45)" stroke-width="1.5" stroke-dasharray="4 3"/>';
+          }
+          svg += '</svg>';
+
+          var html = '<div class="wf-title" id="wf-t">一单 298 元，实际落袋剩多少？</div><div class="wf-base"></div>' + svg;
+          for (var i = 0; i < steps.length; i++) {
+            var c = steps[i];
+            var cx = chartL + i * colW + (colW - barW) / 2;
+            var fill = c.kind === 'total' ? 'linear-gradient(180deg,#38bdf8 0%,#2563eb 100%)' :
+              c.kind === 'minus' ? 'linear-gradient(180deg,#fb7185 0%,#dc2626 100%)' : 'linear-gradient(180deg,#34d399 0%,#059669 100%)';
+            var vc = c.kind === 'total' ? '#7dd3fc' : c.kind === 'minus' ? '#fca5a5' : '#facc15';
+            html += '<div class="wf-bar" id="wf-b-' + i + '" style="left:' + cx + 'px;width:' + barW + 'px;background:' + fill + ';border:' + (c.kind === 'net' ? '1.5px solid #facc15' : '1px solid rgba(255,255,255,0.18)') + '"></div>';
+            html += '<div class="wf-val" id="wf-v-' + i + '" style="left:' + (cx - 18) + 'px;top:' + (Math.min(yOf(c.from), yOf(c.to)) - 31) + 'px;width:' + (barW + 36) + 'px;font-size:' + (c.kind === 'net' ? 23 : 19) + 'px;color:' + vc + '"></div>';
+            html += '<div class="wf-lbl" style="left:' + (cx - 15) + 'px;top:' + (chartB + 12) + 'px;width:' + (barW + 30) + 'px;font-weight:' + (c.kind === 'net' ? 900 : 700) + ';color:' + (c.kind === 'net' ? '#facc15' : '#cbd5e1') + '">' + c.label + '</div>';
+            if (c.kind === 'net') {
+              html += '<div class="wf-badge" id="wf-bd" style="left:' + (cx - 15) + 'px;top:' + (Math.min(yOf(c.from), yOf(c.to)) - 61) + 'px;width:' + (barW + 30) + 'px"><span>净利率 49.0%</span></div>';
+            }
+          }
+          stage.innerHTML = html;
+          titleEl = document.getElementById('wf-t');
+          badgeEl = document.getElementById('wf-bd');
+          for (var j = 0; j < steps.length; j++) {
+            barEls.push(document.getElementById('wf-b-' + j));
+            valEls.push(document.getElementById('wf-v-' + j));
+            if (j < steps.length - 1) brEls.push(document.getElementById('wf-br-' + j));
+          }
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+
+          for (var i = 0; i < steps.length; i++) {
+            var c = steps[i];
+            var st = 0.33 + i * 0.46;
+            var g = E.tw(t, st, 0.6, E.outCubic);
+            var yf = yOf(c.from), yt = yOf(c.to);
+            var isDown = c.to < c.from;
+            var fh = Math.max(4, Math.abs(yt - yf));
+            var ch = fh * g;
+            barEls[i].style.top = (isDown ? yf : yf - ch).toFixed(1) + 'px';
+            barEls[i].style.height = ch.toFixed(1) + 'px';
+            var sign = c.kind === 'minus' ? '-' : '';
+            valEls[i].textContent = sign + '¥' + Math.round(Math.abs(c.delta) * g);
+            valEls[i].style.opacity = g.toFixed(3);
+
+            if (i < steps.length - 1) {
+              var bg = E.tw(t, st + 0.2, 0.4, E.outCubic);
+              var x1 = chartL + i * colW + (colW + barW) / 2;
+              var x2 = chartL + (i + 1) * colW + (colW - barW) / 2;
+              brEls[i].setAttribute('x2', (x1 + (x2 - x1) * bg).toFixed(1));
+            }
+          }
+
+          var bp = E.spring(t, 2.73, 190, 13);
+          badgeEl.style.opacity = E.clamp01(bp).toFixed(3);
+          badgeEl.style.transform = 'scale(' + (0.75 + 0.25 * bp).toFixed(4) + ')';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

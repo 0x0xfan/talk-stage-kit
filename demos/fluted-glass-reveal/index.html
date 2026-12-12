@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>长虹玻璃折射扫过显影 · fluted-glass-reveal</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 85% 75% at 50% 45%, #18233a 0%, #070a12 80%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .fg-panel {
+      position: absolute; left: 80px; top: 75px; width: 800px; height: 380px; border-radius: 14px;
+      background: linear-gradient(145deg,#162033 0%,#0d1422 100%); border: 1px solid rgba(148,163,184,0.24);
+      box-shadow: 0 16px 42px rgba(0,0,0,0.56); overflow: hidden;
+    }
+    .fg-content { position: absolute; inset: 0; padding: 42px 48px; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+    .fg-curtain {
+      position: absolute; top: 0; right: 0; bottom: 0; display: flex; overflow: hidden;
+      backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px);
+      border-left: 1.5px solid rgba(250,204,21,0.85); box-shadow: -9px 0 21px rgba(250,204,21,0.2);
+    }
+    .fg-rib {
+      flex: 1; height: 100%;
+      background: linear-gradient(90deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.18) 38%, rgba(15,23,42,0.45) 75%, rgba(255,255,255,0.06) 100%);
+      border-right: 0.5px solid rgba(255,255,255,0.08);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var panelEl, contEl, curtEl, noteEl;
+
+      DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [
+          { t: 0.66, name: 'whoosh', vol: 0.85 },
+          { t: 2.15, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var ribs = '';
+          for (var i = 0; i < 26; i++) ribs += '<div class="fg-rib"></div>';
+          stage.innerHTML =
+            '<div class="fg-panel" id="fg-p">' +
+              '<div class="fg-content" id="fg-c">' +
+                '<div style="align-self:flex-start;padding:5px 13px;border-radius:999px;background:rgba(245,158,11,0.16);border:1px solid #f59e0b;color:#facc15;font-size:14px;font-weight:900">拨开表面迷雾</div>' +
+                '<div style="font-size:38px;font-weight:900;color:#f8fafc;line-height:1.2">看着复杂，底层其实只有三步闭环</div>' +
+                '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:41px;font-weight:900;color:#34d399;line-height:1.1">成本 ¥1.2 → 售价 ¥29</div>' +
+                '<div id="fg-n" style="font-size:17px;font-weight:700;color:#cbd5e1">所谓高壁垒，90% 都是没人点破的信息差滤镜</div>' +
+              '</div>' +
+              '<div class="fg-curtain" id="fg-curt">' + ribs + '</div>' +
+            '</div>';
+          panelEl = document.getElementById('fg-p');
+          contEl = document.getElementById('fg-c');
+          curtEl = document.getElementById('fg-curt');
+          noteEl = document.getElementById('fg-n');
+        },
+        render: function (t) {
+          var ep = E.spring(t, 0.13, 150, 18);
+          panelEl.style.opacity = E.clamp01(ep).toFixed(3);
+          var rp = E.tw(t, 0.66, 1.6, E.inOutCubic);
+          contEl.style.filter = 'blur(' + ((1 - rp) * 7).toFixed(2) + 'px)';
+          curtEl.style.left = (rp * 800).toFixed(1) + 'px';
+          curtEl.style.display = rp < 0.99 ? 'flex' : 'none';
+          var np = E.spring(t, 2.13, 165, 16);
+          noteEl.style.opacity = E.clamp01(np).toFixed(3);
+          noteEl.style.transform = 'translateY(' + ((1 - np) * 7).toFixed(1) + 'px)';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

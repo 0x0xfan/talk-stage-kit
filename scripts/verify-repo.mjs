@@ -70,6 +70,47 @@ const EXPECTED_SLUGS = [
   'chip-select-price',
   'heatmap-calendar',
   'clock-peak-wheel',
+  // 新增第三批 40 张（60 -> 100）
+  'bento-grid-build',
+  'venn-merge-insight',
+  'branch-decision-tree',
+  'roadmap-timeline-rail',
+  'domino-chain-reaction',
+  'accordion-focus-stack',
+  'waterfall-profit-bridge',
+  'sankey-flow-split',
+  'radar-six-dimension',
+  'dumbbell-before-after',
+  'slope-trend-shock',
+  'donut-share-breakdown',
+  'treemap-budget-blocks',
+  'tally-marks-volume',
+  'unit-grid-proportion',
+  'browser-tab-switch',
+  'receipt-invoice-print',
+  'table-filter-narrow',
+  'terminal-command-trace',
+  'wireframe-to-live-ui',
+  'pip-corner-commentary',
+  'exploded-layer-stack',
+  'drone-dive-target',
+  'orbit-ring-ecosystem',
+  'iris-aperture-focus',
+  'fluted-glass-reveal',
+  'quad-montage-grid',
+  'word-slot-cycle',
+  'slab-impact-stack',
+  'bracket-reticle-callout',
+  'typewriter-error-fix',
+  'text-as-window-mask',
+  'neon-marquee-ribbon',
+  'countdown-arc-burst',
+  'notification-toast-stack',
+  'danmu-consensus-stream',
+  'live-status-pulse',
+  'coupon-checkout-stamp',
+  'voice-waveform-callout',
+  'lower-third-id-bar',
 ];
 
 const VALID_CATEGORIES = new Set([
@@ -143,7 +184,7 @@ function walkFiles(dir, out = []) {
 
 const errors = [];
 
-// 1. 60 卡三件套完整性与合约检查
+// 1. 100 卡三件套完整性与合约检查
 for (const slug of EXPECTED_SLUGS) {
   const mdPath = path.join(ROOT, 'references', 'cards', `${slug}.md`);
   const tsxPath = path.join(ROOT, 'template', 'cards', `${slug}.tsx`);
@@ -243,4 +284,4 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log(`[verify-repo] PASS: 60 cards complete, TSX/HTML contracts valid, gallery synced, 0 forbidden terms.`);
+console.log(`[verify-repo] PASS: ${EXPECTED_SLUGS.length} cards complete, TSX/HTML contracts valid, gallery synced, 0 forbidden terms.`);

@@ -63,6 +63,6 @@ demo: demos/funnel-tiers/index.html
 
 ```bash
 npm run build:gallery   # 重新生成 gallery/catalog.js 与 gallery/catalog.json
-npm run verify          # 检查 60 卡三件套齐全、TSX/HTML 合约与全仓脱敏扫描
+npm run verify          # 检查 100 卡三件套齐全、TSX/HTML 合约与全仓脱敏扫描
 npm run typecheck       # 对所有 template/**/*.ts(x) 跑 tsc --strict
 ```

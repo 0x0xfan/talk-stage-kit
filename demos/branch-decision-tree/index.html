@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>树状分叉路线推演 · branch-decision-tree</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 80% 70% at 30% 45%, #16213a 0%, #0c1220 75%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .bdt-title { position: absolute; top: 42px; left: 55px; right: 55px; font-size: 29px; font-weight: 900; color: #f8fafc; }
+    .bdt-node { position: absolute; border-radius: 11px; display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; }
+    .bdt-root { left: 55px; top: 227px; width: 185px; height: 85px; background: #1e293b; border: 1.5px solid rgba(56,189,248,0.55); padding: 0 17px; }
+    .bdt-winm { left: 365px; top: 155px; width: 190px; height: 70px; background: rgba(16,185,129,0.14); border: 1.5px solid #10b981; align-items: center; font-size: 17px; font-weight: 800; color: #ecfdf5; }
+    .bdt-losem { left: 365px; top: 330px; width: 190px; height: 70px; background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.5); align-items: center; font-size: 16px; font-weight: 700; color: #fca5a5; }
+    .bdt-wine { left: 660px; top: 146px; width: 240px; height: 88px; background: linear-gradient(135deg,#065f46 0%,#047857 100%); border: 2px solid #34d399; box-shadow: 0 12px 30px rgba(16,185,129,0.32); padding: 0 19px; }
+    .bdt-losee { left: 660px; top: 330px; width: 240px; height: 70px; background: rgba(30,41,59,0.65); border: 1px solid rgba(239,68,68,0.35); flex-direction: row; align-items: center; justify-content: space-between; padding: 0 18px; }
+    .bdt-badge { display: inline-block; align-self: flex-start; margin-top: 6px; background: #facc15; color: #18181b; font-size: 13px; font-weight: 900; padding: 2px 9px; border-radius: 999px; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var els = {};
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { t: 0.25, name: 'pop', vol: 0.7 },
+          { t: 0.9, name: 'whoosh', vol: 0.65 },
+          { t: 1.9, name: 'click', vol: 0.8 },
+          { t: 2.75, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div class="bdt-title" id="b-t">同一起点，两步拉开十倍差距</div>' +
+            '<svg width="960" height="540" style="position:absolute;inset:0;pointer-events:none">' +
+              '<path id="p-w1" d="M 240 270 C 295 270, 305 190, 365 190" fill="none" stroke="#10B981" stroke-width="2.5" stroke-dasharray="180" stroke-dashoffset="180" stroke-linecap="round"/>' +
+              '<path id="p-l1" d="M 240 270 C 295 270, 305 365, 365 365" fill="none" stroke="#EF4444" stroke-width="2" stroke-dasharray="180" stroke-dashoffset="180" stroke-linecap="round"/>' +
+              '<path id="p-w2" d="M 555 190 C 600 190, 610 190, 660 190" fill="none" stroke="#10B981" stroke-width="3" stroke-dasharray="180" stroke-dashoffset="180" stroke-linecap="round"/>' +
+              '<path id="p-l2" d="M 555 365 C 600 365, 610 365, 660 365" fill="none" stroke="#EF4444" stroke-width="2" stroke-dasharray="6 5" stroke-linecap="round"/>' +
+            '</svg>' +
+            '<div class="bdt-node bdt-root" id="b-root"><div style="font-size:17px;font-weight:900;color:#f8fafc">获得精准需求流量</div><div style="font-size:12px;font-weight:600;color:#38bdf8;margin-top:5px">同等获客成本</div></div>' +
+            '<div class="bdt-node bdt-winm" id="b-wm">标准化自动交付</div>' +
+            '<div class="bdt-node bdt-losem" id="b-lm">纯人工低价内卷</div>' +
+            '<div class="bdt-node bdt-wine" id="b-we"><div style="font-size:19px;font-weight:900;color:#fff">高频复购现金流</div><div class="bdt-badge" id="b-bd">净利 3.8×</div></div>' +
+            '<div class="bdt-node bdt-losee" id="b-le"><span style="font-size:16px;font-weight:700;color:#94a3b8;text-decoration:line-through">利润归零停摆</span><span style="font-size:18px;font-weight:900;color:#ef4444">✕</span></div>';
+          ['b-t','p-w1','p-l1','p-w2','p-l2','b-root','b-wm','b-lm','b-we','b-le','b-bd'].forEach(function (id) {
+            els[id] = document.getElementById(id);
+          });
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          els['b-t'].style.opacity = E.clamp01(tp).toFixed(3);
+          var rp = E.spring(t, 0.26, 165, 16);
+          els['b-root'].style.opacity = E.clamp01(rp).toFixed(3);
+          els['b-root'].style.transform = 'scale(' + (0.9 + 0.1 * rp).toFixed(4) + ')';
+
+          var l1 = E.tw(t, 0.53, 0.67, E.inOutCubic);
+          var l2 = E.tw(t, 1.53, 0.73, E.inOutCubic);
+          var lfade = E.lerp(1, 0.32, E.tw(t, 2.46, 0.6, E.outCubic));
+
+          els['p-w1'].setAttribute('stroke-dashoffset', (180 * (1 - l1)).toFixed(1));
+          els['p-l1'].setAttribute('stroke-dashoffset', (180 * (1 - l1)).toFixed(1));
+          els['p-l1'].setAttribute('opacity', lfade.toFixed(3));
+          els['p-w2'].setAttribute('stroke-dashoffset', (180 * (1 - l2)).toFixed(1));
+          els['p-l2'].setAttribute('opacity', (l2 * lfade).toFixed(3));
+
+          var mp = E.spring(t, 1.06, 170, 16);
+          els['b-wm'].style.opacity = E.clamp01(mp).toFixed(3);
+          els['b-lm'].style.opacity = (E.clamp01(mp) * lfade).toFixed(3);
+
+          var ep = E.spring(t, 2.13, 180, 14);
+          els['b-we'].style.opacity = E.clamp01(ep).toFixed(3);
+          els['b-we'].style.transform = 'scale(' + (0.88 + 0.12 * ep).toFixed(4) + ')';
+          els['b-le'].style.opacity = (E.clamp01(ep) * lfade).toFixed(3);
+
+          var bp = E.spring(t, 2.73, 200, 12);
+          els['b-bd'].style.opacity = E.clamp01(bp).toFixed(3);
+          els['b-bd'].style.transform = 'scale(' + (0.75 + 0.25 * bp).toFixed(4) + ')';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

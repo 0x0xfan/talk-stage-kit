@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>手风琴折叠逐条展开 · accordion-focus-stack</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 85% 75% at 50% 35%, #faf9f4 0%, #ede9df 88%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .af-title { position: absolute; top: 42px; left: 80px; right: 80px; font-size: 29px; font-weight: 900; color: #18181b; }
+    .af-list { position: absolute; left: 80px; right: 80px; top: 105px; display: flex; flex-direction: column; gap: 10px; }
+    .af-row {
+      border-radius: 11px; padding: 13px 19px; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .af-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .af-rt { font-size: 18px; font-weight: 900; }
+    .af-tag { font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; flex-shrink: 0; }
+    .af-det { font-size: 15px; font-weight: 600; color: #3f3f46; line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var items = [
+        { title: '第一关：刚需搜索词是否稳定', detail: '优先选日搜索量持续稳定的刚需品类，避开脉冲热点', tag: '需求筛选' },
+        { title: '第二关：毛利率能否覆盖售后', detail: '扣除平台抽佣与损耗后，单笔净利至少保留 45% 以上', tag: '利润核算' },
+        { title: '第三关：交付流程能否标准化', detail: '必须可以用模板或自动脚本三分钟内完成一单交付', tag: '效率杠杆' },
+        { title: '第四关：是否有高频复购入口', detail: '首单解决一次痛点，后端顺势承接续费与升级包', tag: '长期复利' }
+      ];
+      var starts = [0.33, 1.2, 2.06, 2.93];
+      var titleEl, rowEls = [], rtEls = [], tagEls = [], detEls = [];
+
+      DemoShell.register({
+        duration: 4.5,
+        fps: 30,
+        cues: [
+          { t: 0.35, name: 'pop', vol: 0.7 },
+          { t: 1.22, name: 'click', vol: 0.75 },
+          { t: 2.08, name: 'click', vol: 0.75 },
+          { t: 2.95, name: 'ding', vol: 0.85 }
+        ],
+        setup: function (stage) {
+          var html = '<div class="af-title" id="af-t">选品落地的四个关键卡点</div><div class="af-list">';
+          for (var i = 0; i < items.length; i++) {
+            html +=
+              '<div class="af-row" id="af-r-' + i + '">' +
+                '<div class="af-top"><div class="af-rt" id="af-rt-' + i + '">' + items[i].title + '</div><div class="af-tag" id="af-tg-' + i + '">' + items[i].tag + '</div></div>' +
+                '<div class="af-det" id="af-d-' + i + '">' + items[i].detail + '</div>' +
+              '</div>';
+          }
+          html += '</div>';
+          stage.innerHTML = html;
+          titleEl = document.getElementById('af-t');
+          for (var j = 0; j < items.length; j++) {
+            rowEls.push(document.getElementById('af-r-' + j));
+            rtEls.push(document.getElementById('af-rt-' + j));
+            tagEls.push(document.getElementById('af-tg-' + j));
+            detEls.push(document.getElementById('af-d-' + j));
+          }
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+
+          for (var i = 0; i < items.length; i++) {
+            var s = starts[i];
+            var ns = i + 1 < starts.length ? starts[i + 1] : 999;
+            var openP = E.tw(t, s, 0.4, E.outCubic);
+            var closeP = ns < 900 ? E.tw(t, ns, 0.4, E.inOutCubic) : 0;
+            var w = Math.max(0, openP - closeP);
+            var ep = E.spring(t, 0.13 + i * 0.13, 160, 18);
+            var h = 52 + 64 * w;
+            var detOp = E.clamp01((w - 0.35) / 0.5);
+
+            rowEls[i].style.height = h.toFixed(1) + 'px';
+            rowEls[i].style.opacity = E.clamp01(ep).toFixed(3);
+            rowEls[i].style.background = w > 0.4 ? '#ffffff' : 'rgba(255,255,255,0.65)';
+            rowEls[i].style.border = w > 0.4 ? '1.5px solid #d9481e' : '1px solid rgba(24,24,27,0.1)';
+            rowEls[i].style.boxShadow = w > 0.4 ? '0 10px 24px rgba(217,72,30,0.14)' : '0 3px 9px rgba(24,24,27,0.05)';
+            rtEls[i].style.color = w > 0.4 ? '#18181b' : '#52525b';
+            tagEls[i].style.background = w > 0.4 ? '#d9481e' : 'rgba(24,24,27,0.08)';
+            tagEls[i].style.color = w > 0.4 ? '#ffffff' : '#52525b';
+            detEls[i].style.opacity = detOp.toFixed(3);
+            detEls[i].style.transform = 'translateY(' + ((1 - detOp) * 5).toFixed(1) + 'px)';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

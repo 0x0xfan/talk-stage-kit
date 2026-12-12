@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>四角取景框线收缩锁定 · bracket-reticle-callout</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 80% 70% at 50% 48%, #151f33 0%, #070a12 80%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .br-grid {
+      position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(148,163,184,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,0.05) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .br-tag { position: absolute; left: 380px; width: 200px; display: flex; justify-content: center; }
+    .br-tag span { padding: 4px 13px; border-radius: 999px; background: #facc15; color: #18181b; font-size: 13px; font-weight: 900; }
+    .br-head { position: absolute; left: 150px; right: 150px; top: 210px; height: 90px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 37px; font-weight: 900; color: #f8fafc; line-height: 1.25; }
+    .br-sub { position: absolute; left: 120px; right: 120px; top: 360px; text-align: center; font-size: 17px; font-weight: 700; color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var tagEl, headEl, subEl, brG, tl, tr, bl, br, scanL;
+
+      DemoShell.register({
+        duration: 3.6,
+        fps: 30,
+        cues: [
+          { t: 0.25, name: 'pop', vol: 0.65 },
+          { t: 0.55, name: 'click', vol: 0.9 },
+          { t: 1.2, name: 'ding', vol: 0.85 }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div class="br-grid"></div>' +
+            '<div class="br-tag" id="br-tag"><span>核心锁定 · 选品铁律</span></div>' +
+            '<div class="br-head" id="br-h">毛利不过 50%，绝不碰重人工交付</div>' +
+            '<div class="br-sub" id="br-s">低毛利叠加高售后，单量越大越容易把利润赔光</div>' +
+            '<svg width="960" height="540" style="position:absolute;inset:0;pointer-events:none">' +
+              '<g id="br-g" stroke="#facc15" stroke-width="3.5" fill="none" stroke-linecap="square">' +
+                '<path id="br-tl"/><path id="br-tr"/><path id="br-bl"/><path id="br-br"/>' +
+              '</g>' +
+              '<line id="br-sc" x1="0" y1="0" x2="0" y2="0" stroke="#38bdf8" stroke-width="1.5"/>' +
+            '</svg>';
+          tagEl = document.getElementById('br-tag');
+          headEl = document.getElementById('br-h');
+          subEl = document.getElementById('br-s');
+          brG = document.getElementById('br-g');
+          tl = document.getElementById('br-tl');
+          tr = document.getElementById('br-tr');
+          bl = document.getElementById('br-bl');
+          br = document.getElementById('br-br');
+          scanL = document.getElementById('br-sc');
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.07, 155, 18);
+          var lp = E.spring(t, 0.53, 185, 14);
+          var tagP = E.spring(t, 1.2, 175, 15);
+          var scY = E.tw(t, 0.86, 0.73, E.inOutCubic);
+
+          headEl.style.opacity = E.clamp01(tp).toFixed(3);
+          headEl.style.transform = 'scale(' + (0.94 + 0.06 * tp).toFixed(4) + ')';
+
+          var expand = (1 - lp) * 70;
+          var bw = 660 + expand * 2, bh = 155 + expand;
+          var bx = 480 - bw / 2, by = 255 - bh / 2, arm = 24;
+          brG.setAttribute('opacity', E.clamp01(tp).toFixed(3));
+          tl.setAttribute('d', 'M ' + bx + ' ' + (by + arm) + ' L ' + bx + ' ' + by + ' L ' + (bx + arm) + ' ' + by);
+          tr.setAttribute('d', 'M ' + (bx + bw - arm) + ' ' + by + ' L ' + (bx + bw) + ' ' + by + ' L ' + (bx + bw) + ' ' + (by + arm));
+          bl.setAttribute('d', 'M ' + bx + ' ' + (by + bh - arm) + ' L ' + bx + ' ' + (by + bh) + ' L ' + (bx + arm) + ' ' + (by + bh));
+          br.setAttribute('d', 'M ' + (bx + bw - arm) + ' ' + (by + bh) + ' L ' + (bx + bw) + ' ' + (by + bh) + ' L ' + (bx + bw) + ' ' + (by + bh - arm));
+
+          var showSc = scY > 0.01 && scY < 0.99;
+          scanL.setAttribute('opacity', showSc ? '0.85' : '0');
+          scanL.setAttribute('x1', (bx + 7).toFixed(1));
+          scanL.setAttribute('x2', (bx + bw - 7).toFixed(1));
+          scanL.setAttribute('y1', (by + bh * scY).toFixed(1));
+          scanL.setAttribute('y2', (by + bh * scY).toFixed(1));
+
+          tagEl.style.top = (by - 39).toFixed(1) + 'px';
+          tagEl.style.opacity = E.clamp01(tagP).toFixed(3);
+          subEl.style.opacity = E.clamp01(tagP).toFixed(3);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>打字退格涂改纠偏金句 · typewriter-error-fix</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 86% 76% at 50% 42%, #faf9f4 0%, #eae4d7 88%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 0 90px 30px; gap: 18px;
+    }
+    .te-eye { padding: 4px 12px; border-radius: 999px; background: #18181b; color: #facc15; font-size: 14px; font-weight: 900; }
+    .te-pre { font-size: 28px; font-weight: 900; color: #3f3f46; text-align: center; }
+    .te-box { min-width: 410px; height: 88px; padding: 0 28px; border-radius: 14px; display: flex; align-items: center; justify-content: center; position: relative; }
+    .te-word { font-size: 42px; font-weight: 900; letter-spacing: 0.02em; white-space: nowrap; }
+    .te-strike { position: absolute; left: -6px; right: -6px; top: 50%; height: 5px; margin-top: -2.5px; border-radius: 3px; background: #dc2626; transform-origin: left center; }
+    .te-sub { font-size: 17px; font-weight: 800; color: #18181b; text-align: center; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var wrong = Array.from('一味压低售价'), right = Array.from('自动化复购闭环');
+      var eyeEl, preEl, boxEl, wordEl, caretEl, strikeEl, subEl;
+
+      DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [
+          { t: 0.3, name: 'tick', vol: 0.65 },
+          { t: 1.13, name: 'stamp', vol: 0.8 },
+          { t: 2.0, name: 'tick', vol: 0.7 },
+          { t: 2.75, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div class="te-eye" id="te-e">先纠偏一个最常见的误区</div>' +
+            '<div class="te-pre" id="te-p">决定长期能不能赚到钱的，从来不是</div>' +
+            '<div class="te-box" id="te-b"><div style="position:relative;display:inline-flex;align-items:center">' +
+              '<span class="te-word" id="te-w"></span>' +
+              '<span id="te-c" style="display:inline-block;width:4px;height:39px;margin-left:4px"></span>' +
+              '<div class="te-strike" id="te-s"></div>' +
+            '</div></div>' +
+            '<div class="te-sub" id="te-sub">靠低价只能换来一锤子买卖，靠复利结构才越做越轻松</div>';
+          eyeEl = document.getElementById('te-e');
+          preEl = document.getElementById('te-p');
+          boxEl = document.getElementById('te-b');
+          wordEl = document.getElementById('te-w');
+          caretEl = document.getElementById('te-c');
+          strikeEl = document.getElementById('te-s');
+          subEl = document.getElementById('te-sub');
+        },
+        render: function (t, p, frame) {
+          var ep = E.spring(t, 0.13, 155, 18);
+          eyeEl.style.opacity = E.clamp01(ep).toFixed(3);
+          preEl.style.opacity = E.clamp01(ep).toFixed(3);
+
+          var txt = '', wrongPh = true, sp = 0;
+          if (t < 1.53) {
+            var c1 = Math.floor(E.tw(t, 0.26, 0.73, E.linear) * wrong.length);
+            txt = wrong.slice(0, c1).join('');
+            sp = E.tw(t, 1.13, 0.26, E.outCubic);
+          } else if (t < 1.93) {
+            var rem = Math.ceil((1 - E.tw(t, 1.53, 0.36, E.linear)) * wrong.length);
+            txt = wrong.slice(0, rem).join('');
+          } else {
+            wrongPh = false;
+            var c2 = Math.floor(E.tw(t, 2.0, 0.73, E.linear) * right.length);
+            txt = right.slice(0, c2).join('');
+          }
+
+          var dp = E.spring(t, 2.73, 180, 14);
+          boxEl.style.opacity = E.clamp01(ep).toFixed(3);
+          boxEl.style.background = wrongPh ? '#ffffff' : '#18181b';
+          boxEl.style.border = wrongPh ? '1.7px solid #dc2626' : '2px solid #15803d';
+          boxEl.style.boxShadow = wrongPh ? '0 8px 20px rgba(220,38,38,0.14)' : '0 13px 32px rgba(21,128,61,0.28)';
+          boxEl.style.transform = 'scale(' + (!wrongPh ? (1 + 0.03 * dp).toFixed(4) : '1') + ')';
+
+          wordEl.textContent = txt;
+          wordEl.style.color = wrongPh ? '#dc2626' : '#facc15';
+          caretEl.style.display = (frame >= 8 && frame < 94 && frame % 12 < 7) ? 'inline-block' : 'none';
+          caretEl.style.background = wrongPh ? '#dc2626' : '#34d399';
+          strikeEl.style.display = sp > 0 ? 'block' : 'none';
+          strikeEl.style.transform = 'scaleX(' + sp.toFixed(3) + ') rotate(-2deg)';
+
+          subEl.style.opacity = E.clamp01(dp).toFixed(3);
+          subEl.style.transform = 'translateY(' + ((1 - dp) * 7).toFixed(1) + 'px)';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

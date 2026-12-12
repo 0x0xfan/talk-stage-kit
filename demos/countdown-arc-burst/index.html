@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>圆弧倒计时收口炸开 · countdown-arc-burst</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 80% 70% at 50% 48%, #18233a 0%, #070a12 80%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .ca-num {
+      position: absolute; left: 405px; top: 207px; width: 150px; height: 115px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: "JetBrains Mono", Consolas, monospace; font-size: 100px; font-weight: 900; color: #facc15;
+    }
+    .ca-burst {
+      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 0 100px 28px; text-align: center; gap: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var steps = ['3', '2', '1'], r = 95, circ = 2 * Math.PI * r;
+      var phase1, svgEl, arcC, numEl, phase2;
+
+      DemoShell.register({
+        duration: 3.6,
+        fps: 30,
+        cues: [
+          { t: 0.05, name: 'tick', vol: 0.8 },
+          { t: 0.6, name: 'tick', vol: 0.8 },
+          { t: 1.2, name: 'tick', vol: 0.85 },
+          { t: 1.8, name: 'ding', vol: 0.95 }
+        ],
+        setup: function (stage) {
+          stage.innerHTML =
+            '<div id="ca-p1" style="position:absolute;inset:0">' +
+              '<div style="position:absolute;top:82px;left:0;right:0;text-align:center;font-size:18px;font-weight:800;color:#94a3b8">自动化交付倒计时</div>' +
+              '<svg id="ca-svg" width="960" height="540" style="position:absolute;inset:0;transform-origin:480px 265px">' +
+                '<circle cx="480" cy="265" r="' + r + '" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="10"/>' +
+                '<circle id="ca-arc" cx="480" cy="265" r="' + r + '" fill="none" stroke="#f59e0b" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 ' + circ.toFixed(2) + '" transform="rotate(-90 480 265)"/>' +
+              '</svg>' +
+              '<div class="ca-num" id="ca-num">3</div>' +
+            '</div>' +
+            '<div class="ca-burst" id="ca-p2">' +
+              '<div style="padding:6px 17px;border-radius:999px;background:#10b981;color:#052e16;font-size:16px;font-weight:900;box-shadow:0 7px 18px rgba(16,185,129,0.35)">✓ 交付完成</div>' +
+              '<div style="font-size:41px;font-weight:900;color:#fff;line-height:1.2">3 秒钟跑完原本 15 分钟的人工活</div>' +
+              '<div style="font-size:17px;font-weight:700;color:#cbd5e1">时间省下来做选品与复盘，单产效率直接拉满</div>' +
+            '</div>';
+          phase1 = document.getElementById('ca-p1');
+          svgEl = document.getElementById('ca-svg');
+          arcC = document.getElementById('ca-arc');
+          numEl = document.getElementById('ca-num');
+          phase2 = document.getElementById('ca-p2');
+        },
+        render: function (t) {
+          var isBurst = t >= 1.8;
+          var idx = Math.min(2, Math.floor(t / 0.6));
+          var bp = E.spring(t, idx * 0.6, 220, 12);
+          var ap = E.tw(t, 0, 1.8, E.linear);
+          var rexp = E.lerp(1, 1.85, E.tw(t, 1.8, 0.53, E.outCubic));
+          var rfade = 1 - E.tw(t, 1.8, 0.46, E.linear);
+
+          phase1.style.display = rfade > 0.01 ? 'block' : 'none';
+          phase1.style.opacity = rfade.toFixed(3);
+          svgEl.style.transform = 'scale(' + rexp.toFixed(3) + ')';
+          arcC.setAttribute('stroke-dasharray', (circ * ap).toFixed(2) + ' ' + circ.toFixed(2));
+          numEl.textContent = steps[idx];
+          numEl.style.transform = 'scale(' + (0.7 + 0.3 * bp).toFixed(4) + ')';
+
+          var bustP = E.spring(t, 1.8, 185, 14);
+          phase2.style.display = isBurst ? 'flex' : 'none';
+          phase2.style.opacity = E.clamp01(bustP).toFixed(3);
+          phase2.style.transform = 'scale(' + (0.86 + 0.14 * bustP).toFixed(4) + ')';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

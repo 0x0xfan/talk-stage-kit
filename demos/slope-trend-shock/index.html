@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>折线突破坐标轴飙升 · slope-trend-shock</title>
+  <link rel="stylesheet" href="../_lib/demo-shell.css" />
+  <style>
+    #stage {
+      background: radial-gradient(ellipse 85% 75% at 65% 40%, #17233b 0%, #0b1120 78%);
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .st-title { position: absolute; top: 42px; left: 70px; right: 70px; font-size: 29px; font-weight: 900; color: #f8fafc; }
+    .st-xlbl { position: absolute; width: 75px; text-align: center; font-size: 14px; font-weight: 700; color: #94a3b8; }
+    .st-box {
+      position: absolute; left: 130px; top: 115px; padding: 14px 21px; border-radius: 12px;
+      background: rgba(15,23,42,0.88); border: 1.5px solid #facc15; box-shadow: 0 11px 30px rgba(245,158,11,0.25);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../_lib/sfx.js"></script>
+  <script src="../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = DemoShell.ease;
+      var pts = [
+        { label: '第 1 周', val: 140 },
+        { label: '第 2 周', val: 210 },
+        { label: '第 3 周', val: 310 },
+        { label: '第 4 周', val: 620 },
+        { label: '第 5 周', val: 1420 },
+        { label: '第 6 周', val: 2380 }
+      ];
+      var chartL = 110, chartR = 840, chartT = 125, chartB = 425, chartW = 730, chartH = 300;
+      var titleEl, capLine, capLbl, yMaxLbl, areaP, strokeP, ringDot, coreDot, boxEl;
+
+      DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [
+          { t: 0.45, name: 'whoosh', vol: 0.65 },
+          { t: 1.55, name: 'pop', vol: 0.8 },
+          { t: 2.5, name: 'ding', vol: 0.9 }
+        ],
+        setup: function (stage) {
+          var grids = [0, 0.25, 0.5, 0.75, 1].map(function (r) {
+            var gy = chartB - r * chartH;
+            return '<line x1="' + chartL + '" y1="' + gy + '" x2="' + chartR + '" y2="' + gy + '" stroke="rgba(148,163,184,0.16)" stroke-width="1"/>';
+          }).join('');
+          var xHtml = pts.map(function (p, i) {
+            var x = chartL + (i / (pts.length - 1)) * chartW;
+            return '<div class="st-xlbl" style="left:' + (x - 37.5).toFixed(1) + 'px;top:' + (chartB + 13) + 'px">' + p.label + '</div>';
+          }).join('');
+          stage.innerHTML =
+            '<div class="st-title" id="st-t">跨过复利拐点后，单量直接冲破原刻度</div>' +
+            '<svg width="960" height="540" style="position:absolute;inset:0;pointer-events:none">' +
+              '<defs>' +
+                '<linearGradient id="st-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f59e0b" stop-opacity="0.42"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/></linearGradient>' +
+                '<linearGradient id="st-s" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8"/><stop offset="45%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#facc15"/></linearGradient>' +
+                '<clipPath id="st-cl"><rect x="' + (chartL - 10) + '" y="' + (chartT - 20) + '" width="' + (chartW + 20) + '" height="' + (chartH + 25) + '"/></clipPath>' +
+              '</defs>' +
+              grids +
+              '<line id="st-cap" x1="' + chartL + '" y1="' + chartT + '" x2="' + chartR + '" y2="' + chartT + '" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="5 4"/>' +
+              '<g clip-path="url(#st-cl)"><path id="st-ap" d="" fill="url(#st-a)"/><path id="st-sp" d="" fill="none" stroke="url(#st-s)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g>' +
+              '<circle id="st-rd" cx="0" cy="0" r="10" fill="rgba(250,204,21,0.24)"/>' +
+              '<circle id="st-cd" cx="0" cy="0" r="5.5" fill="#facc15" stroke="#0b1120" stroke-width="2"/>' +
+            '</svg>' +
+            '<div id="st-capl" style="position:absolute;left:' + (chartL + 8) + 'px;font-family:JetBrains Mono,Consolas,monospace;font-size:12px;font-weight:800;color:#fca5a5">原天花板 600</div>' +
+            '<div id="st-ymax" style="position:absolute;left:40px;top:' + (chartT - 9) + 'px;width:60px;text-align:right;font-family:JetBrains Mono,Consolas,monospace;font-size:14px;font-weight:900">600</div>' +
+            xHtml +
+            '<div class="st-box" id="st-box">' +
+              '<div style="font-family:JetBrains Mono,Consolas,monospace;font-size:54px;font-weight:900;line-height:1;color:#facc15">6.8×</div>' +
+              '<div style="font-size:15px;font-weight:800;color:#f8fafc;margin-top:5px">峰值周单量 2,380</div>' +
+            '</div>';
+          titleEl = document.getElementById('st-t');
+          capLine = document.getElementById('st-cap');
+          capLbl = document.getElementById('st-capl');
+          yMaxLbl = document.getElementById('st-ymax');
+          areaP = document.getElementById('st-ap');
+          strokeP = document.getElementById('st-sp');
+          ringDot = document.getElementById('st-rd');
+          coreDot = document.getElementById('st-cd');
+          boxEl = document.getElementById('st-box');
+        },
+        render: function (t) {
+          var tp = E.spring(t, 0.13, 150, 18);
+          titleEl.style.opacity = E.clamp01(tp).toFixed(3);
+
+          var drawP = E.tw(t, 0.46, 2.13, E.inOutCubic);
+          var rescaleP = E.tw(t, 1.46, 0.93, E.inOutCubic);
+          var curMax = 600 + 2000 * rescaleP;
+
+          var coords = pts.map(function (p, i) {
+            return { x: chartL + (i / (pts.length - 1)) * chartW, y: chartB - (p.val / curMax) * chartH };
+          });
+          var segs = coords.length - 1;
+          var ex = drawP * segs;
+          var fs = Math.floor(ex), fr = ex - fs;
+          var dc = coords.slice(0, fs + 1);
+          if (fs < segs) {
+            dc.push({ x: E.lerp(coords[fs].x, coords[fs+1].x, fr), y: E.lerp(coords[fs].y, coords[fs+1].y, fr) });
+          }
+          var ld = dc.map(function (p, i) { return (i === 0 ? 'M ' : 'L ') + p.x.toFixed(1) + ' ' + p.y.toFixed(1); }).join(' ');
+          var ad = dc.length >= 2 ? ld + ' L ' + dc[dc.length - 1].x.toFixed(1) + ' ' + chartB + ' L ' + dc[0].x.toFixed(1) + ' ' + chartB + ' Z' : '';
+          strokeP.setAttribute('d', ld);
+          areaP.setAttribute('d', ad);
+
+          var tip = dc[dc.length - 1];
+          var sp = E.spring(t, 2.46, 185, 12);
+          ringDot.setAttribute('cx', tip.x.toFixed(1));
+          ringDot.setAttribute('cy', Math.max(chartT, tip.y).toFixed(1));
+          ringDot.setAttribute('r', (9 + sp * 5).toFixed(1));
+          coreDot.setAttribute('cx', tip.x.toFixed(1));
+          coreDot.setAttribute('cy', Math.max(chartT, tip.y).toFixed(1));
+
+          var capY = chartB - (600 / curMax) * chartH;
+          capLine.setAttribute('y1', capY.toFixed(1));
+          capLine.setAttribute('y2', capY.toFixed(1));
+          capLine.setAttribute('opacity', (0.45 + rescaleP * 0.35).toFixed(3));
+          capLbl.style.top = (capY - 19).toFixed(1) + 'px';
+          yMaxLbl.textContent = Math.round(curMax).toLocaleString('zh-CN');
+          yMaxLbl.style.color = rescaleP > 0.3 ? '#facc15' : '#94a3b8';
+
+          boxEl.style.opacity = E.clamp01(sp).toFixed(3);
+          boxEl.style.transform = 'scale(' + (0.8 + 0.2 * sp).toFixed(4) + ')';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
