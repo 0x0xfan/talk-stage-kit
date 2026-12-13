@@ -491,6 +491,7 @@
       </div>
       <button class="tbtn active" id="soundPrefBtn" title="预览卡片时自动开启拟音试听">🔊 预览带声：开</button>
       <button class="tbtn" id="themeBtn">☀️ 切换主题</button>
+      <a class="tbtn" href="../references/srt-overlay-spec.md" target="_blank" title="本地执行 npm run workbench 或双击 start-workbench.bat 打开透明动效台">🎛 透明工作台</a>
       <a class="tbtn primary" href="../SKILL.md" target="_blank">📖 SKILL.md</a>
     </div>
     <nav class="workspace-nav" id="wsNav"></nav>
@@ -584,6 +585,7 @@
         vocabGroup: '全部',
         vocabPickOnly: false,
         sfxFamily: '全部',
+        carryGroup: '全部',
         q: ''
       };
 
@@ -629,7 +631,7 @@
       var WS_TABS = [
         { id: 'cards', label: '🎬 动效卡', count: cards.length, hint: '<strong>200 张全屏/口播舞台配方卡</strong>：支持按 11 大品类 × 6 种画风防撞脸混剪，点卡片直接试听 44.1kHz 实录 Foley 并一键复制「AI 导演规格」或「Remotion TSX」。' },
         { id: 'skins', label: '🎨 风格皮肤', count: skins.length, hint: '<strong>12 套参数化风格皮肤系统</strong>：所有 16:9 样图均由 Token 参数实时绘制。复制「皮肤 AI 提示词」即可给全片统一定调蒙皮，严防同一片子画风打架。' },
-        { id: 'carries', label: '🔗 镜头衔接', count: carries.length, hint: '<strong>10 套跨镜头连续性原语（Carries）</strong>：解决「上一段画面怎么自然长成下一段」，确保段间交界有存活元素持续位移/缩放，杜绝干瘪淡入淡出硬切。' },
+        { id: 'carries', label: '🔗 镜头衔接', count: carries.length, hint: '<strong>' + carries.length + ' 套跨镜头连续性原语（Carries） + 12 种场景级光学转场算子（StageTransition）</strong>：解决「上一段画面怎么自然长成下一段」，覆盖「元素承接 / 数据升维 / 实体揭晓 / 空间光学」四大体系，消灭干瘪淡入淡出硬切。' },
         { id: 'subtitles', label: '💬 动态字幕', count: subtitles.length, hint: '<strong>12 套无框/结构化动态字幕模板</strong>：配套 <code>srt-parser.ts</code> 词级切分，适配横屏/竖屏安全区与 Alpha 透明通道叠加剪映。' },
         { id: 'vocab', label: '⚡ 动效词表', count: vocab.length, hint: '<strong>60 个标准化动效/运镜/图解/质感词典</strong>：吸收 Motion Prompt 标准命名，带实时动画示意、精确缓动与弹簧参数，支持筛选「★ 口播精选」。' },
         { id: 'sfx', label: '🔊 音效库', count: sfxList.length, hint: '<strong>31 种 44.1kHz 实录 Foley 拟音</strong>：点击 ▶ 即刻试听，可查看动作别名（<code>whoosh/pop/stamp</code>）与反查哪些卡片正在使用该音效。' },
@@ -697,14 +699,16 @@
       }
 
       function formatCarrySpec(c) {
+        var sfxStr = (c.sfx && c.sfx.length) ? c.sfx.join('、') : '克制留白（无主动音效）';
         return [
           '【talk-stage-kit 镜头衔接原语规格】',
           '衔接：' + c.id + ' ' + c.name + '（' + c.en + ' · slug: ' + c.slug + '）',
+          '所属家族：' + (c.group || '元素承接'),
           '核心机理：' + c.what,
           '何时使用：' + c.use,
           '工程做法：' + c.how,
           '禁忌避坑：' + c.avoid,
-          '配套音效：' + (c.sfx || []).join('、'),
+          '配套音效：' + sfxStr,
           '源码路径：' + c.codePath
         ].join('\n');
       }
@@ -908,6 +912,21 @@
               renderSubFilters();
             });
           });
+        } else if (state.ws === 'carries') {
+          tabsBar.style.display = 'flex';
+          styleBar.style.display = 'none';
+          var cGroups = ['全部', '元素承接', '数据升维', '实体揭晓', '空间光学'];
+          tabsBar.innerHTML = cGroups.map(function (g) {
+            var n = g === '全部' ? carries.length : carries.filter(function (c) { return c.group === g; }).length;
+            return '<button class="tab-btn' + (state.carryGroup === g ? ' active' : '') + '" data-cg="' + g + '">' + g + '<span class="tab-count">(' + n + ')</span></button>';
+          }).join('');
+          tabsBar.querySelectorAll('[data-cg]').forEach(function (b) {
+            b.addEventListener('click', function () {
+              state.carryGroup = b.getAttribute('data-cg');
+              renderMain();
+              renderSubFilters();
+            });
+          });
         } else {
           tabsBar.style.display = 'none';
           styleBar.style.display = 'none';
@@ -1064,14 +1083,35 @@
       function renderCarriesView() {
         var q = state.q.trim().toLowerCase();
         var list = carries.filter(function (c) {
+          if (state.carryGroup !== '全部' && c.group !== state.carryGroup) return false;
           if (!q) return true;
-          return [c.id, c.slug, c.name, c.en, c.what, c.use, c.how].join(' ').toLowerCase().indexOf(q) !== -1;
+          return [c.id, c.slug, c.name, c.en, c.group || '', c.what, c.use, c.how].concat(c.sfx || []).join(' ').toLowerCase().indexOf(q) !== -1;
         });
+        var stageModes = [
+          'push-through 推穿', 'whip-pan 甩镜', 'split-blade-wipe 斜刀光刃', 'shutter 双叶快门',
+          'blinds 百叶窗', 'line-sweep 线扫清屏', 'overexpose-flip 过曝闪白', 'zoom-blur 缩放模糊',
+          'iris-aperture 机械光圈', 'ink-bleed 水墨晕染', 'film-roll 胶片滚帧', 'rack-focus 虚实移焦(留白)'
+        ];
+        var stageBox = '<div class="section-box" style="margin-bottom:14px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">' +
+            '<div><h3>⚡ 12 种场景级光学转场算子（<code>template/motion-systems/stage-transitions.tsx</code>）</h3>' +
+            '<div style="font-size:12px;color:var(--dim);margin-top:4px;">统一封装 <code>&lt;StageTransition kind="..." from={...} to={...} enableSfx /&gt;</code>，覆盖 12 种无依赖光学/物理转场：</div></div>' +
+            '<button class="mini-btn accent" id="copyStageTransBtn">✨ 复制 StageTransition 用法</button>' +
+          '</div>' +
+          '<div class="chip-row" style="margin-top:10px;">' +
+            stageModes.map(function (m) { return '<span class="cat-tag">' + esc(m) + '</span>'; }).join('') +
+          '</div>' +
+        '</div>';
+
         var antiBox = '<div class="section-box"><h3>🚫 什么不是衔接（Anti-Patterns · 坚决避免）</h3><ul class="anti-list">' +
           carryNot.map(function (txt) { return '<li class="anti-item">✕ ' + esc(txt) + '</li>'; }).join('') +
           '</ul></div>';
 
         var gridHtml = '<div class="grid">' + list.map(function (c, idx) {
+          var hasSfx = c.sfx && c.sfx.length > 0;
+          var sfxTag = hasSfx
+            ? '<span class="cat-tag" title="配套音效">🔊 ' + esc(c.sfx.join(' + ')) + '</span>'
+            : '<span class="cat-tag" title="克制留白（无主动音效）">🤫 留白</span>';
           return (
             '<article class="card">' +
               '<div class="card-preview">' +
@@ -1081,16 +1121,16 @@
               '<div class="card-body">' +
                 '<div class="card-head">' +
                   '<div class="card-title">' + esc(c.id) + ' · ' + esc(c.name) + '</div>' +
-                  '<span class="cat-tag">' + esc(c.en) + '</span>' +
+                  '<span class="cat-tag">' + esc(c.group || c.en) + '</span>' +
                 '</div>' +
                 '<p class="card-summary">' + esc(c.what) + '</p>' +
-                '<div class="chip-row">' + (c.relatedCards || []).map(function (s) { return '<button class="jump-chip" data-jump-card="' + esc(s) + '">↗ ' + esc(s) + '</button>'; }).join('') + '</div>' +
+                '<div class="chip-row">' + sfxTag + (c.relatedCards || []).map(function (s) { return '<button class="jump-chip" data-jump-card="' + esc(s) + '">↗ ' + esc(s) + '</button>'; }).join('') + '</div>' +
                 '<div class="card-foot">' +
                   '<span>' + esc(c.slug) + ' · ' + esc(c.duration) + '</span>' +
                   '<div class="card-actions">' +
                     '<button class="mini-btn accent" data-copy-carry="' + idx + '">✨ AI 规格</button>' +
                     '<button class="mini-btn" data-open-carry="' + idx + '">源码/试听</button>' +
-                    '<a class="mini-btn" href="../' + c.demoPath + (soundPrefOn ? '?sound=1' : '') + '" target="_blank">全屏</a>' +
+                    '<a class="mini-btn" href="../' + c.demoPath + (soundPrefOn && hasSfx ? '?sound=1' : '') + '" target="_blank">全屏</a>' +
                   '</div>' +
                 '</div>' +
               '</div>' +
@@ -1098,7 +1138,16 @@
           );
         }).join('') + '</div>';
 
-        mainWrap.innerHTML = antiBox + gridHtml;
+        mainWrap.innerHTML = stageBox + antiBox + gridHtml;
+        var stBtn = document.getElementById('copyStageTransBtn');
+        if (stBtn) {
+          stBtn.addEventListener('click', function () {
+            copyText(
+              "import { StageTransition, STAGE_TRANSITION_META } from './template/motion-systems/stage-transitions';\n\n// 支持 kind: push-through | whip-pan | split-blade-wipe | shutter | blinds | line-sweep | overexpose-flip | zoom-blur | iris-aperture | ink-bleed | film-roll | rack-focus\n<StageTransition kind=\"iris-aperture\" startFrame={16} durationFrames={24} from={<SceneA />} to={<SceneB />} enableSfx sfxVolume={0.56} />",
+              '⚡ 已复制 <StageTransition> 导入与调用示例'
+            );
+          });
+        }
         mainWrap.querySelectorAll('[data-open-carry]').forEach(function (el) {
           el.addEventListener('click', function () {
             openModal('carries', list, Number(el.getAttribute('data-open-carry')));
@@ -1439,8 +1488,8 @@
       function syncModalSoundBtn() {
         var item = modalCtx.item;
         if (!item) return;
-        var hasCue = modalCtx.kind === 'cards' ? !!item.sfxCueCount : (modalCtx.kind === 'carries' || (item.sfx && item.sfx.length));
-        if (!hasCue && modalCtx.kind === 'cards') {
+        var hasCue = modalCtx.kind === 'cards' ? !!item.sfxCueCount : (item.sfx && item.sfx.length > 0);
+        if (!hasCue && (modalCtx.kind === 'cards' || modalCtx.kind === 'carries')) {
           modalSoundBtn.textContent = '🤫 克制留白';
           modalSoundBtn.classList.remove('active');
           modalSoundBtn.disabled = true;
@@ -1489,14 +1538,14 @@
         var item = list[idx];
         modalCtx = { kind: kind, list: list, idx: idx, item: item, pane: 'recipe' };
 
-        var isSilent = kind === 'cards' && !item.sfxCueCount;
-        var defaultPct = isSilent ? 0 : Math.round(((item.sfxVolume || 0.68)) * 100);
+        var isSilent = (kind === 'cards' && !item.sfxCueCount) || (kind === 'carries' && (!item.sfx || !item.sfx.length));
+        var defaultPct = isSilent ? 0 : Math.round(((item.sfxVolume || 0.62)) * 100);
         modalSoundOn = soundPrefOn && !isSilent;
         modalVolRange.value = String(defaultPct);
         modalVolLabel.textContent = defaultPct + '%';
 
         modalTitle.textContent = (item.id ? item.id + ' · ' : '') + (item.title || item.name);
-        modalSub.textContent = item.slug + (item.category ? ' · ' + item.category : '') + (item.duration ? ' · ' + item.duration : '');
+        modalSub.textContent = item.slug + (item.group ? ' · ' + item.group : (item.category ? ' · ' + item.category : '')) + (item.duration ? ' · ' + item.duration : '');
 
         var qs = modalSoundOn ? ('?sound=1&vol=' + (defaultPct / 100).toFixed(2)) : '';
         modalIframe.src = '../' + item.demoPath + qs;

@@ -1,6 +1,6 @@
 ---
 name: talk-stage-kit
-description: 口播舞台导演引擎 & Remotion 组件库 skill（v2.5）：11 大品类 · 6 种画风材质 · 200 张动效配方卡 + 12 套参数化风格皮肤 + 10 套跨卡镜头衔接（Carries）+ 12 套动态字幕（含 SRT 解析协议）+ 60 标准化动效词典 + 31 种实录 Foley 音效 + 22 条出片自检清单。
+description: 口播舞台导演引擎 & Remotion 组件库 skill（v2.5）：11 大品类 · 6 种画风材质 · 200 张动效配方卡 + 12 套参数化风格皮肤 + 24 套跨卡镜头衔接（Carries）+ 12 种光学转场算子 + 12 套动态字幕（含 SRT 解析协议）+ 60 标准化动效词典 + 31 种实录 Foley 音效 + 22 条出片自检清单。
 ---
 
 # talk-stage-kit — 口播舞台导演引擎 & 组件 Skill（v2.5）
@@ -11,9 +11,10 @@ description: 口播舞台导演引擎 & Remotion 组件库 skill（v2.5）：11 
 
 1. **先锁定 1 套风格皮肤（[`references/skins.json`](references/skins.json)）**：每期成片从 `S01~S12`（浅色编辑部 / 暗房光学 / 经典白板便签 / 软木侦探看板 / 金融财报蓝 / 终端极客 / 杂志编辑 / 复古报刊 / 瑞士网格 / 新粗野主义 / 发布会大字 / 高级黑金干货）中只锁定 **1 套主皮肤**，统一底色、强调色与圆角边界。
 2. **禁止“万金油版式通吃” & 模式 A（80% 轮换 + 20% 造件）**：先查 [`references/visual-variety-playbook.md`](references/visual-variety-playbook.md) 再选卡；80% 从 200 卡中按语义与材质防撞脸轮换，20% 新造专属视觉道具反哺入库。
-3. **同卡不连用、段间优先用衔接（Carries · [`references/carries.json`](references/carries.json)）**：相邻段优先使用 `C01~C10` 衔接原语（如 `C01 人物当载体`、`C02 字幕长成卡`、`C03 数据条延展成时间轴`、`C06 巨字拆解成算式`、`C10 纸角掀开露底层`），保证上一帧存活元素长进下一帧，消灭生硬淡出换片。
+3. **同卡不连用、段间优先用衔接（Carries · [`references/carries.json`](references/carries.json) + [`stage-transitions.tsx`](template/motion-systems/stage-transitions.tsx)）**：相邻段优先使用 `C01~C24` 四大衔接家族（元素承接 8 / 数据升维 6 / 实体揭晓 5 / 空间光学 5）与 12 种 `<StageTransition>` 场景级光学转场算子，保证上一帧存活元素长进下一帧，消灭生硬淡出换片。
 4. **词级锚点绑「前半句前 4 字实词」 + 12 套动态字幕**：使用 [`word-anchor.ts`](template/motion-systems/word-anchor.ts)（默认 `leadFrames = -6`）与 [`srt-parser.ts`](template/motion-systems/srt-parser.ts) 驱动 [`template/subtitles/`](template/subtitles/) 12 套字幕。
 5. **情境音效按需定制 & 22 条出片门禁**：31 种 44.1kHz 实录 Foley（溯源见 [`assets/sfx/SOURCES.md`](assets/sfx/SOURCES.md)）配合 12 张静谧留白卡（`sfxVolume: 0`）；交付前对照 [`references/qa-rules.json`](references/qa-rules.json) 22 条门禁及画廊自检清单逐项过审。
+6. **SRT 透明动效工作台直出剪映（[`workbench/`](workbench/)）**：需要给实拍口播原片无损叠加动效时，运行 `npm run workbench` 导入 `.srt`，用模式 A 智能排卡并导出 ProRes 4444 `.MOV` / VP9 `.WebM` 透明通道成片。
 
 ---
 

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C13 · 红线牵引大画布平移 (thread-path-pan)</title>
+  <link rel="stylesheet" href="../../_lib/demo-shell.css" />
+  <style>
+    .c-stage { width:100%; height:100%; position:relative; overflow:hidden; background:#F3ECE1; background-image:radial-gradient(#D6C7B2 1.2px, transparent 1.2px); background-size:24px 24px; font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif; }
+    .c-world { position:absolute; left:0; top:0; width:1760px; height:540px; }
+    .c-card-a { position:absolute; left:110px; top:118px; width:440px; padding:28px 30px; border-radius:12px; background:#FFFDF9; border:2px solid #D6CFC2; box-shadow:0 18px 36px rgba(28,25,23,.12); transform:rotate(-1.2deg); box-sizing:border-box; }
+    .c-card-b { position:absolute; left:960px; top:196px; width:560px; padding:32px 34px; border-radius:14px; background:#fff; border:2.5px solid #DC2626; box-shadow:0 24px 48px rgba(220,38,38,.14); box-sizing:border-box; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div class="c-stage">
+      <div class="c-world" id="cworld">
+        <svg width="1760" height="540" style="position:absolute;inset:0;pointer-events:none;">
+          <path id="cthread" d="M 520 198 C 720 198, 760 326, 980 326" fill="none" stroke="#DC2626" stroke-width="4" stroke-dasharray="10 6" pathLength="100" stroke-dashoffset="100" />
+        </svg>
+        <div class="c-card-a">
+          <div style="width:16px;height:16px;border-radius:8px;background:#DC2626;position:absolute;right:22px;top:20px;"></div>
+          <div style="font-size:13px;font-weight:900;color:#DC2626;margin-bottom:8px;">证据卡 A · 起点疑点</div>
+          <div style="font-size:25px;font-weight:900;color:#1C1917;line-height:1.3;">线索 01：新客投流连续三月亏损 18%</div>
+          <div style="font-size:16px;font-weight:600;color:#57534E;margin-top:12px;line-height:1.55;">表面看像是渠道出价高，实则第一单根本不该承担全部获客成本。</div>
+        </div>
+        <div class="c-card-b" id="ccardb">
+          <div style="width:18px;height:18px;border-radius:9px;background:#DC2626;position:absolute;left:18px;top:120px;"></div>
+          <div style="font-size:13px;font-weight:900;color:#DC2626;margin-bottom:8px;">CARRY 13 · 顺着红线推镜到达真相</div>
+          <div style="font-size:27px;font-weight:900;color:#1C1917;line-height:1.3;">底层归因：高利润在第 2~4 次自然复购</div>
+          <div id="cbodyb" style="font-size:16px;font-weight:700;color:#44403C;margin-top:12px;line-height:1.55;">红线直接把前端亏钱单与后端老客现金流锚死在同一张证据桌面上。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="../../_lib/sfx.js"></script>
+  <script src="../../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = window.DemoShell.ease;
+      var world = document.getElementById('cworld'), thread = document.getElementById('cthread');
+      var cardB = document.getElementById('ccardb'), bodyB = document.getElementById('cbodyb');
+      function renderFrame(t, p, f) {
+        var pan = E.tw(f, 28, 50, E.inOutCubic);
+        var draw = E.tw(f, 24, 54, E.inOutCubic);
+        var lk = E.tw(f, 74, 18, E.outCubic);
+        world.style.transform = 'translate3d(' + E.lerp(0, -760, pan).toFixed(1) + 'px,0,0)';
+        thread.setAttribute('stroke-dashoffset', (100 - draw * 100).toFixed(2));
+        cardB.style.transform = 'scale(' + (0.96 + lk * 0.04).toFixed(3) + ')';
+        bodyB.style.opacity = (0.4 + 0.6 * lk).toFixed(3);
+      }
+      window.DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [{ t: 0.87, name: 'pen_scribble', vol: 0.5 }, { t: 2.6, name: 'mouse_click', vol: 0.58 }],
+        render: renderFrame
+      });
+    })();
+  </script>
+</body>
+</html>

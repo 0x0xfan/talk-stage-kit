@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>talk-stage-kit · SRT 透明动效工作台 (Phase 2)</title>
+  <link rel="stylesheet" href="/workbench/app.css" />
+</head>
+<body>
+  <div class="wb-shell">
+    <!-- 顶栏 -->
+    <header class="wb-topbar">
+      <div class="wb-brand">
+        <img src="/assets/logo.svg" alt="talk-stage-kit" />
+        <span>透明动效工作台</span>
+      </div>
+      <span class="wb-status-pill" id="envFfmpeg">FFmpeg 检测中</span>
+      <span class="wb-status-pill" id="envCdp">渲染器 检测中</span>
+      <div class="wb-sep"></div>
+
+      <select class="wb-sel" id="aspectSel" title="画面比例">
+        <option value="16:9">16:9 横屏 (1920×1080)</option>
+        <option value="9:16">9:16 竖屏 (1080×1920)</option>
+      </select>
+      <select class="wb-sel" id="skinSel" title="全局风格皮肤"></select>
+      <select class="wb-sel" id="subSel" title="全局动态字幕样式"></select>
+
+      <div class="wb-sep"></div>
+      <button class="wb-btn" id="btnLoadSampleSrt">📄 载入示例 SRT</button>
+      <label class="wb-btn" style="cursor:pointer;">📂 导入 .srt<input id="fileSrt" type="file" accept=".srt,.txt" hidden /></label>
+      <label class="wb-btn" style="cursor:pointer;" title="仅用于预览对位，导出文件绝对不含原片！">🎥 垫底参考原片<input id="fileRefVideo" type="file" accept="video/*" hidden /></label>
+      <button class="wb-btn" id="btnPrefsModal">⚙ 偏好记忆</button>
+      <button class="wb-btn" id="btnExportJson">JSON 工程</button>
+      <label class="wb-btn" style="cursor:pointer;">导入 JSON<input id="fileJson" type="file" accept=".json" hidden /></label>
+      <div class="wb-spacer"></div>
+      <a class="wb-btn" href="/gallery/index.html" target="_blank">🎨 200卡画廊</a>
+      <button class="wb-btn primary" id="btnOpenExport">🎬 导出透明 MOV / WebM</button>
+    </header>
+
+    <!-- 中部三栏 -->
+    <div class="wb-middle">
+      <!-- 左栏：SRT 输入与 AI 排卡 -->
+      <aside class="wb-side">
+        <div class="wb-pane-head">
+          <span>1. SRT 字幕与节拍池</span>
+          <span id="cueStats" style="color:var(--dim);font-size:11px;">0 句</span>
+        </div>
+        <div class="wb-pane-scroll">
+          <textarea class="wb-srt-box" id="srtInput" placeholder="粘贴 .srt 字幕内容，或点顶部「载入示例 SRT」..."></textarea>
+          <div style="display:flex;gap:6px;">
+            <button class="wb-btn primary" id="btnAutoSchedule" style="flex:1;justify-content:center;">⚡ 模式 A 智能排卡</button>
+            <button class="wb-btn" id="btnCopyAiPrompt" title="把 SRT 打包成提示词复制给 Claude/GPT 生成编排 JSON">✨ 复制 AI 排卡词</button>
+          </div>
+          <div style="font-size:11.5px;font-weight:800;color:var(--dim);margin-top:2px;">已排节拍（点击选中微调 · ★ 收藏 / 🚫 拉黑）：</div>
+          <div id="beatList" style="display:flex;flex-direction:column;gap:7px;"></div>
+        </div>
+      </aside>
+
+      <!-- 中栏：透明叠加实时预览台 -->
+      <main class="wb-center">
+        <div class="wb-viewport" id="viewport">
+          <div class="wb-stage-frame" id="stageFrame">
+            <video class="wb-ref-video" id="refVideo" muted playsinline></video>
+            <iframe class="wb-stage-iframe" id="stageIframe" src="/workbench/render-stage.html"></iframe>
+            <div class="wb-safezone" id="safeZone">
+              <div class="sz-top">顶部章节区（禁用主体元素遮挡）</div>
+              <div class="sz-bot" id="szBotLabel">底部字幕保护带（原片叠加时避免核心图表落入此处）</div>
+            </div>
+          </div>
+        </div>
+        <div class="wb-transport">
+          <button class="wb-btn primary" id="btnPlayToggle">▶ 播放</button>
+          <button class="wb-btn" id="btnStepBack">-1f</button>
+          <button class="wb-btn" id="btnStepFwd">+1f</button>
+          <span class="wb-timecode" id="timecodeEl">00:00.0 / 00:18.0</span>
+          <input type="range" id="scrubber" min="0" max="18000" value="0" style="flex:1;accent-color:#3b82f6;cursor:pointer;" />
+          <button class="wb-btn" id="btnSafeZone">📐 安全框</button>
+          <button class="wb-btn" id="btnClearVideo" style="display:none;">清除参考片</button>
+        </div>
+      </main>
+
+      <!-- 右栏：选中卡片参数精调台 -->
+      <aside class="wb-side right">
+        <div class="wb-pane-head">
+          <span>2. 选中卡片参数微调</span>
+          <span id="selBeatBadge" style="color:var(--acc);font-size:11px;">未选中</span>
+        </div>
+        <div class="wb-pane-scroll" id="inspectorBody">
+          <div class="insp-group">
+            <div class="insp-label"><span>更换动效卡（200 卡搜索）</span><span id="selCardSlug" style="color:var(--acc);"></span></div>
+            <input class="wb-inp" id="cardSearchInp" type="search" placeholder="输入关键词/品类切换组件..." />
+            <div class="card-search-list" id="cardSearchList"></div>
+          </div>
+
+          <div class="insp-group">
+            <div class="insp-row">
+              <div>
+                <div class="insp-label"><span>叠加形态</span></div>
+                <select class="wb-sel" id="inpOverlayMode" style="width:100%;">
+                  <option value="overlay-card">透明浮卡（不挡口播人）</option>
+                  <option value="fullscreen-card">全屏舞台（无真人覆盖）</option>
+                  <option value="subtitle-only">仅保留动态字幕</option>
+                </select>
+              </div>
+              <div>
+                <div class="insp-label"><span>衔接过渡</span></div>
+                <select class="wb-sel" id="inpCarry" style="width:100%;"></select>
+              </div>
+            </div>
+            <div class="insp-row">
+              <div>
+                <div class="insp-label"><span>入点 (ms)</span></div>
+                <input class="wb-inp" id="inpStartMs" type="number" step="100" style="width:100%;" />
+              </div>
+              <div>
+                <div class="insp-label"><span>出点 (ms)</span></div>
+                <input class="wb-inp" id="inpEndMs" type="number" step="100" style="width:100%;" />
+              </div>
+            </div>
+          </div>
+
+          <div class="insp-group">
+            <div class="insp-label"><span>水平位置 X</span><span id="lblX">50%</span></div>
+            <input class="insp-slider" id="inpX" type="range" min="10" max="90" value="50" />
+            <div class="insp-label"><span>垂直位置 Y</span><span id="lblY">44%</span></div>
+            <input class="insp-slider" id="inpY" type="range" min="10" max="90" value="44" />
+            <div class="insp-label"><span>卡片缩放比例</span><span id="lblScale">72%</span></div>
+            <input class="insp-slider" id="inpScale" type="range" min="30" max="100" value="72" />
+            <div class="insp-row">
+              <div>
+                <div class="insp-label"><span>圆角 (px)</span><span id="lblRadius">18</span></div>
+                <input class="insp-slider" id="inpRadius" type="range" min="0" max="36" value="18" />
+              </div>
+              <div>
+                <div class="insp-label"><span>不透明度</span><span id="lblOpacity">100%</span></div>
+                <input class="wb-slider insp-slider" id="inpOpacity" type="range" min="20" max="100" value="100" />
+              </div>
+            </div>
+          </div>
+
+          <div class="insp-group">
+            <div class="insp-row">
+              <div>
+                <div class="insp-label"><span>单卡覆盖皮肤</span></div>
+                <select class="wb-sel" id="inpCardSkin" style="width:100%;"></select>
+              </div>
+              <div>
+                <div class="insp-label"><span>角标文字（可选）</span></div>
+                <input class="wb-inp" id="inpBadgeLabel" placeholder="例如：重点账本" style="width:100%;" />
+              </div>
+            </div>
+            <div class="insp-label"><span>字幕划重关键词（逗号隔开）</span></div>
+            <input class="wb-inp" id="inpKeywords" placeholder="净利, 隐性成本" style="width:100%;" />
+            <div class="insp-label"><span>情境 Foley 音效音量</span><span id="lblSfxVol">56%</span></div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <input class="insp-slider" id="inpSfxVol" type="range" min="0" max="100" value="56" style="flex:1;" />
+              <label style="font-size:11.5px;display:flex;align-items:center;gap:4px;white-space:nowrap;">
+                <input type="checkbox" id="inpMuted" /> 静音
+              </label>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:6px;">
+            <button class="wb-btn primary" id="btnQuickMov" style="flex:1;justify-content:center;">⬇ 本卡透明 MOV</button>
+            <button class="wb-btn" id="btnQuickWebm" style="flex:1;justify-content:center;">⬇ 本卡透明 WebM</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 底部多轨时间轴 -->
+    <section class="wb-timeline">
+      <div class="tl-head">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <strong style="font-size:12.5px;">多轨时间轴（点击任意区域定位播放头）</strong>
+          <button class="wb-btn" id="btnAddBeat">+ 新增卡片节拍</button>
+          <button class="wb-btn danger" id="btnDelBeat">🗑 删除选中</button>
+        </div>
+        <span style="font-size:11.5px;color:var(--dim);">提示：棋盘格区域代表 100% 透明 Alpha 通道，导出的 MOV/WebM 可直接拖入剪映专业版轨道上方叠压原片。</span>
+      </div>
+      <div class="tl-tracks" id="tlTracks">
+        <div class="tl-track" id="trackCards"><span class="tl-tag">动效卡叠层轨</span></div>
+        <div class="tl-track" id="trackSubs"><span class="tl-tag">SRT 动态字幕轨</span></div>
+        <div class="tl-playhead" id="tlPlayhead" style="left:0%;"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 导出弹窗 -->
+  <div class="wb-modal-bg" id="exportModalBg">
+    <div class="wb-modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>🎬 导出透明动效层（Alpha Channel）</h3>
+        <button class="wb-btn" id="btnCloseExport">✕</button>
+      </div>
+      <div class="insp-row">
+        <div>
+          <div class="insp-label"><span>封装格式与透明编码</span></div>
+          <select class="wb-sel" id="expFormat" style="width:100%;">
+            <option value="mov">ProRes 4444 .MOV（剪映 / PR 首选透明）</option>
+            <option value="webm">VP9 .WebM（轻量透明直出）</option>
+          </select>
+        </div>
+        <div>
+          <div class="insp-label"><span>输出分辨率</span></div>
+          <select class="wb-sel" id="expRes" style="width:100%;">
+            <option value="1080p">1080p 高清成片 (1920×1080 / 1080×1920)</option>
+            <option value="720p">720p 中等预览 (1280×720)</option>
+            <option value="draft">540p 极速测试导出版</option>
+          </select>
+        </div>
+      </div>
+      <div class="insp-row">
+        <div>
+          <div class="insp-label"><span>导出范围</span></div>
+          <select class="wb-sel" id="expScope" style="width:100%;">
+            <option value="single">仅导出当前选中卡片</option>
+            <option value="full">导出整条时间轴</option>
+          </select>
+        </div>
+        <div>
+          <div class="insp-label"><span>帧率</span></div>
+          <select class="wb-sel" id="expFps" style="width:100%;">
+            <option value="30">30 fps（推荐）</option>
+            <option value="24">24 fps</option>
+            <option value="15">15 fps（快审测试）</option>
+          </select>
+        </div>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;">
+        <input type="checkbox" id="expIncludeSfx" checked /> 同步混入 44.1kHz Foley 情境音效轨
+      </label>
+
+      <div id="expProgressWrap" style="display:none;flex-direction:column;gap:8px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;">
+          <span id="expPhaseText">准备中...</span>
+          <span id="expPctText" style="font-weight:900;color:var(--ok);">0%</span>
+        </div>
+        <div class="prog-bar"><div class="prog-fill" id="expProgFill"></div></div>
+      </div>
+
+      <div id="expResultWrap" style="display:none;flex-direction:column;gap:8px;padding:10px 12px;border-radius:8px;background:rgba(16,185,129,0.12);border:1px solid var(--ok);">
+        <div id="expProbeText" style="font-size:12px;color:var(--txt2);"></div>
+        <a class="wb-btn primary" id="expDownloadBtn" href="#" download style="justify-content:center;">⬇ 下载透明视频文件</a>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="wb-btn" id="btnCancelExport">取消</button>
+        <button class="wb-btn primary" id="btnStartExport">🚀 开始渲染透明成片</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 偏好记忆弹窗 -->
+  <div class="wb-modal-bg" id="prefsModalBg">
+    <div class="wb-modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>⚙ 编导偏好沉淀（本地 JSON 记忆）</h3>
+        <button class="wb-btn" id="btnClosePrefs">✕</button>
+      </div>
+      <div style="font-size:12px;color:var(--dim);">偏好保存在 <code>workbench/data/preferences.json</code>，下次点击「模式 A 智能排卡」会自动优先选用你的收藏卡、并避开拉黑卡。</div>
+      <div class="insp-row">
+        <div>
+          <div class="insp-label"><span>默认音量</span></div>
+          <input class="wb-inp" id="prefVol" type="number" step="0.05" min="0" max="1" style="width:100%;" />
+        </div>
+        <div style="display:flex;align-items:flex-end;">
+          <label style="display:flex;align-items:center;gap:6px;height:30px;font-weight:700;"><input type="checkbox" id="prefMuted" /> 默认静音（仅叠画面）</label>
+        </div>
+      </div>
+      <div>
+        <div class="insp-label"><span>★ 优先选用的卡片 (slug 逗号隔开)</span></div>
+        <input class="wb-inp" id="prefFavs" style="width:100%;" />
+      </div>
+      <div>
+        <div class="insp-label"><span>🚫 自动排卡屏蔽的卡片 (slug 逗号隔开)</span></div>
+        <input class="wb-inp" id="prefBlocked" style="width:100%;" />
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="wb-btn primary" id="btnSavePrefs">💾 保存偏好记忆</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wb-toast" id="wbToast"></div>
+
+  <script src="/gallery/catalog.js"></script>
+  <script src="/workbench/app.js"></script>
+</body>
+</html>

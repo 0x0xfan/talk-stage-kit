@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C20 · 手撕锯齿中缝裂幕 (paper-rip-bridge)</title>
+  <link rel="stylesheet" href="../../_lib/demo-shell.css" />
+  <style>
+    .c-stage { width:100%; height:100%; position:relative; overflow:hidden; background:#0F172A; font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif; }
+    .c-under { position:absolute; inset:0; padding:84px 96px; display:flex; flex-direction:column; justify-content:center; color:#F8FAFC; }
+    .c-half { position:absolute; top:0; width:492px; height:540px; background:#FAF6EE; color:#18181B; display:flex; align-items:center; box-sizing:border-box; }
+    .c-l { left:0; justify-content:flex-end; padding-right:28px; clip-path:polygon(0% 0%,100% 0%,96% 12%,100% 24%,95% 38%,100% 52%,96% 68%,100% 84%,97% 100%,0% 100%); transform-origin:left bottom; }
+    .c-r { left:468px; justify-content:flex-start; padding-left:28px; clip-path:polygon(4% 0%,100% 0%,100% 100%,3% 100%,6% 84%,0% 68%,5% 52%,0% 38%,6% 24%,1% 12%); transform-origin:right bottom; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div class="c-stage">
+      <div class="c-under" id="pru">
+        <div style="font-size:13px;font-weight:900;color:#F97316;letter-spacing:1px;">CARRY 20 · 手撕锯齿中缝裂幕</div>
+        <div style="font-size:40px;font-weight:900;margin-top:14px;line-height:1.25;">撕开表面伪命题：没有复购的规模只是虚胖</div>
+        <div id="prs" style="font-size:19px;font-weight:700;color:#94A3B8;margin-top:16px;">锯齿纸片沿中缝物理扯碎退场，高对比真相底座原地承接定锤</div>
+      </div>
+      <div class="c-half c-l" id="prl"><div style="font-size:28px;font-weight:900;text-align:right;">表面公式：只要投流够猛</div></div>
+      <div class="c-half c-r" id="prr"><div style="font-size:28px;font-weight:900;color:#DC2626;">成交自然滚雪球越做越大</div></div>
+    </div>
+  </div>
+  <script src="../../_lib/sfx.js"></script>
+  <script src="../../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = window.DemoShell.ease;
+      var prl = document.getElementById('prl'), prr = document.getElementById('prr'), pru = document.getElementById('pru'), prs = document.getElementById('prs');
+      function renderFrame(t, p, f) {
+        var r = E.tw(f, 28, 38, E.inOutCubic);
+        var pn = E.tw(f, 58, 20, E.outCubic);
+        var gap = r * 520, tilt = r * 4.2;
+        prl.style.transform = 'translate3d(' + (-gap).toFixed(1) + 'px,0,0) rotate(' + (-tilt).toFixed(2) + 'deg)';
+        prr.style.transform = 'translate3d(' + gap.toFixed(1) + 'px,0,0) rotate(' + tilt.toFixed(2) + 'deg)';
+        pru.style.transform = 'scale(' + (0.94 + pn * 0.06).toFixed(3) + ')';
+        prs.style.opacity = pn.toFixed(3);
+      }
+      window.DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [{ t: 0.93, name: 'paper_tear', vol: 0.6 }, { t: 2.13, name: 'heavy_press', vol: 0.54 }],
+        render: renderFrame
+      });
+    })();
+  </script>
+</body>
+</html>

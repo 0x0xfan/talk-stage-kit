@@ -11,7 +11,7 @@
 [![License](https://img.shields.io/badge/License-MIT-15803D?style=for-the-badge)](LICENSE)
 
 **面向无人出镜与口播商业拆解视频的全栈视觉导演引擎 & Agent Skill（v2.5）**  
-**200 张动效配方卡 · 12 套参数化风格皮肤 · 10 套跨镜衔接原语（Carries）· 12 套动态字幕 & SRT 解析 · 60 标准化动效词典 · 31 种 44.1kHz 实录 Foley 音效 · 22 条导演出片门禁**
+**200 张动效配方卡 · 12 套参数化风格皮肤 · 24 套跨镜衔接原语（Carries）· 12 种光学转场算子（StageTransition）· 12 套动态字幕 & SRT 解析 · 60 标准化动效词典 · 31 种 44.1kHz 实录 Foley 音效 · 22 条导演出片门禁**
 
 🚀 **[点击在线体验 v2.5 口播舞台导演中枢（GitHub Pages）→](https://0x0xfan.github.io/talk-stage-kit/)**
 
@@ -92,12 +92,14 @@
 - **12 套参数化风格皮肤引擎（[`references/skins.json`](references/skins.json)）**
   - 从原先双套静态色板进化为 **12 套 Token 驱动风格皮肤**（浅色编辑部 / 暗房光学 / 经典白板便签 / 软木侦探看板 / 金融财报蓝 / 终端极客 / 杂志编辑 / 复古报刊 / 瑞士网格 / 新粗野主义 / 发布会大字 / 高级黑金干货）。
   - 画廊实时根据 `tokens` 自动绘出 16:9 样图，并支持一键复制 **皮肤 AI 提示词** 与 **Token JSON**。
-- **10 套原创跨镜衔接原语（[`template/carries/`](template/carries/) + [`references/carries.json`](references/carries.json)）**
-  - 吸收一镜到底连续性理念并 **100% 原创 MIT 重写**：`C01 人物当载体`、`C02 字幕长成卡`、`C03 数据条延展成时间轴`、`C04 卡片推镜变新舞台`、`C05 大标题上移变顶栏`、`C06 巨字拆解成算式`、`C07 放大镜潜入证据页`、`C08 标签剥离落成清单`、`C09 单轴旋转成四象限`、`C10 纸角掀开露底层`，并附反例警醒（`carryNot`）。
+- **24 套原创跨镜衔接原语 & 12 种光学转场算子（[`template/carries/`](template/carries/) + [`references/carries.json`](references/carries.json) + [`stage-transitions.tsx`](template/motion-systems/stage-transitions.tsx)）**
+  - 吸收一镜到底连续性理念并 **100% 原创 MIT 重写**，拆分为四大衔接家族：`元素承接(8)`（`C01 人物当载体`、`C02 字幕长成卡`、`C04 卡片推镜变新舞台`、`C05 大标题上移变顶栏`、`C08 标签剥离落成清单`、`C11 分屏吞并成全屏`、`C12 荧光高光变分割轨`、`C13 红线牵引大画布平移`）· `数据升维(6)`（`C03 数据条延展成时间轴`、`C06 巨字拆解成算式`、`C09 单轴旋转成四象限`、`C14 环形占比展开成排行条`、`C15 微折线放大成全景趋势`、`C16 漏斗底口翻转成飞轮`）· `实体揭晓(5)`（`C10 纸角掀开露底层`、`C17 档案袋抽纸进详单`、`C18 水墨扩散吞噬切幕`、`C19 胶片片门竖向滚帧`、`C20 手撕锯齿中缝裂幕`）· `空间光学(5)`（`C07 放大镜潜入证据页`、`C21 大字镂空穿镜入实景`、`C22 甩镜动势横切同轴接力`、`C23 机械光圈收缩切镜`、`C24 前后景虚实移焦切换`）；配套 [`stage-transitions.tsx`](template/motion-systems/stage-transitions.tsx) 提供 12 种零依赖可配音场景级光学转场算子，并附 7 条反例警醒（`carryNot`）。
 - **12 套动态字幕模板 & SRT 解析协议（[`template/subtitles/`](template/subtitles/) + [`srt-parser.ts`](template/motion-systems/srt-parser.ts)）**
   - 覆盖卡拉 OK 逐词流光、弹簧跳字、荧光笔涂抹、胶囊追踪、编辑部下划线、终端打字机、双语叠底、竖屏 3 词爆款与新闻底条，并给出 Phase 2 透明背景（Alpha MOV/WebM）叠入剪映接口规范（[`references/srt-overlay-spec.md`](references/srt-overlay-spec.md)）。
 - **60 标准化动效词典 · 31 实录 Foley 溯源 · 22 条出片门禁 · 11×6 分布矩阵**
   - 画廊 [`gallery/index.html`](gallery/index.html) 升级为 **9 大工作区导演中枢**，支持 `/` 快捷键搜索、弹窗 `←/→` 连续翻卡、一键复制 AI 规格、在线音效 ▶ 试听与反查引用卡，以及浏览器持久化 22 项出片勾选清单。
+- **Phase 2 本地透明动效工作台（[`workbench/`](workbench/) · SRT 自动排卡 + Alpha 直出剪映）**
+  - 运行 `npm run workbench`（或双击 [`start-workbench.bat`](start-workbench.bat)）启动本地工作台（`http://127.0.0.1:5177`）：导入 `.srt` 自动按模式 A 排卡、垫底本地原片预览安全区、可视化调节浮卡坐标缩放与 12 套皮肤/动态字幕、沉淀偏好记忆，并一键调用 FFmpeg 导出带真透明 Alpha 通道的 **ProRes 4444 `.MOV`（`yuva444p10le`）** 或 **VP9 `.WebM`（`yuva420p`）**，直接拖入剪映叠在原片上方（原片一帧不重压）。
 - **专治无人出镜（Faceless）长视频审美疲劳**（11 大品类 × 6 种画风材质 · 200 张动效卡）：
   - 覆盖 **逻辑版式 / 数据算账 / 证据推拉 / 空间光学 / 标题标注 / 警示互动 + 纸媒桌面 / 人物博弈 / 机械原理 / 地理版图 / 电影叙事**，支持无外网 CDN 离线双击即播。
 

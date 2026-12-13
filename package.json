@@ -7,7 +7,8 @@
   "scripts": {
     "build:gallery": "node scripts/build-gallery.mjs",
     "verify": "node scripts/verify-repo.mjs",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "workbench": "node workbench/server.mjs"
   },
   "keywords": [
     "remotion",

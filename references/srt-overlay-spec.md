@@ -1,23 +1,27 @@
-# Phase 2 工程规划：SRT 字幕驱动排卡与透明动效层直出剪映协议
+# Phase 2 透明动效工作台使用指南（SRT 排卡 + Alpha 透明 MOV/WebM 直出剪映）
 
-> 本规范沉淀了「字幕解析 → AI 自动编排 → 风格偏好沉淀 → Alpha 透明叠层直出剪映」的标准化接口（核心 TS 类型见 [`template/motion-systems/srt-parser.ts`](../template/motion-systems/srt-parser.ts)），供后续连接本地编辑器与 FFmpeg 渲染管线使用。
+> 本仓库已内置零外部构建依赖的本地 **透明动效工作台（[`workbench/`](../workbench/)）**。只需本机装有 Node.js（≥20）与 FFmpeg，即可实现「导入 `.srt` 字幕 → 模式 A 防撞脸自动排卡 → 浏览器可视化逐卡微调 → 导出带 Alpha 透明通道的 ProRes 4444 MOV / VP9 WebM → 直接拖进剪映叠在原片上，原片一帧不重压」。
 
 ---
 
-## 一、核心痛点与工作流
+## 一、快速启动
 
-传统全片重压会破坏口播人像真机实拍的清晰度与色准。**透明动效工作台模式**只输出带 Alpha 通道（透明底）的舞台动效层 + 音效轨，原片人物在剪映中一帧不重压：
+1. Windows 用户可直接双击仓库根目录的 [`start-workbench.bat`](../start-workbench.bat)；
+2. 或在仓库根目录运行命令行：
+   ```bash
+   npm run workbench
+   ```
+3. 浏览器打开 `http://127.0.0.1:5177` 即可开始编排与导出。
 
-1. **输入 `.srt` 字幕**：通过 `parseSrt(raw)` 与 `expandCueToWordTokens(cue, fps, keywords)` 生成严格帧级对齐的时间表。
-2. **AI 导演排卡（输出 `OverlayPlan` JSON）**：
-   - 自动给 `3~6` 秒的语义拍分配 `cardSlug`（选自 200 张动效卡）；
-   - 在段间交界处分配 `carryId`（选自 10 套衔接原语）；
-   - 全局锁定 1 套 `skinId`（12 套皮肤之一）与 `subtitleStyleId`（12 套动态字幕之一）；
-   - 默认设 `alphaBackground: true`（隐藏纯色底床，仅渲染半透明/实心卡片主体、图形与底条字幕）。
-3. **透明通道渲染参数（FFmpeg / Remotion）**：
-   - **Mac / Windows 剪映专业版首选（ProRes 4444 MOV）**：
-     `npx remotion render StageOverlay out.mov --codec=prores --prores-profile=4444 --image-format=png --pixel-format=yuva444p10le`
-   - **轻量跨平台透明 WebM（VP9 + Alpha）**：
-     `npx remotion render StageOverlay out.webm --codec=vp9 --image-format=png --pixel-format=yuva420p`
-4. **偏好记忆 Schema（Preference Memory）**：
-   - 记录编导常用的：默认皮肤（如 `S01` / `S12`）、高频首选 `cardSlug`、静音与否及 `sfxVolume`（推荐 `0.56`）、字幕避让安全区高度（横屏 `bottom: 48px` / 竖屏 `bottom: 360px`）。
+---
+
+## 二、工作流五步
+
+1. **导入 `.srt` / 加载示例**：左侧栏粘贴或上传剪映导出的 `.srt` 字幕文件，点击「**⚡ 模式 A 智能排卡**」。系统会自动切分 3~5.5s 语义拍，并严格避开相邻同卡/同类及你拉黑的卡片。
+2. **垫底参考原片对位（仅本地预览，绝不进入导出）**：可点击顶栏「🎥 垫底参考原片」，选择你的真人口播视频放在棋盘格背后预览摆位、核对安全框（不挡人脸与字幕区）。
+3. **右侧参数台逐卡微调**：自由切换 200 卡、调整 `透明浮卡 / 全屏舞台 / 仅字幕` 形态、拖拉 `X/Y/缩放/圆角/不透明度`、选配 `C01~C10` 衔接、修改高亮关键词及 `sfxVolume` 拟音平衡。
+4. **沉淀个人偏好**：点击节拍卡旁的 `★` 收藏或 `🚫` 拉黑，自动记忆进 `workbench/data/preferences.json`，越排越贴近你的审美。
+5. **导出透明通道视频进剪映**：
+   - **ProRes 4444 `.MOV`（推荐 `yuva444p10le`）**：Mac / Windows 剪映专业版、Premiere、DaVinci 原生支持透明叠加且无损清晰。
+   - **VP9 `.WebM`（`yuva420p`）**：体积极小、Web 与现代剪辑软件通用透明封装。
+   - 点击导出后自动调用 FFmpeg 合成含 44.1kHz Foley 音效（可选开关）的透明视频，并通过 `ffprobe` 自动验证 `pix_fmt` 包含 Alpha 通道。

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C23 · 机械光圈收缩切镜 (iris-aperture-wipe)</title>
+  <link rel="stylesheet" href="../../_lib/demo-shell.css" />
+  <style>
+    .c-stage { width:100%; height:100%; position:relative; overflow:hidden; background:#05080F; color:#F8FAFC; font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif; }
+    .c-scene { position:absolute; inset:0; padding:78px 90px; display:flex; flex-direction:column; justify-content:center; box-sizing:border-box; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div class="c-stage">
+      <div id="iriswin" style="position:absolute;inset:0;">
+        <div class="c-scene" id="ira" style="background:#1E293B;">
+          <div style="font-size:14px;font-weight:900;color:#94A3B8;">全景扫视：数十项杂乱动作</div>
+          <div style="font-size:38px;font-weight:900;margin-top:12px;">日常忙得团团转，却不知道卡点在哪</div>
+        </div>
+        <div class="c-scene" id="irb" style="background:#0B1324;align-items:center;text-align:center;display:none;">
+          <div style="font-size:13px;font-weight:900;color:#F59E0B;letter-spacing:1px;">CARRY 23 · 机械光圈收缩切镜锁定靶心</div>
+          <div style="font-size:44px;font-weight:900;margin-top:14px;color:#fff;">聚焦唯一瓶颈：首单转化率只有 1.2%</div>
+          <div style="font-size:18px;font-weight:700;color:#38BDF8;margin-top:14px;">同心光圈缩紧咔嚓切景，观众视线寸步不离中心坐标</div>
+        </div>
+      </div>
+      <svg id="irsvg" width="960" height="540" style="position:absolute;inset:0;pointer-events:none;">
+        <circle id="irring" cx="480" cy="270" r="320" fill="none" stroke="#F59E0B" stroke-width="3" stroke-dasharray="14 10"/>
+      </svg>
+    </div>
+  </div>
+  <script src="../../_lib/sfx.js"></script>
+  <script src="../../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = window.DemoShell.ease;
+      var win = document.getElementById('iriswin'), ira = document.getElementById('ira'), irb = document.getElementById('irb');
+      var irsvg = document.getElementById('irsvg'), irring = document.getElementById('irring');
+      function renderFrame(t, p, f) {
+        var prog = E.tw(f, 24, 54, E.linear);
+        var rad = prog <= 0.45 ? E.lerp(76, 12, Math.pow(prog / 0.45, 3)) : E.lerp(12, 82, 1 - Math.pow(1 - (prog - 0.45) / 0.55, 3));
+        var showB = prog >= 0.45;
+        win.style.clipPath = 'circle(' + rad.toFixed(2) + '% at 50% 50%)';
+        ira.style.display = showB ? 'none' : 'flex';
+        irb.style.display = showB ? 'flex' : 'none';
+        irring.setAttribute('r', Math.max(42, (rad / 100) * 550).toFixed(1));
+        irring.setAttribute('transform', 'rotate(' + (prog * 72).toFixed(1) + ' 480 270)');
+        irsvg.style.opacity = (prog > 0.02 && prog < 0.96) ? '0.92' : '0.25';
+      }
+      window.DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [{ t: 1.53, name: 'shutter_snap', vol: 0.62 }, { t: 1.87, name: 'scan_laser', vol: 0.48 }],
+        render: renderFrame
+      });
+    })();
+  </script>
+</body>
+</html>

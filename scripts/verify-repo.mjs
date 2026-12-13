@@ -419,7 +419,11 @@ for (const fp of allFiles) {
 
 // 3. v2.5 新增全维资产契约校验（皮肤 / 衔接 / 动态字幕 / 词表 / 自检 / 生态 / SRT 协议）
 const VALID_CARD_SLUGS = new Set(EXPECTED_SLUGS);
-const EXTRA_TSX_FILES = ['template/motion-systems/srt-parser.ts'];
+const VALID_CARRY_GROUPS = new Set(['元素承接', '数据升维', '实体揭晓', '空间光学']);
+const EXTRA_TSX_FILES = [
+  'template/motion-systems/srt-parser.ts',
+  'template/motion-systems/stage-transitions.tsx',
+];
 
 // 3a. skins.json
 const skinsPath = path.join(ROOT, 'references', 'skins.json');
@@ -437,7 +441,12 @@ if (!fs.existsSync(skinsPath)) {
   }
 }
 
-// 3b. carries.json + 10 套 TSX + 10 套 HTML
+// 3b. carries.json + 24 套 TSX + 24 套 HTML
+const validSfxNames = new Set(
+  fs.existsSync(sfxManifestPath)
+    ? (JSON.parse(fs.readFileSync(sfxManifestPath, 'utf8')).items || []).map((i) => i.name)
+    : [],
+);
 const carriesPath = path.join(ROOT, 'references', 'carries.json');
 let carryItems = [];
 if (!fs.existsSync(carriesPath)) {
@@ -445,8 +454,19 @@ if (!fs.existsSync(carriesPath)) {
 } else {
   const cd = JSON.parse(fs.readFileSync(carriesPath, 'utf8'));
   carryItems = cd.carries || [];
-  if (carryItems.length !== 10) errors.push(`[CARRY] references/carries.json 应为 10 套衔接，实际=${carryItems.length}`);
+  if (carryItems.length !== 24) errors.push(`[CARRY] references/carries.json 应为 24 套衔接，实际=${carryItems.length}`);
   for (const c of carryItems) {
+    if (!VALID_CARRY_GROUPS.has(c.group)) {
+      errors.push(`[CARRY] ${c.id} (${c.slug}) 缺少合法 group（实际="${c.group || ''}"）`);
+    }
+    for (const cs of c.relatedCards || []) {
+      if (!VALID_CARD_SLUGS.has(cs)) errors.push(`[CARRY] ${c.id} relatedCards 引用无效 slug="${cs}"`);
+    }
+    for (const sfxName of c.sfx || []) {
+      if (validSfxNames.size > 0 && !validSfxNames.has(sfxName)) {
+        errors.push(`[CARRY] ${c.id} sfx 引用未知音效="${sfxName}"`);
+      }
+    }
     const tsxP = path.join(ROOT, c.codePath);
     const htmlP = path.join(ROOT, c.demoPath);
     if (!fs.existsSync(tsxP)) errors.push(`[MISSING] ${c.codePath}`);
@@ -494,9 +514,27 @@ if (!fs.existsSync(subsPath)) {
   }
 }
 
-// 3d. vocab / qaRules / resources / SOURCES.md / srt-overlay-spec.md
-for (const rel of [...EXTRA_TSX_FILES, 'assets/sfx/SOURCES.md', 'references/srt-overlay-spec.md']) {
-  if (!fs.existsSync(path.join(ROOT, rel))) errors.push(`[MISSING] ${rel}`);
+// 3d. vocab / qaRules / resources / SOURCES.md / srt-overlay-spec.md / Phase 2 workbench
+for (const rel of [
+  ...EXTRA_TSX_FILES,
+  'assets/sfx/SOURCES.md',
+  'references/srt-overlay-spec.md',
+  'start-workbench.bat',
+  'workbench/server.mjs',
+  'workbench/scheduler.mjs',
+  'workbench/exporter.mjs',
+  'workbench/render-stage.html',
+  'workbench/index.html',
+  'workbench/app.css',
+  'workbench/app.js',
+]) {
+  const relPath = path.join(ROOT, rel);
+  if (!fs.existsSync(relPath)) errors.push(`[MISSING] ${rel}`);
+  else if (rel.endsWith('.ts') || rel.endsWith('.tsx')) {
+    const raw = fs.readFileSync(relPath, 'utf8');
+    if (/https?:\/\//i.test(raw)) errors.push(`[EXTRA-OFFLINE] ${rel} 禁止外网 URL`);
+    if (/Math\.random\s*\(|Date\.now\s*\(|new\s+Date\s*\(/.test(raw)) errors.push(`[EXTRA-DET] ${rel} 禁止随机或非确定时间`);
+  }
 }
 const vocabPath = path.join(ROOT, 'references', 'motion-vocab.json');
 let vocabItems = [];

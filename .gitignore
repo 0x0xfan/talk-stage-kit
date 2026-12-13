@@ -4,9 +4,12 @@ Thumbs.db
 *.log
 *.mp4
 *.mov
+*.webm
 *.wav
 !assets/sfx/*.wav
 *.mp3
 .artifacts/
 out/
 dist/
+workbench/data/
+workbench/exports/

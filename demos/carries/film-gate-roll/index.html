@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C19 · 胶片片门竖向滚帧 (film-gate-roll)</title>
+  <link rel="stylesheet" href="../../_lib/demo-shell.css" />
+  <style>
+    .c-stage { width:100%; height:100%; position:relative; overflow:hidden; background:#09090B; color:#F8FAFC; font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif; }
+    .c-track { position:absolute; left:84px; right:84px; top:0; height:1080px; }
+    .c-frame { height:516px; margin:12px 0; border-radius:16px; padding:72px 68px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center; }
+    .c-sprocket-col { position:absolute; top:0; width:26px; height:540px; display:flex; flex-direction:column; justify-content:space-around; align-items:center; pointer-events:none; }
+    .c-hole { width:20px; height:14px; border-radius:3px; background:#1F2937; border:1px solid #374151; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div class="c-stage">
+      <div class="c-track" id="ftrack">
+        <div class="c-frame" style="background:#292018;border:2px solid #78350F;">
+          <div style="font-size:14px;font-weight:900;color:#FDBA74;">旧行业周期</div>
+          <div style="font-size:82px;font-weight:900;color:#F59E0B;line-height:1;margin-top:8px;">2021</div>
+          <div style="font-size:28px;font-weight:900;color:#FEF3C7;margin-top:18px;">流量红利期：随便上链接都能自然出单</div>
+        </div>
+        <div style="height:24px;background:#000;"></div>
+        <div class="c-frame" style="background:#0F172A;border:2px solid #38BDF8;">
+          <div style="font-size:13px;font-weight:900;color:#38BDF8;letter-spacing:1px;">CARRY 19 · 胶片片门竖向滚帧定格</div>
+          <div style="font-size:86px;font-weight:900;color:#fff;line-height:1;margin-top:8px;">2026</div>
+          <div style="font-size:28px;font-weight:900;color:#E0F2FE;margin-top:18px;">存量精耕期：算清复购账与履约壁垒者胜出</div>
+          <div id="flock" style="margin-top:18px;font-size:15px;font-weight:800;color:#38BDF8;">⌖ 片门卡准定格：跨越时间不再硬切</div>
+        </div>
+      </div>
+      <div class="c-sprocket-col" id="spL" style="left:18px;"></div>
+      <div class="c-sprocket-col" id="spR" style="left:916px;"></div>
+    </div>
+  </div>
+  <script src="../../_lib/sfx.js"></script>
+  <script src="../../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = window.DemoShell.ease;
+      var holes = Array.from({ length: 16 }, function () { return '<div class="c-hole"></div>'; }).join('');
+      document.getElementById('spL').innerHTML = holes;
+      document.getElementById('spR').innerHTML = holes;
+      var track = document.getElementById('ftrack'), flock = document.getElementById('flock');
+      function renderFrame(t, p, f) {
+        var r = E.tw(f, 26, 40, E.inOutCubic);
+        var jitter = (f >= 66 && f <= 78) ? Math.sin((f - 66) * 0.9) * Math.exp(-(f - 66) * 0.25) * 6 : 0;
+        track.style.transform = 'translate3d(0,' + (E.lerp(0, -540, r) + jitter).toFixed(2) + 'px,0)';
+        flock.style.opacity = E.tw(f, 66, 16, E.linear).toFixed(3);
+      }
+      window.DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [{ t: 0.93, name: 'receipt_feed', vol: 0.58 }, { t: 2.27, name: 'shutter_snap', vol: 0.62 }],
+        render: renderFrame
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C17 · 档案袋抽纸进详单 (dossier-slide-pull)</title>
+  <link rel="stylesheet" href="../../_lib/demo-shell.css" />
+  <style>
+    .c-stage { width:100%; height:100%; position:relative; overflow:hidden; background:#1C1917; font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif; }
+    .c-sheet { position:absolute; border-radius:12px; background:#FAF7F0; color:#1C1917; border:2px solid #E7E0D3; box-shadow:0 24px 52px rgba(0,0,0,.42); padding:32px 40px; box-sizing:border-box; }
+    .c-row { padding:12px 16px; border-radius:8px; background:#F3EEE3; font-size:17px; font-weight:800; margin-top:12px; }
+    .c-stamp { position:absolute; right:38px; bottom:26px; padding:8px 18px; border-radius:8px; border:3px solid #DC2626; color:#DC2626; font-size:20px; font-weight:900; background:rgba(255,255,255,.85); }
+    .c-folder { position:absolute; left:190px; width:580px; height:240px; border-radius:14px; background:#C8A26A; border:2px solid #A47E46; box-shadow:0 -10px 28px rgba(0,0,0,.35); display:flex; align-items:center; justify-content:center; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div class="c-stage">
+      <div class="c-sheet" id="dsheet">
+        <div style="font-size:13px;font-weight:900;color:#92400E;letter-spacing:1px;">CARRY 17 · 档案袋抽纸进详单</div>
+        <div style="font-size:28px;font-weight:900;margin-top:8px;">后端真实盈利明细表（抽档核验）</div>
+        <div id="drows" style="margin-top:10px;">
+          <div class="c-row">• 首单净毛利：+¥12.40（基本打平投流成本）</div>
+          <div class="c-row">• 30 日二次复购：+¥68.00（零投流成本纯利）</div>
+          <div class="c-row">• 90 日口碑裂变加单：+¥114.60（净留存核心支柱）</div>
+        </div>
+        <div class="c-stamp" id="dstamp">核实：真实利润率 38%</div>
+      </div>
+      <div class="c-folder" id="dfolder">
+        <div style="padding:6px 16px;border:2px solid #991B1B;color:#991B1B;font-size:18px;font-weight:900;border-radius:6px;">机密复盘卷宗 · 第 07 号</div>
+      </div>
+    </div>
+  </div>
+  <script src="../../_lib/sfx.js"></script>
+  <script src="../../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = window.DemoShell.ease;
+      var sheet = document.getElementById('dsheet'), rows = document.getElementById('drows'), stamp = document.getElementById('dstamp'), folder = document.getElementById('dfolder');
+      function renderFrame(t, p, f) {
+        var pl = E.tw(f, 26, 40, E.inOutCubic);
+        var st = E.tw(f, 80, 10, E.outCubic);
+        sheet.style.top = E.lerp(150, 56, pl).toFixed(1) + 'px';
+        sheet.style.left = E.lerp(230, 90, pl).toFixed(1) + 'px';
+        sheet.style.width = E.lerp(500, 780, pl).toFixed(1) + 'px';
+        sheet.style.height = E.lerp(270, 428, pl).toFixed(1) + 'px';
+        rows.style.opacity = Math.max(0, (pl - 0.35) / 0.65).toFixed(3);
+        folder.style.top = E.lerp(208, 430, pl).toFixed(1) + 'px';
+        folder.style.opacity = E.lerp(1, 0.22, Math.min(1, pl / 0.85)).toFixed(3);
+        stamp.style.opacity = st.toFixed(3);
+        stamp.style.transform = 'rotate(-6deg) scale(' + (1.55 - st * 0.55).toFixed(3) + ')';
+      }
+      window.DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [{ t: 1.0, name: 'paper_rustle', vol: 0.62 }, { t: 2.8, name: 'stamp_thud', vol: 0.65 }],
+        render: renderFrame
+      });
+    })();
+  </script>
+</body>
+</html>

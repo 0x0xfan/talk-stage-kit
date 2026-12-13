@@ -3,6 +3,7 @@
 
   var params = new URLSearchParams(window.location.search);
   var isEmbed = params.get('embed') === '1';
+  var isAlpha = params.get('alpha') === '1';
   var isPoster = params.get('poster') === '1';
   var wantsSound = !isEmbed && !isPoster && params.get('sound') === '1';
   var explicitVol = params.has('vol') ? parseFloat(params.get('vol')) : null;
@@ -10,6 +11,7 @@
   var isFrozen = isPoster || (explicitTime !== null && !isNaN(explicitTime));
 
   if (isEmbed) document.body.classList.add('embed');
+  if (isAlpha) document.body.classList.add('alpha');
   if (isFrozen) document.body.classList.add('frozen');
 
   if (window.SFX) {
@@ -294,12 +296,25 @@
     } else if (msg.type === 'demo:setVolume' && window.SFX && typeof msg.volume === 'number') {
       window.SFX.setVolume(msg.volume);
       notifyParentAudio();
+    } else if (msg.type === 'demo:seek' && typeof msg.t === 'number') {
+      if (window.DemoShell && typeof window.DemoShell.seek === 'function') {
+        window.DemoShell.seek(msg.t);
+      }
     }
   });
 
   window.DemoShell = {
     ease: ease,
     stage: stage,
+    seek: function (tSeconds) {
+      if (!state.spec) return;
+      var dur = state.spec.duration || 4;
+      state.playing = false;
+      state.lastTs = null;
+      state.t = Math.min(dur, Math.max(0, Number(tSeconds) || 0));
+      state.firedCues = {};
+      renderFrame(0);
+    },
     register: function (spec) {
       state.spec = spec;
       if (typeof spec.setup === 'function') {

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C24 · 前后景虚实移焦切换 (focus-rack-depth)</title>
+  <link rel="stylesheet" href="../../_lib/demo-shell.css" />
+  <style>
+    .c-stage { width:100%; height:100%; position:relative; overflow:hidden; background:#0C1018; color:#F8FAFC; font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif; }
+    .c-back { position:absolute; left:112px; top:132px; width:736px; padding:44px 48px; border-radius:18px; background:#111827; border:1.5px solid rgba(234,179,8,.55); box-shadow:0 26px 60px rgba(0,0,0,.55); box-sizing:border-box; }
+    .c-front { position:absolute; left:144px; top:162px; width:672px; padding:38px 44px; border-radius:16px; background:#1E293B; border:1px solid #475569; box-sizing:border-box; pointer-events:none; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div class="c-stage">
+      <div class="c-back" id="rfb">
+        <div style="font-size:13px;font-weight:900;color:#EAB308;letter-spacing:1px;">CARRY 24 · 前后景虚实移焦切换（克制留白）</div>
+        <div style="font-size:34px;font-weight:900;margin-top:14px;line-height:1.32;color:#fff;">真正拉出复利的，是一套十年不变的底层信任机制</div>
+        <div style="font-size:15px;font-weight:600;color:#94A3B8;margin-top:16px;">安静留白过渡 · 为口播关键陈述留出完整呼吸空间</div>
+      </div>
+      <div class="c-front" id="rff">
+        <div style="font-size:13px;font-weight:800;color:#94A3B8;">前景表象 · 渐退失焦</div>
+        <div style="font-size:30px;font-weight:900;margin-top:12px;line-height:1.32;color:#E2E8F0;">每天追新热点、换新玩法，越做越累</div>
+      </div>
+    </div>
+  </div>
+  <script src="../../_lib/sfx.js"></script>
+  <script src="../../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = window.DemoShell.ease;
+      var rff = document.getElementById('rff'), rfb = document.getElementById('rfb');
+      function renderFrame(t, p, f) {
+        var rack = E.tw(f, 28, 50, E.inOutCubic);
+        var fb = rack * 14, fs = 1 + rack * 0.12, fo = 1 - rack * 0.86;
+        var bb = (1 - rack) * 12, bs = 0.91 + rack * 0.09, bo = 0.24 + rack * 0.76;
+        rff.style.opacity = fo.toFixed(3);
+        rff.style.transform = 'scale(' + fs.toFixed(4) + ')';
+        rff.style.filter = fb > 0.2 ? 'blur(' + fb.toFixed(2) + 'px)' : 'none';
+        rfb.style.opacity = bo.toFixed(3);
+        rfb.style.transform = 'scale(' + bs.toFixed(4) + ')';
+        rfb.style.filter = bb > 0.2 ? 'blur(' + bb.toFixed(2) + 'px)' : 'none';
+      }
+      window.DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [],
+        render: renderFrame
+      });
+    })();
+  </script>
+</body>
+</html>

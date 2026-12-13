@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C14 · 环形占比展开成排行条 (donut-unroll-bar)</title>
+  <link rel="stylesheet" href="../../_lib/demo-shell.css" />
+  <style>
+    .c-stage { width:100%; height:100%; position:relative; overflow:hidden; background:#0F172A; color:#F8FAFC; font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif; }
+    .c-row { position:absolute; padding:14px 20px; border-radius:12px; background:rgba(30,41,59,.85); border:1.5px solid #334155; box-sizing:border-box; }
+    .c-track { height:14px; border-radius:7px; background:#0F172A; overflow:hidden; margin-top:8px; }
+    .c-fill { height:100%; border-radius:7px; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div class="c-stage">
+      <div style="position:absolute;left:72px;top:44px;">
+        <div style="font-size:13px;font-weight:900;color:#38BDF8;letter-spacing:1px;">CARRY 14 · 环形占比展开成排行条</div>
+        <div id="ctitle" style="font-size:30px;font-weight:900;margin-top:6px;">每 100 元营收的结构构成</div>
+      </div>
+      <div id="cdonut" style="position:absolute;left:110px;top:158px;width:260px;height:260px;">
+        <svg width="260" height="260" viewBox="0 0 260 260">
+          <circle cx="130" cy="130" r="92" fill="none" stroke="#1E293B" stroke-width="34" />
+          <circle cx="130" cy="130" r="92" fill="none" stroke="#38BDF8" stroke-width="34" stroke-dasharray="317.9 578" stroke-dashoffset="0" transform="rotate(-90 130 130)" />
+          <circle cx="130" cy="130" r="92" fill="none" stroke="#F59E0B" stroke-width="34" stroke-dasharray="161.8 578" stroke-dashoffset="-317.9" transform="rotate(-90 130 130)" />
+          <circle cx="130" cy="130" r="92" fill="none" stroke="#10B981" stroke-width="34" stroke-dasharray="98.3 578" stroke-dashoffset="-479.7" transform="rotate(-90 130 130)" />
+        </svg>
+      </div>
+      <div id="rows"></div>
+    </div>
+  </div>
+  <script src="../../_lib/sfx.js"></script>
+  <script src="../../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = window.DemoShell.ease;
+      var items = [
+        { label: '投流与平台佣金', pct: 55, color: '#38BDF8', note: '占比最大，持续吞噬现金流' },
+        { label: '仓储物流与售后损耗', pct: 28, color: '#F59E0B', note: '退货率偏高拉高二次履约成本' },
+        { label: '实际落袋净利润', pct: 17, color: '#10B981', note: '真正可支配的自由利润空间' }
+      ];
+      var rowsEl = document.getElementById('rows'), donut = document.getElementById('cdonut'), title = document.getElementById('ctitle');
+      rowsEl.innerHTML = items.map(function (it, i) {
+        return '<div class="c-row" id="dr' + i + '" style="border-color:#334155;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+            '<div style="display:flex;align-items:center;gap:10px;"><span style="width:12px;height:12px;border-radius:6px;background:' + it.color + ';display:inline-block;"></span><span style="font-size:18px;font-weight:900;">' + it.label + '</span></div>' +
+            '<span id="dv' + i + '" style="font-size:22px;font-weight:900;color:' + it.color + ';font-variant-numeric:tabular-nums;">0%</span>' +
+          '</div>' +
+          '<div class="c-track" id="dt' + i + '"><div class="c-fill" id="df' + i + '" style="background:' + it.color + ';"></div></div>' +
+          '<div id="dn' + i + '" style="font-size:13px;font-weight:600;color:#94A3B8;margin-top:6px;">' + it.note + '</div>' +
+        '</div>';
+      }).join('');
+      function renderFrame(t, p, f) {
+        var u = E.tw(f, 34, 36, E.inOutCubic);
+        var np = E.tw(f, 54, 28, E.outCubic);
+        title.textContent = u < 0.5 ? '每 100 元营收的结构构成' : '同色编码展开对比：谁拿走了最大块？';
+        donut.style.opacity = Math.max(0, 1 - u / 0.72).toFixed(3);
+        donut.style.transform = 'translate3d(' + (-u * 80).toFixed(1) + 'px,0,0) scale(' + (1 - u * 0.32).toFixed(3) + ')';
+        items.forEach(function (it, i) {
+          var r = document.getElementById('dr' + i), tr = document.getElementById('dt' + i), fl = document.getElementById('df' + i), dv = document.getElementById('dv' + i), dn = document.getElementById('dn' + i);
+          r.style.left = E.lerp(420, 72, u).toFixed(1) + 'px';
+          r.style.top = E.lerp(178 + i * 78, 152 + i * 112, u).toFixed(1) + 'px';
+          r.style.width = E.lerp(440, 816, u).toFixed(1) + 'px';
+          r.style.borderColor = u > 0.6 ? it.color : '#334155';
+          tr.style.display = u > 0.08 ? 'block' : 'none';
+          fl.style.width = Math.min(100, u * it.pct * 1.45).toFixed(2) + '%';
+          dv.textContent = Math.round(it.pct * np) + '%';
+          dn.style.display = u > 0.72 ? 'block' : 'none';
+          dn.style.opacity = Math.max(0, (u - 0.72) / 0.28).toFixed(3);
+        });
+      }
+      window.DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [{ t: 1.2, name: 'data_flow', vol: 0.52 }, { t: 2.47, name: 'num_tick', vol: 0.5 }],
+        render: renderFrame
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C11 · 分屏吞并成全屏 (split-screen-absorb)</title>
+  <link rel="stylesheet" href="../../_lib/demo-shell.css" />
+  <style>
+    .c-stage { width:100%; height:100%; position:relative; overflow:hidden; background:#0F172A; font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif; }
+    .c-left { position:absolute; left:48px; top:68px; height:404px; border-radius:18px; background:#FEE2E2; color:#991B1B; padding:44px 32px; box-sizing:border-box; overflow:hidden; display:flex; flex-direction:column; justify-content:center; }
+    .c-right { position:absolute; top:68px; height:404px; border-radius:18px; background:#ECFDF5; border:2px solid #10B981; box-shadow:0 24px 52px rgba(0,0,0,.34); padding:40px 38px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center; }
+    .c-step { padding:12px 16px; border-radius:10px; background:#F0FDF4; border-left:4px solid #10B981; font-size:16px; font-weight:800; color:#0F172A; margin-top:12px; }
+    .c-vs { position:absolute; left:456px; top:246px; width:48px; height:48px; border-radius:24px; background:#0F172A; border:2px solid #94A3B8; color:#F8FAFC; display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:900; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div class="c-stage">
+      <div class="c-left" id="cleft">
+        <div style="font-size:13px;font-weight:900;opacity:.72;margin-bottom:10px;">淘汰方案</div>
+        <div style="font-size:28px;font-weight:900;white-space:nowrap;">旧做法：盲目低价铺货</div>
+        <div style="font-size:16px;font-weight:700;margin-top:14px;opacity:.85;white-space:nowrap;">客单越做越低 · 利润被运费吃光</div>
+      </div>
+      <div class="c-right" id="cright">
+        <div style="font-size:13px;font-weight:900;color:#10B981;letter-spacing:.6px;">CARRY 11 · 分屏吞并成全屏（胜出方案直接落地）</div>
+        <div id="rtitle" style="font-size:28px;font-weight:900;color:#065F46;margin-top:10px;">正确做法：高复购履约闭环</div>
+        <div style="margin-top:10px;">
+          <div class="c-step" id="s0">✓ 1. 砍掉低毛利引流款，锁定核心高净利单品</div>
+          <div class="c-step" id="s1">✓ 2. 把售后响应与复购提醒前置到交付第 3 天</div>
+          <div class="c-step" id="s2">✓ 3. 老客复购率拉到 38%，彻底摆脱投流绑架</div>
+        </div>
+      </div>
+      <div class="c-vs" id="cvs">VS</div>
+    </div>
+  </div>
+  <script src="../../_lib/sfx.js"></script>
+  <script src="../../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = window.DemoShell.ease;
+      var left = document.getElementById('cleft'), right = document.getElementById('cright'), vs = document.getElementById('cvs'), rtitle = document.getElementById('rtitle');
+      var steps = [document.getElementById('s0'), document.getElementById('s1'), document.getElementById('s2')];
+      function renderFrame(t, p, f) {
+        var ab = E.tw(f, 30, 34, E.inOutCubic);
+        var lw = E.lerp(420, 0, ab);
+        left.style.width = lw.toFixed(1) + 'px';
+        left.style.opacity = Math.max(0, 1 - ab * 1.35).toFixed(3);
+        left.style.transform = 'scale(' + (1 - ab * 0.08).toFixed(3) + ')';
+        left.style.display = lw > 4 ? 'flex' : 'none';
+        right.style.left = E.lerp(492, 48, ab).toFixed(1) + 'px';
+        right.style.width = E.lerp(420, 864, ab).toFixed(1) + 'px';
+        right.style.backgroundColor = ab > 0.6 ? '#FFFFFF' : '#ECFDF5';
+        rtitle.style.fontSize = (ab > 0.5 ? 34 : 28) + 'px';
+        vs.style.opacity = Math.max(0, 1 - ab / 0.35).toFixed(3);
+        steps.forEach(function (el, i) {
+          var sp = E.tw(f, 62 + i * 8, 16, E.outCubic);
+          el.style.opacity = sp.toFixed(3);
+          el.style.transform = 'translate3d(0,' + ((1 - sp) * 14).toFixed(1) + 'px,0)';
+        });
+      }
+      window.DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [{ t: 1.07, name: 'curtain_whoosh', vol: 0.58 }, { t: 2.53, name: 'check_ok', vol: 0.52 }],
+        render: renderFrame
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -18,6 +18,12 @@ body.embed {
   background: transparent;
 }
 
+body.alpha,
+body.alpha #stage {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
 .tsk-viewport {
   position: relative;
   width: 100%;

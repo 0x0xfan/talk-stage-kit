@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>talk-stage-kit Transparent Overlay Stage</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent !important;
+      font-family: "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    #canvas {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+    }
+    #cardSlot {
+      position: absolute;
+      transform-origin: center center;
+      overflow: hidden;
+      display: none;
+      will-change: transform, opacity;
+    }
+    #cardFrame {
+      width: 960px;
+      height: 540px;
+      border: 0;
+      display: block;
+      transform-origin: top left;
+      pointer-events: none;
+    }
+    #badgePill {
+      position: absolute;
+      left: 18px;
+      top: 14px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 900;
+      display: none;
+      z-index: 5;
+    }
+    #subtitleSlot {
+      position: absolute;
+      left: 48px;
+      right: 48px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .sub-pill-tag {
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 900;
+    }
+    .sub-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px 10px;
+      max-width: 100%;
+    }
+    .sub-word {
+      position: relative;
+      display: inline-block;
+      font-weight: 900;
+      line-height: 1.25;
+      white-space: nowrap;
+      z-index: 1;
+    }
+    .sub-hl {
+      position: absolute;
+      left: -3px;
+      right: -3px;
+      bottom: 2px;
+      height: 0.38em;
+      border-radius: 4px;
+      transform-origin: left center;
+      z-index: -1;
+    }
+    .sub-ul {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -3px;
+      height: 4px;
+      transform-origin: left center;
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas">
+    <div id="cardSlot">
+      <div id="badgePill"></div>
+      <iframe id="cardFrame" src="about:blank"></iframe>
+    </div>
+    <div id="subtitleSlot"></div>
+  </div>
+
+  <script src="../gallery/catalog.js"></script>
+  <script>
+    (function () {
+      var CAT = window.TALK_STAGE_CATALOG || {};
+      var skinsById = {};
+      (CAT.skins || []).forEach(function (s) { skinsById[s.id] = s; });
+
+      var canvas = document.getElementById('canvas');
+      var cardSlot = document.getElementById('cardSlot');
+      var badgePill = document.getElementById('badgePill');
+      var cardFrame = document.getElementById('cardFrame');
+      var subtitleSlot = document.getElementById('subtitleSlot');
+
+      var state = {
+        plan: null,
+        width: 1920,
+        height: 1080,
+        loadedSlug: '',
+        loadPromise: null,
+      };
+
+      function clamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+      function outCubic(x) { var p = clamp01(x); return 1 - Math.pow(1 - p, 3); }
+
+      function loadIframeUrl(slug, tSeconds) {
+        if (state.loadedSlug === slug) {
+          if (cardFrame.contentWindow && cardFrame.contentWindow.DemoShell) {
+            cardFrame.contentWindow.DemoShell.seek(tSeconds);
+            return Promise.resolve();
+          }
+          if (state.loadPromise) {
+            return state.loadPromise.then(function () {
+              if (cardFrame.contentWindow && cardFrame.contentWindow.DemoShell) {
+                cardFrame.contentWindow.DemoShell.seek(tSeconds);
+              }
+            });
+          }
+        }
+        state.loadedSlug = slug;
+        state.loadPromise = new Promise(function (resolve) {
+          var settled = false;
+          function done() {
+            if (settled) return;
+            settled = true;
+            try {
+              if (cardFrame.contentWindow && cardFrame.contentWindow.DemoShell) {
+                cardFrame.contentWindow.DemoShell.seek(tSeconds);
+              }
+            } catch (e) {}
+            resolve();
+          }
+          cardFrame.onload = function () { setTimeout(done, 45); };
+          setTimeout(done, 1200);
+          cardFrame.src = '../demos/' + slug + '/index.html?embed=1&t=' + tSeconds.toFixed(4);
+        });
+        return state.loadPromise;
+      }
+
+      function expandWordsClient(cue, fps, keywords) {
+        var startF = Math.round((cue.startMs / 1000) * fps);
+        var endF = Math.max(startF + 6, Math.round((cue.endMs / 1000) * fps));
+        var clean = String(cue.text || '').replace(/\s+/g, ' ').trim();
+        if (!clean) return [];
+        var chunks = clean.indexOf(' ') !== -1 ? clean.split(' ').filter(Boolean) : (clean.match(/.{1,3}/g) || [clean]);
+        var span = Math.max(chunks.length * 2, endF - startF);
+        var step = span / chunks.length;
+        return chunks.map(function (txt, idx) {
+          var wS = Math.round(startF + idx * step);
+          var wE = idx === chunks.length - 1 ? endF : Math.round(startF + (idx + 1) * step);
+          var isKey = (keywords || []).some(function (kw) { return kw && txt.indexOf(kw) !== -1; });
+          return { text: txt, startFrame: wS, endFrame: Math.max(wS + 2, wE), isKey: isKey };
+        });
+      }
+
+      function renderSubtitleAt(plan, timeMs, activeItem) {
+        var cues = plan.cues || [];
+        var cue = null;
+        for (var i = 0; i < cues.length; i++) {
+          if (timeMs >= cues[i].startMs && timeMs <= cues[i].endMs) {
+            cue = cues[i];
+            break;
+          }
+        }
+        if (!cue) {
+          subtitleSlot.style.display = 'none';
+          return;
+        }
+
+        var styleId = plan.subtitleStyleId || 'SUB03';
+        var skin = skinsById[(activeItem && activeItem.skinId) || plan.skinId || 'S01'] || {};
+        var tokens = skin.tokens || { ink: '#18181B', accent: '#D9481E', highlight: '#FACC15', surface: '#FFFFFF' };
+        var isPortrait = state.height > state.width;
+        var fps = plan.fps || 30;
+        var frame = Math.round((timeMs / 1000) * fps);
+        var keywords = (activeItem && activeItem.keywords) || [];
+        var words = expandWordsClient(cue, fps, keywords);
+
+        var bottomPx = isPortrait ? Math.round(state.height * 0.19) : Math.round(state.height * 0.044);
+        var fontSize = Math.round(state.width * (styleId === 'SUB10' ? (isPortrait ? 0.056 : 0.036) : (isPortrait ? 0.046 : 0.029)));
+        subtitleSlot.style.bottom = bottomPx + 'px';
+        subtitleSlot.style.display = 'flex';
+        subtitleSlot.style.alignItems = (styleId === 'SUB11' || styleId === 'SUB12') ? 'flex-start' : 'center';
+
+        var extraTop = '';
+        if (styleId === 'SUB11') {
+          extraTop = '<div class="sub-pill-tag" style="background:' + tokens.accent + ';color:#ffffff;">主讲视角</div>';
+        } else if (styleId === 'SUB12') {
+          extraTop = '<div class="sub-pill-tag" style="background:#1E40AF;color:#ffffff;">BRIEF · 关键解读</div>';
+        }
+
+        var isDarkBar = ['SUB01', 'SUB02', 'SUB04', 'SUB06', 'SUB07', 'SUB08', 'SUB09', 'SUB10', 'SUB11', 'SUB12'].indexOf(styleId) !== -1;
+        var rowBg = isDarkBar ? 'rgba(12, 15, 24, 0.84)' : 'rgba(255, 255, 255, 0.88)';
+        var rowBorder = styleId === 'SUB06' ? '2px solid #22C55E' : (styleId === 'SUB11' ? '3px solid ' + tokens.accent : '1px solid rgba(255,255,255,0.14)');
+        var rowStyle = 'background:' + rowBg + ';border:' + rowBorder + ';padding:' + Math.round(fontSize * 0.28) + 'px ' + Math.round(fontSize * 0.56) + 'px;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,0.28);';
+
+        var wordsHtml = words.map(function (w) {
+          var p = clamp01((frame - w.startFrame) / 8);
+          var ep = outCubic(p);
+          var active = frame >= w.startFrame && frame <= w.endFrame + 3;
+          var past = frame >= w.startFrame;
+          var color = isDarkBar ? '#F8FAFC' : '#18181B';
+          var bg = 'transparent';
+          var tr = 'none';
+          var op = 1;
+          var extra = '';
+
+          if (styleId === 'SUB01') {
+            color = past ? (w.isKey ? tokens.highlight : tokens.accent) : '#94A3B8';
+            if (w.isKey && active) tr = 'scale(1.07)';
+          } else if (styleId === 'SUB02' || styleId === 'SUB10') {
+            var sc = 0.72 + ep * 0.28 + (active ? 0.06 : 0);
+            tr = 'scale(' + sc.toFixed(3) + ')';
+            color = w.isKey ? '#FACC15' : (past ? '#FFFFFF' : '#64748B');
+          } else if (styleId === 'SUB03') {
+            if (w.isKey) {
+              extra = '<span class="sub-hl" style="background:' + tokens.highlight + ';opacity:0.88;transform:scaleX(' + ep.toFixed(3) + ');"></span>';
+            }
+          } else if (styleId === 'SUB04') {
+            if (active) { bg = tokens.accent; color = '#FFFFFF'; }
+            else { color = past ? '#F8FAFC' : '#64748B'; }
+          } else if (styleId === 'SUB05') {
+            if (w.isKey) {
+              extra = '<span class="sub-ul" style="background:' + tokens.accent + ';transform:scaleX(' + ep.toFixed(3) + ');"></span>';
+            }
+          } else if (styleId === 'SUB06') {
+            color = past ? '#22C55E' : '#334155';
+            op = past ? ep : 0.2;
+          } else if (styleId === 'SUB07' && w.isKey) {
+            color = '#FF5338';
+            tr = 'scale(' + (1.36 - ep * 0.36).toFixed(3) + ')';
+          } else if (styleId === 'SUB09') {
+            op = 0.25 + ep * 0.75;
+          }
+
+          return '<span class="sub-word" style="font-size:' + fontSize + 'px;color:' + color + ';background:' + bg + ';padding:2px 6px;border-radius:8px;opacity:' + op.toFixed(3) + ';transform:' + tr + ';' + (styleId === 'SUB06' ? 'font-family:JetBrains Mono,Consolas,monospace;' : '') + '">' + extra + w.text + '</span>';
+        }).join('');
+
+        subtitleSlot.innerHTML = extraTop + '<div class="sub-row" style="' + rowStyle + '">' + wordsHtml + '</div>';
+      }
+
+      function applyCardLayout(plan, activeItem, timeMs) {
+        if (!activeItem || activeItem.overlayMode === 'subtitle-only') {
+          cardSlot.style.display = 'none';
+          return Promise.resolve();
+        }
+        var skin = skinsById[activeItem.skinId || plan.skinId || 'S01'] || {};
+        var tokens = skin.tokens || { accent: '#2563EB', ink: '#18181B' };
+        var isFull = activeItem.overlayMode === 'fullscreen-card';
+        var scaleVal = isFull ? (state.width / 960) : ((state.width / 960) * (activeItem.scale || 0.72));
+        var boxW = Math.round(960 * scaleVal);
+        var boxH = Math.round(540 * scaleVal);
+        var cx = Math.round((isFull ? 0.5 : ((activeItem.x != null ? activeItem.x : 50) / 100)) * state.width);
+        var cy = Math.round((isFull ? 0.5 : ((activeItem.y != null ? activeItem.y : 42) / 100)) * state.height);
+
+        var durMs = Math.max(400, activeItem.endMs - activeItem.startMs);
+        var localMs = Math.max(0, timeMs - activeItem.startMs);
+        var inP = outCubic(clamp01(localMs / 240));
+        var outP = outCubic(clamp01((durMs - localMs) / 220));
+        var edgeP = Math.min(inP, outP);
+        var op = (activeItem.opacity != null ? activeItem.opacity : 1) * edgeP;
+        var extraScale = 0.94 + edgeP * 0.06;
+
+        cardSlot.style.display = 'block';
+        cardSlot.style.left = Math.round(cx - boxW / 2) + 'px';
+        cardSlot.style.top = Math.round(cy - boxH / 2) + 'px';
+        cardSlot.style.width = boxW + 'px';
+        cardSlot.style.height = boxH + 'px';
+        cardSlot.style.borderRadius = (isFull ? 0 : (activeItem.radius != null ? activeItem.radius : 18)) + 'px';
+        cardSlot.style.border = isFull ? 'none' : '3px solid ' + tokens.accent;
+        cardSlot.style.boxShadow = isFull ? 'none' : '0 24px 64px rgba(0, 0, 0, 0.42)';
+        cardSlot.style.opacity = op.toFixed(3);
+        cardSlot.style.transform = 'scale(' + extraScale.toFixed(4) + ')';
+
+        cardFrame.style.transform = 'scale(' + scaleVal.toFixed(5) + ')';
+
+        if (activeItem.badgeLabel) {
+          badgePill.style.display = 'block';
+          badgePill.textContent = activeItem.badgeLabel;
+          badgePill.style.background = tokens.accent;
+          badgePill.style.color = '#ffffff';
+        } else {
+          badgePill.style.display = 'none';
+        }
+
+        var localT = localMs / 1000;
+        return loadIframeUrl(activeItem.cardSlug, localT);
+      }
+
+      function nextFramePaint() {
+        return new Promise(function (resolve) {
+          requestAnimationFrame(function () {
+            requestAnimationFrame(resolve);
+          });
+        });
+      }
+
+      function renderAtMs(plan, timeMs) {
+        state.plan = plan;
+        var items = plan.items || [];
+        var activeItem = null;
+        for (var i = 0; i < items.length; i++) {
+          if (timeMs >= items[i].startMs && timeMs < items[i].endMs) {
+            activeItem = items[i];
+            break;
+          }
+        }
+        renderSubtitleAt(plan, timeMs, activeItem);
+        return applyCardLayout(plan, activeItem, timeMs).then(nextFramePaint);
+      }
+
+      window.RENDER_STAGE = {
+        init: function (plan, width, height) {
+          state.plan = plan;
+          state.width = width || 1920;
+          state.height = height || 1080;
+          canvas.style.width = state.width + 'px';
+          canvas.style.height = state.height + 'px';
+          return Promise.resolve(true);
+        },
+        seekFrame: function (frameIndex) {
+          if (!state.plan) return Promise.resolve(false);
+          var fps = state.plan.fps || 30;
+          var timeMs = (frameIndex / fps) * 1000;
+          return renderAtMs(state.plan, timeMs).then(function () { return true; });
+        },
+      };
+
+      window.addEventListener('message', function (ev) {
+        var msg = ev && ev.data;
+        if (!msg || msg.type !== 'wb:render') return;
+        state.width = msg.width || window.innerWidth || 960;
+        state.height = msg.height || window.innerHeight || 540;
+        canvas.style.width = state.width + 'px';
+        canvas.style.height = state.height + 'px';
+        renderAtMs(msg.plan, msg.timeMs || 0);
+      });
+    })();
+  </script>
+</body>
+</html>
