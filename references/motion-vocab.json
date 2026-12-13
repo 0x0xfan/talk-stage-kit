@@ -1,0 +1,1100 @@
+{
+  "version": "2.5.0",
+  "vocab": [
+    {
+      "id": "M01",
+      "name": "弹性入场",
+      "en": "Pop-in",
+      "group": "动作",
+      "pick": true,
+      "animKey": "pop",
+      "meaning": "元素带回弹超出目标尺寸后迅速落定",
+      "use": "用于图标、角标、短标签、卡片轻量点亮",
+      "ask": "用 Pop-in 弹性入场弹出标签，duration 约 0.35s，spring(damping:12, stiffness:210)",
+      "spec": [
+        "0–0.18s: scale 0 → 1.14 (outBack)",
+        "0.18–0.35s: 过冲回落稳定在 1.0",
+        "伴随底部椭圆投影随 scale 同步缩放"
+      ],
+      "relatedCards": [
+        "checklist-stamps",
+        "notification-toast-stack"
+      ]
+    },
+    {
+      "id": "M02",
+      "name": "交错序列入场",
+      "en": "Stagger Cascade",
+      "group": "动作",
+      "pick": true,
+      "animKey": "stagger",
+      "meaning": "多个同类元素按固定时间间隔顺次进入",
+      "use": "口播一二三点名、柱状图逐根升起、列表逐行铺开",
+      "ask": "对 3–5 行清单做 Stagger，每行错开 6 帧 (0.2s)，自下而上滑动 18px",
+      "spec": [
+        "item[i] startFrame = base + i * 6",
+        "单个入场 0.32s outCubic，opacity 0→1",
+        "相邻间隔控制在 4–8 帧防止拖沓"
+      ],
+      "relatedCards": [
+        "funnel-tiers",
+        "roadmap-timeline-rail"
+      ]
+    },
+    {
+      "id": "M03",
+      "name": "放射爆发",
+      "en": "Radial Burst",
+      "group": "动作",
+      "pick": true,
+      "animKey": "burst",
+      "meaning": "核心落定瞬间向外迸发短线、光圈或圆点反馈",
+      "use": "关键结论敲章、红包/成交数字达标、点击点赞瞬间",
+      "ask": "数字落定第 12 帧触发 Radial Burst：8 根短线在 0.35s 内向外散开淡出",
+      "spec": [
+        "蓄力 0.1s scale 1→0.82，爆发弹至 1.0",
+        "8 根放射线 radius 20→52，strokeWidth 4→0"
+      ],
+      "relatedCards": [
+        "countdown-arc-burst",
+        "coupon-checkout-stamp"
+      ]
+    },
+    {
+      "id": "M04",
+      "name": "阻尼弹簧过冲",
+      "en": "Elastic Overshoot",
+      "group": "动作",
+      "pick": true,
+      "animKey": "overshoot",
+      "meaning": "带物理惯性微晃的弹性定位",
+      "use": "大标题重字卡片、手机模型入镜、核心结论牌落位",
+      "ask": "使用 Remotion spring({ damping: 14, stiffness: 180 })，产生自然微回弹",
+      "spec": [
+        "damping 12–16, stiffness 160–220, mass 1",
+        "避免 damping 过低导致震荡超过 0.8s"
+      ],
+      "relatedCards": [
+        "slab-impact-stack",
+        "tilt-3d-hero-card"
+      ]
+    },
+    {
+      "id": "M05",
+      "name": "斜切揭幕擦除",
+      "en": "Diagonal Wipe Reveal",
+      "group": "动作",
+      "pick": false,
+      "animKey": "wipe",
+      "meaning": "用遮罩或 clipPath 沿固定角度快速扫开画面",
+      "use": "对比揭秘、表象与真相切换、页面展开",
+      "ask": "用 Diagonal Wipe 沿 35° 斜切擦除上层，0.45s inOutCubic",
+      "spec": [
+        "clipPath polygon 动态插值展开",
+        "边缘可附 2px 亮边或胶片高光条"
+      ],
+      "relatedCards": [
+        "split-blade-wipe",
+        "louver-blinds-wipe"
+      ]
+    },
+    {
+      "id": "M06",
+      "name": "词组打字机",
+      "en": "Chunk Typewriter",
+      "group": "动作",
+      "pick": true,
+      "animKey": "typewriter",
+      "meaning": "按词语节奏逐块敲出文字并配闪烁光标",
+      "use": "终端指令、AI Prompt 演示、关键金句逐字显影",
+      "ask": "按 2–3 字意群步进打字机，末尾挂 0.3s 周期绿色光标",
+      "spec": [
+        "按词组而非单字母切分以匹配口播语速",
+        "结束 0.4s 后停止闪烁避免视觉干扰"
+      ],
+      "relatedCards": [
+        "typewriter-error-fix",
+        "terminal-command-trace"
+      ]
+    },
+    {
+      "id": "M07",
+      "name": "数字滚轮滚动",
+      "en": "Odometer Roll",
+      "group": "动作",
+      "pick": true,
+      "animKey": "counter",
+      "meaning": "数字从基准值快速滚动定格到最终实绩",
+      "use": "ROI 倍数、营收总额、增长率从零冲刺亮出",
+      "ask": "用 tabular-nums 等宽字体做 0.8s 数字递增，末尾 0.2s 缓停定锤",
+      "spec": [
+        "fontVariantNumeric: tabular-nums 严防左右抖动",
+        "easeOutQuart 让前半段快滚、结尾可看清末位"
+      ],
+      "relatedCards": [
+        "slot-machine-price",
+        "full-bleed-number"
+      ]
+    },
+    {
+      "id": "M08",
+      "name": "3D 翻牌切换",
+      "en": "Card 3D Flip",
+      "group": "动作",
+      "pick": false,
+      "animKey": "flip",
+      "meaning": "沿 X 或 Y 轴旋转 180°/90° 揭示背面反差信息",
+      "use": "正面误区 vs 背面真相、价格原价翻成折扣价",
+      "ask": "沿 rotateY(0→180deg) 翻牌揭示反面结论，perspective: 1000",
+      "spec": [
+        "backfaceVisibility: hidden 隔离正反两面",
+        "翻过 90° 时瞬间切换正反层层级"
+      ],
+      "relatedCards": [
+        "rolodex-flip-cards",
+        "cube-flip-90"
+      ]
+    },
+    {
+      "id": "M09",
+      "name": "手绘路径生长",
+      "en": "SVG Path Draw",
+      "group": "动作",
+      "pick": true,
+      "animKey": "draw",
+      "meaning": "用 SVG strokeDashoffset 让箭头、红圈或曲线从无到有画出",
+      "use": "白板圈出重点数字、折线图走势生长、红线连案情",
+      "ask": "对红圈设置 pathLength={100}，0.45s 内 strokeDashoffset 从 100 缩至 0",
+      "spec": [
+        "所有手绘 SVG 必须统一 pathLength={100}",
+        "配 0.25s 轻微 pen_scribble 摩擦音极佳"
+      ],
+      "relatedCards": [
+        "hand-drawn-markers",
+        "corkboard-red-string"
+      ]
+    },
+    {
+      "id": "M10",
+      "name": "荧光笔横向涂抹",
+      "en": "Highlighter Sweep",
+      "group": "动作",
+      "pick": true,
+      "animKey": "highlight",
+      "meaning": "从左到右刷出荧光水彩底带，不遮挡黑色前景字",
+      "use": "读到金句或法规关键词时瞬时划线标黄",
+      "ask": "关键词底部加黄色荧光条，scaleX 从 0→1 仅耗时 0.28s",
+      "spec": [
+        "transformOrigin: left center",
+        "浅色模式可设 mixBlendMode: multiply"
+      ],
+      "relatedCards": [
+        "vox-paper-clash",
+        "redact-reveal-bars"
+      ]
+    },
+    {
+      "id": "M11",
+      "name": "警示微震抖动",
+      "en": "Alert Micro-Shake",
+      "group": "动作",
+      "pick": false,
+      "animKey": "shake",
+      "meaning": "元素落定或报错瞬间做出 3–4px 快速高频衰减微颤",
+      "use": "违规警告、系统拦截、错误对比划线瞬间",
+      "ask": "水平 sin(t*45)*Math.exp(-8*t)*6 px 做衰减微震 0.3s",
+      "spec": [
+        "纯确定性阻尼正弦，严禁随机抖动",
+        "幅度 <= 6px 保持大屏清晰"
+      ],
+      "relatedCards": [
+        "warning-modal-confirm",
+        "hazard-redline-board"
+      ]
+    },
+    {
+      "id": "M12",
+      "name": "多层视差漂移",
+      "en": "Parallax Drift",
+      "group": "动作",
+      "pick": false,
+      "animKey": "parallax",
+      "meaning": "背景纹理、中景卡片、前景标签按不同速度缓慢滑动",
+      "use": "营造大屏空间纵深与高级呼吸感",
+      "ask": "远中近三层以 0.3x / 0.7x / 1.1x 速率水平慢漂移",
+      "spec": [
+        "单幕漂移位移不超过 24px 防止眩晕",
+        "仅保留低对比底纹不抢主体文字"
+      ],
+      "relatedCards": [
+        "parallax-layer-stack",
+        "echo-blur-bed"
+      ]
+    },
+    {
+      "id": "M13",
+      "name": "形变承载缩放",
+      "en": "Morph Carry Scale",
+      "group": "动作",
+      "pick": true,
+      "animKey": "morph",
+      "meaning": "同一图层在不同位置、宽高与圆角之间连续平滑过渡",
+      "use": "人物窗口缩小让位、关键词升格成标题、数据条变时间轴",
+      "ask": "在 0.45s inOutCubic 内同步插值 left/top/width/height/borderRadius",
+      "spec": [
+        "必须是同一 DOM 节点，绝不淡出换另一个节点",
+        "配合 0.15s delay 展开后续子内容"
+      ],
+      "relatedCards": [
+        "title-demote-stage",
+        "accordion-focus-stack"
+      ]
+    },
+    {
+      "id": "M14",
+      "name": "手风琴聚焦展开",
+      "en": "Accordion Expand",
+      "group": "动作",
+      "pick": true,
+      "animKey": "accordion",
+      "meaning": "多行条目中仅当前讲解项高度展开亮起，其余压暗收窄",
+      "use": "三步法/五步骤逐条深讲不丢失全局位置",
+      "ask": "高亮项高度 64→148px 展开，其余行收至 52px 并降透明度为 0.45",
+      "spec": [
+        "用 flex 固定总高度保证上下不跳出安全区"
+      ],
+      "relatedCards": [
+        "accordion-focus-stack",
+        "kanban-stage-flow"
+      ]
+    },
+    {
+      "id": "M15",
+      "name": "无限跑马灯流",
+      "en": "Marquee Loop",
+      "group": "动作",
+      "pick": false,
+      "animKey": "marquee",
+      "meaning": "品牌墙、弹幕或标签条以恒定线速度无缝循环滚动",
+      "use": "多案例背书墙、舆论刷屏氛围背景",
+      "ask": "双份拼接内容沿 translateX(0 → -50%) 匀速 linear 平移",
+      "spec": [
+        "确保首尾像素无缝拼接且与主体形成亮度差"
+      ],
+      "relatedCards": [
+        "neon-marquee-ribbon",
+        "danmu-consensus-stream"
+      ]
+    },
+    {
+      "id": "M16",
+      "name": "重击砸落定锤",
+      "en": "Kinetic Slam",
+      "group": "动作",
+      "pick": true,
+      "animKey": "slam",
+      "meaning": "巨型字或印章从高空 1.55x 倍率极速砸落，着地停顿压实",
+      "use": "开场狠话、判决结论、大数字砸屏",
+      "ask": "scale 1.55→1.0 在 0.22s 内 poly(4) 强力着地，配 heavy_press",
+      "spec": [
+        "落地第 1 帧给极轻 3px 垂直震动反冲"
+      ],
+      "relatedCards": [
+        "stamp-verdict-seal",
+        "full-bleed-number"
+      ]
+    },
+    {
+      "id": "M17",
+      "name": "故障闪烁切片",
+      "en": "Glitch Slice Cut",
+      "group": "动作",
+      "pick": false,
+      "animKey": "glitch",
+      "meaning": "极短 4 帧内 RGB 色偏微错位伴随水平条切片闪烁",
+      "use": "系统崩坏、黑客追踪、反转颠覆前一瞬钩子",
+      "ask": "仅在转场前后 4 帧启用 RGB 2px 分离，主体停留期立刻恢复锐利清晰",
+      "spec": [
+        "切忌全程故障抖动导致文字无法阅读"
+      ],
+      "relatedCards": [
+        "plot-twist-shatter-flip",
+        "circuit-breaker-fuse"
+      ]
+    },
+    {
+      "id": "M18",
+      "name": "毛玻璃退焦浮现",
+      "en": "Optic Blur Reveal",
+      "group": "动作",
+      "pick": true,
+      "animKey": "blur",
+      "meaning": "元素从 blur(12px) 透明缓慢合焦变成极清锐利实体",
+      "use": "记录片回顾、底层真相浮出水面、高级产品展示",
+      "ask": "opacity 0→1 与 filter blur(12→0px) 在 0.45s 内同步完成",
+      "spec": [
+        "模糊只做在入场前 14 帧，静止阅读期必须 blur(0)"
+      ],
+      "relatedCards": [
+        "fluted-glass-reveal",
+        "cliffhanger-blur-unlock"
+      ]
+    },
+    {
+      "id": "M19",
+      "name": "窗口文字遮罩",
+      "en": "Text Window Mask",
+      "group": "动作",
+      "pick": false,
+      "animKey": "mask",
+      "meaning": "用超大镂空黑体字作为窗口遮罩，透过字体看见底层流动画面",
+      "use": "开场大气片名、宏观行业大背景定调",
+      "ask": "大号粗体文字做 clipPath 或 mixBlendMode 窗口透底",
+      "spec": [
+        "字重必须 900 Black 且字体够厚实"
+      ],
+      "relatedCards": [
+        "text-as-window-mask",
+        "documentary-act-title"
+      ]
+    },
+    {
+      "id": "M20",
+      "name": "图钉坠落固定",
+      "en": "Pin Drop Anchor",
+      "group": "动作",
+      "pick": false,
+      "animKey": "pin",
+      "meaning": "档案便签飞入板面后，上方红图钉紧跟砸落并落下微型投影",
+      "use": "侦探软木板、线索地图逐个钉入定位",
+      "ask": "卡片提前 6 帧入位，红图钉由 scale 1.8→1.0 落下并在 0.1s 后出软阴影",
+      "spec": [
+        "每屏最多钉入 4–5 个节点保证连线不乱"
+      ],
+      "relatedCards": [
+        "corkboard-red-string",
+        "map-pin-cluster-drop"
+      ]
+    },
+    {
+      "id": "M21",
+      "name": "多米诺骨牌传导",
+      "en": "Domino Chain",
+      "group": "动作",
+      "pick": false,
+      "animKey": "domino",
+      "meaning": "前一块骨牌倾倒碰触下一块，形成直观视觉因果链",
+      "use": "风险传导、环节掉链子、一步错步步错演示",
+      "ask": "按 i*7 帧依次触发旋转 tilt(0→18deg) 撞击下一卡边沿",
+      "spec": [
+        "撞击点对齐前卡右上角与后卡左侧重心"
+      ],
+      "relatedCards": [
+        "domino-chain-reaction",
+        "conveyor-factory-line"
+      ]
+    },
+    {
+      "id": "M22",
+      "name": "底部 Dock 磁吸放大",
+      "en": "Spring Dock Magnify",
+      "group": "动作",
+      "pick": false,
+      "animKey": "dock",
+      "meaning": "一排图标或选项随高亮焦点移过产生波浪状平滑放大",
+      "use": "多工具对比挑中其一、菜单栏依次点选演示",
+      "ask": "焦点项 scale 1.38 + translateY(-10px)，相邻左右项 scale 1.15",
+      "spec": [
+        "保证 Dock 底部始终离字幕安全带 >= 40px"
+      ],
+      "relatedCards": [
+        "macos-dock-magnify",
+        "chip-select-price"
+      ]
+    },
+    {
+      "id": "M23",
+      "name": "轻盈上浮显影",
+      "en": "Editorial Fade-Lift",
+      "group": "动作",
+      "pick": true,
+      "animKey": "lift",
+      "meaning": "极简文字在 0.3s 内伴随 12px 轻柔上浮优雅淡入",
+      "use": "编辑部正文、辅助批注、双语副标题常规进场",
+      "ask": "translateY(12→0px) + opacity(0→1) 用 easeOutCubic 顺滑落位",
+      "spec": [
+        "绝不过度摇摆，是日常 70% 正文的安静进场默认"
+      ],
+      "relatedCards": [
+        "editorial-pull-quote",
+        "chapter-slate-minimal"
+      ]
+    },
+    {
+      "id": "M24",
+      "name": "直尺精准下划线",
+      "en": "Precision Underline",
+      "group": "动作",
+      "pick": false,
+      "animKey": "underline",
+      "meaning": "严格贴紧文字基线的 2–3px 直线像标尺一样精准划过",
+      "use": "金融指标、条文、严谨学术/工程名词定义",
+      "ask": "scaleX(0→1) 在 0.25s easeOutQuart 完成画线，颜色取主题强调色",
+      "spec": [
+        "线宽严格固定 2–3px，与荧光粗涂抹彻底区隔"
+      ],
+      "relatedCards": [
+        "dropdown-formula-split",
+        "left-verdict-rows"
+      ]
+    },
+    {
+      "id": "M25",
+      "name": "平滑推镜聚焦",
+      "en": "Dolly-In Focus",
+      "group": "镜头",
+      "pick": true,
+      "animKey": "dolly",
+      "meaning": "虚拟摄像机沿 Z 轴稳步推进放大屏幕中心或目标组件",
+      "use": "从宏大背景逐步推进到某个关键 UI 按钮或核心指标",
+      "ask": "整个容器 scale(1.0 → 1.18) 配合微位移动对准 ROI 焦点",
+      "spec": [
+        "配合 easeInOutCubic 确保启停柔顺无顿挫"
+      ],
+      "relatedCards": [
+        "screen-zoom-cursor",
+        "browser-search-zoom"
+      ]
+    },
+    {
+      "id": "M26",
+      "name": "局域推镜框选",
+      "en": "ROI Zoom Callout",
+      "group": "镜头",
+      "pick": true,
+      "animKey": "roizoom",
+      "meaning": "网页截图保持锐利，把具体某行账单/选项拉大到全屏 45% 宽",
+      "use": "所有后台截图、网页数据、聊天举证最核心运镜",
+      "ask": "严禁整页缩小看字，将截图容器 translate3d(-rx, -ry) + scale(1.85)",
+      "spec": [
+        "必须确保放大后局部文字依然清晰不马赛克"
+      ],
+      "relatedCards": [
+        "spotlight-zoom-split",
+        "optical-loupe-inspect"
+      ]
+    },
+    {
+      "id": "M27",
+      "name": "极速甩镜转场",
+      "en": "Whip Pan",
+      "group": "镜头",
+      "pick": true,
+      "animKey": "whip",
+      "meaning": "水平高速横向甩出伴随方向性动态模糊，迅速甩进下一场景",
+      "use": "正反对比切换、节奏骤然加速、从A方案狠切B方案",
+      "ask": "0.28s 内 translateX 甩出 -960px + blurX 模糊，后场从 +960px 甩入刹停",
+      "spec": [
+        "搭配干脆 curtain_whoosh 风切声效"
+      ],
+      "relatedCards": [
+        "whip-pan-transition",
+        "vs-split-verdict"
+      ]
+    },
+    {
+      "id": "M28",
+      "name": "光学变焦移焦",
+      "en": "Rack Focus",
+      "group": "镜头",
+      "pick": true,
+      "animKey": "rack",
+      "meaning": "前景实体从虚变实的同时，后景参照物同步退焦变虚",
+      "use": "前后景真假对照、表面热词退后、本质指标变清",
+      "ask": "前层 blur(8→0px) & scale(0.95→1.0)；后层 blur(0→7px) & opacity(1→0.45)",
+      "spec": [
+        "只做两层景深对调，避免三层以上同时虚化"
+      ],
+      "relatedCards": [
+        "rack-focus-pair",
+        "depth-blur-rack-shelf"
+      ]
+    },
+    {
+      "id": "M29",
+      "name": "高空俯冲靶点",
+      "en": "Drone Dive Target",
+      "group": "镜头",
+      "pick": false,
+      "animKey": "dive",
+      "meaning": "类似无人机航拍从宏观网格/地图高空垂直俯冲锁定单一坐标",
+      "use": "赛道盘点落地到某个具体城市或细分人群切口",
+      "ask": "perspective + scale(0.65→1.35) + rotateX(22→0deg) 俯冲合焦",
+      "spec": [
+        "结尾落点处弹出靶心准星锁定边框"
+      ],
+      "relatedCards": [
+        "drone-dive-target",
+        "geo-flight-arcs"
+      ]
+    },
+    {
+      "id": "M30",
+      "name": "呼吸微手持漂移",
+      "en": "Handheld Micro-Sway",
+      "group": "镜头",
+      "pick": false,
+      "animKey": "sway",
+      "meaning": "以极其克制的正弦周期模仿影院级肩扛摄影机的呼吸感微晃",
+      "use": "消除纯静态卡片的死板塑料感，赋予真实电影空气感",
+      "ask": "确定性 sin(t*1.1)*2.5px 平移与 ±0.25deg 微倾，全周期循环",
+      "spec": [
+        "幅度绝不超过 3px，字小的时候关闭防止抖晕"
+      ],
+      "relatedCards": [
+        "gallery-wall-dolly",
+        "spotlight-stage-reveal"
+      ]
+    },
+    {
+      "id": "M31",
+      "name": "斜角张力构图",
+      "en": "Dutch Tilt",
+      "group": "镜头",
+      "pick": false,
+      "animKey": "dutch",
+      "meaning": "整体舞台倾斜 6°–12° 打破水平平衡制造危机或压迫感",
+      "use": "行业暴雷警告、紧急转折钩子、逆风翻盘开头",
+      "ask": "transform: rotate(-6deg) scale(1.08) 防止边角露黑底",
+      "spec": [
+        "一旦回归正常解析逻辑立即回正至 0deg"
+      ],
+      "relatedCards": [
+        "diagonal-split-vs",
+        "hazard-redline-board"
+      ]
+    },
+    {
+      "id": "M32",
+      "name": "双屏对切对照",
+      "en": "Split-Screen Cut",
+      "group": "镜头",
+      "pick": true,
+      "animKey": "split",
+      "meaning": "画面一分为二甚至四分，各自独立动画同时对照推进",
+      "use": "普通人做法 vs 高手做法、昨天的旧流程 vs 今天的自动化",
+      "ask": "使用独立 stacking context 防止左右越界，中间用 3px 滑杆或红线切割",
+      "spec": [
+        "左右文案行数与视觉重心尽量对称"
+      ],
+      "relatedCards": [
+        "split-compare-slider",
+        "split-screen-parallel-day"
+      ]
+    },
+    {
+      "id": "M33",
+      "name": "声音先导 J-Cut",
+      "en": "J-Cut Audio Lead",
+      "group": "镜头",
+      "pick": true,
+      "animKey": "jcut",
+      "meaning": "下一幕的拟音或口播人声比画面早 0.2 秒（6帧）提前滑入",
+      "use": "让画面跳转之前人耳先准备好了注意力，极其丝滑高级",
+      "ask": "本库 WordAnchor 默认 leadFrames = -6 帧即是原生 J-Cut 实现",
+      "spec": [
+        "特别适合配合纸张抽出与键盘开始敲击声"
+      ],
+      "relatedCards": [
+        "kinetic-caption-styles",
+        "browser-tab-switch"
+      ]
+    },
+    {
+      "id": "M34",
+      "name": "尾音延续 L-Cut",
+      "en": "L-Cut Audio Trail",
+      "group": "镜头",
+      "pick": false,
+      "animKey": "lcut",
+      "meaning": "上一幕画面虽已切走，但余韵音效或人声仍自然过渡半秒进入新幕",
+      "use": "慢节奏记录片风格、金句落定后的余味承接",
+      "ask": "使用 Sequence 延后 12 帧截断音效尾部淡出，不暴力截断音频",
+      "spec": [
+        "混响音效如 reveal_chime 适合保留 0.3s 尾音"
+      ],
+      "relatedCards": [
+        "book-page-turn-reveal",
+        "flashback-vignette-quote"
+      ]
+    },
+    {
+      "id": "M35",
+      "name": "定格红笔批注",
+      "en": "Freeze Frame Annotate",
+      "group": "镜头",
+      "pick": true,
+      "animKey": "freeze",
+      "meaning": "动态画面瞬间刹停定格并微压暗灰度，上方立刻弹出红笔圈画批注",
+      "use": "视频看到一半突然喊停“注意看刚才右上角这个细节！”",
+      "ask": "播放进度在 t=1.4s 锁定不动，叠加 grayscale(45%) + 手绘红圈箭头",
+      "spec": [
+        "定格瞬间配一声清脆 shutter_snap 快门定格音"
+      ],
+      "relatedCards": [
+        "freeze-frame-redpen",
+        "xray-scan-reveal"
+      ]
+    },
+    {
+      "id": "M36",
+      "name": "动作匹配剪辑",
+      "en": "Match Cut",
+      "group": "镜头",
+      "pick": true,
+      "animKey": "match",
+      "meaning": "利用相似几何形状或同方向运动轨迹完成两件完全不同事物的跨界跳接",
+      "use": "圆形仪表盘接地球雷达图、红色增长柱直接拉成时间轴",
+      "ask": "前后元素保持完全一致的中心坐标与尺寸曲线再替换内部图案",
+      "spec": [
+        "见本库「镜头衔接 (Carries)」全系列组件"
+      ],
+      "relatedCards": [
+        "orbit-ring-ecosystem",
+        "iris-aperture-focus"
+      ]
+    },
+    {
+      "id": "M37",
+      "name": "变速曲线快进",
+      "en": "Speed Ramp",
+      "group": "镜头",
+      "pick": false,
+      "animKey": "ramp",
+      "meaning": "动作前段慢速蓄力、中段极速掠过、结尾 0.4s 丝滑慢放刹停",
+      "use": "翻阅 100 页长列表、年份计数器高速跨越 10 年",
+      "ask": "用三次贝塞尔 cubic-bezier(0.85, 0, 0.15, 1) 压缩中间过程帧",
+      "spec": [
+        "中段掠过部分不放关键必读信息，保证结尾停稳可读"
+      ],
+      "relatedCards": [
+        "year-odometer-jump",
+        "heatmap-calendar"
+      ]
+    },
+    {
+      "id": "M38",
+      "name": "画中画小圆承载",
+      "en": "PiP Frame Carry",
+      "group": "镜头",
+      "pick": true,
+      "animKey": "pip",
+      "meaning": "主讲人画面作为活坐标在大图与角落小圆窗之间自由收缩游走",
+      "use": "保证长知识视频里说话人持续陪伴观众而不抢干货视野",
+      "ask": "圆形 PiP 固定放在四角空位之一且加 2px 主题金边或白边隔离",
+      "spec": [
+        "绝对不能让小圆窗口挡住卡片内标题和图表数字"
+      ],
+      "relatedCards": [
+        "pip-corner-commentary",
+        "triple-charge-overlay"
+      ]
+    },
+    {
+      "id": "M39",
+      "name": "漏斗转化层级",
+      "en": "Funnel Tiers",
+      "group": "图解",
+      "pick": true,
+      "animKey": "funnel",
+      "meaning": "上宽下窄逐级收窄的梯形结构，表达流量过滤与客单跃迁",
+      "use": "获客漏斗、用户筛选、免费到企业大单商业路径",
+      "ask": "三层级宽度依次 620 / 520 / 420，中间挂红色转化率胶囊连接",
+      "spec": [
+        "单期视频最多出现 1 次漏斗，避免重样"
+      ],
+      "relatedCards": [
+        "funnel-tiers",
+        "crowd-funnel-filter"
+      ]
+    },
+    {
+      "id": "M40",
+      "name": "2×2 十字象限",
+      "en": "2x2 Matrix Quadrant",
+      "group": "图解",
+      "pick": true,
+      "animKey": "quadrant",
+      "meaning": "用交叉双坐标轴划分出 4 个区间并聚焦其中最优象限",
+      "use": "能力 vs 意愿、价格 vs 价值、蓝海赛道选型",
+      "ask": "先画十字主轴并留白 0.3s，再依次弹出四格，最后红框圈定目标角",
+      "spec": [
+        "四格每格字数压在 6 字内，突出右上角胜出区"
+      ],
+      "relatedCards": [
+        "crosshair-quadrant",
+        "scatter-quadrant-bubbles"
+      ]
+    },
+    {
+      "id": "M41",
+      "name": "瀑布流盈亏桥",
+      "en": "Waterfall Bridge",
+      "group": "图解",
+      "pick": true,
+      "animKey": "waterfall",
+      "meaning": "展示从初始营收一步步加减各项成本后如何剩到净利润的台阶桥",
+      "use": "毛利净利算账、佣金退货损耗剖析、预算增减来源",
+      "ask": "起始总柱接正绿/负红悬浮差额柱，虚线水平对齐接终点净额柱",
+      "spec": [
+        "加减差额柱悬浮在前一根末端高度之上，不能全部从地面起算"
+      ],
+      "relatedCards": [
+        "waterfall-profit-bridge",
+        "cashflow-ledger-loop"
+      ]
+    },
+    {
+      "id": "M42",
+      "name": "桑基分流路径",
+      "en": "Sankey Flow Split",
+      "group": "图解",
+      "pick": true,
+      "animKey": "sankey",
+      "meaning": "一条总宽度代表 100% 资源，在右侧通过平滑贝塞尔曲线分叉流向各去处",
+      "use": "流量来源转化去向、预算分配去向、时间精力耗散",
+      "ask": "用 cubic-bezier(C) 带状路径绘出等比例流量宽带并做流动光波",
+      "spec": [
+        "所有分支加总高度严格等于左侧主干总高度"
+      ],
+      "relatedCards": [
+        "sankey-flow-split",
+        "bezier-converge"
+      ]
+    },
+    {
+      "id": "M43",
+      "name": "闭环飞轮自转",
+      "en": "Flywheel Loop",
+      "group": "图解",
+      "pick": true,
+      "animKey": "flywheel",
+      "meaning": "3–5 个环节首尾弧形箭头咬合，每转一圈带来更大势能累积",
+      "use": "内容飞轮、低价获客→口碑→复利增长自驱闭环",
+      "ask": "中心放置增长引擎数字，外环各步骤逐个点亮并沿切线箭头联动",
+      "spec": [
+        "严禁把线性一二三步硬画成闭环，必须有“终点反推起点”因果"
+      ],
+      "relatedCards": [
+        "flywheel-closed-loop",
+        "orbit-ring-ecosystem"
+      ]
+    },
+    {
+      "id": "M44",
+      "name": "里程碑时间轨道",
+      "en": "Roadmap Timeline Rail",
+      "group": "图解",
+      "pick": false,
+      "animKey": "timeline",
+      "meaning": "一条带方向标的时间横轴挂出 3–5 个关键演进年份或阶段点",
+      "use": "产品演进史、政策周期节点、季度落地计划",
+      "ask": "水平轨道先从左向右生长，再错开 6 帧上下交错弹出各阶段卡片",
+      "spec": [
+        "节点控制在 3–5 个，时间文字尽量简短如 Q1 / 2024"
+      ],
+      "relatedCards": [
+        "roadmap-timeline-rail",
+        "logistics-tracking-timeline"
+      ]
+    },
+    {
+      "id": "M45",
+      "name": "冰山显隐模型",
+      "en": "Iceberg Model",
+      "group": "图解",
+      "pick": true,
+      "animKey": "iceberg",
+      "meaning": "水面之上只露 20% 表象结果，水线之下占据 80% 决定性隐性成本或内功",
+      "use": "隐性踩坑成本、高手看不见的底层壁垒、低价陷阱拆解",
+      "ask": "水线以上轻描淡写亮白底，水线以下深蓝渐变逐条亮出暗礁痛点",
+      "spec": [
+        "水线高度通常定在画框上 1/3 处以留足水下深剖空间"
+      ],
+      "relatedCards": [
+        "iceberg-hidden-cost",
+        "xray-scan-reveal"
+      ]
+    },
+    {
+      "id": "M46",
+      "name": "韦恩图交集破局",
+      "en": "Venn Merge Insight",
+      "group": "图解",
+      "pick": false,
+      "animKey": "venn",
+      "meaning": "两个或多个半透明圆环向心靠拢重叠，居中亮出唯一交集结论",
+      "use": "跨界商业结合点、个人优势×市场刚需×AI杠杆",
+      "ask": "双圆先分立两侧入场，再向中心平移交叠并高亮中央交集透镜区",
+      "spec": [
+        "交集区文案必须短小且颜色反差最强"
+      ],
+      "relatedCards": [
+        "venn-merge-insight",
+        "dual-beam-bridge"
+      ]
+    },
+    {
+      "id": "M47",
+      "name": "金字塔层级攀升",
+      "en": "Pyramid Hierarchy",
+      "group": "图解",
+      "pick": false,
+      "animKey": "pyramid",
+      "meaning": "底层基座最宽最厚，越往上越尖锐稀缺的层级结构",
+      "use": "人群分布阶层、需求层次、能力从基层向顶层架构演进",
+      "ask": "自下而上逐层叠加落定，最后尖顶高亮点亮",
+      "spec": [
+        "由下往上筑基比由上往下更符合金字塔力学直觉"
+      ],
+      "relatedCards": [
+        "social-pyramid-climb",
+        "pricing-tier-anchor"
+      ]
+    },
+    {
+      "id": "M48",
+      "name": "泳道跨角色交接",
+      "en": "Swimlane Handoff",
+      "group": "图解",
+      "pick": false,
+      "animKey": "swimlane",
+      "meaning": "横向划分多条角色跑道，展示任务与球是如何在不同部门间流转交接",
+      "use": "SOP 协作流程、AI Agent 分工编排、前后方权责划界",
+      "ask": "各角色栏左侧标签固定，光点与流程线跨泳道跳跃传递",
+      "spec": [
+        "控制在 2–4 条泳道内，线跨区处给清晰箭头与节点标签"
+      ],
+      "relatedCards": [
+        "swimlane-role-handoff",
+        "team-org-handoff"
+      ]
+    },
+    {
+      "id": "M49",
+      "name": "Bento 便当模块化",
+      "en": "Bento Grid Layout",
+      "group": "图解",
+      "pick": true,
+      "animKey": "bento",
+      "meaning": "大小错落的圆角矩形格阵，把一组相关而不相属的多维亮点装在同一屏",
+      "use": "产品核心功能总览、复盘 4 个核心收获、技术架构总清单",
+      "ask": "大小格搭配（1大格+3小格），依次 Stagger 亮起并用 1px 亮边聚焦核心格",
+      "spec": [
+        "所有格子保持严格统一外间距 gap（如 16px）与圆角"
+      ],
+      "relatedCards": [
+        "bento-grid-build",
+        "apple-bento-spotlight"
+      ]
+    },
+    {
+      "id": "M50",
+      "name": "哑铃前后变化对比",
+      "en": "Before/After Dumbbell",
+      "group": "图解",
+      "pick": false,
+      "animKey": "dumbbell",
+      "meaning": "同一根水平刻度线上，用两端圆点加方向连线直观呈现指标改动跨度",
+      "use": "优化前后响应时间、改版前后转化率提升幅度对比",
+      "ask": "左侧灰点标现状、线沿轨迹延展至右侧彩点标改后成果，中间贴差值徽标",
+      "spec": [
+        "多行哑铃对齐同一刻度尺度，一眼比出哪项提升最大"
+      ],
+      "relatedCards": [
+        "dumbbell-before-after",
+        "slope-trend-shock"
+      ]
+    },
+    {
+      "id": "M51",
+      "name": "暖纸纤维底纹",
+      "en": "Warm Paper Grain",
+      "group": "质感",
+      "pick": true,
+      "animKey": "paper",
+      "meaning": "极细微不规则纸张底纹与暖米白纸底，去掉冰冷纯白 SVG 电子感",
+      "use": "知识科普、白板笔记、书摘杂志感全片基调",
+      "ask": "底色 #FAF8F3 叠加 3% 细纸颗粒或微格线，保持文字黑度 #18181B",
+      "spec": [
+        "切勿把纸纹调得太重导致小号字边缘毛糙"
+      ],
+      "relatedCards": [
+        "vox-paper-clash",
+        "book-page-turn-reveal"
+      ]
+    },
+    {
+      "id": "M52",
+      "name": "胶片颗粒与暗角",
+      "en": "Film Grain & Vignette",
+      "group": "质感",
+      "pick": true,
+      "animKey": "vignette",
+      "meaning": "确定性暗房边角微压暗，把观众视觉自然收敛到舞台中央 65%",
+      "use": "商业内幕、电影独白、深夜复盘、开场黄金钩子",
+      "ask": "径向渐变 radial-gradient(transparent 55%, rgba(0,0,0,0.65) 100%)",
+      "spec": [
+        "使用确定性 SVG noise 或多层半透明遮罩，严禁随机噪点"
+      ],
+      "relatedCards": [
+        "spotlight-stage-reveal",
+        "documentary-act-title"
+      ]
+    },
+    {
+      "id": "M53",
+      "name": "复古网点半调",
+      "en": "Halftone Print Texture",
+      "group": "质感",
+      "pick": false,
+      "animKey": "halftone",
+      "meaning": "报纸与漫画风格的规则小圆点阵背景，制造复古印刷张力",
+      "use": "旧报刊事实核查、新粗野吐槽卡、反差撞色底板",
+      "ask": "CSS radial-gradient 规则点阵 background-size 12px 12px，低透明铺底",
+      "spec": [
+        "点阵高对比仅留在装饰边角或投影阴影里"
+      ],
+      "relatedCards": [
+        "newspaper-frontpage-zoom",
+        "slab-impact-stack"
+      ]
+    },
+    {
+      "id": "M54",
+      "name": "磨砂玻璃分层",
+      "en": "Glassmorphism Surface",
+      "group": "质感",
+      "pick": true,
+      "animKey": "glass",
+      "meaning": "半透明背景 + backdropFilter 模糊 + 1px 顶部迎光高光内描边",
+      "use": "暗场科技、现代产品弹窗、HUD 状态浮层",
+      "ask": "background: rgba(255,255,255,0.08), backdropFilter: blur(16px), border top bright",
+      "spec": [
+        "必须有背景色块或光线衬托才能看出玻璃透叠感"
+      ],
+      "relatedCards": [
+        "live-status-pulse",
+        "holo-prism-badge"
+      ]
+    },
+    {
+      "id": "M55",
+      "name": "竖条长虹玻璃遮罩",
+      "en": "Fluted Glass Reveal",
+      "group": "质感",
+      "pick": false,
+      "animKey": "fluted",
+      "meaning": "一排竖向折射玻璃柱逐渐收窄变清，戏剧性揭开后方秘密主画面",
+      "use": "高悬念揭晓、重磅新品轮廓曝光、反转瞬间",
+      "ask": "竖条数组叠加不同偏移量 blur 与亮线竖条，随后依次撤除恢复清晰",
+      "spec": [
+        "控制竖条宽度 16–24px 以确保折射立体质感"
+      ],
+      "relatedCards": [
+        "fluted-glass-reveal",
+        "cliffhanger-blur-unlock"
+      ]
+    },
+    {
+      "id": "M56",
+      "name": "光学色散棱镜边",
+      "en": "Chromatic Prism",
+      "group": "质感",
+      "pick": false,
+      "animKey": "prism",
+      "meaning": "玻璃/徽章斜掠时边缘散发极克制的蓝紫橙三色棱镜折射高光",
+      "use": "AI 核心引擎、突破性技术指标、稀有徽章点亮",
+      "ask": "斜向线性微弱虹彩渐变贴在边框 high-light 处，扫光持续 0.5s",
+      "spec": [
+        "切勿做成刺眼杀马特彩虹，仅作 1px–2px 扫光微反光"
+      ],
+      "relatedCards": [
+        "prism-light-refraction",
+        "holo-prism-badge"
+      ]
+    },
+    {
+      "id": "M57",
+      "name": "极客终端扫描线",
+      "en": "CRT Scanline Grid",
+      "group": "质感",
+      "pick": false,
+      "animKey": "scanline",
+      "meaning": "暗黑画面上均匀排布 2% 透明度的水平细扫描线与微光青绿字迹",
+      "use": "极客终端、代码工作流、黑客系统状态与安全预警",
+      "ask": "repeating-linear-gradient 2px 细扫描线 + 绿色 0.08 扩散内发光",
+      "spec": [
+        "扫描线透明度不超过 0.05，防止出现水波纹摩尔纹"
+      ],
+      "relatedCards": [
+        "terminal-command-trace",
+        "cli-pipeline-stream"
+      ]
+    },
+    {
+      "id": "M58",
+      "name": "工程蓝图十字坐标",
+      "en": "Blueprint Crosshair",
+      "group": "质感",
+      "pick": true,
+      "animKey": "blueprint",
+      "meaning": "工作室灰白或深蓝底板上每隔 40px 落一个极细十字准星或刻度线",
+      "use": "建筑/系统架构拆解、产品原型线框图、理性工程逻辑",
+      "ask": "使用固定间距 SVG pattern 绘制 0.5px 十字准星或虚线方格",
+      "spec": [
+        "十字准星透明度压在 0.08–0.14，作为绝佳透气呼吸底床"
+      ],
+      "relatedCards": [
+        "blueprint-cross-section",
+        "wireframe-to-live-ui"
+      ]
+    },
+    {
+      "id": "M59",
+      "name": "聚光灯环形高光",
+      "en": "Spotlight Rim",
+      "group": "质感",
+      "pick": true,
+      "animKey": "spotlight",
+      "meaning": "深空舞台正上方斜射下来的一束柔和光锥，照亮核心 Bento 卡片上沿",
+      "use": "苹果发布会风、单一巨字结论、高价值产品卡舞台",
+      "ask": "径向渐变 ellipse at 50% 0% + 卡片顶部 1px 渐变白高光框",
+      "spec": [
+        "确保舞台同时只有 1 个主光源方向"
+      ],
+      "relatedCards": [
+        "apple-bento-spotlight",
+        "spotlight-zoom-split"
+      ]
+    },
+    {
+      "id": "M60",
+      "name": "编辑部精密发丝线",
+      "en": "Editorial Hairline",
+      "group": "质感",
+      "pick": true,
+      "animKey": "hairline",
+      "meaning": "1px 纯黑或石板灰极细直线分割栏位，没有任何重阴影与圆角冗余",
+      "use": "杂志期刊引述、金融财报、高客单理性专栏",
+      "ask": "1px solid #CBD5E1 或 #1A1816，结合充足内边距 padding: 24px 32px",
+      "spec": [
+        "靠线框和留白建立绝对秩序感，禁用多余装饰角标"
+      ],
+      "relatedCards": [
+        "editorial-pull-quote",
+        "chapter-index-toc"
+      ]
+    }
+  ]
+}

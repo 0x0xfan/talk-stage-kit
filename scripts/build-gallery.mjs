@@ -35,6 +35,32 @@ const STYLE_ORDER = [
   '电影叙事',
 ];
 
+const SFX_ALIASES = {
+  pop: 'msg_bubble',
+  bubble: 'msg_bubble',
+  click: 'mouse_click',
+  tick: 'num_tick',
+  stamp: 'stamp_thud',
+  hit: 'stamp_thud',
+  heavy: 'heavy_press',
+  ding: 'check_ok',
+  ok: 'check_ok',
+  chime: 'reveal_chime',
+  swipe: 'paper_rustle',
+  paper_slide: 'paper_rustle',
+  tear: 'paper_tear',
+  marker_write: 'pen_scribble',
+  scribble: 'pen_scribble',
+  whoosh: 'curtain_whoosh',
+  keyboard: 'key_mech',
+  enter: 'key_enter',
+  coin: 'coin_cash',
+  scan: 'scan_laser',
+  shutter: 'shutter_snap',
+  rewind: 'tape_rewind',
+  heartbeat: 'heartbeat_pulse',
+};
+
 function inferStyle(slug, category, explicitStyle) {
   if (explicitStyle && STYLE_ORDER.includes(explicitStyle)) return explicitStyle;
   if (
@@ -88,6 +114,12 @@ function parseFrontmatter(raw) {
   return { meta, body };
 }
 
+function readJsonIfExists(relPath, fallback) {
+  const full = path.join(ROOT, relPath);
+  if (!fs.existsSync(full)) return fallback;
+  return JSON.parse(fs.readFileSync(full, 'utf8'));
+}
+
 function main() {
   if (!fs.existsSync(CARDS_MD_DIR)) {
     throw new Error(`Missing directory: ${CARDS_MD_DIR}`);
@@ -98,6 +130,8 @@ function main() {
     .sort();
 
   const items = [];
+  const sfxUsedBy = {};
+
   for (const file of mdFiles) {
     const slug = file.replace(/\.md$/, '');
     const mdPath = path.join(CARDS_MD_DIR, file);
@@ -122,7 +156,11 @@ function main() {
     if (cuesMatch) {
       for (const m of cuesMatch[1].matchAll(/name\s*:\s*['"]([^'"]+)['"]/g)) {
         sfxCueCount++;
-        if (!sfxPresets.includes(m[1])) sfxPresets.push(m[1]);
+        const rawName = m[1];
+        const preset = SFX_ALIASES[rawName] || rawName;
+        if (!sfxPresets.includes(preset)) sfxPresets.push(preset);
+        if (!sfxUsedBy[preset]) sfxUsedBy[preset] = [];
+        if (!sfxUsedBy[preset].includes(itemSlug)) sfxUsedBy[preset].push(itemSlug);
       }
     }
     items.push({
@@ -156,12 +194,72 @@ function main() {
     return a.slug.localeCompare(b.slug);
   });
 
+  // 12 skins
+  const skinsData = readJsonIfExists('references/skins.json', { skins: [] });
+  const skins = skinsData.skins || [];
+
+  // 10 carries + tsxSource + demo cues
+  const carriesData = readJsonIfExists('references/carries.json', { carries: [], carryNot: [] });
+  const carries = (carriesData.carries || []).map((c) => {
+    const fullTsx = path.join(ROOT, c.codePath);
+    return {
+      ...c,
+      tsxSource: fs.existsSync(fullTsx) ? fs.readFileSync(fullTsx, 'utf8') : '',
+    };
+  });
+  const carryNot = carriesData.carryNot || [];
+
+  // 12 subtitles + tsxSource
+  const subtitlesData = readJsonIfExists('references/subtitles.json', { subtitles: [] });
+  const subtitles = (subtitlesData.subtitles || []).map((s) => {
+    const fullTsx = path.join(ROOT, s.codePath);
+    return {
+      ...s,
+      tsxSource: fs.existsSync(fullTsx) ? fs.readFileSync(fullTsx, 'utf8') : '',
+    };
+  });
+
+  // 31 SFX + reverse usage + aliases
+  const sfxManifest = readJsonIfExists('assets/sfx/manifest.json', { items: [] });
+  const aliasesByPreset = {};
+  for (const [alias, target] of Object.entries(SFX_ALIASES)) {
+    if (!aliasesByPreset[target]) aliasesByPreset[target] = [];
+    aliasesByPreset[target].push(alias);
+  }
+  const sfx = (sfxManifest.items || []).map((item) => ({
+    ...item,
+    actionAliases: aliasesByPreset[item.name] || [],
+    usedByCards: sfxUsedBy[item.name] || [],
+  }));
+
+  // 60 motion vocab
+  const vocabData = readJsonIfExists('references/motion-vocab.json', { vocab: [] });
+  const vocab = vocabData.vocab || [];
+
+  // 22 QA rules
+  const qaData = readJsonIfExists('references/qa-rules.json', { rules: [] });
+  const qaRules = qaData.rules || [];
+
+  // 10 ecosystem resources
+  const resData = readJsonIfExists('references/resources.json', { resources: [] });
+  const resources = resData.resources || [];
+
   const payload = {
+    version: '2.5.0',
     generatedAt: 'static-build',
     total: items.length,
     categories: CATEGORY_ORDER,
     styles: STYLE_ORDER,
     cards: items,
+    skins,
+    carries,
+    carryNot,
+    subtitles,
+    sfx,
+    sfxAliases: SFX_ALIASES,
+    vocab,
+    qaRules,
+    resources,
   };
 
   fs.mkdirSync(GALLERY_DIR, { recursive: true });
@@ -176,7 +274,10 @@ function main() {
     'utf8',
   );
 
-  console.log(`[build-gallery] Built catalog with ${items.length} cards -> gallery/catalog.{json,js}`);
+  const qaCount = qaRules.reduce((acc, g) => acc + (g.rules ? g.rules.length : 0), 0);
+  console.log(
+    `[build-gallery] Built catalog v2.5.0: ${items.length} cards, ${skins.length} skins, ${carries.length} carries, ${subtitles.length} subtitles, ${sfx.length} sfx, ${vocab.length} vocab, ${qaCount} qaRules, ${resources.length} resources -> gallery/catalog.{json,js}`,
+  );
 }
 
 main();

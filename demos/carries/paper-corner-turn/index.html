@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C10 · 纸角掀开露底层 (paper-corner-turn)</title>
+  <link rel="stylesheet" href="../../_lib/demo-shell.css" />
+  <style>
+    .c-stage { width:100%; height:100%; position:relative; overflow:hidden; font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif; }
+    
+      .c-stage { background:#111827; color:#F8FAFC; }
+      .c-under { position:absolute; inset:0; padding:76px 88px; display:flex; flex-direction:column; justify-content:center; }
+      .c-top { position:absolute; inset:0; background:#FAF8F3; color:#18181B; padding:76px 88px; display:flex; flex-direction:column; justify-content:center; }
+      .c-fold { position:absolute; top:0; width:8px; height:760px; background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.65),transparent); transform:rotate(38deg); transform-origin:top left; pointer-events:none; }
+    
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div class="c-stage">
+      <div class="c-under">
+        <div style="font-size:13px;font-weight:900;color:#F59E0B;letter-spacing:1px;">CARRY 10 · 纸张掀角露出底层真相</div>
+        <div style="font-size:40px;font-weight:900;margin-top:14px;color:#fff;">掀开底账：真正赚钱的是背后的履约差价</div>
+        <div id="ub" style="margin-top:22px;display:flex;flex-direction:column;gap:12px;font-size:20px;font-weight:700;color:#CBD5E1;">
+          <div>• 表层纸张翻起掀开，不硬切镜头</div>
+          <div>• 底层暗场真相在同一坐标系原地显露</div>
+        </div>
+      </div>
+      <div class="c-top" id="ctop">
+        <div style="font-size:14px;font-weight:900;color:#DC2626;margin-bottom:12px;">表层观察卡</div>
+        <div style="font-size:38px;font-weight:900;">表层现象：为什么大家都在降价卷？</div>
+      </div>
+      <div class="c-fold" id="cfold"></div>
+    </div>
+  </div>
+  <script src="../../_lib/sfx.js"></script>
+  <script src="../../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = window.DemoShell.ease;
+      
+      var topEl = document.getElementById('ctop'), ub = document.getElementById('ub'), fold = document.getElementById('cfold');
+      function renderFrame(t, p, f) {
+        var pl = E.tw(f, 26, 44, E.inOutCubic);
+        var rp = E.tw(f, 48, 28, E.linear);
+        var clip = E.lerp(100, 14, pl);
+        topEl.style.clipPath = 'polygon(0 0,' + clip.toFixed(2) + '% 0,0 ' + clip.toFixed(2) + '%)';
+        ub.style.opacity = rp.toFixed(3);
+        fold.style.display = (pl > 0.04 && pl < 0.96) ? 'block' : 'none';
+        fold.style.left = (clip * 0.5).toFixed(2) + '%';
+      }
+    
+      window.DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [{"t":0.9,"name":"paper_rustle","vol":0.64},{"t":2,"name":"heavy_press","vol":0.54}],
+        render: renderFrame
+      });
+    })();
+  </script>
+</body>
+</html>

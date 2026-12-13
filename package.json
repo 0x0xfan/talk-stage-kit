@@ -1,7 +1,7 @@
 {
   "name": "talk-stage-kit",
-  "version": "2.0.0",
-  "description": "无人出镜与口播商业拆解舞台组件库：11 大品类 · 6 种画风材质 · 200 张实战动效配方卡 · 模式 A 防撞脸机制 · 词级「开口即亮」锚点 · 双轨预览（离线 HTML + 自包含 Remotion TSX）",
+  "version": "2.5.0",
+  "description": "口播舞台导演引擎：11 大品类 · 6 种画风材质 · 200 张动效配方卡 · 12 套参数化风格皮肤 · 10 套镜头衔接原语 · 12 套动态字幕 · 60 标准化动效词典 · 31 种实录 Foley 音效 · 22 条导演出片门禁 · 离线交互画廊与自包含 Remotion TSX",
   "type": "module",
   "private": false,
   "scripts": {

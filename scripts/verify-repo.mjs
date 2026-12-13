@@ -417,7 +417,106 @@ for (const fp of allFiles) {
   }
 }
 
-// 3. 画廊 catalog.js 同步校验
+// 3. v2.5 新增全维资产契约校验（皮肤 / 衔接 / 动态字幕 / 词表 / 自检 / 生态 / SRT 协议）
+const VALID_CARD_SLUGS = new Set(EXPECTED_SLUGS);
+const EXTRA_TSX_FILES = ['template/motion-systems/srt-parser.ts'];
+
+// 3a. skins.json
+const skinsPath = path.join(ROOT, 'references', 'skins.json');
+let skinItems = [];
+if (!fs.existsSync(skinsPath)) {
+  errors.push('[SKIN] 缺少 references/skins.json');
+} else {
+  const sd = JSON.parse(fs.readFileSync(skinsPath, 'utf8'));
+  skinItems = sd.skins || [];
+  if (skinItems.length !== 12) errors.push(`[SKIN] references/skins.json 应为 12 套皮肤，实际=${skinItems.length}`);
+  for (const s of skinItems) {
+    for (const cs of s.recommendedCards || []) {
+      if (!VALID_CARD_SLUGS.has(cs)) errors.push(`[SKIN] ${s.id} recommendedCards 引用无效 slug="${cs}"`);
+    }
+  }
+}
+
+// 3b. carries.json + 10 套 TSX + 10 套 HTML
+const carriesPath = path.join(ROOT, 'references', 'carries.json');
+let carryItems = [];
+if (!fs.existsSync(carriesPath)) {
+  errors.push('[CARRY] 缺少 references/carries.json');
+} else {
+  const cd = JSON.parse(fs.readFileSync(carriesPath, 'utf8'));
+  carryItems = cd.carries || [];
+  if (carryItems.length !== 10) errors.push(`[CARRY] references/carries.json 应为 10 套衔接，实际=${carryItems.length}`);
+  for (const c of carryItems) {
+    const tsxP = path.join(ROOT, c.codePath);
+    const htmlP = path.join(ROOT, c.demoPath);
+    if (!fs.existsSync(tsxP)) errors.push(`[MISSING] ${c.codePath}`);
+    else {
+      const raw = fs.readFileSync(tsxP, 'utf8');
+      if (/https?:\/\//i.test(raw)) errors.push(`[CARRY-OFFLINE] ${c.codePath} 禁止外网 URL`);
+      if (/Math\.random\s*\(|Date\.now\s*\(|new\s+Date\s*\(/.test(raw)) errors.push(`[CARRY-DET] ${c.codePath} 禁止随机或非确定时间`);
+      if (!/export\s+default\s+function\s+/.test(raw)) errors.push(`[CARRY-CONTRACT] ${c.codePath} 缺少 export default function`);
+    }
+    if (!fs.existsSync(htmlP)) errors.push(`[MISSING] ${c.demoPath}`);
+    else {
+      const htmlRaw = fs.readFileSync(htmlP, 'utf8');
+      if (/https?:\/\//i.test(htmlRaw)) errors.push(`[CARRY-DEMO-OFFLINE] ${c.demoPath} 禁止外网 URL`);
+      if (!htmlRaw.includes('../../_lib/demo-shell.js')) errors.push(`[CARRY-DEMO-CONTRACT] ${c.demoPath} 缺少 ../../_lib/demo-shell.js`);
+      if (!htmlRaw.includes('DemoShell.register')) errors.push(`[CARRY-DEMO-CONTRACT] ${c.demoPath} 缺少 DemoShell.register`);
+    }
+  }
+}
+
+// 3c. subtitles.json + 12 套 TSX + 12 套 HTML
+const subsPath = path.join(ROOT, 'references', 'subtitles.json');
+let subItems = [];
+if (!fs.existsSync(subsPath)) {
+  errors.push('[SUB] 缺少 references/subtitles.json');
+} else {
+  const subd = JSON.parse(fs.readFileSync(subsPath, 'utf8'));
+  subItems = subd.subtitles || [];
+  if (subItems.length !== 12) errors.push(`[SUB] references/subtitles.json 应为 12 套字幕，实际=${subItems.length}`);
+  for (const s of subItems) {
+    const tsxP = path.join(ROOT, s.codePath);
+    const htmlP = path.join(ROOT, s.demoPath);
+    if (!fs.existsSync(tsxP)) errors.push(`[MISSING] ${s.codePath}`);
+    else {
+      const raw = fs.readFileSync(tsxP, 'utf8');
+      if (/https?:\/\//i.test(raw)) errors.push(`[SUB-OFFLINE] ${s.codePath} 禁止外网 URL`);
+      if (/Math\.random\s*\(|Date\.now\s*\(|new\s+Date\s*\(/.test(raw)) errors.push(`[SUB-DET] ${s.codePath} 禁止随机或非确定时间`);
+      if (!/export\s+default\s+function\s+/.test(raw)) errors.push(`[SUB-CONTRACT] ${s.codePath} 缺少 export default function`);
+    }
+    if (!fs.existsSync(htmlP)) errors.push(`[MISSING] ${s.demoPath}`);
+    else {
+      const htmlRaw = fs.readFileSync(htmlP, 'utf8');
+      if (/https?:\/\//i.test(htmlRaw)) errors.push(`[SUB-DEMO-OFFLINE] ${s.demoPath} 禁止外网 URL`);
+      if (!htmlRaw.includes('../../_lib/demo-shell.js')) errors.push(`[SUB-DEMO-CONTRACT] ${s.demoPath} 缺少 ../../_lib/demo-shell.js`);
+    }
+  }
+}
+
+// 3d. vocab / qaRules / resources / SOURCES.md / srt-overlay-spec.md
+for (const rel of [...EXTRA_TSX_FILES, 'assets/sfx/SOURCES.md', 'references/srt-overlay-spec.md']) {
+  if (!fs.existsSync(path.join(ROOT, rel))) errors.push(`[MISSING] ${rel}`);
+}
+const vocabPath = path.join(ROOT, 'references', 'motion-vocab.json');
+let vocabItems = [];
+if (!fs.existsSync(vocabPath)) errors.push('[VOCAB] 缺少 references/motion-vocab.json');
+else {
+  vocabItems = JSON.parse(fs.readFileSync(vocabPath, 'utf8')).vocab || [];
+  if (vocabItems.length !== 60) errors.push(`[VOCAB] references/motion-vocab.json 应为 60 条，实际=${vocabItems.length}`);
+}
+const qaPath = path.join(ROOT, 'references', 'qa-rules.json');
+let qaCount = 0;
+if (!fs.existsSync(qaPath)) errors.push('[QA] 缺少 references/qa-rules.json');
+else {
+  const qg = JSON.parse(fs.readFileSync(qaPath, 'utf8')).rules || [];
+  qaCount = qg.reduce((acc, g) => acc + (g.rules ? g.rules.length : 0), 0);
+  if (qaCount !== 22) errors.push(`[QA] references/qa-rules.json 应为 22 条，实际=${qaCount}`);
+}
+const resPath = path.join(ROOT, 'references', 'resources.json');
+if (!fs.existsSync(resPath)) errors.push('[RES] 缺少 references/resources.json');
+
+// 4. 画廊 catalog.js 同步校验
 const catalogJsPath = path.join(ROOT, 'gallery', 'catalog.js');
 if (!fs.existsSync(catalogJsPath)) {
   errors.push('[GALLERY] 缺少 gallery/catalog.js，请先运行 npm run build:gallery');
@@ -428,6 +527,12 @@ if (!fs.existsSync(catalogJsPath)) {
       errors.push(`[GALLERY] gallery/catalog.js 缺少卡片 "${slug}"，请重跑 build-gallery.mjs`);
     }
   }
+  for (const c of carryItems) {
+    if (!catText.includes(`"slug":"${c.slug}"`)) errors.push(`[GALLERY] catalog.js 缺少衔接 "${c.slug}"`);
+  }
+  for (const s of subItems) {
+    if (!catText.includes(`"slug":"${s.slug}"`)) errors.push(`[GALLERY] catalog.js 缺少字幕 "${s.slug}"`);
+  }
 }
 
 if (errors.length > 0) {
@@ -436,4 +541,6 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log(`[verify-repo] PASS: ${EXPECTED_SLUGS.length} cards complete, TSX/HTML contracts valid, gallery synced, 0 forbidden terms.`);
+console.log(
+  `[verify-repo] PASS: ${EXPECTED_SLUGS.length} cards, ${skinItems.length} skins, ${carryItems.length} carries, ${subItems.length} subtitles, ${vocabItems.length} vocab, ${qaCount} qaRules valid & synced, 0 forbidden terms.`,
+);

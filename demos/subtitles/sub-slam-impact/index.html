@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SUB07 · 重击缩放入场 (sub-slam-impact)</title>
+  <link rel="stylesheet" href="../../_lib/demo-shell.css" />
+  <style>
+    .s-stage { width:100%; height:100%; position:relative; overflow:hidden; font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif; background:#0E121B; }
+    .s-card { position:absolute; left:56px; right:56px; top:42px; bottom:184px; border-radius:16px; border:1px solid #262E40; background:rgba(22,27,39,.72); padding:26px 32px; display:flex; flex-direction:column; justify-content:space-between; }
+    .s-wrap { position:absolute; left:48px; right:48px; bottom:48px; display:flex; flex-direction:column; gap:8px; align-items:center; }
+    .s-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:10px; padding:8px 14px; border-radius:12px; background:rgba(12,15,24,.86);  }
+    .s-w { position:relative; display:inline-block; font-size:28px; font-weight:900; padding:2px 6px; border-radius:8px; white-space:nowrap; z-index:1;  }
+    .s-hl { position:absolute; left:-2px; right:-2px; bottom:2px; height:12px; background:#FACC15; opacity:.85; border-radius:3px; transform-origin:left center; z-index:-1; }
+    .s-ul { position:absolute; left:0; right:0; bottom:-2px; height:4px; background:#D9481E; transform-origin:left center; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div class="s-stage">
+      <div class="s-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <span style="font-size:13px;font-weight:900;color:#F59E0B;letter-spacing:1px;">SUB07 · 重击缩放入场 · Kinetic Slam Impact</span>
+          <span style="font-size:12px;font-weight:700;color:#94A3B8;">适配比例：9:16 / 16:9（支持 Alpha 透明导出）</span>
+        </div>
+        <div style="font-size:22px;font-weight:900;color:#E2E8F0;">情绪反转、金句定锤、警示避坑大结论</div>
+        <div style="font-size:13.5px;font-weight:600;color:#94A3B8;">视觉特征：关键词由 1.45x 高倍率快速砸落回 1.0x，伴随微震动反馈与冲击底色</div>
+      </div>
+      <div class="s-wrap">
+        
+        
+        <div class="s-bar" id="sbar">
+          <span class="s-w" id="w0">千万别在</span><span class="s-w" id="w1">没有验证前</span><span class="s-w" id="w2">重资产</span><span class="s-w" id="w3">死磕到底</span>
+          
+        </div>
+        
+      </div>
+    </div>
+  </div>
+  <script src="../../_lib/sfx.js"></script>
+  <script src="../../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = window.DemoShell.ease;
+      var MODE = 'slam';
+      var IS_LIGHT = false;
+      var WORDS = [{"startFrame":8,"endFrame":24,"isKey":false},{"startFrame":24,"endFrame":40,"isKey":false},{"startFrame":40,"endFrame":56,"isKey":true},{"startFrame":56,"endFrame":72,"isKey":true}];
+      var els = WORDS.map(function(_, i){ return document.getElementById('w'+i); });
+      var cur = document.getElementById('cur');
+      window.DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [{"t":1,"name":"heavy_press","vol":0.56}],
+        render: function (t, p, f) {
+          WORDS.forEach(function(w, i){
+            var el = els[i];
+            var wp = E.tw(f, w.startFrame, 10, E.outCubic);
+            var active = f >= w.startFrame && f <= w.endFrame + 4;
+            var past = f > w.startFrame;
+            var sp = E.spring(f / 30, w.startFrame / 30, 210, 12);
+            var color = IS_LIGHT ? '#18181B' : '#F8FAFC', bg = 'transparent', tr = 'none', fl = 'none', op = 1;
+            if (MODE === 'karaoke') {
+              color = past ? (w.isKey ? '#FACC15' : '#F59E0B') : '#64748B';
+              if (w.isKey && active) tr = 'scale(1.08)';
+            } else if (MODE === 'wordpop') {
+              tr = 'scale(' + (0.55 + sp * 0.45).toFixed(3) + ')';
+              color = active && w.isKey ? '#FACC15' : (past ? '#fff' : '#475569');
+            } else if (MODE === 'pill') {
+              if (active) { bg = '#F59E0B'; color = '#111827'; } else { color = past ? '#F8FAFC' : '#64748B'; }
+            } else if (MODE === 'slam' && w.isKey) {
+              tr = 'scale(' + E.lerp(1.45, 1, wp).toFixed(3) + ')';
+              color = '#FF5338';
+            } else if (MODE === 'blurfocus') {
+              fl = 'blur(' + ((1 - wp) * 8).toFixed(1) + 'px)';
+              op = past ? wp : 0.15;
+            } else if (MODE === 'reel3') {
+              color = w.isKey ? '#FACC15' : '#fff';
+              tr = 'scale(' + (0.8 + sp * 0.2).toFixed(3) + ')';
+            } else if (MODE === 'typewriter') {
+              color = past ? '#22C55E' : '#334155';
+              op = past ? wp : 0.15;
+            }
+            el.style.color = color;
+            el.style.backgroundColor = bg;
+            el.style.transform = tr;
+            el.style.filter = fl;
+            el.style.opacity = op;
+            var hl = document.getElementById('hl'+i);
+            if (hl) hl.style.transform = 'scaleX(' + wp.toFixed(3) + ')';
+            var ul = document.getElementById('ul'+i);
+            if (ul) ul.style.transform = 'scaleX(' + wp.toFixed(3) + ')';
+          });
+          if (cur) cur.style.opacity = (Math.floor(f / 10) % 2 === 0) ? '1' : '0.15';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

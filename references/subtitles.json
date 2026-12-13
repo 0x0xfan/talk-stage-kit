@@ -1,0 +1,203 @@
+{
+  "version": "2.5.0",
+  "subtitles": [
+    {
+      "id": "SUB01",
+      "slug": "sub-karaoke-fill",
+      "name": "逐词流光填色",
+      "en": "Karaoke Sweep Fill",
+      "aspectFit": "16:9 / 9:16",
+      "use": "知识科普、商业观点长口播，平滑引导视线跟读每个词",
+      "look": "无框半透明深底文字 + 左至右金橙流光填充，关键词放大 1.06x",
+      "avoid": "字号过小或背景反差不足导致流光划过看不清",
+      "recommendedSkins": [
+        "S02",
+        "S11",
+        "S12"
+      ],
+      "codePath": "template/subtitles/sub-karaoke-fill.tsx",
+      "demoPath": "demos/subtitles/sub-karaoke-fill/index.html"
+    },
+    {
+      "id": "SUB02",
+      "slug": "sub-word-pop",
+      "name": "开口弹簧跳字",
+      "en": "Word Pop Spring",
+      "aspectFit": "9:16 / 16:9",
+      "use": "短视频前三秒强钩子、高能量口播逐词卡点",
+      "look": "每个词语按开口帧触发 spring 回弹入场并由暗变亮，关键词反色描边",
+      "avoid": "单行塞入超过 8 个字，跳跃会打乱阅读节奏",
+      "recommendedSkins": [
+        "S03",
+        "S10"
+      ],
+      "codePath": "template/subtitles/sub-word-pop.tsx",
+      "demoPath": "demos/subtitles/sub-word-pop/index.html"
+    },
+    {
+      "id": "SUB03",
+      "slug": "sub-marker-highlight",
+      "name": "荧光马克笔涂抹",
+      "en": "Highlighter Brush",
+      "aspectFit": "16:9 / 9:16",
+      "use": "白板教学、重点金句、浅色编辑部风格划重点",
+      "look": "干净无边框大字，话音触及关键词瞬间自左向右刷过明黄荧光笔迹",
+      "avoid": "整句话全涂黄会失去焦点，每句仅涂 1~2 个实词",
+      "recommendedSkins": [
+        "S01",
+        "S03",
+        "S07"
+      ],
+      "codePath": "template/subtitles/sub-marker-highlight.tsx",
+      "demoPath": "demos/subtitles/sub-marker-highlight/index.html"
+    },
+    {
+      "id": "SUB04",
+      "slug": "sub-box-pill",
+      "name": "胶囊高亮追踪",
+      "en": "Active Pill Tracker",
+      "aspectFit": "16:9 / 9:16",
+      "use": "极客教程、AI 产品拆解、结构化观点跟读",
+      "look": "深色磨砂胶囊底条随朗读词平滑高亮跳色，干净现代如播放器 HUD",
+      "avoid": "背景过于花哨时需加深磨砂层保证字迹对比度",
+      "recommendedSkins": [
+        "S06",
+        "S09",
+        "S11"
+      ],
+      "codePath": "template/subtitles/sub-box-pill.tsx",
+      "demoPath": "demos/subtitles/sub-box-pill/index.html"
+    },
+    {
+      "id": "SUB05",
+      "slug": "sub-editorial-underline",
+      "name": "编辑部精准下划线",
+      "en": "Editorial Underline",
+      "aspectFit": "16:9",
+      "use": "严肃商业评论、机构财报讲解、深度专栏",
+      "look": "纸刊极简细边排印，重点概念底部伴随朱红精准细线横向生长",
+      "avoid": "综艺风花字与高饱和外发光阴影",
+      "recommendedSkins": [
+        "S01",
+        "S05",
+        "S07"
+      ],
+      "codePath": "template/subtitles/sub-editorial-underline.tsx",
+      "demoPath": "demos/subtitles/sub-editorial-underline/index.html"
+    },
+    {
+      "id": "SUB06",
+      "slug": "sub-typewriter-cursor",
+      "name": "终端打字机光标",
+      "en": "Terminal Typewriter",
+      "aspectFit": "16:9 / 9:16",
+      "use": "开发者口播、Prompt 拆解、命令行指令同步展示",
+      "look": "等宽字体逐块敲出，尾部跟随闪烁青绿色方块光标",
+      "avoid": "太长口播用打字机逐字敲会慢于语速，应按 2~3 字词组跳出",
+      "recommendedSkins": [
+        "S06"
+      ],
+      "codePath": "template/subtitles/sub-typewriter-cursor.tsx",
+      "demoPath": "demos/subtitles/sub-typewriter-cursor/index.html"
+    },
+    {
+      "id": "SUB07",
+      "slug": "sub-slam-impact",
+      "name": "重击缩放入场",
+      "en": "Kinetic Slam Impact",
+      "aspectFit": "9:16 / 16:9",
+      "use": "情绪反转、金句定锤、警示避坑大结论",
+      "look": "关键词由 1.45x 高倍率快速砸落回 1.0x，伴随微震动反馈与冲击底色",
+      "avoid": "全片频繁重击会让观众产生疲劳，每 30 秒最多 1~2 次",
+      "recommendedSkins": [
+        "S02",
+        "S10",
+        "S11"
+      ],
+      "codePath": "template/subtitles/sub-slam-impact.tsx",
+      "demoPath": "demos/subtitles/sub-slam-impact/index.html"
+    },
+    {
+      "id": "SUB08",
+      "slug": "sub-split-bilingual",
+      "name": "双语分层叠底",
+      "en": "Bilingual Stacked",
+      "aspectFit": "16:9",
+      "use": "海外案例引述、访谈翻译、专业英文概念对照科普",
+      "look": "上层大号中文精炼观点 + 下层小号等宽斜体英文对照，同步淡入上移",
+      "avoid": "英文译文过长导致变成两行，应压在 8 个英文单词内",
+      "recommendedSkins": [
+        "S02",
+        "S07",
+        "S08"
+      ],
+      "codePath": "template/subtitles/sub-split-bilingual.tsx",
+      "demoPath": "demos/subtitles/sub-split-bilingual/index.html"
+    },
+    {
+      "id": "SUB09",
+      "slug": "sub-blur-focus",
+      "name": "柔焦浮现字幕",
+      "en": "Optical Blur Focus",
+      "aspectFit": "16:9 / 9:16",
+      "use": "记录片独白、深度复盘、克制且有呼吸感的慢节奏叙事",
+      "look": "文字从 blur(8px) 微透明缓慢合焦清晰，符合电影光学景深质感",
+      "avoid": "超快语速鬼畜类短视频不适用",
+      "recommendedSkins": [
+        "S02",
+        "S07"
+      ],
+      "codePath": "template/subtitles/sub-blur-focus.tsx",
+      "demoPath": "demos/subtitles/sub-blur-focus/index.html"
+    },
+    {
+      "id": "SUB10",
+      "slug": "sub-reel-hook",
+      "name": "竖屏三词爆款字幕",
+      "en": "Short-Form 3-Word Reel",
+      "aspectFit": "9:16",
+      "use": "抖音 / 小红书 / 视频号前 5 秒高节奏抓取注意力的极简大字幕",
+      "look": "一次只显示 1~3 个大字词，单字超大加粗白字黑描边，关键词亮黄切色",
+      "avoid": "放在 9:16 底部 320px 遮挡区内，必须抬升至 bottom: 360px 以上安全区",
+      "recommendedSkins": [
+        "S10",
+        "S11",
+        "S12"
+      ],
+      "codePath": "template/subtitles/sub-reel-hook.tsx",
+      "demoPath": "demos/subtitles/sub-reel-hook/index.html"
+    },
+    {
+      "id": "SUB11",
+      "slug": "sub-speaker-tag",
+      "name": "人物角色标签条",
+      "en": "Speaker Role Caption",
+      "aspectFit": "16:9 / 9:16",
+      "use": "双人对谈、角色扮演、甲乙方博弈或引用专家观点时区分说话人",
+      "look": "左侧竖向高亮身份色条 + 说话人姓名标签 + 右侧对话式字幕条",
+      "avoid": "单人独白反复挂大头名牌显得多余",
+      "recommendedSkins": [
+        "S04",
+        "S12"
+      ],
+      "codePath": "template/subtitles/sub-speaker-tag.tsx",
+      "demoPath": "demos/subtitles/sub-speaker-tag/index.html"
+    },
+    {
+      "id": "SUB12",
+      "slug": "sub-news-lower-third",
+      "name": "财经新闻双行底条",
+      "en": "Broadcast Lower-Third",
+      "aspectFit": "16:9",
+      "use": "数据简报、行业新闻快讯、大盘复盘与权威总结定调",
+      "look": "固定左下角新闻栏目徽标 + 深蓝底主标题带 + 下方实时进度字幕跑条",
+      "avoid": "遮挡卡片下半屏主要图表坐标轴",
+      "recommendedSkins": [
+        "S05",
+        "S01"
+      ],
+      "codePath": "template/subtitles/sub-news-lower-third.tsx",
+      "demoPath": "demos/subtitles/sub-news-lower-third/index.html"
+    }
+  ]
+}

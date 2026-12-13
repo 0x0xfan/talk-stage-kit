@@ -1,25 +1,19 @@
 ---
 name: talk-stage-kit
-description: 无人出镜与口播商业拆解视频舞台组件库 skill：11 大品类 · 6 种画风材质 · 200 张实战动效配方卡（含逻辑版式/数据算账/证据推拉/空间光学/标题标注/警示互动 + 纸媒桌面/人物博弈/机械原理/地理版图/电影叙事五大破圈赛道）+「模式 A」80/20 防撞脸机制 + 词级「开口即亮」锚点 + 自包含 Remotion TSX 与离线 HTML 预览。当用户要求设计无人出镜或口播分镜、丰富画面表现、避免模板撞脸、或挑选 Remotion 动效组件时激活。
+description: 口播舞台导演引擎 & Remotion 组件库 skill（v2.5）：11 大品类 · 6 种画风材质 · 200 张动效配方卡 + 12 套参数化风格皮肤 + 10 套跨卡镜头衔接（Carries）+ 12 套动态字幕（含 SRT 解析协议）+ 60 标准化动效词典 + 31 种实录 Foley 音效 + 22 条出片自检清单。
 ---
 
-# talk-stage-kit — 口播舞台组件与丰富度 Skill
+# talk-stage-kit — 口播舞台导演引擎 & 组件 Skill（v2.5）
 
-本 Skill 将实战验证过的口播视觉编排经验压缩为「**语义选卡 → 模式 A 防撞脸 → 词级开口锚点 → 单文件 TSX 蒙皮 → 抽帧验收 → 新道具反哺**」六步工作流。
+本 Skill 将实战验证过的口播视觉编排经验压缩为「**定皮肤 → 语义选卡 → 跨卡衔接 → 词级字幕与开口锚点 → 情境拟音 → 22 条自检出片**」全链路工作流。
 
 ## 核心纪律（必读）
 
-1. **禁止“万金油版式通吃”**：不能把“层级递进”“路线对比”“并列优势”全塞进同一个横排三箭头组件。先查 [`references/visual-variety-playbook.md`](references/visual-variety-playbook.md) 的语义映射表再选卡。
-2. **模式 A（80% 轮换 + 20% 造件）**：
-   - 80% 常规段从本库 200 张卡（11 大品类 · 6 种画风材质）中按语义与材质防撞脸轮换；
-   - 20% 高光段每期新造 1~2 个贴合选题的专属视觉道具（如专属定价表、费用拆解条、实机仪表盘），并按 [`references/demo-spec.md`](references/demo-spec.md) 规范沉淀进组件库。
-3. **同卡同片不连用、重点结构最多 1 次**：相邻两段纯图文/逻辑幕严禁连用同一家族舞台；单期视频内每一种逻辑版式（漏斗/红绿对照/敲章墙/左论断竖列/横排流）与物理天平最多各出现 1 次。
-4. **词级锚点绑「前半句前 4 字实词」**：驱动卡片亮起、节点弹出或对勾敲章的锚点（`WordAnchor`），必须绑定在该分句前 4 字内的核心实词上，**严禁绑在句尾总结词**，确保“开口即亮”。
-5. **中性卡进片必须蒙皮**：[`template/cards/`](template/cards/) 中的 TSX 使用中性演示数据与配色；合入正式影片时，按 [`references/design-language.md`](references/design-language.md) 统一替换为本片的色板、字体与真实截图，但保留其运动曲线与时序命门。
-6. **情境音效按需定制、严禁千篇一律铺入场音**：
-   - 全库 200 张卡已完成**情境音效帧级绑定**（31 种 44.1kHz 实录 Foley + 物理建模无损音效 + `assets/sfx/*.wav` 离线包 + [`template/motion-systems/sfx-engine.tsx`](template/motion-systems/sfx-engine.tsx)），Remotion 渲染出片与 HTML 预览均帧级对齐发声；
-   - **严禁**对纯静态/沉稳叙事镜头硬塞入场音（`documentary-act-title`、`chapter-slate-minimal`、`flashback-vignette-quote`、`echo-blur-bed`、`lower-third-id-bar`、`kinetic-caption-styles`、`parallax-layer-stack`、`voice-waveform-callout`、`editorial-pull-quote`、`mask-reveal-headline`、`perspective-plane-3d`、`title-demote-stage` 共 12 卡保持「克制留白」）；
-   - 混入成片口播时，可通过 `props.muted` 一键静音，或通过 `props.sfxVolume`（推荐 `0.44~0.74`）微调与人声的响度平衡，也可通过 `props.sfxOverrides` 传入外部 `staticFile(...)` 音频。
+1. **先锁定 1 套风格皮肤（[`references/skins.json`](references/skins.json)）**：每期成片从 `S01~S12`（浅色编辑部 / 暗房光学 / 经典白板便签 / 软木侦探看板 / 金融财报蓝 / 终端极客 / 杂志编辑 / 复古报刊 / 瑞士网格 / 新粗野主义 / 发布会大字 / 高级黑金干货）中只锁定 **1 套主皮肤**，统一底色、强调色与圆角边界。
+2. **禁止“万金油版式通吃” & 模式 A（80% 轮换 + 20% 造件）**：先查 [`references/visual-variety-playbook.md`](references/visual-variety-playbook.md) 再选卡；80% 从 200 卡中按语义与材质防撞脸轮换，20% 新造专属视觉道具反哺入库。
+3. **同卡不连用、段间优先用衔接（Carries · [`references/carries.json`](references/carries.json)）**：相邻段优先使用 `C01~C10` 衔接原语（如 `C01 人物当载体`、`C02 字幕长成卡`、`C03 数据条延展成时间轴`、`C06 巨字拆解成算式`、`C10 纸角掀开露底层`），保证上一帧存活元素长进下一帧，消灭生硬淡出换片。
+4. **词级锚点绑「前半句前 4 字实词」 + 12 套动态字幕**：使用 [`word-anchor.ts`](template/motion-systems/word-anchor.ts)（默认 `leadFrames = -6`）与 [`srt-parser.ts`](template/motion-systems/srt-parser.ts) 驱动 [`template/subtitles/`](template/subtitles/) 12 套字幕。
+5. **情境音效按需定制 & 22 条出片门禁**：31 种 44.1kHz 实录 Foley（溯源见 [`assets/sfx/SOURCES.md`](assets/sfx/SOURCES.md)）配合 12 张静谧留白卡（`sfxVolume: 0`）；交付前对照 [`references/qa-rules.json`](references/qa-rules.json) 22 条门禁及画廊自检清单逐项过审。
 
 ---
 

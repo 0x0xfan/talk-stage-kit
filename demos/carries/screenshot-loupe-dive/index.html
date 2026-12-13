@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C07 · 放大镜潜入证据页 (screenshot-loupe-dive)</title>
+  <link rel="stylesheet" href="../../_lib/demo-shell.css" />
+  <style>
+    .c-stage { width:100%; height:100%; position:relative; overflow:hidden; font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif; }
+    
+      .c-stage { background:#10131C; }
+      .c-doc { position:absolute; left:110px; top:64px; width:740px; height:412px; border-radius:14px; background:#F8FAFC; padding:28px; }
+      .c-bar { height:44px; border-radius:8px; background:#E2E8F0; margin-bottom:12px; }
+      .c-loupe { position:absolute; border:4px solid #F59E0B; box-shadow:0 24px 64px rgba(0,0,0,.65); display:flex; flex-direction:column; justify-content:center; overflow:hidden; }
+    
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div class="c-stage">
+      <div class="c-doc" id="cdoc">
+        <div style="font-size:20px;font-weight:900;color:#0F172A;margin-bottom:18px;">2026 Q3 营收成本明细表</div>
+        <div class="c-bar"></div><div class="c-bar"></div><div class="c-bar" style="background:#FEF3C7;border:2px solid #F59E0B;"></div><div class="c-bar"></div><div class="c-bar"></div>
+      </div>
+      <div class="c-loupe" id="cloupe">
+        <div id="csml" style="text-align:center;font-size:22px;font-weight:900;color:#F59E0B;">18.4%</div>
+        <div id="cfull" style="display:none;">
+          <div style="font-size:13px;font-weight:900;color:#F59E0B;margin-bottom:10px;">LOUPE DIVE · 镜圈无缝化成证据主舞台</div>
+          <div style="font-size:34px;font-weight:900;color:#F8FAFC;margin-bottom:16px;">异常项：隐性退货成本高达 18.4%</div>
+          <div style="font-size:18px;font-weight:600;color:#CBD5E1;line-height:1.6;">放大镜圈住的ROI区域直接扩成全屏实证页，原网页退后作暗角纹理</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="../../_lib/sfx.js"></script>
+  <script src="../../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = window.DemoShell.ease;
+      
+      var doc = document.getElementById('cdoc'), lp = document.getElementById('cloupe'), sml = document.getElementById('csml'), fl = document.getElementById('cfull');
+      function renderFrame(t, p, f) {
+        var d = E.tw(f, 26, 36, E.inOutCubic);
+        var tp = E.tw(f, 56, 20, E.linear);
+        doc.style.opacity = (1 - d * 0.82).toFixed(3);
+        doc.style.transform = 'scale(' + (1 + d * 0.14).toFixed(3) + ')';
+        doc.style.filter = 'blur(' + (d * 6).toFixed(1) + 'px)';
+        lp.style.left = E.lerp(470, 88, d).toFixed(1) + 'px';
+        lp.style.top = E.lerp(210, 84, d).toFixed(1) + 'px';
+        lp.style.width = E.lerp(176, 784, d).toFixed(1) + 'px';
+        lp.style.height = E.lerp(176, 372, d).toFixed(1) + 'px';
+        lp.style.borderRadius = E.lerp(88, 18, d).toFixed(1) + 'px';
+        lp.style.backgroundColor = 'rgba(19,25,39,' + (0.25 + d * 0.72).toFixed(2) + ')';
+        lp.style.padding = d > 0.4 ? '42px' : '0px';
+        sml.style.display = d < 0.35 ? 'block' : 'none';
+        fl.style.display = d < 0.35 ? 'none' : 'block';
+        fl.style.opacity = tp.toFixed(3);
+      }
+    
+      window.DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [{"t":0.85,"name":"shutter_snap","vol":0.58},{"t":1.5,"name":"scan_laser","vol":0.5}],
+        render: renderFrame
+      });
+    })();
+  </script>
+</body>
+</html>

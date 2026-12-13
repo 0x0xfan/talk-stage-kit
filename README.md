@@ -10,10 +10,10 @@
 [![Mode A](https://img.shields.io/badge/%E7%94%BB%E9%9D%A2%E4%B8%B0%E5%AF%8C%E5%BA%A6-%E6%A8%A1%E5%BC%8F%20A%2080%2F20-D9481E?style=for-the-badge)](references/visual-variety-playbook.md)
 [![License](https://img.shields.io/badge/License-MIT-15803D?style=for-the-badge)](LICENSE)
 
-**面向无人出镜与口播商业拆解视频的全屏舞台组件库 & Agent Skill**  
-**11 大品类 · 6 种画风材质 · 200 张实战动效配方卡 · 31 种实录 Foley 情境音效帧级同步（含 12 套克制留白）· 离线可试听交互画廊 + 自包含 Remotion TSX**
+**面向无人出镜与口播商业拆解视频的全栈视觉导演引擎 & Agent Skill（v2.5）**  
+**200 张动效配方卡 · 12 套参数化风格皮肤 · 10 套跨镜衔接原语（Carries）· 12 套动态字幕 & SRT 解析 · 60 标准化动效词典 · 31 种 44.1kHz 实录 Foley 音效 · 22 条导演出片门禁**
 
-🚀 **[点击在线体验 200 张动效交互画廊（GitHub Pages）→](https://0x0xfan.github.io/talk-stage-kit/)**
+🚀 **[点击在线体验 v2.5 口播舞台导演中枢（GitHub Pages）→](https://0x0xfan.github.io/talk-stage-kit/)**
 
 <a href="https://0x0xfan.github.io/talk-stage-kit/">
   <img src="assets/previews/gallery-hero.png" alt="talk-stage-kit 在线交互画廊预览" width="100%" />
@@ -87,18 +87,19 @@
 
 ---
 
-## ✨ 核心特性
+## ✨ v2.5 导演中枢核心升级（全栈吸收开源生态 + 原创重写商用合规）
 
-- **双设计语言体系（浅色编辑部零卡片 + 暗房光学物理）**
-  - **浅色编辑部流（Light Editorial）**：浅雾银网格底床 `#EEF2F7` + 去边框裸字排版 + 实图单窗口连续推拉 + 荧光黄水彩涂抹，适合 PC/电视大屏高密度信息拆解。
-  - **暗房光学流（Darkroom Cinema）**：微颗粒暗角 + 3D 透视平面 + 金属光学放大镜 + 斜切光刃转场，适合强情绪、强视觉冲击的商业观察与开场钩子。
-- **零构建离线交互画廊（[`gallery/index.html`](gallery/index.html)）**
-  - 已部署至 [GitHub Pages 在线画廊](https://0x0xfan.github.io/talk-stage-kit/)，也支持本地双击 HTML（`file://` 协议零跨域报错）。
-  - 按 **11 大品类 × 6 种画风材质**（科技界面 / 数据图表 / 实体纸媒 / 人物群像 / 工业原理 / 电影叙事）交叉过滤、关键词/音效检索、实时调节倍速、**点击卡片即可开启情境拟音试听**（31 种 44.1kHz 实录 Foley + 物理建模无损拟音 + `assets/sfx/*.wav` 离线资源包，支持弹窗音量滑块与重播对轴）、一键查看并复制对应 Remotion TSX 源码（支持 `muted` / `sfxVolume` / `sfxOverrides` 一键控音）。
-- **专治无人出镜（Faceless）长视频审美疲劳**：
-  - 除了全套科技 UI 与数据算账舞台，新增 **纸媒桌面 / 人物博弈 / 机械原理 / 地理版图 / 电影叙事** 五大破圈赛道，让无真人出镜的长片实现“上一秒侦探软木板、下一秒工程蓝图与地理航线、关键转折切换 2.39:1 电影黑幕”的纪录片级视觉调度。
-- **即插即用的 AI Agent Skill（[`SKILL.md`](SKILL.md)）**
-  - 可直接交给 Claude Code / Codex / Antigravity / Cursor 读取，让 AI 按语义选卡、绑词级锚点、防连用撞脸、输出单文件 TSX。
+- **12 套参数化风格皮肤引擎（[`references/skins.json`](references/skins.json)）**
+  - 从原先双套静态色板进化为 **12 套 Token 驱动风格皮肤**（浅色编辑部 / 暗房光学 / 经典白板便签 / 软木侦探看板 / 金融财报蓝 / 终端极客 / 杂志编辑 / 复古报刊 / 瑞士网格 / 新粗野主义 / 发布会大字 / 高级黑金干货）。
+  - 画廊实时根据 `tokens` 自动绘出 16:9 样图，并支持一键复制 **皮肤 AI 提示词** 与 **Token JSON**。
+- **10 套原创跨镜衔接原语（[`template/carries/`](template/carries/) + [`references/carries.json`](references/carries.json)）**
+  - 吸收一镜到底连续性理念并 **100% 原创 MIT 重写**：`C01 人物当载体`、`C02 字幕长成卡`、`C03 数据条延展成时间轴`、`C04 卡片推镜变新舞台`、`C05 大标题上移变顶栏`、`C06 巨字拆解成算式`、`C07 放大镜潜入证据页`、`C08 标签剥离落成清单`、`C09 单轴旋转成四象限`、`C10 纸角掀开露底层`，并附反例警醒（`carryNot`）。
+- **12 套动态字幕模板 & SRT 解析协议（[`template/subtitles/`](template/subtitles/) + [`srt-parser.ts`](template/motion-systems/srt-parser.ts)）**
+  - 覆盖卡拉 OK 逐词流光、弹簧跳字、荧光笔涂抹、胶囊追踪、编辑部下划线、终端打字机、双语叠底、竖屏 3 词爆款与新闻底条，并给出 Phase 2 透明背景（Alpha MOV/WebM）叠入剪映接口规范（[`references/srt-overlay-spec.md`](references/srt-overlay-spec.md)）。
+- **60 标准化动效词典 · 31 实录 Foley 溯源 · 22 条出片门禁 · 11×6 分布矩阵**
+  - 画廊 [`gallery/index.html`](gallery/index.html) 升级为 **9 大工作区导演中枢**，支持 `/` 快捷键搜索、弹窗 `←/→` 连续翻卡、一键复制 AI 规格、在线音效 ▶ 试听与反查引用卡，以及浏览器持久化 22 项出片勾选清单。
+- **专治无人出镜（Faceless）长视频审美疲劳**（11 大品类 × 6 种画风材质 · 200 张动效卡）：
+  - 覆盖 **逻辑版式 / 数据算账 / 证据推拉 / 空间光学 / 标题标注 / 警示互动 + 纸媒桌面 / 人物博弈 / 机械原理 / 地理版图 / 电影叙事**，支持无外网 CDN 离线双击即播。
 
 ---
 

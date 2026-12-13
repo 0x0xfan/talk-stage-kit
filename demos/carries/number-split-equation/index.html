@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C06 · 巨字拆解成算式 (number-split-equation)</title>
+  <link rel="stylesheet" href="../../_lib/demo-shell.css" />
+  <style>
+    .c-stage { width:100%; height:100%; position:relative; overflow:hidden; font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif; }
+    
+      .c-stage { background:#FAF8F3; }
+      .c-sub { position:absolute; left:72px; top:56px; font-size:22px; font-weight:900; color:#64748B; }
+      .c-num { position:absolute; top:210px; font-size:72px; font-weight:900; color:#E2483D; transform-origin:left center; white-space:nowrap; }
+      .c-eq { position:absolute; left:330px; top:224px; display:flex; align-items:center; gap:18px; }
+      .c-box { padding:16px 24px; border-radius:14px; font-size:24px; font-weight:900; }
+    
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div class="c-stage">
+      <div class="c-sub">先抛震撼总数 → 再让总数向左退位，原地劈开成可落地的乘法算式</div>
+      <div class="c-num" id="cnum">¥36,000</div>
+      <div class="c-eq" id="ceq">
+        <span style="font-size:42px;font-weight:900;color:#18181B;">=</span>
+        <div class="c-box" style="background:#fff;border:2px solid #18181B;color:#18181B;">100 单 × 360 元</div>
+        <span style="font-size:34px;font-weight:900;color:#2563EB;">÷</span>
+        <div class="c-box" style="background:#DBEAFE;border:2px solid #2563EB;color:#1E3A8A;">复购 3 次/年</div>
+      </div>
+    </div>
+  </div>
+  <script src="../../_lib/sfx.js"></script>
+  <script src="../../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = window.DemoShell.ease;
+      
+      var num = document.getElementById('cnum'), eq = document.getElementById('ceq');
+      function renderFrame(t, p, f) {
+        var sp = E.tw(f, 28, 32, E.inOutCubic);
+        var rp = E.tw(f, 52, 24, E.outCubic);
+        num.style.left = E.lerp(270, 62, sp).toFixed(1) + 'px';
+        num.style.transform = 'scale(' + E.lerp(1.35, 0.72, sp).toFixed(3) + ')';
+        eq.style.opacity = rp.toFixed(3);
+        eq.style.transform = 'translate3d(' + ((1 - rp) * 32).toFixed(1) + 'px,0,0)';
+      }
+    
+      window.DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [{"t":0.2,"name":"heavy_press","vol":0.65},{"t":1.7,"name":"calc_press","vol":0.56}],
+        render: renderFrame
+      });
+    })();
+  </script>
+</body>
+</html>

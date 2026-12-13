@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C08 · 标签剥离落成清单 (tag-peel-checklist)</title>
+  <link rel="stylesheet" href="../../_lib/demo-shell.css" />
+  <style>
+    .c-stage { width:100%; height:100%; position:relative; overflow:hidden; font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif; }
+    
+      .c-stage { background:#FAF8F3; }
+      .c-head { position:absolute; left:72px; top:44px; font-size:24px; font-weight:900; color:#18181B; }
+      .c-row { position:absolute; height:88px; border-radius:12px; background:#fff; box-shadow:0 8px 20px rgba(0,0,0,.06); display:flex; align-items:center; justify-content:space-between; padding:0 24px; overflow:hidden; }
+      .c-badge { width:28px; height:28px; border-radius:8px; color:#fff; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:900; flex-shrink:0; }
+    
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div class="c-stage">
+      <div class="c-head" id="chead"></div>
+      <div class="c-row" id="r0"><div style="display:flex;align-items:center;gap:14px;"><span class="c-badge" id="b0">1</span><span style="font-size:20px;font-weight:900;color:#18181B;">痛点 1：没流量</span></div><div id="d0" style="font-size:17px;font-weight:700;color:#334155;">→ 先用 9.9 元标准化工具打开首单入口</div></div>
+      <div class="c-row" id="r1"><div style="display:flex;align-items:center;gap:14px;"><span class="c-badge" id="b1">2</span><span style="font-size:20px;font-weight:900;color:#18181B;">痛点 2：难复购</span></div><div id="d1" style="font-size:17px;font-weight:700;color:#334155;">→ 把售后检查节点提前到交付第 3 天</div></div>
+      <div class="c-row" id="r2"><div style="display:flex;align-items:center;gap:14px;"><span class="c-badge" id="b2">3</span><span style="font-size:20px;font-weight:900;color:#18181B;">痛点 3：不赚钱</span></div><div id="d2" style="font-size:17px;font-weight:700;color:#334155;">→ 建立年度席位与定制化阶梯报价</div></div>
+    </div>
+  </div>
+  <script src="../../_lib/sfx.js"></script>
+  <script src="../../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = window.DemoShell.ease;
+      
+      var head = document.getElementById('chead');
+      var rows = [0,1,2].map(function(i){ return { r: document.getElementById('r'+i), b: document.getElementById('b'+i), d: document.getElementById('d'+i) }; });
+      function renderFrame(t, p, f) {
+        var pe = E.tw(f, 26, 32, E.inOutCubic);
+        var dp = E.tw(f, 54, 28, E.outCubic);
+        head.textContent = pe < 0.5 ? '问题标签汇总 → 即刻拆成落地执行清单' : '原有标签依次归位左列，右侧展开对应解法';
+        rows.forEach(function(item, i){
+          var sx = 110 + i * 258, sy = 230 + (i % 2 === 0 ? -8 : 10);
+          var tx = 72, ty = 124 + i * 116;
+          item.r.style.left = E.lerp(sx, tx, pe).toFixed(1) + 'px';
+          item.r.style.top = E.lerp(sy, ty, pe).toFixed(1) + 'px';
+          item.r.style.width = E.lerp(228, 816, pe).toFixed(1) + 'px';
+          item.r.style.border = '2px solid ' + (pe > 0.5 ? '#CBD5E1' : '#E2483D');
+          item.b.style.background = pe > 0.6 ? '#15803D' : '#E2483D';
+          item.b.textContent = pe > 0.6 ? '✓' : String(i + 1);
+          item.d.style.display = pe > 0.45 ? 'block' : 'none';
+          item.d.style.opacity = dp.toFixed(3);
+        });
+      }
+    
+      window.DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [{"t":0.9,"name":"msg_bubble","vol":0.55},{"t":2,"name":"check_ok","vol":0.56}],
+        render: renderFrame
+      });
+    })();
+  </script>
+</body>
+</html>

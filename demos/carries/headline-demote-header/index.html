@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C05 · 大标题上移变顶栏 (headline-demote-header)</title>
+  <link rel="stylesheet" href="../../_lib/demo-shell.css" />
+  <style>
+    .c-stage { width:100%; height:100%; position:relative; overflow:hidden; font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif; }
+    
+      .c-stage { background:#F6F3EC; font-family:"Noto Serif SC","Noto Sans SC",serif; }
+      .c-title { position:absolute; left:72px; right:72px; font-weight:900; color:#1A1816; letter-spacing:-0.5px; }
+      .c-line { position:absolute; height:3px; background:#B91C1C; }
+      .c-list { position:absolute; left:72px; right:72px; top:136px; display:flex; flex-direction:column; gap:18px; }
+      .c-item { display:flex; align-items:center; gap:20px; padding:22px 26px; background:#FFFDF9; border:1px solid #D6D3CD; }
+      .c-k { font-size:22px; font-weight:900; color:#B91C1C; }
+      .c-v { font-size:21px; font-weight:800; color:#1A1816; }
+    
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div class="c-stage">
+      <div class="c-title" id="ctitle">高毛利生意的三个隐性门槛</div>
+      <div class="c-line" id="cline"></div>
+      <div class="c-list">
+        <div class="c-item" id="i0"><span class="c-k">01</span><span class="c-v">非标体验：把交付变成只有你能做的工艺</span></div>
+        <div class="c-item" id="i1"><span class="c-k">02</span><span class="c-v">复购惯性：让客户换掉你的迁移成本极高</span></div>
+        <div class="c-item" id="i2"><span class="c-k">03</span><span class="c-v">口碑外溢：每次交付自动生成新客户线索</span></div>
+      </div>
+    </div>
+  </div>
+  <script src="../../_lib/sfx.js"></script>
+  <script src="../../_lib/demo-shell.js"></script>
+  <script>
+    (function () {
+      var E = window.DemoShell.ease;
+      
+      var title = document.getElementById('ctitle'), line = document.getElementById('cline');
+      var items = [0,1,2].map(function(i){ return document.getElementById('i'+i); });
+      function renderFrame(t, p, f) {
+        var d = E.tw(f, 26, 30, E.inOutCubic);
+        var top = E.lerp(220, 48, d);
+        var sz = E.lerp(48, 26, d);
+        title.style.top = top.toFixed(1) + 'px';
+        title.style.fontSize = sz.toFixed(1) + 'px';
+        title.style.textAlign = d < 0.5 ? 'center' : 'left';
+        line.style.left = E.lerp(420, 72, d).toFixed(1) + 'px';
+        line.style.top = (top + sz + 18).toFixed(1) + 'px';
+        line.style.width = E.lerp(120, 816, d).toFixed(1) + 'px';
+        items.forEach(function(it, idx){
+          var ip = E.tw(f, 52 + idx * 10, 18, E.outCubic);
+          it.style.opacity = ip.toFixed(3);
+          it.style.transform = 'translate3d(0,' + ((1 - ip) * 20).toFixed(1) + 'px,0)';
+        });
+      }
+    
+      window.DemoShell.register({
+        duration: 4.0,
+        fps: 30,
+        cues: [{"t":0.9,"name":"paper_rustle","vol":0.56},{"t":1.8,"name":"mouse_click","vol":0.48}],
+        render: renderFrame
+      });
+    })();
+  </script>
+</body>
+</html>

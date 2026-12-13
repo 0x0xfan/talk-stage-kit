@@ -1,0 +1,95 @@
+{
+  "version": "2.5.0",
+  "resources": [
+    {
+      "name": "Motion Prompt",
+      "url": "https://showheyohtaki.github.io/motion-prompt/",
+      "category": "动效词典与标准规格",
+      "what": "240 个动态图形、运镜、光影、画风、图解的英文标准名称，每个均带循环实时动画与精确参数。",
+      "license": "MIT（可商用与分发）",
+      "commercialSafe": "yes",
+      "note": "本库「动效词表」已提炼吸收其中文口播场景、英文标准命名及对应 TSX 精确曲线。"
+    },
+    {
+      "name": "Remocn",
+      "url": "https://github.com/Remocn/remocn",
+      "category": "Remotion 组件生态",
+      "what": "935 个基于 MIT 协议的 Remotion 组件库（文字动画、转场、背景、完整场景），支持 shadcn CLI 安装与托管 MCP。",
+      "license": "MIT（可自由商用与改造）",
+      "commercialSafe": "yes",
+      "note": "适合作为大型工程快速补齐基础文字动效与渐变/网格底床组件的源头参考。"
+    },
+    {
+      "name": "remotion-subtitles",
+      "url": "https://github.com/ahgsql/remotion-subtitles",
+      "category": "动态字幕组件",
+      "what": "直接解析 .srt 文件并在 Remotion 中渲染 16 种不同动画风格字幕的轻量项目。",
+      "license": "MIT（可商用）",
+      "commercialSafe": "yes",
+      "note": "本库在此思路上原创实现 srt-parser.ts 与 12 套中英高可读口播字幕模板。"
+    },
+    {
+      "name": "Kenney Interface Sounds",
+      "url": "https://kenney.nl/assets/interface-sounds",
+      "category": "UI 拟音音效包",
+      "what": "极简统一的界面点击、弹出、滑动、确认、警告全套干净短音效。",
+      "license": "CC0（公共领域免版权商用）",
+      "commercialSafe": "yes",
+      "note": "可与本库 assets/sfx/ 搭配扩展更多按钮与界面微交互。"
+    },
+    {
+      "name": "Freesound (CC0 Filter)",
+      "url": "https://freesound.org/search/?f=license:%22Creative+Commons+0%22",
+      "category": "实录物理拟音",
+      "what": "马克笔写字、铅笔勾画、真实翻纸、印章落定、撕纸声等实体物理质感免费录音源。",
+      "license": "仅筛选 CC0 可自由商用",
+      "commercialSafe": "yes",
+      "note": "下载后需做 120Hz 高通去底噪、裁切静音与响度统一母带处理。"
+    },
+    {
+      "name": "Mixkit Sound Effects",
+      "url": "https://mixkit.co/free-sound-effects/",
+      "category": "成套实录 Foley 音效",
+      "what": "本库现有 31 条 44.1kHz 实战音效的主体实录来源，覆盖键盘、热敏纸、硬币、快门、倒带与甩镜。",
+      "license": "Mixkit Free Sound Effects License（可免费商用）",
+      "commercialSafe": "yes",
+      "note": "已在 assets/sfx/SOURCES.md 逐条登记完整来源条目。"
+    },
+    {
+      "name": "visual-reference-library",
+      "url": "https://github.com/yyue5578-coder/visual-reference-library",
+      "category": "口播视觉参考与编排设计",
+      "what": "非常优秀的口播视觉参考画廊：参数化多风格皮肤、Token 自动绘小样、一键复制 AI 提示词、分布矩阵与检查清单。",
+      "license": "开源公开版（参考设计理念）",
+      "commercialSafe": "caution",
+      "note": "本库全面吸收其“AI 规格一键导出、12 套风格预览、衔接维度、自检清单、分布矩阵”设计并原创重写实现。"
+    },
+    {
+      "name": "Overlay Studio",
+      "url": "https://github.com/jeszhou/overlay-studio",
+      "category": "字幕驱动透明动效工作台",
+      "what": "AI 读 .srt 字幕自动排卡、浏览器逐张微调、导出透明背景 MOV/WebM 直接叠进剪映不重压原片的工作流。",
+      "license": "源码公开、成品可商用、软件禁止转售再分发",
+      "commercialSafe": "idea-only",
+      "note": "只借鉴工作流思路，已在本库通过 srt-overlay-spec.md 与 srt-parser.ts 原创定义 Phase 2 协议。"
+    },
+    {
+      "name": "onetake",
+      "url": "https://github.com/feitangyuan/onetake",
+      "category": "一镜到底衔接哲学",
+      "what": "提出“禁止幻灯片式淡入淡出硬切，每一个节拍都要从上一帧长出来”及连续性自动门禁校验理念。",
+      "license": "PolyForm Noncommercial 1.0.0（严禁商业使用源码）",
+      "commercialSafe": "idea-only",
+      "note": "绝对不搬运任何代码或图片；本库 10 套「镜头衔接」组件均为 100% 原创重写且保持 MIT 干净授权。"
+    },
+    {
+      "name": "Atlas of Visual Effects (LetzAI)",
+      "url": "https://atlas.letz.ai/",
+      "category": "视觉风格灵感辞典",
+      "what": "按年代归纳的 504 种视觉风格、电影胶片色调与摄影材质图谱。",
+      "license": "在线查阅参考（不搬运原图）",
+      "commercialSafe": "idea-only",
+      "note": "用于构思新风格皮肤配色与提示词形容词词库。"
+    }
+  ]
+}
